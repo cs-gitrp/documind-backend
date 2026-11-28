@@ -59,9 +59,9 @@ LLM + Tool Definitions → Groq tool-calling API
     ↓
 Tool executes → result appended to context
     ↓
-Repeat until no more tool calls (max 6 turns)
+Repeat until no more tool calls (tools are switched off after 3 turns)
     ↓
-Final grounded answer
+Final answer, streamed token by token, with the retrieved passages returned as sources
 ```
 
 ### Evaluation Framework
@@ -69,15 +69,15 @@ Final grounded answer
 Every pipeline change is measured, not guessed:
 
 ```
-Golden Set (20 Q&A pairs auto-generated from document chunks)
+Golden sets (Q&A pairs auto-generated from document chunks; currently 35 questions across 4 docs)
     ↓
 Retrieval Eval  → Hit@k, MRR per question
     ↓
-Faithfulness Eval → LLM-as-judge scores each answer
+Faithfulness Eval → LLM judge compares each answer with the reference answer
     ↓
 Results logged to MLflow + saved to evals/results/
     ↓
-CI/CD regression gate: pipeline fails if Hit@5 < 60%
+CI regression gate: planned (needs a sample document committed to the repo)
 ```
 
 ---
@@ -144,8 +144,9 @@ flowchart TD
 | Experiment Tracking | MLflow |
 | Database | SQLite (SQLAlchemy) |
 | Containerisation | Docker (multi-stage build) |
-| Orchestration | docker-compose (FastAPI + Next.js + PostgreSQL) |
-| CI/CD | GitHub Actions → ghcr.io → GCP Cloud Run |
+| Orchestration | docker-compose (FastAPI, optional PostgreSQL) |
+| CI | GitHub Actions (ruff + pytest) |
+| Deployment | Planned: GCP free-tier VM (not deployed yet) |
 
 ---
 
@@ -244,7 +245,9 @@ documind-backend/
 │   ├── embeddings.py     # Sentence-transformer singleton (lazy-loaded)
 │   ├── retrieval.py      # Hybrid BM25 + FAISS + RRF + FlashRank reranker
 │   ├── query_rewriter.py # HyDE + multi-query expansion
-│   ├── agent.py          # Agentic tool-calling loop (5 tools)
+│   ├── agent.py          # Agentic tool-calling loop (5 tools), real token streaming
+│   ├── calculator.py     # AST-based safe math for the calculate tool (no eval)
+│   ├── groq_client.py    # Shared Groq client with retry/backoff on 429 and 5xx
 │   ├── llm.py            # Prompt building & Groq streaming
 │   └── experiment_tracker.py  # MLflow run logging
 ├── evals/
@@ -252,18 +255,23 @@ documind-backend/
 │   ├── golden/           # Per-document Q&A golden sets (JSON)
 │   └── results/          # Per-document eval results (JSON)
 ├── tests/
-│   └── test_retrieval.py # 13 unit tests — RRF, BM25, calculator, eval logic
+│   ├── test_retrieval.py     # RRF, BM25, eval logic
+│   ├── test_calculator.py    # AST calculator: allowed and blocked expressions
+│   ├── test_agent_loop.py    # agent streaming, tools, sources (fake Groq client)
+│   └── test_chat_sessions.py # session ownership checks
 ├── models/
 │   └── database.py       # SQLAlchemy models
 ├── data/                 # Uploaded files & FAISS indexes (gitignored)
 ├── .github/
 │   └── workflows/
-│       └── ci.yml        # Lint → test → Docker build → Cloud Run → eval gate
+│       └── ci.yml        # Lint (ruff) → unit tests (pytest)
 ├── Dockerfile            # Multi-stage build, non-root user, model pre-downloaded
-├── docker-compose.yml    # FastAPI + Next.js + PostgreSQL
+├── docker-compose.yml    # FastAPI, optional PostgreSQL
 ├── config.py
 ├── main.py
-└── requirements.txt
+├── requirements.txt      # runtime deps (direct imports only, pinned)
+├── requirements-dev.txt  # + pinned pytest, ruff, httpx
+└── requirements-eval.txt # + MLflow (optional)
 ```
 
 ---
@@ -310,19 +318,24 @@ docker build -t documind-backend .
 docker run -p 8000:8000 -e GROQ_API_KEY=your_key documind-backend
 ```
 
-### Run full stack (FastAPI + Next.js + PostgreSQL)
+### Run with docker compose
 
 ```bash
-docker compose up --build
+docker compose up --build                      # backend (SQLite)
+docker compose --profile postgres up --build   # backend + PostgreSQL
 ```
 
-### Run unit tests
+The frontend runs separately from its own repo (`npm run dev`).
+
+### Lint and unit tests
 
 ```bash
+pip install -r requirements-dev.txt   # adds pinned pytest + ruff, same as CI
+ruff check .
 pytest tests/ -v
 ```
 
-Expected: 13/13 passed.
+Unit tests need no Groq key and make no network calls.
 
 ### Run evaluation
 
@@ -338,29 +351,29 @@ python evals/eval_pipeline.py --doc_id <id> --generate_golden --n_questions 20
 
 ### View MLflow experiment runs
 
+MLflow is optional and not in the base requirements (it's large). Without it, evals still run and logging is skipped.
+
 ```bash
+pip install -r requirements-eval.txt
 mlflow ui
 # Open http://localhost:5000 to compare Hit@k and faithfulness across runs
 ```
 
 ---
 
-## CI/CD Pipeline
+## CI Pipeline
 
 ```
-Push to main
+Push to main or dev, or a PR to main
     ↓
-1. Lint (ruff) + Unit Tests (pytest 13/13)
+Lint: ruff check . (uses .ruff.toml and the ruff pinned in requirements-dev.txt)
     ↓
-2. Docker build → push to GitHub Container Registry (ghcr.io)
-    ↓
-3. Deploy to GCP Cloud Run (2 vCPU, 2 GB RAM, 80 concurrency)
-    ↓
-4. RAG Eval Regression Gate
-       Hit@5 < 0.60  →  pipeline FAILS
-       Faithfulness < 0.65  →  pipeline FAILS
-       Results uploaded as GitHub Actions artifact
+Unit tests: pytest (no API key needed)
 ```
+
+Planned next: deploy to a GCP free-tier VM, and an eval regression gate
+(Hit@5 and faithfulness thresholds) that runs against a sample document
+committed to the repo.
 
 ---
 
