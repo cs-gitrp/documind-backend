@@ -42,16 +42,15 @@ import numpy as np
 # Allow running from repo root
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from groq import Groq
 
-from config import GROQ_API_KEY, INDEX_DIR
+from config import INDEX_DIR
+from services.groq_client import client
 from services.llm import build_prompt, stream_response
 from services.retrieval import retrieve_hybrid
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-client = Groq(api_key=GROQ_API_KEY)
 _EVAL_MODEL  = "openai/gpt-oss-20b"   # used for generation
 _JUDGE_MODEL = "openai/gpt-oss-120b" # larger model as judge
 

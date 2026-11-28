@@ -18,12 +18,9 @@ Both call Groq (same API key already in config.py) — zero extra cost.
 
 import logging
 
-from groq import Groq
-
-from config import GROQ_API_KEY
+from services.groq_client import client
 
 logger = logging.getLogger(__name__)
-client = Groq(api_key=GROQ_API_KEY)
 
 _MODEL = "openai/gpt-oss-20b"   # fast & cheap; swap to llama-3.3-70b for quality
 
