@@ -11,3 +11,10 @@ documind.db
 
 !data/uploads/.gitkeep
 !data/indexes/.gitkeep
+# MLflow tracking data (local only)
+mlflow.db
+mlruns/
+
+# Eval scratch output
+evals/ci_results.json
+evals/results.json

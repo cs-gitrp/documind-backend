@@ -29,7 +29,11 @@ def log_eval_run(results: dict, run_name: str = "eval") -> str:
             "judge_model": os.getenv("JUDGE_MODEL", "gpt-oss-120b"),
         })
         # Log full results as artifact
-        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
-            json.dump(results, f, indent=2)
-            mlflow.log_artifact(f.name, "eval_results")
+        # Write and close the file before logging it, so the artifact is complete
+        # (an open, unflushed temp file can upload empty on Windows), then clean up.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, f"{run_name}.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(results, f, indent=2, default=str)
+            mlflow.log_artifact(path, "eval_results")
         return run.info.run_id

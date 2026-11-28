@@ -6,6 +6,7 @@ from fastapi import FastAPI
 # pyrefly: ignore [missing-import]
 from fastapi.middleware.cors import CORSMiddleware
 
+from config import INDEX_DIR, UPLOAD_DIR
 from models.database import init_db
 from routers import chat, documents, search, settings
 from routers import eval as eval_router
@@ -33,8 +34,8 @@ app.include_router(eval_router.router)
 
 @app.on_event("startup")
 async def startup():
-    os.makedirs("./data/uploads", exist_ok=True)
-    os.makedirs("./data/indexes", exist_ok=True)
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+    os.makedirs(INDEX_DIR, exist_ok=True)
     init_db()
 
 @app.get("/")

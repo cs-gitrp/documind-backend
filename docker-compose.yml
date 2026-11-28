@@ -2,13 +2,12 @@ version: "3.9"
 
 # ─── DocuMind v2 — local dev stack ───────────────────────────────────────────
 # Usage:
-#   docker compose up --build           # start everything
-#   docker compose up --build backend   # backend only (SQLite mode)
+#   docker compose up --build                      # backend only (SQLite)
+#   docker compose --profile postgres up --build   # backend + PostgreSQL
 #
 # Services:
 #   backend  — FastAPI (port 8000)
-#   frontend — Next.js (port 3000)
-#   db       — PostgreSQL (optional; set DATABASE_URL below to use it)
+#   db       — PostgreSQL (optional; also switch DATABASE_URL below)
 # ─────────────────────────────────────────────────────────────────────────────
 
 services:
@@ -16,6 +15,7 @@ services:
   # ── PostgreSQL (only needed if you want to ditch SQLite locally) ──
   db:
     image: postgres:15-alpine
+    profiles: ["postgres"]
     environment:
       POSTGRES_DB:       documind
       POSTGRES_USER:     documind
@@ -49,28 +49,16 @@ services:
       # Mount source for hot-reload in dev; remove in prod image
       - .:/app
       - backend_data:/app/data
-    depends_on:
-      db:
-        condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      # python:3.11-slim has no curl; use the Python stdlib instead.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
       interval: 30s
       timeout: 10s
       retries: 3
 
-  # ── Next.js Frontend ──
-  frontend:
-    build:
-      context: ./frontend          # adjust path if your frontend is in a sub-folder
-      dockerfile: Dockerfile.frontend
-    ports:
-      - "3000:3000"
-    environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8000
-    depends_on:
-      - backend
-    restart: unless-stopped
+  # The frontend lives in its own repo (documind-AI) and deploys to Vercel.
+  # Run it with `npm run dev` there, pointing NEXT_PUBLIC_API_URL at http://localhost:8000.
 
 volumes:
   pg_data:
