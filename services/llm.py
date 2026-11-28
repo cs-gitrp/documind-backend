@@ -1,5 +1,5 @@
 
-from services.groq_client import client
+from services.llm_router import stream_text
 
 PROMPT_TEMPLATES = {
     "detailed": "Answer comprehensively using only the context below. Include all relevant details.",
@@ -27,13 +27,10 @@ Question: {query}
 Answer:"""
 
 def stream_response(prompt: str, temperature: float = 0.7):
-    stream = client.chat.completions.create(
-        model="openai/gpt-oss-20b",
-        messages=[{"role": "user", "content": prompt}],
+    """Stream answer tokens from the first available provider (see llm_router)."""
+    yield from stream_text(
+        "answer",
+        [{"role": "user", "content": prompt}],
         temperature=temperature,
-        stream=True
+        max_tokens=2048,
     )
-    for chunk in stream:
-        delta = chunk.choices[0].delta.content
-        if delta:
-            yield delta

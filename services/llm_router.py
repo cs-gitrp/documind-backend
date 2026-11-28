@@ -1,0 +1,186 @@
+"""
+llm_router.py — provider-agnostic LLM access with free-tier fallback.
+
+Every provider here exposes an OpenAI-compatible Chat Completions API, so one
+SDK covers them all. Each *role* (what the call is for) has an ordered list of
+(provider, model) candidates. A call tries them in order and moves on when a
+provider is rate-limited, unreachable, misconfigured or errors before the first
+token. Only providers whose API key is set are used, so Groq alone works exactly
+as before; adding GEMINI_API_KEY or OPENROUTER_API_KEY just adds fallbacks.
+
+All three providers have no-card free tiers. Note: Gemini's free tier may use
+prompts to improve Google products, so keep it for demo/public documents.
+
+Environment:
+  LLM_PROVIDERS            order to try, default "groq,gemini,openrouter"
+  GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY
+  <PROVIDER>_MODEL         override the model for every role, e.g. GEMINI_MODEL
+  <PROVIDER>_MODEL_<ROLE>  override one role, e.g. GROQ_MODEL_JUDGE
+  LLM_MAX_RETRIES          SDK retries per candidate when it is the last resort (default 6)
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import threading
+from collections import Counter
+from collections.abc import Iterator
+from dataclasses import dataclass
+from typing import Any
+
+import openai
+
+logger = logging.getLogger(__name__)
+
+ROLES = ("answer", "rewrite", "agent", "judge")
+
+
+@dataclass(frozen=True)
+class Provider:
+    name: str
+    base_url: str
+    key_env: str
+    # Default models per role; a list means "try these in order on this provider".
+    models: dict[str, list[str]]
+    # Extra request fields this provider understands (e.g. reasoning effort).
+    extra: dict[str, dict[str, Any]]
+
+
+_GPT_OSS_SMALL = "openai/gpt-oss-20b"
+_GPT_OSS_LARGE = "openai/gpt-oss-120b"
+
+PROVIDERS: dict[str, Provider] = {
+    "groq": Provider(
+        name="groq",
+        base_url="https://api.groq.com/openai/v1",
+        key_env="GROQ_API_KEY",
+        models={
+            "answer": [_GPT_OSS_SMALL, _GPT_OSS_LARGE],
+            "rewrite": [_GPT_OSS_SMALL],
+            "agent": [_GPT_OSS_SMALL, _GPT_OSS_LARGE],
+            "judge": [_GPT_OSS_LARGE, _GPT_OSS_SMALL],
+        },
+        # gpt-oss spends hidden reasoning tokens out of max_tokens; keep short tasks lean.
+        extra={
+            "rewrite": {"reasoning_effort": "low"},
+            "answer": {"reasoning_effort": "low"},
+            "agent": {"reasoning_effort": "low"},
+            "judge": {"reasoning_effort": "medium"},
+        },
+    ),
+    "gemini": Provider(
+        name="gemini",
+        base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+        key_env="GEMINI_API_KEY",
+        models={role: ["gemini-flash-latest"] for role in ROLES},
+        extra={},
+    ),
+    "openrouter": Provider(
+        name="openrouter",
+        base_url="https://openrouter.ai/api/v1",
+        key_env="OPENROUTER_API_KEY",
+        models={role: [f"{_GPT_OSS_SMALL}:free"] for role in ROLES},
+        extra={},
+    ),
+}
+
+
+@dataclass(frozen=True)
+class Candidate:
+    provider: str
+    model: str
+
+
+class AllProvidersFailed(RuntimeError):
+    """Every configured provider/model for a role failed."""
+
+
+_clients: dict[tuple[str, int], openai.OpenAI] = {}
+_lock = threading.Lock()
+# How often each provider:model actually served a request (cheap telemetry).
+usage: Counter[str] = Counter()
+
+
+def _env(name: str) -> str:
+    return os.getenv(name, "").strip()
+
+
+def enabled_providers() -> list[str]:
+    order = [p.strip() for p in (_env("LLM_PROVIDERS") or "groq,gemini,openrouter").split(",")]
+    return [p for p in order if p in PROVIDERS and _env(PROVIDERS[p].key_env)]
+
+
+def candidates(role: str) -> list[Candidate]:
+    if role not in ROLES:
+        raise ValueError(f"Unknown LLM role: {role}")
+    out: list[Candidate] = []
+    for name in enabled_providers():
+        p = PROVIDERS[name]
+        override = _env(f"{name.upper()}_MODEL_{role.upper()}") or _env(f"{name.upper()}_MODEL")
+        models = [m.strip() for m in override.split(",")] if override else p.models[role]
+        out.extend(Candidate(name, m) for m in models if m)
+    return out
+
+
+def _client(provider: str, retries: int) -> openai.OpenAI:
+    key = (provider, retries)
+    with _lock:
+        if key not in _clients:
+            p = PROVIDERS[provider]
+            _clients[key] = openai.OpenAI(
+                api_key=_env(p.key_env),
+                base_url=p.base_url,
+                max_retries=retries,
+                timeout=float(_env("LLM_TIMEOUT_S") or 60),
+            )
+        return _clients[key]
+
+
+def _create(role: str, messages: list[dict], stream: bool, **kwargs: Any) -> tuple[Any, Candidate]:
+    cands = candidates(role)
+    if not cands:
+        raise AllProvidersFailed("No LLM provider is configured. Set GROQ_API_KEY (free, no card) in .env.")
+    last_retries = int(_env("LLM_MAX_RETRIES") or 6)
+    errors: list[str] = []
+    for i, c in enumerate(cands):
+        is_last = i == len(cands) - 1
+        # Retry hard only when nothing else is left; otherwise fail over quickly.
+        retries = last_retries if is_last else 1
+        params = {**PROVIDERS[c.provider].extra.get(role, {}), **kwargs}
+        try:
+            resp = _client(c.provider, retries).chat.completions.create(
+                model=c.model, messages=messages, stream=stream, **params
+            )
+            usage[f"{c.provider}:{c.model}"] += 1
+            if i:
+                logger.info("LLM %s served by fallback %s:%s", role, c.provider, c.model)
+            return resp, c
+        except openai.APIError as e:
+            # Rate limit, auth, unknown model, 5xx, connection: all mean "try the next one".
+            logger.warning("LLM %s via %s:%s failed: %s", role, c.provider, c.model, e)
+            errors.append(f"{c.provider}:{c.model}: {type(e).__name__}")
+    raise AllProvidersFailed("All LLM providers failed (" + "; ".join(errors) + ")")
+
+
+def complete(role: str, messages: list[dict], **kwargs: Any) -> tuple[str, Candidate]:
+    """Non-streaming call. Returns (text, who served it). Text may be '' for reasoning models."""
+    resp, served = _create(role, messages, stream=False, **kwargs)
+    return (resp.choices[0].message.content or "").strip(), served
+
+
+def stream(role: str, messages: list[dict], **kwargs: Any) -> tuple[Iterator[Any], Candidate]:
+    """
+    Streaming call. Failover happens only while opening the stream; once tokens
+    flow, a mid-stream failure is the caller's to handle (text was already shown).
+    """
+    resp, served = _create(role, messages, stream=True, **kwargs)
+    return iter(resp), served
+
+
+def stream_text(role: str, messages: list[dict], **kwargs: Any) -> Iterator[str]:
+    """Convenience: yield only content deltas."""
+    chunks, _ = stream(role, messages, **kwargs)
+    for chunk in chunks:
+        if chunk.choices and chunk.choices[0].delta and chunk.choices[0].delta.content:
+            yield chunk.choices[0].delta.content

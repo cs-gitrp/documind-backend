@@ -44,15 +44,13 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 from config import INDEX_DIR
-from services.groq_client import client
 from services.llm import build_prompt, stream_response
+from services.llm_router import complete
 from services.retrieval import retrieve_hybrid
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-_EVAL_MODEL  = "openai/gpt-oss-20b"   # used for generation
-_JUDGE_MODEL = "openai/gpt-oss-120b" # larger model as judge
 
 
 def _json_safe(value: Any) -> Any:
@@ -140,13 +138,13 @@ def generate_golden_set(
             n=q_per_chunk, chunk_id=idx, page=page, chunk_text=chunk_text[:1500]
         )
         try:
-            resp = client.chat.completions.create(
-                model=_EVAL_MODEL,
-                messages=[{"role": "user", "content": prompt}],
+            # Golden questions come from the stronger "judge" model chain.
+            raw, _ = complete(
+                "judge",
+                [{"role": "user", "content": prompt}],
                 temperature=0.4,
-                max_tokens=600,
+                max_tokens=1500,
             )
-            raw = resp.choices[0].message.content.strip()
             # Strip markdown code fences if present
             raw = raw.replace("```json", "").replace("```", "").strip()
             pairs = json.loads(raw)
@@ -309,16 +307,15 @@ def _judge_faithfulness(question: str, reference: str, system_answer: str) -> di
     )
     for attempt in range(3):
         try:
-            resp = client.chat.completions.create(
-                model=_JUDGE_MODEL,
-                messages=[
+            raw, _ = complete(
+                "judge",
+                [
                     {"role": "system", "content": "You are a strict JSON-only evaluator. Output ONLY a valid JSON object. No markdown, no explanation, no code fences."},
                     {"role": "user", "content": prompt},
                 ],
                 temperature=0.0,
-                max_tokens=200,
+                max_tokens=800,
             )
-            raw = resp.choices[0].message.content or ""
             # Strip markdown fences
             raw = raw.replace("```json", "").replace("```", "").strip()
             # Extract first JSON object if model added text around it

@@ -28,15 +28,12 @@ from typing import Any
 
 from config import INDEX_DIR
 from services.calculator import safe_calculate
-from services.groq_client import client
+from services.llm_router import AllProvidersFailed, stream
 from services.query_rewriter import rewrite_and_expand
 from services.retrieval import retrieve_hybrid
 
 logger = logging.getLogger(__name__)
 
-# Both must support tool calling on Groq. Override with env vars.
-_AGENT_MODEL = os.getenv("AGENT_MODEL", "openai/gpt-oss-20b")
-_FALLBACK_MODEL = os.getenv("AGENT_FALLBACK_MODEL", "openai/gpt-oss-120b")
 
 # ─────────────────────────────────────────────
 #  Tool definitions (Groq / OpenAI format)
@@ -276,23 +273,19 @@ Rules:
 AgentEvent = dict[str, Any]
 
 def _open_stream(messages: list[dict], tool_choice: str, temperature: float):
-    """Start a streaming completion, falling back to a second model if the first errors."""
-    last_err: Exception | None = None
-    for model in dict.fromkeys([_AGENT_MODEL, _FALLBACK_MODEL]):
-        try:
-            return client.chat.completions.create(
-                model=model,
-                messages=messages,
-                tools=TOOLS,
-                tool_choice=tool_choice,
-                temperature=temperature,
-                max_tokens=2048,
-                stream=True,
-            )
-        except Exception as e:  # noqa: BLE001 — SDK already retried 429/5xx
-            logger.warning("Agent model %s failed: %s", model, e)
-            last_err = e
-    raise RuntimeError(f"All agent models failed: {last_err}")
+    """Open a streaming tool-calling completion via the provider router (with fallback)."""
+    try:
+        chunks, _ = stream(
+            "agent",
+            messages,
+            tools=TOOLS,
+            tool_choice=tool_choice,
+            temperature=temperature,
+            max_tokens=2048,
+        )
+        return chunks
+    except AllProvidersFailed as e:
+        raise RuntimeError(str(e)) from e
 
 def run_agent(
     query:       str,

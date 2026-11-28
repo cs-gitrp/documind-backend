@@ -55,7 +55,7 @@ In addition to standard RAG, the chat endpoint supports an agent mode where the 
 ```
 User Question
     ↓
-LLM + Tool Definitions → Groq tool-calling API
+LLM + Tool Definitions → tool-calling API (via the provider router)
     ↓
 Tool executes → result appended to context
     ↓
@@ -108,7 +108,7 @@ flowchart TD
     DENSE --> RRF
     RRF --> RERANK[FlashRank Cross-Encoder Rerank]
     RERANK --> PROMPT[Build Grounded Prompt]
-    PROMPT --> LLM[Groq API]
+    PROMPT --> LLM[LLM router: Groq, then Gemini or OpenRouter fallback]
     LLM --> STREAM[Streamed Response + Sources]
 
     MODE -->|agent| AGENT[Agentic Loop]
@@ -137,9 +137,9 @@ flowchart TD
 | Dense Retrieval | FAISS (one index per document) |
 | Sparse Retrieval | rank-bm25 (BM25Okapi) |
 | Reranking | FlashRank `ms-marco-MiniLM-L-12-v2` (local, no API key) |
-| LLM Inference | Groq API |
-| Query Rewriting | HyDE + multi-query expansion via Groq |
-| Agent Tools | Groq native tool-calling API |
+| LLM Inference | Provider router over OpenAI-compatible APIs: Groq (primary), Gemini and OpenRouter as free fallbacks |
+| Query Rewriting | HyDE + multi-query expansion |
+| Agent Tools | OpenAI-format tool calling |
 | Evaluation | Custom golden set + LLM-as-judge |
 | Experiment Tracking | MLflow |
 | Database | SQLite (SQLAlchemy) |
@@ -247,8 +247,8 @@ documind-backend/
 │   ├── query_rewriter.py # HyDE + multi-query expansion
 │   ├── agent.py          # Agentic tool-calling loop (5 tools), real token streaming
 │   ├── calculator.py     # AST-based safe math for the calculate tool (no eval)
-│   ├── groq_client.py    # Shared Groq client with retry/backoff on 429 and 5xx
-│   ├── llm.py            # Prompt building & Groq streaming
+│   ├── llm_router.py     # Provider router: per-role model chains, failover on 429/5xx
+│   ├── llm.py            # Prompt building & answer streaming
 │   └── experiment_tracker.py  # MLflow run logging
 ├── evals/
 │   ├── eval_pipeline.py  # Golden set generation, Hit@k, MRR, faithfulness
@@ -257,7 +257,8 @@ documind-backend/
 ├── tests/
 │   ├── test_retrieval.py     # RRF, BM25, eval logic
 │   ├── test_calculator.py    # AST calculator: allowed and blocked expressions
-│   ├── test_agent_loop.py    # agent streaming, tools, sources (fake Groq client)
+│   ├── test_agent_loop.py    # agent streaming, tools, sources (fake LLM)
+│   ├── test_llm_router.py    # provider order, overrides, failover
 │   └── test_chat_sessions.py # session ownership checks
 ├── models/
 │   └── database.py       # SQLAlchemy models
@@ -281,7 +282,7 @@ documind-backend/
 ### Prerequisites
 
 - Python 3.11+
-- A Groq API key ([console.groq.com](https://console.groq.com))
+- A free Groq API key ([console.groq.com](https://console.groq.com)), no card needed. Optional free fallbacks: Gemini, OpenRouter (see `.env.example`)
 - Docker (optional, for containerised run)
 
 ### Local Installation

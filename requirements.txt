@@ -10,8 +10,8 @@ pydantic==2.13.4
 SQLAlchemy==2.0.50
 python-dotenv==1.2.2
 
-# LLM
-groq==1.4.0
+# LLM (OpenAI-compatible SDK; talks to Groq, Gemini and OpenRouter)
+openai==3.60.0
 
 # Ingestion
 PyMuPDF==1.27.2.3

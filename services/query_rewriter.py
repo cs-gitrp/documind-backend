@@ -18,11 +18,10 @@ Both call Groq (same API key already in config.py) — zero extra cost.
 
 import logging
 
-from services.groq_client import client
+from services.llm_router import complete
 
 logger = logging.getLogger(__name__)
 
-_MODEL = "openai/gpt-oss-20b"   # fast & cheap; swap to llama-3.3-70b for quality
 
 
 # ─────────────────────────────────────────────
@@ -42,16 +41,18 @@ def hyde_rewrite(query: str) -> str:
     Falls back to original query on error.
     """
     try:
-        resp = client.chat.completions.create(
-            model=_MODEL,
-            messages=[
+        hyde_text, _ = complete(
+            "rewrite",
+            [
                 {"role": "system", "content": HYDE_SYSTEM},
                 {"role": "user",   "content": query},
             ],
             temperature=0.3,
-            max_tokens=200,
+            max_tokens=400,
         )
-        hyde_text = resp.choices[0].message.content.strip()
+        if not hyde_text:
+            # Reasoning models can spend the whole budget thinking; never search for "".
+            return query
         logger.debug("HyDE expansion: %s → %s", query[:60], hyde_text[:80])
         return hyde_text
     except Exception as exc:
@@ -77,16 +78,15 @@ def multi_query_expand(query: str, n: int = 3) -> list[str]:
     """
     try:
         system_prompt = MULTI_QUERY_SYSTEM.format(n=n)
-        resp = client.chat.completions.create(
-            model=_MODEL,
-            messages=[
+        raw, _ = complete(
+            "rewrite",
+            [
                 {"role": "system", "content": system_prompt},
                 {"role": "user",   "content": query},
             ],
             temperature=0.5,
-            max_tokens=300,
+            max_tokens=500,
         )
-        raw = resp.choices[0].message.content.strip()
         # Parse numbered list — "1. ...", "2. ...", etc.
         queries = []
         for line in raw.splitlines():

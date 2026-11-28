@@ -19,24 +19,24 @@ def _tool_delta(index, id=None, name=None, arguments=None):
     return NS(index=index, id=id, function=NS(name=name, arguments=arguments))
 
 
-class FakeCompletions:
-    """Plays back one scripted stream per call and records what it was sent."""
+class FakeLLM:
+    """Stands in for llm_router.stream: plays back one scripted stream per call."""
 
     def __init__(self, scripts):
         self.scripts = list(scripts)
         self.calls = []
 
-    def create(self, **kwargs):
-        self.calls.append(kwargs)
-        return iter(self.scripts.pop(0))
+    def __call__(self, role, messages, **kwargs):
+        self.calls.append({"role": role, "messages": [dict(m) for m in messages], **kwargs})
+        return iter(self.scripts.pop(0)), None
 
 
 @pytest.fixture
 def fake_llm(monkeypatch):
     def install(*scripts):
-        completions = FakeCompletions(scripts)
-        monkeypatch.setattr(agent, "client", NS(chat=NS(completions=completions)))
-        return completions
+        llm = FakeLLM(scripts)
+        monkeypatch.setattr(agent, "stream", llm)
+        return llm
     return install
 
 
@@ -81,7 +81,7 @@ def test_tool_call_then_answer_collects_sources(fake_llm, fake_search):
     tool_msgs = [m for m in llm.calls[1]["messages"] if m["role"] == "tool"]
     assert tool_msgs[0]["tool_call_id"] == "call_1"
     assert "Revenue grew 12%" in tool_msgs[0]["content"]
-    assert all(c["stream"] is True for c in llm.calls)
+    assert all(c["role"] == "agent" for c in llm.calls)
 
 
 def test_history_is_sent_before_question(fake_llm):
@@ -107,16 +107,10 @@ def test_empty_answer_gets_a_fallback_message(fake_llm):
     assert tokens == ["I couldn't produce a final answer for this question."]
 
 
-def test_model_failure_tries_fallback_then_reports_error(monkeypatch):
-    tried = []
+def test_all_providers_failing_reports_an_error(monkeypatch):
+    def boom(*args, **kwargs):
+        raise agent.AllProvidersFailed("groq: RateLimitError")
 
-    def create(**kwargs):
-        tried.append(kwargs["model"])
-        raise RuntimeError("boom")
-
-    monkeypatch.setattr(agent, "client", NS(chat=NS(completions=NS(create=create))))
-    monkeypatch.setattr(agent, "_AGENT_MODEL", "model-a")
-    monkeypatch.setattr(agent, "_FALLBACK_MODEL", "model-b")
+    monkeypatch.setattr(agent, "stream", boom)
     events = _events()
-    assert tried == ["model-a", "model-b"]
     assert [e["type"] for e in events] == ["error", "sources"]

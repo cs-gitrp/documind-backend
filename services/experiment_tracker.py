@@ -11,6 +11,14 @@ import mlflow
 
 EXPERIMENT_NAME = "documind-rag-eval"
 
+
+def _judge_model() -> str:
+    """First provider:model in the judge chain (what evals will normally use)."""
+    from services.llm_router import candidates
+
+    chain = candidates("judge")
+    return f"{chain[0].provider}:{chain[0].model}" if chain else "none"
+
 def log_eval_run(results: dict, run_name: str = "eval") -> str:
     """Log eval results to MLflow. Returns run_id."""
     mlflow.set_experiment(EXPERIMENT_NAME)
@@ -26,7 +34,7 @@ def log_eval_run(results: dict, run_name: str = "eval") -> str:
             "n_questions": results.get("n_questions", 0),
             "doc_id":      results.get("doc_id", ""),
             "retriever":   "bm25_dense_rrf_flashrank",
-            "judge_model": os.getenv("JUDGE_MODEL", "gpt-oss-120b"),
+            "judge_model": _judge_model(),
         })
         # Log full results as artifact
         # Write and close the file before logging it, so the artifact is complete
