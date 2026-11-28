@@ -223,27 +223,50 @@ Response sources now include `rrf_score` and `rerank_score` per chunk for transp
 A fixed, public benchmark in [`evals/benchmark/`](evals/benchmark/): 54 questions (definition, factual,
 purpose, numeric, multi-hop, and 6 unanswerable) over two public-domain NIST publications and one
 fictional report, about 230 passages. Relevance is judged by **evidence quotes**, not chunk IDs, so the
-results stay valid when chunking changes. Indexes are built by the app's own ingestion.
+results stay valid when chunking changes. Indexes are built by the app's own ingestion, and every
+comparison carries a **paired bootstrap 95% confidence interval**, so small differences aren't over-read.
 
 Retrieval ablation on 48 answerable questions over the benchmark corpus (top_k=5, chunks 1024/128). A hit means a top-5 passage contains the question's evidence quote.
 
 | Configuration | Hit@1 | Hit@5 | MRR@5 | Evidence recall@5 | Multi-hop recall@5 | p50 latency |
 |---|---|---|---|---|---|---|
-| Dense only (FAISS) | 0.46 | 0.83 | 0.62 | 0.80 | 0.75 | 9 ms |
+| Dense only (FAISS) | 0.46 | 0.83 | 0.62 | 0.80 | 0.75 | 10 ms |
 | BM25 only | 0.52 | 0.79 | 0.63 | 0.78 | 0.75 | 6 ms |
 | Dense + BM25 → RRF | 0.60 | 0.90 | 0.71 | 0.88 | 0.83 | 17 ms |
-| **+ cross-encoder rerank** | 0.88 | 0.98 | 0.92 | 0.94 | 0.67 | 1323 ms |
-| + HyDE (rerank on question) | 0.88 | 0.98 | 0.92 | 0.94 | 0.67 | 1295 ms |
-| + HyDE (rerank on HyDE text) | 0.67 | 0.85 | 0.74 | 0.84 | 0.75 | 1786 ms |
+| **+ cross-encoder rerank** | 0.88 | 0.98 | 0.92 | 0.94 | 0.67 | 1301 ms |
+| + HyDE (rerank on question) | 0.88 | 0.98 | 0.92 | 0.94 | 0.67 | 1310 ms |
+| + HyDE (rerank on HyDE text) | 0.67 | 0.85 | 0.74 | 0.84 | 0.75 | 1824 ms |
 
 Latency is retrieval only on a laptop CPU (HyDE's LLM call excluded); the production configuration is in bold.
 
+**Is the difference real?** Paired bootstrap, 95% CI on Hit@1 (10,000 resamples):
+
+| Comparison | Δ Hit@1 | 95% CI | |
+|---|---|---|---|
+| Dense + BM25 → RRF vs Dense only (FAISS) | +0.15 | [+0.02, +0.27] | significant |
+| Dense + BM25 → RRF vs BM25 only | +0.08 | [-0.04, +0.21] | not significant |
+| + cross-encoder rerank vs Dense + BM25 → RRF | +0.27 | [+0.15, +0.42] | significant |
+| + HyDE (rerank on question) vs + cross-encoder rerank | +0.00 | [+0.00, +0.00] | not significant |
+| + HyDE (rerank on HyDE text) vs + cross-encoder rerank | -0.21 | [-0.33, -0.10] | significant |
+
+**Tuning sweeps** (`python -m evals.benchmark.sweep`, Hit@1 vs production, 95% CI):
+
+| Setting | Hit@1 | Latency p50 | Δ vs production |
+|---|---|---|---|
+| 512-char chunks | 0.90 | 0.7 s | +0.02, not significant |
+| **1024-char chunks (production)** | 0.88 | 1.3 s | baseline |
+| 1536-char chunks | 0.75 | 2.1 s | −0.13, not significant (borderline) |
+| Rerank top 10 | 0.85 | 0.7 s | −0.02, not significant |
+| Rerank top 40 | 0.88 | 2.8 s | +0.00 |
+
 **What the numbers changed:**
-- Hybrid search beats either retriever alone, so dense + BM25 with RRF is the base.
-- The cross-encoder reranker is the largest single gain (Hit@1 0.60 → 0.88), at ~1.3 s per query on CPU.
-- Chat used to rerank on the HyDE draft instead of the user's question, which cut Hit@1 to 0.67.
+- The cross-encoder reranker is the largest real effect: Hit@1 +0.27 (95% CI +0.15 to +0.42), at ~1.3 s per query on CPU.
+- Chat used to rerank on the HyDE draft instead of the user's question, a significant drop in Hit@1 (−0.21, CI −0.33 to −0.10).
   Fixed: reranking always uses the question, and HyDE is now off by default (no measurable gain, one LLM call saved).
-- Multi-hop recall drops with reranking (0.83 → 0.67): the next target for the agent.
+- Hybrid search beats dense-only significantly (+0.15); against BM25-only the gain (+0.08) is within noise on 48 questions.
+- Reranker cost tracks how much text it re-scores: 512-char chunks halve latency with no significant change in Hit@1,
+  and a larger pool adds cost without gain. 1024 stays the default until a larger benchmark confirms the trade-off.
+- Multi-hop recall drops with reranking (0.83 → 0.67, n=6): the next target for the agent.
 
 Reproduce: `python -m evals.benchmark.run --write` (add `--no-llm` to skip HyDE). CI runs it on every push
 and fails the build below set thresholds. The frontend's **Benchmarks** page renders these results
