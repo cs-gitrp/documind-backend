@@ -42,3 +42,21 @@ def contains_evidence(chunk: str, evidence: str, min_cover: float = 0.6) -> bool
         return True
     m = SequenceMatcher(None, c, e, autojunk=False).find_longest_match(0, len(c), 0, len(e))
     return m.size >= max(20, int(len(e) * min_cover))
+
+
+def paired_bootstrap(a: list[float], b: list[float], n: int = 10000, seed: int = 7) -> dict:
+    """
+    Paired bootstrap of mean(a - b) over the same questions. Returns the mean
+    difference and a 95% percentile interval; 'significant' when the interval
+    excludes zero. Seeded, so reruns give identical intervals.
+    """
+    import random
+
+    if len(a) != len(b) or not a:
+        raise ValueError("paired samples must be non-empty and the same length")
+    rnd = random.Random(seed)
+    d = [x - y for x, y in zip(a, b)]
+    N = len(d)
+    means = sorted(sum(d[rnd.randrange(N)] for _ in range(N)) / N for _ in range(n))
+    lo, hi = means[int(0.025 * n)], means[int(0.975 * n) - 1]
+    return {"mean": round(sum(d) / N, 4), "lo": round(lo, 4), "hi": round(hi, 4), "significant": lo > 0 or hi < 0}

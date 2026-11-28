@@ -30,7 +30,12 @@ os.environ["INDEX_DIR"] = str(INDEX_DIR)
 sys.path.insert(0, str(ROOT))
 
 import config  # noqa: E402,F401  (loads .env; INDEX_DIR above wins)
-from evals.benchmark.corpus_utils import CORPUS_DIR, DOC_TYPES, contains_evidence  # noqa: E402
+from evals.benchmark.corpus_utils import (  # noqa: E402
+    CORPUS_DIR,
+    DOC_TYPES,
+    contains_evidence,
+    paired_bootstrap,
+)
 
 TOP_K = 5
 PRODUCTION_CONFIG = "hybrid_rerank"
@@ -167,7 +172,31 @@ def run(configs: list[str]) -> dict:
                                    "by_type": by_type, "per_question": rows}
         print(f"{name:18s} hit@1={agg['hit@1']:.3f} hit@5={agg['hit@5']:.3f} mrr@5={agg['mrr@5']:.3f} "
               f"recall@5={agg['recall@5']:.3f}  p50={report['configs'][name]['latency_ms_p50']}ms", flush=True)
+    report["comparisons"] = compare(report["configs"])
     return report
+
+
+# (candidate, baseline): each step of the pipeline against the one it builds on.
+COMPARISONS = [
+    ("hybrid", "dense"),
+    ("hybrid", "bm25"),
+    ("hybrid_rerank", "hybrid"),
+    ("hyde_rerank_q", "hybrid_rerank"),
+    ("hyde_rerank_hyde", "hybrid_rerank"),
+]
+
+
+def compare(configs: dict) -> list[dict]:
+    """Paired bootstrap 95% CIs for each step, so small differences aren't over-read."""
+    out = []
+    for a, b in COMPARISONS:
+        if a not in configs or b not in configs:
+            continue
+        for metric in ("hit@1", "mrr@5", "hit@5"):
+            va = [q[metric] for q in configs[a]["per_question"]]
+            vb = [q[metric] for q in configs[b]["per_question"]]
+            out.append({"a": a, "b": b, "metric": metric, **paired_bootstrap(va, vb)})
+    return out
 
 
 def to_markdown(report: dict) -> str:
@@ -187,6 +216,14 @@ def to_markdown(report: dict) -> str:
         lines.append(f"| {name} | {' | '.join(cells)} | {mh:.2f} | {c['latency_ms_p50']:.0f} ms |" if mh is not None
                      else f"| {name} | {' | '.join(cells)} | – | {c['latency_ms_p50']:.0f} ms |")
     lines += ["", "Latency is retrieval only on a laptop CPU (HyDE's LLM call excluded); the production configuration is in bold."]
+    comps = [c for c in report.get("comparisons", []) if c["metric"] == "hit@1"]
+    if comps:
+        labels = {k: v["label"] for k, v in report["configs"].items()}
+        lines += ["", "**Is the difference real?** Paired bootstrap, 95% CI on Hit@1 (10,000 resamples):", "",
+                  "| Comparison | Δ Hit@1 | 95% CI | |", "|---|---|---|---|"]
+        for c in comps:
+            verdict = "significant" if c["significant"] else "not significant"
+            lines.append(f"| {labels[c['a']]} vs {labels[c['b']]} | {c['mean']:+.2f} | [{c['lo']:+.2f}, {c['hi']:+.2f}] | {verdict} |")
     return "\n".join(lines) + "\n"
 
 
