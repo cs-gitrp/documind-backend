@@ -7,39 +7,36 @@ Turns DocuMind from "query → retrieve → answer" into a true agent:
   ┌─────────────────────────┬────────────────────────────────────────────────────┐
   │ search_document         │ Retrieve passages from the current document        │
   │ search_all_documents    │ Retrieve passages across ALL uploaded documents     │
-  │ calculate               │ Run a Python math expression safely                │
+  │ calculate               │ Evaluate a math expression (AST-checked, no eval)  │
   │ extract_metadata        │ Return doc stats (pages, chunk count)              │
   │ summarize_section       │ Summarise a specific page range                    │
   └─────────────────────────┴────────────────────────────────────────────────────┘
 
 The loop:
-  1. User message + tool definitions → Groq
+  1. User message + tool definitions → Groq (streaming)
   2. If tool_calls in response → execute tool(s) → append results → repeat
-  3. When no more tool calls → stream final answer
+  3. When no more tool calls → the answer has already streamed token by token
 
 We use Groq's native tool-calling API (OpenAI-compatible format).
 """
 
 import json
 import logging
-import math
 import os
-import re
 from collections.abc import Generator
 from typing import Any
 
-from groq import Groq
-
-from config import GROQ_API_KEY, INDEX_DIR
+from config import INDEX_DIR
+from services.calculator import safe_calculate
+from services.groq_client import client
 from services.query_rewriter import rewrite_and_expand
 from services.retrieval import retrieve_hybrid
 
 logger = logging.getLogger(__name__)
-client = Groq(api_key=GROQ_API_KEY)
 
-_AGENT_MODEL = "openai/gpt-oss-20b"   # tool-calling capable; falls back below
-_FALLBACK_MODEL = "openai/gpt-oss-20b"
-
+# Both must support tool calling on Groq. Override with env vars.
+_AGENT_MODEL = os.getenv("AGENT_MODEL", "openai/gpt-oss-20b")
+_FALLBACK_MODEL = os.getenv("AGENT_FALLBACK_MODEL", "openai/gpt-oss-120b")
 
 # ─────────────────────────────────────────────
 #  Tool definitions (Groq / OpenAI format)
@@ -105,7 +102,7 @@ TOOLS = [
         "function": {
             "name": "calculate",
             "description": (
-                "Evaluate a Python mathematical expression. "
+                "Evaluate a math expression (numbers, + - * / // % **, math functions). "
                 "Use for arithmetic, percentages, conversions found in the document. "
                 "Example: '(42 * 1.18)' or 'math.log(1000, 10)'."
             ),
@@ -156,118 +153,107 @@ TOOLS = [
     },
 ]
 
-
 # ─────────────────────────────────────────────
 #  Tool execution
+#  Each tool returns a dict. _execute_tool serialises it for the LLM and the
+#  agent loop reads the "passages" from search tools to build the sources list.
 # ─────────────────────────────────────────────
 
-def _tool_search_document(doc_id: str, query: str, top_k: int = 5) -> str:
-    """Run hybrid retrieval with query rewriting."""
+def _score(r: dict) -> float:
+    return float(r.get("rerank_score", r.get("rrf_score", r.get("score", 0))))
+
+def _passage(doc_id: str, r: dict, text_limit: int) -> dict:
+    return {
+        "doc_id":       doc_id,
+        "chunk_id":     int(r["chunk_id"]),
+        "page":         int(r["page"]),
+        "score":        round(_score(r), 4),
+        "rrf_score":    round(float(r.get("rrf_score", 0)), 4),
+        "rerank_score": round(float(r.get("rerank_score", 0)), 4),
+        "text":         r["chunk"][:text_limit],
+    }
+
+def _tool_search_document(doc_id: str, query: str, top_k: int = 5) -> dict:
+    """Run hybrid retrieval with HyDE query rewriting."""
     rewritten = rewrite_and_expand(query, use_hyde=True, use_multi=False)
-    hyde_q    = rewritten["hyde_query"]
-    results   = retrieve_hybrid(doc_id, hyde_q, top_k=top_k)
+    results   = retrieve_hybrid(doc_id, rewritten["hyde_query"], top_k=top_k)
     if not results:
-        return json.dumps({"error": "No passages found."})
-    passages = [
-        {
-            "passage_id": i + 1,
-            "page":       r["page"],
-            "text":       r["chunk"][:800],
-            "score":      round(r.get("rerank_score", r.get("rrf_score", 0)), 4),
-        }
-        for i, r in enumerate(results)
-    ]
-    return json.dumps({"doc_id": doc_id, "query": query, "passages": passages}, ensure_ascii=False)
+        return {"error": "No passages found."}
+    return {
+        "doc_id":   doc_id,
+        "query":    query,
+        "passages": [_passage(doc_id, r, 800) for r in results],
+    }
 
-
-def _tool_search_all_documents(query: str, top_k_per_doc: int = 3) -> str:
+def _tool_search_all_documents(query: str, top_k_per_doc: int = 3) -> dict:
     """Search across all indexed documents."""
     meta_files = [f for f in os.listdir(INDEX_DIR) if f.endswith("_meta.json")]
-    all_results = []
+    passages: list[dict] = []
     for meta_file in meta_files:
         doc_id = meta_file.replace("_meta.json", "")
         try:
-            results = retrieve_hybrid(doc_id, query, top_k=top_k_per_doc)
-            for r in results:
-                all_results.append({
-                    "doc_id": doc_id,
-                    "page":   r["page"],
-                    "text":   r["chunk"][:500],
-                    "score":  round(r.get("rerank_score", r.get("rrf_score", 0)), 4),
-                })
+            for r in retrieve_hybrid(doc_id, query, top_k=top_k_per_doc):
+                passages.append(_passage(doc_id, r, 500))
         except Exception as e:
             logger.warning("Search failed for doc %s: %s", doc_id, e)
 
-    all_results.sort(key=lambda x: -x["score"])
-    return json.dumps({"query": query, "results": all_results[:top_k_per_doc * 3]})
+    passages.sort(key=lambda x: -x["score"])
+    return {"query": query, "passages": passages[:top_k_per_doc * 3]}
 
-
-def _tool_calculate(expression: str) -> str:
-    """Safe math evaluator — only allows math module and basic ops."""
-    allowed_names = {k: v for k, v in math.__dict__.items() if not k.startswith("_")}
-    allowed_names.update({"math": math, "abs": abs, "round": round, "min": min, "max": max})
-    # Block anything that looks like a call to dangerous builtins
-    if re.search(r"\b(import|exec|eval|open|os|sys|__)\b", expression):
-        return json.dumps({"error": "Expression blocked for safety."})
+def _tool_calculate(expression: str) -> dict:
     try:
-        result = eval(expression, {"__builtins__": {}}, allowed_names)
-        return json.dumps({"expression": expression, "result": result})
-    except Exception as e:
-        return json.dumps({"error": str(e)})
+        return {"expression": expression, "result": safe_calculate(expression)}
+    except (ValueError, SyntaxError, TypeError, ZeroDivisionError, OverflowError) as e:
+        return {"error": str(e)}
 
-
-def _tool_extract_metadata(doc_id: str) -> str:
+def _load_meta(doc_id: str) -> dict | None:
     meta_path = os.path.join(INDEX_DIR, f"{doc_id}_meta.json")
     if not os.path.exists(meta_path):
-        return json.dumps({"error": f"Document {doc_id} not found."})
-    with open(meta_path) as f:
-        meta = json.load(f)
-    chunks = meta.get("chunks", [])
-    pages  = meta.get("pages", [])
-    return json.dumps({
+        return None
+    with open(meta_path, encoding="utf-8") as f:
+        return json.load(f)
+
+def _tool_extract_metadata(doc_id: str) -> dict:
+    meta = _load_meta(doc_id)
+    if meta is None:
+        return {"error": f"Document {doc_id} not found."}
+    pages = meta.get("pages", [])
+    return {
         "doc_id":      doc_id,
-        "chunk_count": len(chunks),
+        "chunk_count": len(meta.get("chunks", [])),
         "page_count":  max(pages) if pages else 0,
-    })
+    }
 
-
-def _tool_summarize_section(doc_id: str, page_start: int, page_end: int) -> str:
-    meta_path = os.path.join(INDEX_DIR, f"{doc_id}_meta.json")
-    if not os.path.exists(meta_path):
-        return json.dumps({"error": f"Document {doc_id} not found."})
-    with open(meta_path) as f:
-        meta = json.load(f)
+def _tool_summarize_section(doc_id: str, page_start: int, page_end: int) -> dict:
+    meta = _load_meta(doc_id)
+    if meta is None:
+        return {"error": f"Document {doc_id} not found."}
     chunks = meta.get("chunks", [])
     pages  = meta.get("pages", [1] * len(chunks))
-    section_chunks = [
-        chunks[i] for i, p in enumerate(pages) if page_start <= p <= page_end
-    ]
-    return json.dumps({
-        "page_range":   f"{page_start}-{page_end}",
-        "chunk_count":  len(section_chunks),
-        "text":         "\n\n".join(section_chunks[:10]),  # cap at 10 chunks
-    })
-
+    section_chunks = [chunks[i] for i, p in enumerate(pages) if page_start <= p <= page_end]
+    return {
+        "page_range":  f"{page_start}-{page_end}",
+        "chunk_count": len(section_chunks),
+        "text":        "\n\n".join(section_chunks[:10]),  # cap at 10 chunks
+    }
 
 TOOL_REGISTRY = {
-    "search_document":     _tool_search_document,
+    "search_document":      _tool_search_document,
     "search_all_documents": _tool_search_all_documents,
-    "calculate":           _tool_calculate,
-    "extract_metadata":    _tool_extract_metadata,
-    "summarize_section":   _tool_summarize_section,
+    "calculate":            _tool_calculate,
+    "extract_metadata":     _tool_extract_metadata,
+    "summarize_section":    _tool_summarize_section,
 }
 
-
-def _execute_tool(name: str, args: dict) -> str:
+def _execute_tool(name: str, args: dict) -> dict:
     fn = TOOL_REGISTRY.get(name)
     if not fn:
-        return json.dumps({"error": f"Unknown tool: {name}"})
+        return {"error": f"Unknown tool: {name}"}
     try:
         return fn(**args)
     except Exception as e:
         logger.error("Tool %s failed: %s", name, e)
-        return json.dumps({"error": str(e)})
-
+        return {"error": str(e)}
 
 # ─────────────────────────────────────────────
 #  Agent loop
@@ -282,6 +268,31 @@ Rules:
 4. If a question cannot be answered from the document, say so clearly after ONE search attempt.
 5. Keep answers concise and factual."""
 
+# Events yielded by run_agent:
+#   {"type": "token",   "text": str}         — part of the final answer, stream as-is
+#   {"type": "tool",    "names": list[str]}  — tools called this turn (UI status only)
+#   {"type": "sources", "sources": list}     — passages the search tools returned, once at the end
+#   {"type": "error",   "text": str}         — the agent could not finish
+AgentEvent = dict[str, Any]
+
+def _open_stream(messages: list[dict], tool_choice: str, temperature: float):
+    """Start a streaming completion, falling back to a second model if the first errors."""
+    last_err: Exception | None = None
+    for model in dict.fromkeys([_AGENT_MODEL, _FALLBACK_MODEL]):
+        try:
+            return client.chat.completions.create(
+                model=model,
+                messages=messages,
+                tools=TOOLS,
+                tool_choice=tool_choice,
+                temperature=temperature,
+                max_tokens=2048,
+                stream=True,
+            )
+        except Exception as e:  # noqa: BLE001 — SDK already retried 429/5xx
+            logger.warning("Agent model %s failed: %s", model, e)
+            last_err = e
+    raise RuntimeError(f"All agent models failed: {last_err}")
 
 def run_agent(
     query:       str,
@@ -289,80 +300,91 @@ def run_agent(
     history:     list[dict[str, Any]] | None = None,
     max_turns:   int = 6,
     temperature: float = 0.3,
-) -> Generator[str, None, None]:
+) -> Generator[AgentEvent, None, None]:
     """
-    Agentic loop. Yields tokens for streaming.
-    Stops when model produces a non-tool-call response or max_turns reached.
+    Agentic loop with real token streaming.
+    Every turn streams; content deltas go straight to the caller, tool-call deltas
+    are accumulated and executed. Stops on a turn with no tool calls.
     """
     messages: list[dict] = [{"role": "system", "content": SYSTEM_PROMPT}]
     if history:
         messages.extend(history)
-    # Inject doc_id context
-    user_msg = f"[Document ID: {doc_id}]\n\nUser question: {query}"
-    messages.append({"role": "user", "content": user_msg})
+    messages.append({"role": "user", "content": f"[Document ID: {doc_id}]\n\nUser question: {query}"})
+
+    sources: dict[tuple[str, int], dict] = {}
+    answered = False
+    failed = False
 
     for turn in range(max_turns):
-        # Force a final answer after turn 3 to prevent infinite tool loops.
+        # Force a final answer after turn 3 to prevent endless tool loops.
         tool_choice = "none" if turn >= 3 else "auto"
         try:
-            response = client.chat.completions.create(
-                model=_AGENT_MODEL,
-                messages=messages,
-                tools=TOOLS,
-                tool_choice=tool_choice,
-                temperature=temperature,
-                max_tokens=2048,
-            )
-        except Exception as e:
+            stream = _open_stream(messages, tool_choice, temperature)
+        except RuntimeError as e:
             logger.error("Agent LLM call failed: %s", e)
-            yield f"\n[Error: {e}]"
-            return
+            yield {"type": "error", "text": "The language model is unavailable right now. Please try again."}
+            failed = True
+            break
 
-        msg = response.choices[0].message
-        finish_reason = response.choices[0].finish_reason
+        content_parts: list[str] = []
+        calls: dict[int, dict] = {}   # index → {"id", "name", "arguments"}
+        try:
+            for chunk in stream:
+                if not chunk.choices:
+                    continue
+                delta = chunk.choices[0].delta
+                if delta.content:
+                    content_parts.append(delta.content)
+                    yield {"type": "token", "text": delta.content}
+                for tc in delta.tool_calls or []:
+                    slot = calls.setdefault(tc.index, {"id": "", "name": "", "arguments": ""})
+                    if tc.id:
+                        slot["id"] = tc.id
+                    if tc.function and tc.function.name:
+                        slot["name"] += tc.function.name
+                    if tc.function and tc.function.arguments:
+                        slot["arguments"] += tc.function.arguments
+        except Exception as e:  # noqa: BLE001
+            logger.error("Agent stream broke: %s", e)
+            yield {"type": "error", "text": "The answer was cut off by a model error."}
+            failed = True
+            break
 
-        # ── Tool call branch ──
-        if finish_reason == "tool_calls" and msg.tool_calls:
-            # Append the assistant's tool_call message to history
+        if not calls:
+            answered = bool("".join(content_parts).strip())
+            break
+
+        # ── Tool-call turn: record the call, run each tool, feed results back ──
+        ordered = [calls[i] for i in sorted(calls)]
+        messages.append({
+            "role":    "assistant",
+            "content": "".join(content_parts),
+            "tool_calls": [
+                {"id": c["id"], "type": "function",
+                 "function": {"name": c["name"], "arguments": c["arguments"]}}
+                for c in ordered
+            ],
+        })
+        for c in ordered:
+            try:
+                args = json.loads(c["arguments"] or "{}")
+            except json.JSONDecodeError:
+                args = {}
+            logger.info("Agent calling tool: %s(%s)", c["name"], list(args))
+            result = _execute_tool(c["name"], args)
+            for p in result.get("passages", []):
+                key = (p["doc_id"], p["chunk_id"])
+                if key not in sources or p["score"] > sources[key]["score"]:
+                    sources[key] = {**p, "text": p["text"][:300]}
             messages.append({
-                "role":       "assistant",
-                "content":    msg.content or "",
-                "tool_calls": [
-                    {
-                        "id":       tc.id,
-                        "type":     "function",
-                        "function": {
-                            "name":      tc.function.name,
-                            "arguments": tc.function.arguments,
-                        },
-                    }
-                    for tc in msg.tool_calls
-                ],
+                "role":         "tool",
+                "tool_call_id": c["id"],
+                "name":         c["name"],
+                "content":      json.dumps(result, ensure_ascii=False, default=str),
             })
-            # Execute each tool and append results
-            for tc in msg.tool_calls:
-                tool_name = tc.function.name
-                try:
-                    tool_args = json.loads(tc.function.arguments)
-                except json.JSONDecodeError:
-                    tool_args = {}
-                logger.info("Agent calling tool: %s(%s)", tool_name, list(tool_args.keys()))
-                tool_result = _execute_tool(tool_name, tool_args)
-                messages.append({
-                    "role":        "tool",
-                    "tool_call_id": tc.id,
-                    "name":        tool_name,
-                    "content":     tool_result,
-                })
-            # Yield a status token so the frontend can show "searching…"
-            yield f"\n[🔧 Used tool: {', '.join(tc.function.name for tc in msg.tool_calls)}]\n"
-            continue  # next turn
+        yield {"type": "tool", "names": [c["name"] for c in ordered]}
 
-        # ── Final answer branch ──
-        final_text = msg.content or ""
-        # Stream token by token (simulated — Groq non-streaming used above for tool calls)
-        for token in final_text.split(" "):
-            yield token + " "
-        return
+    if not answered and not failed:
+        yield {"type": "token", "text": "I couldn't produce a final answer for this question."}
 
-    yield "\n[Agent reached max turns — partial answer above.]"
+    yield {"type": "sources", "sources": sorted(sources.values(), key=lambda s: -s["score"])}

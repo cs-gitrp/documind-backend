@@ -1,0 +1,19 @@
+"""
+Test setup: point the app at a throwaway SQLite DB and index dir *before*
+anything imports config, so tests never touch real data or need a Groq key.
+"""
+
+import os
+import sys
+import tempfile
+
+_TMP = tempfile.mkdtemp(prefix="documind-tests-")
+os.environ["DATABASE_URL"] = f"sqlite:///{os.path.join(_TMP, 'test.db')}"
+os.environ["INDEX_DIR"] = os.path.join(_TMP, "indexes")
+os.environ["UPLOAD_DIR"] = os.path.join(_TMP, "uploads")
+os.environ.setdefault("GROQ_API_KEY", "test-key-not-used")
+os.environ["GROQ_MAX_RETRIES"] = "0"
+os.makedirs(os.environ["INDEX_DIR"], exist_ok=True)
+os.makedirs(os.environ["UPLOAD_DIR"], exist_ok=True)
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
