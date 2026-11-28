@@ -32,7 +32,9 @@ class ChatRequest(BaseModel):
     document_id: str
     session_id:  str | None = None
     mode:        str = "rag"       # "rag" | "agent"
-    use_hyde:    bool = True       # enable HyDE query rewriting
+    # HyDE is off by default: the retrieval benchmark (evals/benchmark) showed no gain once
+    # results are reranked, and it costs one LLM call per question.
+    use_hyde:    bool = False      # enable HyDE query rewriting
     use_multi_query: bool = False  # enable multi-query expansion (slower, higher recall)
 
 
@@ -122,14 +124,16 @@ def chat(
     if req.use_multi_query:
         all_chunks: dict[int, dict] = {}
         for sub_q in rewritten["sub_queries"]:
-            for chunk in retrieve_hybrid(req.document_id, sub_q, top_k=top_k):
+            for chunk in retrieve_hybrid(req.document_id, sub_q, top_k=top_k, rerank_query=req.query):
                 cid = chunk["chunk_id"]
                 if cid not in all_chunks or chunk.get("rerank_score", 0) > all_chunks[cid].get("rerank_score", 0):
                     all_chunks[cid] = chunk
         chunks = sorted(all_chunks.values(), key=lambda x: -x.get("rerank_score", x.get("rrf_score", 0)))[:top_k]
     else:
         try:
-            chunks = retrieve_hybrid(req.document_id, retrieval_query, top_k=top_k)
+            # Always rerank against the user's real question, never the HyDE draft:
+            # reranking on the draft cut Hit@1 from 0.90 to 0.69 in the benchmark.
+            chunks = retrieve_hybrid(req.document_id, retrieval_query, top_k=top_k, rerank_query=req.query)
         except FileNotFoundError:
             raise HTTPException(404, "Document index not found. Please re-upload.")
 

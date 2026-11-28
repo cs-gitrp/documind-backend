@@ -165,6 +165,9 @@ def retrieve_hybrid(
     overretrieve_factor: int  = 4,   # fetch 4× then rerank down to top_k
     use_reranker: bool = True,
     diagnostics: bool = False,
+    use_dense: bool = True,
+    use_bm25: bool = True,
+    rerank_query: str | None = None,
 ) -> list[dict] | dict[str, Any]:
     """
     Full pipeline:
@@ -172,6 +175,9 @@ def retrieve_hybrid(
 
     Args:
         overretrieve_factor: multiplier for initial candidates before reranking
+        use_dense / use_bm25: switch either retriever off (used by the ablation benchmark)
+        rerank_query: text the cross-encoder scores against; defaults to `query`.
+            With HyDE, pass the user's original question here.
     Returns:
         List of top_k dicts with keys: chunk, chunk_id, page, score, rrf_score, rerank_score
         When diagnostics=True, returns the final results and IDs from each pipeline stage.
@@ -179,12 +185,14 @@ def retrieve_hybrid(
     index, meta = _load_index_and_meta(doc_id)
     candidate_k  = top_k * overretrieve_factor
 
-    dense_results = _dense_retrieve(index, meta, query, candidate_k)
-    bm25_results  = _bm25_retrieve(meta, query, candidate_k)
+    if not (use_dense or use_bm25):
+        raise ValueError("At least one of use_dense / use_bm25 must be enabled")
+    dense_results = _dense_retrieve(index, meta, query, candidate_k) if use_dense else []
+    bm25_results  = _bm25_retrieve(meta, query, candidate_k) if use_bm25 else []
     fused         = _rrf_fuse(dense_results, bm25_results)
 
     if use_reranker and len(fused) > 0:
-        final = _rerank(query, fused, top_k)
+        final = _rerank(rerank_query or query, fused, top_k)
     else:
         final = fused[:top_k]
 

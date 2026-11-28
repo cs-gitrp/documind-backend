@@ -29,7 +29,6 @@ from typing import Any
 from config import INDEX_DIR
 from services.calculator import safe_calculate
 from services.llm_router import AllProvidersFailed, stream
-from services.query_rewriter import rewrite_and_expand
 from services.retrieval import retrieve_hybrid
 
 logger = logging.getLogger(__name__)
@@ -172,8 +171,8 @@ def _passage(doc_id: str, r: dict, text_limit: int) -> dict:
 
 def _tool_search_document(doc_id: str, query: str, top_k: int = 5) -> dict:
     """Run hybrid retrieval with HyDE query rewriting."""
-    rewritten = rewrite_and_expand(query, use_hyde=True, use_multi=False)
-    results   = retrieve_hybrid(doc_id, rewritten["hyde_query"], top_k=top_k)
+    # Plain hybrid + rerank: HyDE showed no gain in the retrieval benchmark (evals/benchmark).
+    results = retrieve_hybrid(doc_id, query, top_k=top_k)
     if not results:
         return {"error": "No passages found."}
     return {
