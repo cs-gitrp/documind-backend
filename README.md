@@ -146,7 +146,7 @@ flowchart TD
 | Containerisation | Docker (multi-stage build) |
 | Orchestration | docker-compose (FastAPI, optional PostgreSQL) |
 | CI | GitHub Actions (ruff + pytest) |
-| Deployment | Planned: GCP free-tier VM (not deployed yet) |
+| Deployment | Render (live); migration to GCP planned |
 
 ---
 
@@ -371,7 +371,7 @@ Lint: ruff check . (uses .ruff.toml and the ruff pinned in requirements-dev.txt)
 Unit tests: pytest (no API key needed)
 ```
 
-Planned next: deploy to a GCP free-tier VM, and an eval regression gate
+The API is hosted on Render. Planned next: migrate hosting to GCP, and add an eval regression gate
 (Hit@5 and faithfulness thresholds) that runs against a sample document
 committed to the repo.
 
