@@ -58,7 +58,8 @@ def _dense_retrieve(index, meta, query: str, top_k: int) -> list[dict]:
     distances, indices = index.search(qvec, top_k)
     results = []
     for rank, idx in enumerate(indices[0]):
-        if idx < len(chunks):
+        # FAISS pads with -1 when top_k > number of vectors; -1 would wrap to the last chunk.
+        if 0 <= idx < len(chunks):
             results.append({
                 "chunk":    chunks[idx],
                 "chunk_id": int(idx),
