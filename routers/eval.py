@@ -9,6 +9,7 @@ Endpoints:
   POST /api/eval/run                 — run full retrieval + faithfulness eval
   GET  /api/eval/results/{doc_id}    — fetch last saved results
   GET  /api/eval/golden-set/{doc_id} — fetch golden set questions
+  GET  /api/eval/benchmark           — retrieval ablation results + questions
 """
 
 import json
@@ -137,3 +138,28 @@ async def get_golden_set(doc_id: str, limit: int = 20):
         "total":       len(golden_set),
         "questions":   golden_set[:limit],
     }
+
+
+# ── Retrieval ablation benchmark (read-only, committed results) ──
+
+_BENCH_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "evals", "benchmark")
+
+
+@router.get("/benchmark")
+def get_benchmark():
+    """
+    Results of evals/benchmark/run.py plus the questions they were measured on.
+    Read-only: the benchmark is run offline and its results are committed.
+    """
+    results_path = os.path.join(_BENCH_DIR, "results.json")
+    questions_path = os.path.join(_BENCH_DIR, "questions.jsonl")
+    if not os.path.exists(results_path):
+        raise HTTPException(404, "Benchmark has not been run. See evals/benchmark/run.py.")
+    with open(results_path, encoding="utf-8") as f:
+        results = json.load(f)
+    with open(questions_path, encoding="utf-8") as f:
+        questions = [json.loads(line) for line in f if line.strip()]
+    results["questions"] = [
+        {k: q[k] for k in ("id", "doc", "type", "question", "answer", "evidence")} for q in questions
+    ]
+    return results

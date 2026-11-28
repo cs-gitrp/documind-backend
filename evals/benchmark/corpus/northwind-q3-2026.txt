@@ -1,0 +1,16 @@
+Northwind Analytics: Q3 2026 Quarterly Business Review
+
+Executive summary
+Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, up 18 percent year over year. Growth was driven by the Atlas data platform, which now accounts for 61 percent of total revenue. Gross margin improved to 72 percent from 68 percent a year earlier, mainly because of lower cloud hosting costs after the migration to reserved compute in July.
+
+Customers and retention
+The company added 214 net new enterprise customers in the quarter, bringing the total to 3,180. Net revenue retention was 117 percent. Logo churn rose slightly to 2.4 percent, concentrated in small-business accounts on the legacy Starter plan, which will be retired on 31 March 2027.
+
+Product
+The Atlas 4.0 release shipped on 12 August 2026 and introduced streaming ingestion and row-level access controls. Adoption of streaming ingestion reached 38 percent of active Atlas workspaces by the end of September. The roadmap for Q4 focuses on a natural-language query interface and SOC 2 Type II re-certification, due by 15 December 2026.
+
+Risks
+Three risks were flagged by the leadership team. First, a dependency on a single cloud provider for 90 percent of compute. Second, hiring delays in the data engineering team, which ended the quarter with 11 open roles. Third, pending EU data-residency rules that could require a dedicated Frankfurt region, estimated at 2.5 million dollars of one-time cost.
+
+Outlook
+For Q4 2026 the company guides revenue of 51 to 53 million dollars and expects operating margin to reach 14 percent. Headcount is planned to grow from 640 to 690 employees.

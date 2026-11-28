@@ -18,3 +18,7 @@ mlruns/
 # Eval scratch output
 evals/ci_results.json
 evals/results.json
+
+# Benchmark artefacts (rebuilt on demand)
+evals/benchmark/.index/
+evals/benchmark/.cache/

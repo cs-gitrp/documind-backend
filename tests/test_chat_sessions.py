@@ -81,3 +81,12 @@ def test_search_only_returns_own_data(client):
     assert mine["messages"]
     for leaked in (theirs, anonymous):
         assert leaked == {"documents": [], "sessions": [], "messages": []}
+
+
+def test_benchmark_endpoint_serves_committed_results(client):
+    r = client.get("/api/eval/benchmark")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["production_config"] in body["configs"]
+    assert body["n_questions"] + body["n_unanswerable"] == len(body["questions"])
+    assert all("hit@5" in c for c in body["configs"].values())
