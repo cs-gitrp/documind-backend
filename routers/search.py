@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Header
 from sqlalchemy.orm import Session
 
 from models.database import ChatSession, Document, Message, get_db
@@ -11,9 +11,11 @@ router = APIRouter(
 @router.get("/")
 def search(
     q: str,
+    x_client_id: str | None = Header(None),
     db: Session = Depends(get_db)
 ):
-    if not q.strip():
+    # Results are scoped to the caller: never return other clients' documents or chats.
+    if not q.strip() or not x_client_id:
         return {
             "documents": [],
             "sessions": [],
@@ -22,14 +24,14 @@ def search(
 
     documents = (
         db.query(Document)
-        .filter(Document.filename.ilike(f"%{q}%"))
+        .filter(Document.client_id == x_client_id, Document.filename.ilike(f"%{q}%"))
         .limit(5)
         .all()
     )
 
     sessions = (
         db.query(ChatSession)
-        .filter(ChatSession.title.ilike(f"%{q}%"))
+        .filter(ChatSession.client_id == x_client_id, ChatSession.title.ilike(f"%{q}%"))
         .order_by(ChatSession.created_at.desc())
         .limit(5)
         .all()
@@ -38,7 +40,7 @@ def search(
     messages = (
         db.query(Message, ChatSession.document_id)
         .join(ChatSession, Message.session_id == ChatSession.id)
-        .filter(Message.content.ilike(f"%{q}%"))
+        .filter(ChatSession.client_id == x_client_id, Message.content.ilike(f"%{q}%"))
         .limit(5)
         .all()
     )

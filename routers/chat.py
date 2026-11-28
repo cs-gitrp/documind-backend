@@ -49,7 +49,12 @@ def chat(
 
     # ── Session management ──
     session_id = req.session_id
-    if not session_id:
+    history: list[dict] = []
+    if session_id:
+        # Only the owner may continue a session; this also blocks guessing other users' IDs.
+        _get_owned_session(db, session_id, x_client_id)
+        history = _recent_history(db, session_id)
+    else:
         session_id = str(uuid.uuid4())
         session = ChatSession(
             id=session_id,
@@ -73,20 +78,31 @@ def chat(
     #  AGENT MODE
     # ─────────────────────────────────────────
     if req.mode == "agent":
-        full_response: list[str] = []
-
         def agent_generate():
-            for token in run_agent(
+            answer_parts: list[str] = []
+            agent_sources: list[dict] = []
+            for event in run_agent(
                 query=req.query,
                 doc_id=req.document_id,
+                history=history,
                 temperature=temperature,
             ):
-                full_response.append(token)
-                yield token
+                kind = event["type"]
+                if kind == "token":
+                    answer_parts.append(event["text"])
+                    yield event["text"]
+                elif kind == "tool":
+                    # Shown live in the UI, but kept out of the saved answer.
+                    yield f"\n[🔧 Used tool: {', '.join(event['names'])}]\n"
+                elif kind == "error":
+                    answer_parts.append(f"\n[{event['text']}]")
+                    yield f"\n[{event['text']}]"
+                elif kind == "sources":
+                    agent_sources = event["sources"]
 
-            final = "".join(full_response)
-            _save_assistant_message(session_id, final, sources=[], session_db=None)
-            yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
+            final = "".join(answer_parts).strip()
+            _save_assistant_message(session_id, final, agent_sources, session_db=None)
+            yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(agent_sources)}"
 
         return StreamingResponse(agent_generate(), media_type="text/plain")
 
@@ -139,9 +155,42 @@ def chat(
             yield token
         final = "".join(full_response)
         _save_assistant_message(session_id, final, sources, session_db=None)
-        yield f"\n__SESSION_ID__{session_id}__SOURCES__{json.dumps(sources, default=lambda value: value.item() if isinstance(value, np.generic) else value)}"
+        yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
 
     return StreamingResponse(rag_generate(), media_type="text/plain")
+
+
+_HISTORY_MESSAGES = 6        # last 3 exchanges
+_HISTORY_CHARS = 2000        # per message, keeps the prompt small on the free tier
+
+
+def _dumps(value) -> str:
+    """json.dumps that also handles numpy scalars from the retriever."""
+    return json.dumps(value, default=lambda v: v.item() if isinstance(v, np.generic) else v)
+
+
+def _get_owned_session(db: Session, session_id: str, client_id: str | None) -> ChatSession:
+    """Return the session if this client owns it, else 404 (never reveal that it exists)."""
+    session = db.query(ChatSession).filter(ChatSession.id == session_id).first()
+    if session is None or client_id is None or session.client_id != client_id:
+        raise HTTPException(404, "Session not found")
+    return session
+
+
+def _recent_history(db: Session, session_id: str) -> list[dict]:
+    """Last few user/assistant turns of a session, oldest first, in chat-message format."""
+    rows = (
+        db.query(Message)
+        .filter(Message.session_id == session_id)
+        .order_by(Message.created_at.desc())
+        .limit(_HISTORY_MESSAGES)
+        .all()
+    )
+    return [
+        {"role": m.role, "content": m.content[:_HISTORY_CHARS]}
+        for m in reversed(rows)
+        if m.role in ("user", "assistant") and m.content
+    ]
 
 
 def _save_assistant_message(session_id: str, content: str, sources: list, session_db=None):
@@ -152,7 +201,7 @@ def _save_assistant_message(session_id: str, content: str, sources: list, sessio
             session_id=session_id,
             role="assistant",
             content=content,
-            sources=json.dumps(sources, default=lambda value: value.item() if isinstance(value, np.generic) else value),
+            sources=_dumps(sources),
         ))
         session = db.query(ChatSession).filter(ChatSession.id == session_id).first()
         if session:
@@ -185,7 +234,12 @@ def get_sessions(x_client_id: str | None = Header(None), db: Session = Depends(g
 
 
 @router.get("/sessions/{session_id}")
-def get_session(session_id: str, db: Session = Depends(get_db)):
+def get_session(
+    session_id: str,
+    x_client_id: str | None = Header(None),
+    db: Session = Depends(get_db),
+):
+    _get_owned_session(db, session_id, x_client_id)
     messages = (
         db.query(Message)
         .filter(Message.session_id == session_id)
@@ -203,7 +257,12 @@ def get_session(session_id: str, db: Session = Depends(get_db)):
 
 
 @router.delete("/sessions/{session_id}")
-def delete_session(session_id: str, db: Session = Depends(get_db)):
+def delete_session(
+    session_id: str,
+    x_client_id: str | None = Header(None),
+    db: Session = Depends(get_db),
+):
+    _get_owned_session(db, session_id, x_client_id)
     db.query(Message).filter(Message.session_id == session_id).delete()
     db.query(ChatSession).filter(ChatSession.id == session_id).delete()
     db.commit()
