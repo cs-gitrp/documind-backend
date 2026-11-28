@@ -12,15 +12,15 @@ This is the FastAPI service handling document ingestion, hybrid vector retrieval
 
 Most RAG projects: upload PDF → chunk → FAISS cosine search → LLM. That's one step.
 
-This backend implements a full retrieval stack with measured results:
+This backend implements a full retrieval stack, and measures every stage on a public 54-question benchmark:
 
-| Metric | Score |
+| Metric (production pipeline) | Score |
 |---|---|
-| Retrieval Hit@5 | **100%** |
-| MRR (Mean Reciprocal Rank) | **0.9545** |
-| Answer Faithfulness (LLM-as-judge) | **77.3%** |
+| Top passage correct (Hit@1) | **0.88** (0.60 without the reranker) |
+| Evidence in top 5 (Hit@5) | **0.98** |
+| Mean Reciprocal Rank (MRR@5) | **0.92** |
 
-Evaluated on an 11-question golden set with a Groq-hosted judge model.
+Full ablation, method and findings: **Evaluation Results** below.
 
 ---
 
@@ -218,15 +218,42 @@ Response sources now include `rrf_score` and `rerank_score` per chunk for transp
 
 ## Evaluation Results
 
-Evaluated on a research paper PDF with an 11-question golden set (factual, definition, numerical, and reasoning questions):
+### Retrieval ablation benchmark
 
-```
-Hit@5            : 1.0000   (11/11 questions — gold chunk in top-5)
-MRR              : 0.9545   (gold chunk ranked first in 10/11 questions)
-Faithfulness     : 0.7727   (8 faithful, 1 partially faithful, 2 parse errors)
-```
+A fixed, public benchmark in [`evals/benchmark/`](evals/benchmark/): 54 questions (definition, factual,
+purpose, numeric, multi-hop, and 6 unanswerable) over two public-domain NIST publications and one
+fictional report, about 230 passages. Relevance is judged by **evidence quotes**, not chunk IDs, so the
+results stay valid when chunking changes. Indexes are built by the app's own ingestion.
 
-Gold chunk was present at every retrieval stage (dense → BM25 → RRF → reranked → final top-5) for 10 out of 11 questions — confirming that the reranker is not discarding relevant chunks.
+Retrieval ablation on 48 answerable questions over the benchmark corpus (top_k=5, chunks 1024/128). A hit means a top-5 passage contains the question's evidence quote.
+
+| Configuration | Hit@1 | Hit@5 | MRR@5 | Evidence recall@5 | Multi-hop recall@5 | p50 latency |
+|---|---|---|---|---|---|---|
+| Dense only (FAISS) | 0.46 | 0.83 | 0.62 | 0.80 | 0.75 | 9 ms |
+| BM25 only | 0.52 | 0.79 | 0.63 | 0.78 | 0.75 | 6 ms |
+| Dense + BM25 → RRF | 0.60 | 0.90 | 0.71 | 0.88 | 0.83 | 17 ms |
+| **+ cross-encoder rerank** | 0.88 | 0.98 | 0.92 | 0.94 | 0.67 | 1323 ms |
+| + HyDE (rerank on question) | 0.88 | 0.98 | 0.92 | 0.94 | 0.67 | 1295 ms |
+| + HyDE (rerank on HyDE text) | 0.67 | 0.85 | 0.74 | 0.84 | 0.75 | 1786 ms |
+
+Latency is retrieval only on a laptop CPU (HyDE's LLM call excluded); the production configuration is in bold.
+
+**What the numbers changed:**
+- Hybrid search beats either retriever alone, so dense + BM25 with RRF is the base.
+- The cross-encoder reranker is the largest single gain (Hit@1 0.60 → 0.88), at ~1.3 s per query on CPU.
+- Chat used to rerank on the HyDE draft instead of the user's question, which cut Hit@1 to 0.67.
+  Fixed: reranking always uses the question, and HyDE is now off by default (no measurable gain, one LLM call saved).
+- Multi-hop recall drops with reranking (0.83 → 0.67): the next target for the agent.
+
+Reproduce: `python -m evals.benchmark.run --write` (add `--no-llm` to skip HyDE). CI runs it on every push
+and fails the build below set thresholds. The frontend's **Benchmarks** page renders these results
+from `GET /api/eval/benchmark`.
+
+### Earlier single-document eval
+
+An earlier 11-question golden set on one research paper (gold chunk IDs, reference-based LLM judge)
+reported Hit@5 1.00, MRR 0.95 and faithfulness 0.77. It is kept in `evals/golden/` for history; the
+benchmark above replaces it as the reference.
 
 ---
 
