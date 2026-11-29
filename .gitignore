@@ -22,3 +22,4 @@ evals/results.json
 # Benchmark artefacts (rebuilt on demand)
 evals/benchmark/.index/
 evals/benchmark/.cache/
+evals/redteam/.cache/
