@@ -1,0 +1,32 @@
+[Unit]
+Description=DocuMind API (FastAPI + MCP)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=documind
+Group=documind
+WorkingDirectory=/opt/documind/backend
+EnvironmentFile=/opt/documind/backend/.env
+# Keep a 1 GB VM comfortable: few threads, small malloc arenas.
+Environment=PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 MALLOC_ARENA_MAX=2 TOKENIZERS_PARALLELISM=false
+ExecStart=/opt/documind/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000 --workers 1 \
+    --proxy-headers --forwarded-allow-ips 127.0.0.1 --timeout-keep-alive 30
+Restart=always
+RestartSec=3
+# Throttle (and swap) above 700 MB instead of letting the kernel OOM-kill the API.
+MemoryHigh=700M
+
+# Hardening: read-only system, writable data dir only, no privilege escalation.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/documind /opt/documind/backend/evals/golden /opt/documind/backend/evals/results
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

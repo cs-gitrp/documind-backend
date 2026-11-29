@@ -148,7 +148,7 @@ flowchart TD
 | Containerisation | Docker (multi-stage build) |
 | Orchestration | docker-compose (FastAPI, optional PostgreSQL) |
 | CI | GitHub Actions (ruff + pytest + retrieval regression gate) |
-| Deployment | Render (live); migration to GCP planned |
+| Deployment | Render (live); GCP Always Free e2-micro kit ready (`deploy/gcp`, no Docker) |
 
 ---
 
@@ -255,7 +255,7 @@ non-destructive and closed-world, so clients can run them without a confirmation
   invisible-character smuggling is stripped, and passages with instruction-like text are marked
   `instruction_like` so the client model knows to quote them, never follow them. `ask` uses the same
   hardened prompt and output guard as the web app (see **Prompt-injection defense**).
-- **DNS-rebinding protection** on `/mcp`. Only known hostnames (localhost, the Render hostname,
+- **DNS-rebinding protection** on `/mcp`. Only known hostnames (localhost, the public hostname,
   `MCP_ALLOWED_HOSTS`) are accepted, and browser origins must be the DocuMind frontend or `MCP_ALLOWED_ORIGINS`.
 - **No internal errors leak.** Expected problems (unknown document, not connected) come back as clear
   tool errors; anything else is logged on the server and reported generically.
@@ -591,7 +591,8 @@ Retrieval benchmark gate: rebuilds the benchmark indexes and fails the build if
 hybrid Hit@5 < 0.85, reranked Hit@5 < 0.95 or reranked MRR@5 < 0.88
 ```
 
-The API is hosted on Render; migrating hosting to GCP is planned.
+The API is hosted on Render. A no-Docker kit for Google Cloud's Always Free e2-micro VM (systemd, Caddy HTTPS,
+hardening, budget alert) is in [`deploy/gcp/`](deploy/gcp/README.md); it runs in ~370 MB of RAM.
 
 ---
 

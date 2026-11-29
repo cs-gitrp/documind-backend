@@ -1,0 +1,21 @@
+# Caddy: automatic HTTPS (Let's Encrypt) in front of the API. {{DOMAIN}} is filled in by bootstrap.sh.
+{{DOMAIN}} {
+	# No `encode` here: compression buffers responses, and chat answers stream token by token.
+	reverse_proxy 127.0.0.1:8000 {
+		flush_interval -1
+	}
+	request_body {
+		max_size 25MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+	log {
+		output file /var/log/caddy/documind.log {
+			roll_size 10MiB
+			roll_keep 3
+		}
+	}
+}
