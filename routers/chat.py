@@ -47,14 +47,6 @@ def chat(
     x_client_id: str | None = Header(None),
     db: Session = Depends(get_db),
 ):
-    trace = tracing.RequestTrace(
-        f"chat.{req.mode}",
-        user_id=tracing.anonymous_user(x_client_id),
-        session_id=req.session_id,
-        input={"query": req.query, "document_id": req.document_id, "mode": req.mode},
-    )
-    tracing.bind(trace)  # retrieval below runs in this context; streaming re-binds per step
-
     settings      = db.query(RAGSettings).filter(RAGSettings.id == 1).first()
     top_k         = settings.top_k if settings else 5
     temperature   = settings.temperature if settings else 0.3
@@ -78,6 +70,16 @@ def chat(
         db.add(session)
         db.commit()
 
+    # Created once the session id is known, so every turn of a conversation (including
+    # the first) groups under one Langfuse session.
+    trace = tracing.RequestTrace(
+        f"chat.{req.mode}",
+        user_id=tracing.anonymous_user(x_client_id),
+        session_id=session_id,
+        input={"query": req.query, "document_id": req.document_id, "mode": req.mode},
+    )
+    tracing.bind(trace)  # retrieval below runs in this context; streaming re-binds per step
+
     # Save user message
     db.add(Message(
         id=str(uuid.uuid4()),
@@ -97,6 +99,7 @@ def chat(
             # the UI renders live and strips from the saved answer.
             answer_parts: list[str] = []
             agent_sources: list[dict] = []
+            guard_notice: dict = {}
             for event in run_graph_agent(
                 query=req.query,
                 doc_id=req.document_id,
@@ -110,9 +113,11 @@ def chat(
                 elif kind == "step":
                     yield f"\n⟦step {_dumps(event)}⟧\n"
                 elif kind == "claims":
+                    trace.score_claims(event.get("claims"))
                     yield f"\n⟦claims {_dumps(event.get('claims'))}⟧\n"
                 elif kind == "guard":
                     answer_parts[:] = [event["text"]]
+                    guard_notice = event["notice"]
                     yield f"\n⟦guard {_dumps(event['notice'])}⟧\n"
                 elif kind == "error":
                     answer_parts.append(f"\n[{event['text']}]")
@@ -121,6 +126,9 @@ def chat(
                     agent_sources = event["sources"]
 
             final = "".join(answer_parts).strip()
+            trace.score_guard(guard_notice)
+            if agent_sources:
+                trace.score("top_relevance", max(s.get("rerank_score", 0) for s in agent_sources))
             _save_assistant_message(session_id, final, agent_sources, session_db=None)
             yield f"\n⟦trace {_dumps(trace.finish(output=final))}⟧\n"
             yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(agent_sources)}"
@@ -179,6 +187,9 @@ def chat(
         final = guarded.report["text"]
         if guarded.needs_notice:
             yield f"\n⟦guard {_dumps(guarded.notice())}⟧\n"
+        trace.score_guard(guarded.notice())
+        if chunks:
+            trace.score("top_relevance", max(c.get("rerank_score", 0) for c in chunks))
         _save_assistant_message(session_id, final, sources, session_db=None)
         yield f"\n⟦trace {_dumps(trace.finish(output=final))}⟧\n"
         yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"

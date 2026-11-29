@@ -13,6 +13,10 @@ os.environ["INDEX_DIR"] = os.path.join(_TMP, "indexes")
 os.environ["UPLOAD_DIR"] = os.path.join(_TMP, "uploads")
 os.environ.setdefault("GROQ_API_KEY", "test-key-not-used")
 os.environ["LLM_MAX_RETRIES"] = "0"
+# Never send test traffic to a real Langfuse project (set before config loads .env,
+# which doesn't override variables that already exist).
+os.environ["LANGFUSE_PUBLIC_KEY"] = ""
+os.environ["LANGFUSE_SECRET_KEY"] = ""
 os.makedirs(os.environ["INDEX_DIR"], exist_ok=True)
 os.makedirs(os.environ["UPLOAD_DIR"], exist_ok=True)
 

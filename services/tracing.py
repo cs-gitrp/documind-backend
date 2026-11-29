@@ -68,6 +68,7 @@ class RequestTrace:
         self.stage_ms: dict[str, float] = defaultdict(float)
         self.llm_calls: list[dict] = []
         self._stack: list[Any] = []
+        self.scores: dict[str, float] = {}
         self.root = None
         lf = langfuse_client()
         if lf is not None:
@@ -127,6 +128,34 @@ class RequestTrace:
             gen.end()
         except Exception as e:  # noqa: BLE001
             logger.debug("Langfuse generation failed: %s", e)
+
+    # ── quality signals (Langfuse scores, filterable and chartable per trace) ──
+    def score(self, name: str, value: float, comment: str | None = None) -> None:
+        self.scores[name] = value
+        if self.root is None:
+            return
+        try:
+            self.root.score_trace(name=name, value=float(value), data_type="NUMERIC", comment=comment)
+        except Exception as e:  # noqa: BLE001
+            logger.debug("Langfuse score failed: %s", e)
+
+    def score_claims(self, claims: list[dict] | None) -> None:
+        """Self-check result as groundedness: supported = 1, partial = 0.5, over factual claims."""
+        if not claims:
+            return
+        factual = [c for c in claims if c.get("supported") != "n/a"]
+        if not factual:
+            return
+        weight = {"yes": 1.0, "partial": 0.5}
+        g = sum(weight.get(c.get("supported"), 0.0) for c in factual) / len(factual)
+        unsupported = sum(c.get("supported") == "no" for c in factual)
+        self.score("groundedness", round(g, 3), f"{len(factual)} factual claims, {unsupported} unsupported")
+
+    def score_guard(self, notice: dict) -> None:
+        """What the prompt-injection guard saw, so attacks show up in dashboards."""
+        self.score("injection_flagged_passages", len(notice.get("flagged") or []))
+        self.score("injection_blocked", int(bool(notice.get("leaked") or notice.get("blocked_urls") or notice.get("images_removed"))),
+                   ", ".join(f"{k}={v}" for k, v in notice.items() if v) or None)
 
     # ── results ──
     def summary(self) -> dict:

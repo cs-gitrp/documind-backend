@@ -465,6 +465,9 @@ async def ask(
             "steps": steps,
         }
 
+    trace.score_claims(out["claims"])
+    if out["citations"]:
+        trace.score("top_relevance", max(c.relevance for c in out["citations"]))
     s = trace.finish(output=out["answer"])
     return Answer(
         answer=out["answer"], mode=mode, citations=out["citations"],

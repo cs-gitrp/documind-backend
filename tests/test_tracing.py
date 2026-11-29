@@ -108,3 +108,17 @@ def test_anonymous_user_is_stable_and_not_the_raw_id():
     a = tracing.anonymous_user("browser-123")
     assert a == tracing.anonymous_user("browser-123") and "browser-123" not in a
     assert tracing.anonymous_user(None) is None
+
+
+def test_scores_groundedness_and_guard_without_langfuse():
+    t = tracing.RequestTrace("t")
+    t.score_claims([
+        {"supported": "yes"}, {"supported": "partial"}, {"supported": "no"}, {"supported": "n/a"},
+    ])
+    assert t.scores["groundedness"] == 0.5
+    t.score_guard({"leaked": False, "blocked_urls": ["https://x.example"], "images_removed": 0, "flagged": [2]})
+    assert t.scores["injection_flagged_passages"] == 1 and t.scores["injection_blocked"] == 1
+    t.score_guard({})
+    assert t.scores["injection_blocked"] == 0
+    t.score_claims(None)          # check failed: no score, no error
+    t.score_claims([{"supported": "n/a"}])
