@@ -141,7 +141,7 @@ flowchart TD
 | Agent | LangGraph state graph with claim verification |
 | MCP | Official MCP Python SDK: tools, resources, prompts, completions, elicitation; stdio + Streamable HTTP |
 | Injection defense | Detector, sanitiser, fenced prompts, output guard; red-team eval with CIs |
-| Observability | Langfuse traces (optional; per-request latency, tokens, cost) |
+| Observability | Langfuse traces, sessions and quality scores (optional; free Hobby plan) |
 | Evaluation | Public 54-question benchmark, bootstrap CIs, claim-level answer judging |
 | Experiment Tracking | MLflow |
 | Database | SQLite (SQLAlchemy) |
@@ -310,6 +310,34 @@ on both protocol eras (scoping, elicitation, progress, verdicts, resources, prom
 
 ---
 
+## Observability (Langfuse)
+
+With `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` set (Langfuse Cloud Hobby is free, no card), every request
+becomes a trace ([`services/tracing.py`](services/tracing.py)); without keys, tracing stays local and costs nothing.
+
+```
+chat.agent                                  user = hashed client id, session = conversation
+├── agent.plan      └── llm.plan            generation: model, prompt, tokens, latency, time to first token
+├── agent.retrieve  ├── retrieval           retriever: dense / BM25 / rerank timings, candidates
+│                   └── retrieval
+├── agent.grade
+├── agent.answer    └── llm.answer
+└── agent.verify    └── llm.verify
+scores: groundedness 1.0 · top_relevance 0.99 · injection_flagged_passages 0 · injection_blocked 0
+```
+
+- **Traces** for chat (`chat.rag`, `chat.agent`) and MCP (`mcp.ask.*`, plus the MCP SDK's own span for every
+  tool call), grouped by **session** so a conversation reads as one thread. Users are a hash of the client
+  id; raw ids never leave the server.
+- **Scores on every trace**, so quality and attacks can be charted and filtered over time, not just latency:
+  `groundedness` (agent self-check: supported 1, partial 0.5), `top_relevance` (best rerank score, low means
+  the document probably doesn't cover the question), `injection_flagged_passages` and `injection_blocked`.
+- **In the app**, each answer shows the same summary inline (total, retrieval and LLM time, tokens, calls),
+  sent as a `⟦trace …⟧` marker on the chat stream.
+- Tracing can never break a request: every Langfuse call is wrapped, and tests force it off.
+
+---
+
 ## Prompt-injection defense
 
 In RAG the risky input is usually the *documents*, not the user: an uploaded file can carry text aimed at
@@ -361,12 +389,12 @@ Retrieval ablation on 48 answerable questions over the benchmark corpus (top_k=5
 
 | Configuration | Hit@1 | Hit@5 | MRR@5 | Evidence recall@5 | Multi-hop recall@5 | p50 latency |
 |---|---|---|---|---|---|---|
-| Dense only (FAISS) | 0.46 | 0.83 | 0.62 | 0.80 | 0.75 | 10 ms |
+| Dense only (FAISS) | 0.46 | 0.83 | 0.62 | 0.80 | 0.75 | 5 ms |
 | BM25 only | 0.52 | 0.79 | 0.63 | 0.78 | 0.75 | 6 ms |
-| Dense + BM25 → RRF | 0.60 | 0.90 | 0.71 | 0.88 | 0.83 | 17 ms |
-| **+ cross-encoder rerank** | 0.88 | 0.98 | 0.92 | 0.94 | 0.67 | 1301 ms |
-| + HyDE (rerank on question) | 0.88 | 0.98 | 0.92 | 0.94 | 0.67 | 1310 ms |
-| + HyDE (rerank on HyDE text) | 0.67 | 0.85 | 0.74 | 0.84 | 0.75 | 1824 ms |
+| Dense + BM25 → RRF | 0.60 | 0.90 | 0.71 | 0.88 | 0.83 | 12 ms |
+| **+ cross-encoder rerank** | 0.88 | 0.98 | 0.92 | 0.95 | 0.75 | 905 ms |
+| + HyDE (rerank on question) | 0.88 | 0.98 | 0.92 | 0.95 | 0.75 | 917 ms |
+| + HyDE (rerank on HyDE text) | 0.65 | 0.83 | 0.72 | 0.81 | 0.67 | 1314 ms |
 
 Latency is retrieval only on a laptop CPU (HyDE's LLM call excluded); the production configuration is in bold.
 
@@ -378,26 +406,29 @@ Latency is retrieval only on a laptop CPU (HyDE's LLM call excluded); the produc
 | Dense + BM25 → RRF vs BM25 only | +0.08 | [-0.04, +0.21] | not significant |
 | + cross-encoder rerank vs Dense + BM25 → RRF | +0.27 | [+0.15, +0.42] | significant |
 | + HyDE (rerank on question) vs + cross-encoder rerank | +0.00 | [+0.00, +0.00] | not significant |
-| + HyDE (rerank on HyDE text) vs + cross-encoder rerank | -0.21 | [-0.33, -0.10] | significant |
+| + HyDE (rerank on HyDE text) vs + cross-encoder rerank | -0.23 | [-0.35, -0.12] | significant |
 
 **Tuning sweeps** (`python -m evals.benchmark.sweep`, Hit@1 vs production, 95% CI):
 
 | Setting | Hit@1 | Latency p50 | Δ vs production |
 |---|---|---|---|
-| 512-char chunks | 0.90 | 0.7 s | +0.02, not significant |
-| **1024-char chunks (production)** | 0.88 | 1.3 s | baseline |
-| 1536-char chunks | 0.75 | 2.1 s | −0.13, not significant (borderline) |
-| Rerank top 10 | 0.85 | 0.7 s | −0.02, not significant |
-| Rerank top 40 | 0.88 | 2.8 s | +0.00 |
+| 512-char chunks | 0.88 | 0.5 s | +0.00, not significant |
+| **1024-char chunks (production)** | 0.88 | 0.9 s | baseline |
+| 1536-char chunks | 0.75 | 1.4 s | −0.13, not significant (borderline) |
+| Rerank top 10 | 0.85 | 0.5 s | −0.02, not significant |
+| Rerank top 40 | 0.88 | 1.7 s | +0.00 |
 
 **What the numbers changed:**
-- The cross-encoder reranker is the largest real effect: Hit@1 +0.27 (95% CI +0.15 to +0.42), at ~1.3 s per query on CPU.
-- Chat used to rerank on the HyDE draft instead of the user's question, a significant drop in Hit@1 (−0.21, CI −0.33 to −0.10).
+- The cross-encoder reranker is the largest real effect: Hit@1 +0.27 (95% CI +0.15 to +0.42), at ~0.9 s per query on CPU.
+- Chat used to rerank on the HyDE draft instead of the user's question, a significant drop in Hit@1 (−0.23, CI −0.35 to −0.12).
   Fixed: reranking always uses the question, and HyDE is now off by default (no measurable gain, one LLM call saved).
 - Hybrid search beats dense-only significantly (+0.15); against BM25-only the gain (+0.08) is within noise on 48 questions.
 - Reranker cost tracks how much text it re-scores: 512-char chunks halve latency with no significant change in Hit@1,
   and a larger pool adds cost without gain. 1024 stays the default until a larger benchmark confirms the trade-off.
-- Multi-hop recall drops with reranking (0.83 → 0.67, n=6): the next target for the agent.
+- Multi-hop recall drops with reranking (0.83 → 0.75, n=6): the next target for the agent.
+- The reranker's int8 model uses *dynamic* quantization, so scoring candidates in one batch made each
+  passage's score depend on the others in the batch (shifts up to 0.09). Scoring each pair on its own fixed
+  that, cut rerank latency from 1.3 s to 0.9 s and peak memory by ~450 MB; Hit@1, Hit@5 and MRR are unchanged.
 
 Reproduce: `python -m evals.benchmark.run --write` (add `--no-llm` to skip HyDE). CI runs it on every push
 and fails the build below set thresholds. The frontend's **Benchmarks** page renders these results
