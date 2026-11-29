@@ -16,6 +16,9 @@ openai==3.60.0
 # Agent orchestration
 langgraph==1.2.24
 
+# MCP server (stdio: python -m mcp_server; Streamable HTTP: /mcp)
+mcp==2.3.0
+
 # Observability (optional: enabled when LANGFUSE_* keys are set)
 langfuse==5.2.0
 
