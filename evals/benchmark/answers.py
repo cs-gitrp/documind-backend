@@ -103,13 +103,15 @@ def _complete_patiently(role: str, messages: list[dict], **kw) -> tuple[str, str
     """Call the LLM; on total failure (e.g. daily quota) wait and retry a few times."""
     from services.llm_router import AllProvidersFailed, complete
 
-    for attempt in range(5):
+    # Free-tier daily caps are expected on long runs: wait as long as the provider asks
+    # (capped at 30 min per wait) and carry on; everything done so far is cached.
+    for attempt in range(24):
         try:
             text, served = complete(role, messages, **kw)
             return text, f"{served.provider}:{served.model}"
         except AllProvidersFailed as e:
-            wait = 20 * (attempt + 1)
-            print(f"  {role} unavailable ({e}); retrying in {wait}s", flush=True)
+            wait = min(1800.0, (e.retry_after_s or 20 * (attempt + 1)) + 5)
+            print(f"  {role} unavailable ({e}); waiting {wait / 60:.1f} min", flush=True)
             time.sleep(wait)
     raise RuntimeError(f"{role} model unavailable after retries")
 

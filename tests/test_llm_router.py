@@ -82,3 +82,10 @@ def test_all_failing_raises_clear_error(env):
 def test_no_provider_configured(env):
     with pytest.raises(router.AllProvidersFailed, match="GROQ_API_KEY"):
         router.complete("answer", [{"role": "user", "content": "q"}])
+
+
+def test_retry_hint_is_parsed_from_provider_errors():
+    assert router._retry_after(Exception("Please try again in 22m26.976s. Need more tokens?")) == pytest.approx(1346.976)
+    assert router._retry_after(Exception("try again in 2.985s")) == pytest.approx(2.985)
+    assert router._retry_after(Exception("try again in 1h5m")) == 3900
+    assert router._retry_after(Exception("no hint here")) is None

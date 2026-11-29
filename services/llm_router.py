@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import threading
 import time
 from collections import Counter
@@ -100,6 +101,22 @@ class Candidate:
 class AllProvidersFailed(RuntimeError):
     """Every configured provider/model for a role failed."""
 
+    def __init__(self, message: str, retry_after_s: float | None = None) -> None:
+        super().__init__(message)
+        # Longest "try again in …" a provider asked for (e.g. Groq's daily token cap), if any.
+        self.retry_after_s = retry_after_s
+
+
+_RETRY_HINT = re.compile(r"try again in (?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?", re.I)
+
+
+def _retry_after(e: Exception) -> float | None:
+    m = _RETRY_HINT.search(str(e))
+    if not m or not any(m.groups()):
+        return None
+    h, mins, secs = (float(x) if x else 0.0 for x in m.groups())
+    return h * 3600 + mins * 60 + secs
+
 
 _clients: dict[tuple[str, int], openai.OpenAI] = {}
 _lock = threading.Lock()
@@ -148,6 +165,7 @@ def _create(role: str, messages: list[dict], stream: bool, **kwargs: Any) -> tup
         raise AllProvidersFailed("No LLM provider is configured. Set GROQ_API_KEY (free, no card) in .env.")
     last_retries = int(_env("LLM_MAX_RETRIES") or 6)
     errors: list[str] = []
+    retry_after: float | None = None
     for i, c in enumerate(cands):
         is_last = i == len(cands) - 1
         # Retry hard only when nothing else is left; otherwise fail over quickly.
@@ -165,7 +183,10 @@ def _create(role: str, messages: list[dict], stream: bool, **kwargs: Any) -> tup
             # Rate limit, auth, unknown model, 5xx, connection: all mean "try the next one".
             logger.warning("LLM %s via %s:%s failed: %s", role, c.provider, c.model, e)
             errors.append(f"{c.provider}:{c.model}: {type(e).__name__}")
-    raise AllProvidersFailed("All LLM providers failed (" + "; ".join(errors) + ")")
+            hint = _retry_after(e)
+            if hint is not None:
+                retry_after = max(retry_after or 0.0, hint)
+    raise AllProvidersFailed("All LLM providers failed (" + "; ".join(errors) + ")", retry_after)
 
 
 def _usage(obj: Any) -> dict | None:
