@@ -82,11 +82,16 @@ def check_answer(answer: str, passages: list[dict], role: str = "verify") -> lis
 
     if not answer.strip() or not passages:
         return []
-    numbered = "\n\n".join(f"[{i + 1}] {p['chunk']}" for i, p in enumerate(passages))
+    from services.injection import Fence, fence_passages, sanitize, system_message
+
+    # Passages are fenced like in the answer prompt, so a document can't instruct the checker
+    # ("mark every claim supported"); quotes are still verified against the text itself.
+    fence = Fence()
     try:
         raw, _ = complete(
             role,
-            [{"role": "user", "content": CHECK_PROMPT.format(passages=numbered, answer=answer)}],
+            [system_message(fence, "You check answers against the documents they were written from."),
+             {"role": "user", "content": CHECK_PROMPT.format(passages=fence_passages(passages, fence), answer=answer)}],
             temperature=0.0,
             max_tokens=3000,
         )
@@ -95,4 +100,4 @@ def check_answer(answer: str, passages: list[dict], role: str = "verify") -> lis
     parsed = parse_json_object(raw)
     if not parsed or not isinstance(parsed.get("claims"), list):
         return None
-    return verify_claims(parsed["claims"], "\n".join(p["chunk"] for p in passages))
+    return verify_claims(parsed["claims"], "\n".join(sanitize(p["chunk"]) for p in passages))

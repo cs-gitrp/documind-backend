@@ -22,7 +22,8 @@ from sqlalchemy.orm import Session
 from models.database import ChatSession, Message, RAGSettings, SessionLocal, get_db
 from services import tracing
 from services.graph_agent import run_graph_agent
-from services.llm import build_prompt, stream_response
+from services.injection import GuardedStream, passage_flags
+from services.llm import build_messages, stream_response
 from services.query_rewriter import rewrite_and_expand
 from services.retrieval import retrieve_hybrid
 
@@ -110,6 +111,9 @@ def chat(
                     yield f"\n⟦step {_dumps(event)}⟧\n"
                 elif kind == "claims":
                     yield f"\n⟦claims {_dumps(event.get('claims'))}⟧\n"
+                elif kind == "guard":
+                    answer_parts[:] = [event["text"]]
+                    yield f"\n⟦guard {_dumps(event['notice'])}⟧\n"
                 elif kind == "error":
                     answer_parts.append(f"\n[{event['text']}]")
                     yield f"\n[{event['text']}]"
@@ -152,7 +156,8 @@ def chat(
         except FileNotFoundError:
             raise HTTPException(404, "Document index not found. Please re-upload.")
 
-    prompt = build_prompt(req.query, chunks, response_mode)
+    # Injection-hardened prompt: rules in the system message, passages fenced (services/injection.py).
+    messages, fence = build_messages(req.query, chunks, response_mode)
 
     sources = [
         {
@@ -162,17 +167,18 @@ def chat(
             "rrf_score":    round(c.get("rrf_score", 0), 4),
             "rerank_score": round(c.get("rerank_score", 0), 4),
             "text":         c["chunk"][:300],
+            **passage_flags(c["chunk"]),
         }
         for c in chunks
     ]
 
-    full_response: list[str] = []
-
     def rag_generate():
-        for token in stream_response(prompt, temperature):
-            full_response.append(token)
-            yield token
-        final = "".join(full_response)
+        guarded = GuardedStream(stream_response(messages, temperature), chunks, fence)
+        yield from guarded
+        # Saved history keeps the guarded text (images removed, unknown links disabled).
+        final = guarded.report["text"]
+        if guarded.needs_notice:
+            yield f"\n⟦guard {_dumps(guarded.notice())}⟧\n"
         _save_assistant_message(session_id, final, sources, session_db=None)
         yield f"\n⟦trace {_dumps(trace.finish(output=final))}⟧\n"
         yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
