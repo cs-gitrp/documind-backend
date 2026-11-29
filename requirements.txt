@@ -1,6 +1,6 @@
 # Runtime dependencies: only packages the code imports directly.
-# Transitive deps are resolved by pip. CPU-only torch keeps installs small.
---extra-index-url https://download.pytorch.org/whl/cpu
+# Transitive deps are resolved by pip. No PyTorch: both models run on ONNX Runtime,
+# so the server fits a 1 GB VM (see services/embeddings.py).
 
 # API
 fastapi==0.137.0
@@ -32,6 +32,7 @@ numpy==2.4.6
 faiss-cpu==1.14.3
 rank-bm25==0.2.2
 flashrank==0.2.10
-sentence-transformers==5.5.1
-torch==2.9.0+cpu
+onnxruntime==1.32.0        # MiniLM embeddings + FlashRank reranker
+tokenizers==0.23.3
+huggingface_hub==2.5.0     # model downloads
 

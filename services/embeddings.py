@@ -1,9 +1,69 @@
-from sentence_transformers import SentenceTransformer
+"""
+all-MiniLM-L6-v2 sentence embeddings on ONNX Runtime, no PyTorch.
 
-_model = None
+The model is the official ONNX export from the sentence-transformers repo, and the
+pipeline matches SentenceTransformer("all-MiniLM-L6-v2") exactly: lowercase
+WordPiece, truncation at 256 tokens, mean pooling over real tokens, L2 normalise.
+Existing FAISS indexes stay valid (tests/test_embeddings.py checks parity).
 
-def get_model():
+Why: torch + sentence-transformers cost ~435 MB of RAM and ~1.5 GB of disk just to
+run this one small model, which doesn't fit a 1 GB free-tier VM. onnxruntime is
+already loaded for the FlashRank reranker, so this adds only the model itself.
+"""
+
+from __future__ import annotations
+
+import os
+import threading
+
+import numpy as np
+
+REPO = "sentence-transformers/all-MiniLM-L6-v2"
+MAX_TOKENS = 256          # SentenceTransformer's max_seq_length for this model
+BATCH = 32
+
+
+class MiniLM:
+    def __init__(self) -> None:
+        import onnxruntime as ort
+        from huggingface_hub import hf_hub_download
+        from tokenizers import Tokenizer
+
+        self.tokenizer = Tokenizer.from_file(hf_hub_download(REPO, "tokenizer.json"))
+        self.tokenizer.enable_truncation(max_length=MAX_TOKENS)
+        self.tokenizer.enable_padding(pad_id=0, pad_token="[PAD]")
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = int(os.getenv("EMBED_THREADS", "0"))   # 0 = onnxruntime default
+        # The CPU memory arena keeps peak buffers forever: ingesting a 32-page PDF grew the
+        # process by ~330 MB with it, ~10 MB without, at no measurable speed cost.
+        opts.enable_cpu_mem_arena = False
+        self.session = ort.InferenceSession(hf_hub_download(REPO, "onnx/model.onnx"), opts, providers=["CPUExecutionProvider"])
+        self.inputs = {i.name for i in self.session.get_inputs()}
+
+    def encode(self, texts: list[str], batch_size: int = BATCH, **_ignored) -> np.ndarray:
+        """Same contract as SentenceTransformer.encode: (n, 384) float32, unit length."""
+        out = []
+        for i in range(0, len(texts), batch_size):
+            enc = self.tokenizer.encode_batch(texts[i:i + batch_size])
+            ids = np.array([e.ids for e in enc], dtype=np.int64)
+            mask = np.array([e.attention_mask for e in enc], dtype=np.int64)
+            feed = {"input_ids": ids, "attention_mask": mask}
+            if "token_type_ids" in self.inputs:
+                feed["token_type_ids"] = np.zeros_like(ids)
+            hidden = self.session.run(None, feed)[0]                      # (batch, tokens, 384)
+            m = mask[..., None].astype(np.float32)
+            pooled = (hidden * m).sum(axis=1) / np.clip(m.sum(axis=1), 1e-9, None)
+            out.append(pooled / np.clip(np.linalg.norm(pooled, axis=1, keepdims=True), 1e-12, None))
+        return np.concatenate(out).astype(np.float32) if out else np.zeros((0, 384), dtype=np.float32)
+
+
+_model: MiniLM | None = None
+_lock = threading.Lock()
+
+
+def get_model() -> MiniLM:
     global _model
-    if _model is None:
-        _model = SentenceTransformer("all-MiniLM-L6-v2")
+    with _lock:
+        if _model is None:
+            _model = MiniLM()
     return _model

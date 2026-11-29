@@ -36,12 +36,11 @@ RUN mkdir -p data/uploads data/indexes evals/golden evals/results
 RUN useradd -m -u 1001 appuser && chown -R appuser:appuser /app
 USER appuser
 
-# Pre-download embedding model at build time so cold starts are fast
-RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')"
+# Pre-download both ONNX models at build time so cold starts are fast
+RUN python -c "from services.embeddings import get_model; from services.retrieval import get_reranker; get_model(); get_reranker()"
 
 EXPOSE 8000
 
-# Gunicorn with uvicorn workers for production
-# workers = 2*(cpu_count)+1 is the standard formula; hardcoded to 2 for ECS/Cloud Run
+# One worker: each worker loads both models (~300 MB), and the app is I/O-bound on LLM calls.
 CMD ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", \
-     "--workers", "2", "--log-level", "info"]
+     "--workers", "1", "--log-level", "info"]
