@@ -103,7 +103,7 @@ class AllProvidersFailed(RuntimeError):
 
     def __init__(self, message: str, retry_after_s: float | None = None) -> None:
         super().__init__(message)
-        # Longest "try again in …" a provider asked for (e.g. Groq's daily token cap), if any.
+        # Shortest "try again in …" any candidate asked for (when one of them frees up), if any.
         self.retry_after_s = retry_after_s
 
 
@@ -185,7 +185,9 @@ def _create(role: str, messages: list[dict], stream: bool, **kwargs: Any) -> tup
             errors.append(f"{c.provider}:{c.model}: {type(e).__name__}")
             hint = _retry_after(e)
             if hint is not None:
-                retry_after = max(retry_after or 0.0, hint)
+                # The soonest any candidate frees up: a 1 s per-minute limit on one model
+                # shouldn't wait out another model's daily cap.
+                retry_after = hint if retry_after is None else min(retry_after, hint)
     raise AllProvidersFailed("All LLM providers failed (" + "; ".join(errors) + ")", retry_after)
 
 

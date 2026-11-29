@@ -89,3 +89,19 @@ def test_retry_hint_is_parsed_from_provider_errors():
     assert router._retry_after(Exception("try again in 2.985s")) == pytest.approx(2.985)
     assert router._retry_after(Exception("try again in 1h5m")) == 3900
     assert router._retry_after(Exception("no hint here")) is None
+
+
+def test_retry_hint_is_the_soonest_any_model_frees_up(env):
+    """A per-minute limit on one model must not make callers wait out another model's daily cap."""
+    env.setenv("GROQ_API_KEY", "g")
+    hints = {"openai/gpt-oss-20b": "Please try again in 1.5s", "openai/gpt-oss-120b": "Please try again in 22m3s"}
+
+    class Limited(FakeClient):
+        def create(self, model, messages, stream, **kw):
+            req = httpx.Request("POST", "https://example.test")
+            raise openai.RateLimitError(hints[model], response=httpx.Response(429, request=req), body=None)
+
+    env.setattr(router, "_client", lambda provider, retries: Limited(provider, []))
+    with pytest.raises(router.AllProvidersFailed) as e:
+        router.complete("answer", [{"role": "user", "content": "q"}])
+    assert e.value.retry_after_s == pytest.approx(1.5)
