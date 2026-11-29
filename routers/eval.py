@@ -162,6 +162,10 @@ def get_benchmark():
     results["questions"] = [
         {k: q[k] for k in ("id", "doc", "type", "question", "answer", "evidence")} for q in questions
     ]
+    answers_path = os.path.join(_BENCH_DIR, "answers.json")
+    if os.path.exists(answers_path):
+        with open(answers_path, encoding="utf-8") as f:
+            results["answers"] = json.load(f)
     sweep_path = os.path.join(_BENCH_DIR, "sweep.json")
     if os.path.exists(sweep_path):
         with open(sweep_path, encoding="utf-8") as f:
