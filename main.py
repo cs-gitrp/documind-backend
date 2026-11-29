@@ -18,6 +18,8 @@ WEB_ORIGINS = [
     "https://documind-ai-ashy-ten.vercel.app",
     "https://documind-ai-csdata294-3679s-projects.vercel.app",
     "https://documind-79yy75tae-csdata294-3679s-projects.vercel.app",
+    # Extra frontends without a code change, e.g. CORS_ORIGINS=https://my-preview.vercel.app
+    *[o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()],
 ]
 
 # Build the MCP route first: the session manager only exists afterwards.

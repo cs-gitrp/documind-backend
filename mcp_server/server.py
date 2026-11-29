@@ -652,15 +652,16 @@ def _csv_env(name: str) -> list[str]:
 def transport_security(web_origins: list[str]):
     """DNS-rebinding protection: only our own hostnames, and only our own web origins.
 
-    Hosts: localhost, Render's hostname (RENDER_EXTERNAL_HOSTNAME is set by Render),
+    Hosts: localhost, PUBLIC_HOSTNAME (the VM's domain), Render's hostname (RENDER_EXTERNAL_HOSTNAME),
     plus MCP_ALLOWED_HOSTS. Requests without an Origin header (CLI and desktop clients)
     pass; browsers must come from the DocuMind frontend or MCP_ALLOWED_ORIGINS.
     """
     from mcp.server.transport_security import TransportSecuritySettings
 
     hosts = ["127.0.0.1:*", "localhost:*", "[::1]:*", *_csv_env("MCP_ALLOWED_HOSTS")]
-    if os.getenv("RENDER_EXTERNAL_HOSTNAME"):
-        hosts.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
+    for var in ("PUBLIC_HOSTNAME", "RENDER_EXTERNAL_HOSTNAME"):   # the VM's domain / Render's hostname
+        if os.getenv(var):
+            hosts.append(os.environ[var])
     origins = ["http://127.0.0.1:*", "http://localhost:*", *web_origins, *_csv_env("MCP_ALLOWED_ORIGINS")]
     return TransportSecuritySettings(enable_dns_rebinding_protection=True, allowed_hosts=hosts, allowed_origins=origins)
 
