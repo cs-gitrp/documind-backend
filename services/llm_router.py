@@ -33,7 +33,7 @@ import openai
 
 logger = logging.getLogger(__name__)
 
-ROLES = ("answer", "rewrite", "agent", "judge")
+ROLES = ("answer", "rewrite", "agent", "judge", "plan", "verify")
 
 
 @dataclass(frozen=True)
@@ -60,6 +60,8 @@ PROVIDERS: dict[str, Provider] = {
             "rewrite": [_GPT_OSS_SMALL],
             "agent": [_GPT_OSS_SMALL, _GPT_OSS_LARGE],
             "judge": [_GPT_OSS_LARGE, _GPT_OSS_SMALL],
+            "plan": [_GPT_OSS_SMALL],
+            "verify": [_GPT_OSS_SMALL, _GPT_OSS_LARGE],
         },
         # gpt-oss spends hidden reasoning tokens out of max_tokens; keep short tasks lean.
         extra={
@@ -67,6 +69,8 @@ PROVIDERS: dict[str, Provider] = {
             "answer": {"reasoning_effort": "low"},
             "agent": {"reasoning_effort": "low"},
             "judge": {"reasoning_effort": "medium"},
+            "plan": {"reasoning_effort": "low"},
+            "verify": {"reasoning_effort": "low"},
         },
     ),
     "gemini": Provider(

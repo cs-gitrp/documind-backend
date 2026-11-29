@@ -98,30 +98,6 @@ class TestBM25Retrieve(unittest.TestCase):
         self.assertLessEqual(len(results), 5)
 
 
-class TestCalculateTool(unittest.TestCase):
-    """Test the safe calculator tool used by the agent."""
-
-    def test_basic_arithmetic(self):
-        from services.agent import _tool_calculate
-        result = _tool_calculate("2 + 2")
-        self.assertEqual(result["result"], 4)
-
-    def test_math_functions(self):
-        from services.agent import _tool_calculate
-        result = _tool_calculate("round(math.pi, 4)")
-        self.assertAlmostEqual(result["result"], 3.1416)
-
-    def test_blocks_dangerous_code(self):
-        from services.agent import _tool_calculate
-        result = _tool_calculate("__import__('os').system('ls')")
-        self.assertIn("error", result)
-
-    def test_blocks_exec(self):
-        from services.agent import _tool_calculate
-        result = _tool_calculate("exec('x=1')")
-        self.assertIn("error", result)
-
-
 class TestEvalGoldenSetFormat(unittest.TestCase):
     """Test that the eval pipeline handles golden set JSON correctly."""
 

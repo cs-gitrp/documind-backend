@@ -13,6 +13,9 @@ python-dotenv==1.2.2
 # LLM (OpenAI-compatible SDK; talks to Groq, Gemini and OpenRouter)
 openai==3.60.0
 
+# Agent orchestration
+langgraph==1.2.24
+
 # Ingestion
 PyMuPDF==1.27.2.3
 python-docx==1.2.0
@@ -25,3 +28,4 @@ rank-bm25==0.2.2
 flashrank==0.2.10
 sentence-transformers==5.5.1
 torch==2.9.0+cpu
+

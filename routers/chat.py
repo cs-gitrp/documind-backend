@@ -2,7 +2,8 @@
 routers/chat.py — DocuMind v2
 
 New vs v1:
-  - mode="agent"  → runs the agentic tool-calling loop (services/agent.py)
+  - mode="agent"  → runs the LangGraph research agent (services/graph_agent.py):
+                    plan → retrieve → grade → [rewrite] → answer → verify
   - mode="rag"    → runs the improved hybrid retrieval + reranking pipeline
   - Query rewriting (HyDE + multi-query) happens transparently in both modes
   - Sources now include rerank_score and rrf_score for transparency
@@ -19,7 +20,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from models.database import ChatSession, Message, RAGSettings, SessionLocal, get_db
-from services.agent import run_agent
+from services.graph_agent import run_graph_agent
 from services.llm import build_prompt, stream_response
 from services.query_rewriter import rewrite_and_expand
 from services.retrieval import retrieve_hybrid
@@ -81,9 +82,12 @@ def chat(
     # ─────────────────────────────────────────
     if req.mode == "agent":
         def agent_generate():
+            # LangGraph research agent (services/graph_agent.py). Answer tokens stream as plain
+            # text; progress and self-check results travel as ⟦step …⟧ / ⟦claims …⟧ markers that
+            # the UI renders live and strips from the saved answer.
             answer_parts: list[str] = []
             agent_sources: list[dict] = []
-            for event in run_agent(
+            for event in run_graph_agent(
                 query=req.query,
                 doc_id=req.document_id,
                 history=history,
@@ -93,9 +97,10 @@ def chat(
                 if kind == "token":
                     answer_parts.append(event["text"])
                     yield event["text"]
-                elif kind == "tool":
-                    # Shown live in the UI, but kept out of the saved answer.
-                    yield f"\n[🔧 Used tool: {', '.join(event['names'])}]\n"
+                elif kind == "step":
+                    yield f"\n⟦step {_dumps(event)}⟧\n"
+                elif kind == "claims":
+                    yield f"\n⟦claims {_dumps(event.get('claims'))}⟧\n"
                 elif kind == "error":
                     answer_parts.append(f"\n[{event['text']}]")
                     yield f"\n[{event['text']}]"
