@@ -2,7 +2,7 @@
 
 The backend for **DocuMind AI**, a production-grade Retrieval-Augmented Generation (RAG) platform that turns PDF, DOCX, and TXT documents into a searchable, conversational knowledge base.
 
-This is the FastAPI service handling document ingestion, hybrid vector retrieval, LLM-grounded chat, agentic tool use, and a full RAG evaluation framework.
+This is the FastAPI service handling document ingestion, hybrid retrieval, grounded chat, a LangGraph agent that checks its own claims, an **MCP server** that puts your documents inside Claude, Cursor or VS Code, tracing, and a public evaluation benchmark.
 
 **Frontend repo:** [github.com/cs-gitrp/documind-ai](https://github.com/cs-gitrp/documind-ai)
 
@@ -26,14 +26,13 @@ Full ablation, method and findings: **Evaluation Results** below.
 
 ## How it works
 
-### v2 Retrieval Pipeline (4 stages)
+### Retrieval pipeline (4 stages)
 
 ```
 User Query
     │
-    ├── HyDE Query Rewriting
-    │   └── LLM generates a hypothetical answer passage
-    │       Embed that instead of the raw question
+    ├── (optional) HyDE: embed a hypothetical answer for the dense search; off by default,
+    │   because the benchmark showed no gain. Reranking always scores the user's question.
     │
     ├── Stage 1: BM25 Sparse Retrieval     (top-20 by keyword match)
     │
@@ -48,36 +47,39 @@ User Query
 
 Replaces naive `FAISS IndexFlatL2` cosine search with an ensemble that catches what each individual retriever misses.
 
-### Agentic Mode
+### Agent mode (LangGraph)
 
-In addition to standard RAG, the chat endpoint supports an agent mode where the LLM drives a tool-calling loop:
+`mode: "agent"` runs a [LangGraph](https://langchain-ai.github.io/langgraph/) state machine
+([`services/graph_agent.py`](services/graph_agent.py)) instead of a single retrieve-then-answer pass:
 
 ```
-User Question
-    ↓
-LLM + Tool Definitions → tool-calling API (via the provider router)
-    ↓
-Tool executes → result appended to context
-    ↓
-Repeat until no more tool calls (tools are switched off after 3 turns)
-    ↓
-Final answer, streamed token by token, with the retrieved passages returned as sources
+plan ──► retrieve ──► grade ──► answer ──► verify
+            ▲           │
+            └─ rewrite ◄┘  (once, only for sub-questions with weak evidence)
 ```
 
-### Evaluation Framework
+- **plan** splits multi-part questions into sub-questions (one search each).
+- **grade** checks the best rerank score per sub-question; weak ones get one rewritten search.
+- **answer** writes from the merged passages with numbered citations.
+- **verify** checks every claim against the passages. The checker must quote its evidence, and quotes
+  are verified verbatim, so a claim can't be marked supported on the model's word alone.
+
+Each node streams a step event, so the UI (and MCP clients, as progress notifications) show what the
+agent is doing while it works.
+
+### Evaluation framework
 
 Every pipeline change is measured, not guessed:
 
 ```
-Golden sets (Q&A pairs auto-generated from document chunks; currently 35 questions across 4 docs)
+Public benchmark (54 questions, 3 public documents, evidence-quote relevance)
     ↓
-Retrieval Eval  → Hit@k, MRR per question
+Retrieval ablation → Hit@k, MRR, recall per configuration, paired-bootstrap 95% CIs
     ↓
-Faithfulness Eval → LLM judge compares each answer with the reference answer
+Answer quality → claim-level groundedness, citation accuracy, correctness, abstention
+                 (LLM judge with verbatim evidence, checked programmatically)
     ↓
-Results logged to MLflow + saved to evals/results/
-    ↓
-CI regression gate: planned (needs a sample document committed to the repo)
+CI regression gate → the build fails if Hit@5 / MRR drop below thresholds
 ```
 
 ---
@@ -96,11 +98,7 @@ flowchart TD
     H[Client sends a question] --> I[FastAPI: /api/chat/]
     I --> MODE{mode?}
 
-    MODE -->|rag| QR[Query Rewriting]
-    QR --> QR1[HyDE — embed hypothetical answer]
-    QR --> QR2[Multi-Query Expansion — 3 phrasings]
-    QR1 --> RET
-    QR2 --> RET
+    MODE -->|rag| RET
 
     RET[Hybrid Retrieval] --> BM25[BM25 Sparse — rank-bm25]
     RET --> DENSE[Dense FAISS Search]
@@ -111,14 +109,15 @@ flowchart TD
     PROMPT --> LLM[LLM router: Groq, then Gemini or OpenRouter fallback]
     LLM --> STREAM[Streamed Response + Sources]
 
-    MODE -->|agent| AGENT[Agentic Loop]
-    AGENT --> T1[search_document]
-    AGENT --> T2[search_all_documents]
-    AGENT --> T3[calculate]
-    AGENT --> T4[extract_metadata]
-    AGENT --> T5[summarize_section]
-    T1 & T2 & T3 & T4 & T5 --> AGENT
-    AGENT --> STREAM
+    MODE -->|agent| PLAN[LangGraph: plan, retrieve, grade, rewrite]
+    PLAN --> RET
+    RERANK --> ANS[Agent: answer, then verify claims]
+    ANS --> STREAM
+
+    MCPC[Claude / Cursor / VS Code] -->|MCP: stdio or Streamable HTTP| MCPS[MCP server at /mcp]
+    MCPS -->|search_documents, get_passage| RET
+    MCPS -->|ask| PLAN
+    MCPS -->|verify_answer| ANS
 
     EVAL[POST /api/eval/run] --> GS[Generate Golden Set]
     GS --> REVAL[Retrieval Eval — Hit@k, MRR]
@@ -138,14 +137,16 @@ flowchart TD
 | Sparse Retrieval | rank-bm25 (BM25Okapi) |
 | Reranking | FlashRank `ms-marco-MiniLM-L-12-v2` (local, no API key) |
 | LLM Inference | Provider router over OpenAI-compatible APIs: Groq (primary), Gemini and OpenRouter as free fallbacks |
-| Query Rewriting | HyDE + multi-query expansion |
-| Agent Tools | OpenAI-format tool calling |
-| Evaluation | Custom golden set + LLM-as-judge |
+| Query Rewriting | HyDE + multi-query expansion (optional) |
+| Agent | LangGraph state graph with claim verification |
+| MCP | Official MCP Python SDK: tools, resources, prompts, completions, elicitation; stdio + Streamable HTTP |
+| Observability | Langfuse traces (optional; per-request latency, tokens, cost) |
+| Evaluation | Public 54-question benchmark, bootstrap CIs, claim-level answer judging |
 | Experiment Tracking | MLflow |
 | Database | SQLite (SQLAlchemy) |
 | Containerisation | Docker (multi-stage build) |
 | Orchestration | docker-compose (FastAPI, optional PostgreSQL) |
-| CI | GitHub Actions (ruff + pytest) |
+| CI | GitHub Actions (ruff + pytest + retrieval regression gate) |
 | Deployment | Render (live); migration to GCP planned |
 
 ---
@@ -190,29 +191,119 @@ POST /api/chat/
   "query": "What is the main finding of this study?",
   "document_id": "your-doc-id",
   "mode": "rag",
-  "use_hyde": true,
+  "use_hyde": false,
   "use_multi_query": false
 }
 ```
 
 - `mode: "rag"` — hybrid retrieval + reranking + grounded answer (default)
-- `mode: "agent"` — agentic loop with tool calling; LLM decides when to search and what to compute
-- `use_hyde` — enable HyDE query rewriting (recommended on, default true)
+- `mode: "agent"` — LangGraph agent: splits multi-part questions, retries weak searches, self-checks claims
+- `use_hyde` — HyDE for the dense search (default false; no measurable gain on the benchmark)
 - `use_multi_query` — enable multi-query expansion; higher recall, slower (default false)
 
 Response sources now include `rrf_score` and `rerank_score` per chunk for transparency.
 
 ---
 
-## Agent Tools
+## MCP server: your documents inside any AI assistant
 
-| Tool | Description |
-|---|---|
-| `search_document` | Hybrid retrieval (with HyDE) on a specific document |
-| `search_all_documents` | Cross-document search across all indexed files |
-| `calculate` | Sandboxed Python math evaluator (blocks `exec`, `import`, `os`, `sys`) |
-| `extract_metadata` | Returns page count and chunk count for a document |
-| `summarize_section` | Returns all chunks from a given page range |
+DocuMind is also a [Model Context Protocol](https://modelcontextprotocol.io) server
+([`mcp_server/server.py`](mcp_server/server.py)), so Claude Desktop, Claude Code, Cursor or VS Code can
+search, read and fact-check against your library the same way the web app does.
+
+### What it exposes
+
+| Kind | Name | What it does |
+|---|---|---|
+| Tool | `search_documents` | Hybrid search (BM25 + vectors → RRF → cross-encoder) across the library or one document. Returns citable passages; **the client's own model writes the answer**, so DocuMind spends no LLM tokens. |
+| Tool | `get_passage` | One passage with its neighbours, for reading around a hit. |
+| Tool | `ask` | A finished answer from DocuMind's pipeline (`rag` or `agent`), with citations, the agent's steps and its claim self-check. Streams progress per agent step. |
+| Tool | `verify_answer` | Fact-checks **any** answer (including the client model's own) claim by claim against the documents. Supported claims must carry a quote found verbatim in the passages. |
+| Tool | `list_documents` | The connected library, with indexing status. |
+| Tool | `benchmark_summary` | The measured retrieval and answer quality, with confidence intervals. |
+| Resource | `documind://documents` | The library as JSON. |
+| Resource | `documind://documents/{id}` | One document's overview and opening text. |
+| Resource | `documind://documents/{id}/pages/{page}` | Full text of a page, as ingested. |
+| Resource | `documind://benchmark` | The full ablation results. |
+| Prompt | `cited_answer`, `compare_documents`, `fact_check` | Research workflows that chain the tools: search, answer with citations, then verify. |
+| Completion | `document_id`, `page` | Argument autocomplete from your own library. |
+
+Every tool has a typed output schema (`structuredContent`) and is annotated **read-only**,
+non-destructive and closed-world, so clients can run them without a confirmation prompt.
+
+### What makes it more than a search endpoint
+
+- **Retrieval-first, zero-token by default.** The strongest MCP pattern for RAG is to hand the client
+  model good passages, not to have a second model answer. `ask` exists for clients that want a finished answer.
+- **Verification as a tool.** `verify_answer` turns the agent's claim checker into something any model can
+  call on its own draft before it replies.
+- **Elicitation when it's ambiguous.** If `ask` gets no `document_id` and the library has several
+  documents, the server asks the user which one (MCP elicitation) instead of guessing.
+- **Progress.** `ask` in agent mode reports each step ("Split into 2 parts…", "Searched…", "Checked
+  claims") as MCP progress notifications.
+- **Both protocol eras.** Tested on the stateless 2026-07-28 protocol and the 2025 handshake protocol.
+  Nothing depends on sampling, which 2026-07-28 deprecates.
+- **Traced.** `ask` calls are traced in Langfuse like chat requests (`mcp.ask.agent`, `mcp.ask.rag`).
+
+### Security model
+
+- **Scoped to one library.** Each connection acts for one DocuMind client id: `Authorization: Bearer
+  <client id>` on HTTP, `DOCUMIND_CLIENT_ID` on stdio. Other clients' documents can't be listed, searched or read.
+- **Read-only.** No tool uploads, deletes or changes anything.
+- **Prompt-injection aware.** Passages are returned as data with an explicit untrusted-content note: a
+  document can contain instructions aimed at whichever model reads it.
+- **DNS-rebinding protection** on `/mcp`. Only known hostnames (localhost, the Render hostname,
+  `MCP_ALLOWED_HOSTS`) are accepted, and browser origins must be the DocuMind frontend or `MCP_ALLOWED_ORIGINS`.
+- **No internal errors leak.** Expected problems (unknown document, not connected) come back as clear
+  tool errors; anything else is logged on the server and reported generically.
+
+The client id is a bearer secret for your library, so treat it like a password. It is per-browser and
+anonymous, not a full account system.
+
+### Connect
+
+Find your client id in the web app under **Settings → Connect an AI assistant**, which also shows these
+snippets with your values filled in.
+
+**Claude Code** (remote, over HTTP):
+
+```bash
+claude mcp add --transport http documind https://<backend>/mcp --header "Authorization: Bearer <client id>"
+```
+
+**Cursor** (`~/.cursor/mcp.json`). For **VS Code** (`.vscode/mcp.json`), use `"servers"` and add `"type": "http"`:
+
+```json
+{
+  "mcpServers": {
+    "documind": {
+      "url": "https://<backend>/mcp",
+      "headers": { "Authorization": "Bearer <client id>" }
+    }
+  }
+}
+```
+
+**Claude Desktop** (local, over stdio, from a clone of this repo):
+
+```json
+{
+  "mcpServers": {
+    "documind": {
+      "command": "/path/to/documind-backend/venv/bin/python",
+      "args": ["-m", "mcp_server"],
+      "cwd": "/path/to/documind-backend",
+      "env": { "DOCUMIND_CLIENT_ID": "<client id>" }
+    }
+  }
+}
+```
+
+**Inspect it:** run `npx @modelcontextprotocol/inspector` and connect to `http://127.0.0.1:8000/mcp`
+with the bearer header.
+
+Tests: [`tests/test_mcp_server.py`](tests/test_mcp_server.py) drives the server through the official client
+on both protocol eras (scoping, elicitation, progress, verdicts, resources, prompts, completions).
 
 ---
 
@@ -285,9 +376,9 @@ benchmark above replaces it as the reference.
 ```
 documind-backend/
 ├── routers/
-│   ├── chat.py           # Chat, sessions, streaming — RAG and agent modes
+│   ├── chat.py           # Chat, sessions, streaming — RAG and agent modes, trace summary
 │   ├── documents.py      # Upload, list, rename, delete, download
-│   ├── eval.py           # Evaluation endpoints (golden set, run, results)
+│   ├── eval.py           # Golden-set eval + GET /api/eval/benchmark
 │   ├── search.py         # Cross-document/conversation search
 │   └── settings.py       # RAG parameter tuning, storage management
 ├── services/
@@ -295,31 +386,30 @@ documind-backend/
 │   ├── embeddings.py     # Sentence-transformer singleton (lazy-loaded)
 │   ├── retrieval.py      # Hybrid BM25 + FAISS + RRF + FlashRank reranker
 │   ├── query_rewriter.py # HyDE + multi-query expansion
-│   ├── agent.py          # Agentic tool-calling loop (5 tools), real token streaming
-│   ├── calculator.py     # AST-based safe math for the calculate tool (no eval)
+│   ├── graph_agent.py    # LangGraph agent: plan → retrieve → grade → rewrite → answer → verify
+│   ├── claim_check.py    # Claim-level verification with verbatim evidence
+│   ├── text_match.py     # Normalised evidence matching (dashes, ligatures, line breaks)
+│   ├── tracing.py        # Langfuse tracing (no-op without keys) + per-request summary
+│   ├── calculator.py     # AST-based safe math (no eval)
 │   ├── llm_router.py     # Provider router: per-role model chains, failover on 429/5xx
 │   ├── llm.py            # Prompt building & answer streaming
 │   └── experiment_tracker.py  # MLflow run logging
+├── mcp_server/
+│   ├── server.py         # MCP tools, resources, prompts, completions, HTTP transport
+│   └── __main__.py       # stdio entry point: python -m mcp_server
 ├── evals/
-│   ├── eval_pipeline.py  # Golden set generation, Hit@k, MRR, faithfulness
-│   ├── golden/           # Per-document Q&A golden sets (JSON)
-│   └── results/          # Per-document eval results (JSON)
-├── tests/
-│   ├── test_retrieval.py     # RRF, BM25, eval logic
-│   ├── test_calculator.py    # AST calculator: allowed and blocked expressions
-│   ├── test_agent_loop.py    # agent streaming, tools, sources (fake LLM)
-│   ├── test_llm_router.py    # provider order, overrides, failover
-│   └── test_chat_sessions.py # session ownership checks
+│   ├── benchmark/        # Public benchmark: corpus, questions, ablation, sweeps, answer eval
+│   ├── eval_pipeline.py  # Earlier golden-set eval
+│   └── golden/, results/ # Earlier per-document sets and results
+├── tests/                # Offline tests: retrieval, agent, router, tracing, MCP, sessions, ...
 ├── models/
 │   └── database.py       # SQLAlchemy models
 ├── data/                 # Uploaded files & FAISS indexes (gitignored)
-├── .github/
-│   └── workflows/
-│       └── ci.yml        # Lint (ruff) → unit tests (pytest)
+├── .github/workflows/ci.yml  # ruff → pytest → retrieval benchmark gate
 ├── Dockerfile            # Multi-stage build, non-root user, model pre-downloaded
 ├── docker-compose.yml    # FastAPI, optional PostgreSQL
 ├── config.py
-├── main.py
+├── main.py               # FastAPI app; mounts MCP at /mcp
 ├── requirements.txt      # runtime deps (direct imports only, pinned)
 ├── requirements-dev.txt  # + pinned pytest, ruff, httpx
 └── requirements-eval.txt # + MLflow (optional)
@@ -354,13 +444,16 @@ GROQ_API_KEY=your_groq_api_key_here
 DATABASE_URL=sqlite:///./data/documind.db
 ```
 
+All options (free fallback providers, per-role models, Langfuse keys, `MCP_ALLOWED_HOSTS`,
+`MCP_ALLOWED_ORIGINS`) are documented in `.env.example`.
+
 ### Run locally
 
 ```bash
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-API: `http://127.0.0.1:8000` | Docs: `http://127.0.0.1:8000/docs`
+API: `http://127.0.0.1:8000` | Docs: `http://127.0.0.1:8000/docs` | MCP: `http://127.0.0.1:8000/mcp`
 
 ### Run with Docker
 
@@ -419,12 +512,13 @@ Push to main or dev, or a PR to main
     ↓
 Lint: ruff check . (uses .ruff.toml and the ruff pinned in requirements-dev.txt)
     ↓
-Unit tests: pytest (no API key needed)
+Unit tests: pytest (no API key, no network)
+    ↓
+Retrieval benchmark gate: rebuilds the benchmark indexes and fails the build if
+hybrid Hit@5 < 0.85, reranked Hit@5 < 0.95 or reranked MRR@5 < 0.88
 ```
 
-The API is hosted on Render. Planned next: migrate hosting to GCP, and add an eval regression gate
-(Hit@5 and faithfulness thresholds) that runs against a sample document
-committed to the repo.
+The API is hosted on Render; migrating hosting to GCP is planned.
 
 ---
 
@@ -432,7 +526,8 @@ committed to the repo.
 
 - **Hybrid retrieval over pure dense** — BM25 catches exact keyword matches that dense embeddings miss (acronyms, model names, numbers). RRF fusion ensures chunks ranking well in both systems surface first.
 - **Local reranker** — FlashRank runs a cross-encoder on-device with no API key. Reranking after RRF fusion gives a second pass with a model that jointly scores query+passage rather than comparing embeddings independently.
-- **HyDE by default** — embedding a hypothetical answer passage instead of the raw question moves the query vector into "answer space," improving recall especially for definition and factoid questions.
+- **HyDE off by default** — the benchmark showed no gain from HyDE once the reranker scores the user's question, so it's an option rather than an extra LLM call on every query.
+- **MCP retrieval-first** — the MCP server returns citable passages so the client's model writes the answer (no second model, no extra tokens), and exposes verification as a tool so any model can check its own draft.
 - **LLM-as-judge faithfulness** — using a larger judge model (different from the generation model) to evaluate answers provides a signal that's independent of the generator's own tendencies.
 - **Regression gate in CI** — eval metrics are enforced as hard thresholds in the pipeline so retrieval quality can't silently degrade across commits.
 - **Per-browser data isolation** — documents and sessions scoped to `X-Client-Id` header without requiring full auth.
