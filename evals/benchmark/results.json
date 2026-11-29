@@ -32,7 +32,7 @@
    "hit@5": 0.8333,
    "mrr@5": 0.6181,
    "recall@5": 0.8021,
-   "latency_ms_p50": 9.7,
+   "latency_ms_p50": 4.9,
    "by_type": {
     "definition": {
      "n": 13,
@@ -501,7 +501,7 @@
    "hit@5": 0.7917,
    "mrr@5": 0.6309,
    "recall@5": 0.7812,
-   "latency_ms_p50": 5.6,
+   "latency_ms_p50": 5.9,
    "by_type": {
     "definition": {
      "n": 13,
@@ -970,7 +970,7 @@
    "hit@5": 0.8958,
    "mrr@5": 0.7132,
    "recall@5": 0.875,
-   "latency_ms_p50": 17.4,
+   "latency_ms_p50": 11.9,
    "by_type": {
     "definition": {
      "n": 13,
@@ -1437,9 +1437,9 @@
    "label": "+ cross-encoder rerank",
    "hit@1": 0.875,
    "hit@5": 0.9792,
-   "mrr@5": 0.9184,
-   "recall@5": 0.9375,
-   "latency_ms_p50": 1300.7,
+   "mrr@5": 0.9236,
+   "recall@5": 0.9479,
+   "latency_ms_p50": 905.2,
    "by_type": {
     "definition": {
      "n": 13,
@@ -1454,7 +1454,7 @@
     "multi_hop": {
      "n": 6,
      "hit@5": 1.0,
-     "recall@5": 0.6667
+     "recall@5": 0.75
     },
     "numeric": {
      "n": 4,
@@ -1518,9 +1518,9 @@
      "type": "definition",
      "hit@1": 0.0,
      "hit@5": 1.0,
-     "mrr@5": 0.3333333333333333,
+     "mrr@5": 0.5,
      "recall@5": 1.0,
-     "rank": 3
+     "rank": 2
     },
     {
      "id": "q007",
@@ -1644,9 +1644,9 @@
      "type": "definition",
      "hit@1": 0.0,
      "hit@5": 1.0,
-     "mrr@5": 0.25,
+     "mrr@5": 0.3333333333333333,
      "recall@5": 1.0,
-     "rank": 4
+     "rank": 3
     },
     {
      "id": "q021",
@@ -1834,7 +1834,7 @@
      "hit@1": 1.0,
      "hit@5": 1.0,
      "mrr@5": 1.0,
-     "recall@5": 0.5,
+     "recall@5": 1.0,
      "rank": 1
     },
     {
@@ -1906,9 +1906,9 @@
    "label": "+ HyDE (rerank on question)",
    "hit@1": 0.875,
    "hit@5": 0.9792,
-   "mrr@5": 0.9201,
-   "recall@5": 0.9375,
-   "latency_ms_p50": 1310.2,
+   "mrr@5": 0.9236,
+   "recall@5": 0.9479,
+   "latency_ms_p50": 916.9,
    "by_type": {
     "definition": {
      "n": 13,
@@ -1923,7 +1923,7 @@
     "multi_hop": {
      "n": 6,
      "hit@5": 1.0,
-     "recall@5": 0.6667
+     "recall@5": 0.75
     },
     "numeric": {
      "n": 4,
@@ -2230,9 +2230,9 @@
      "type": "factual",
      "hit@1": 0.0,
      "hit@5": 1.0,
-     "mrr@5": 0.3333333333333333,
+     "mrr@5": 0.5,
      "recall@5": 1.0,
-     "rank": 3
+     "rank": 2
     },
     {
      "id": "q034",
@@ -2303,7 +2303,7 @@
      "hit@1": 1.0,
      "hit@5": 1.0,
      "mrr@5": 1.0,
-     "recall@5": 0.5,
+     "recall@5": 1.0,
      "rank": 1
     },
     {
@@ -2373,11 +2373,11 @@
   },
   "hyde_rerank_hyde": {
    "label": "+ HyDE (rerank on HyDE text)",
-   "hit@1": 0.6667,
-   "hit@5": 0.8542,
-   "mrr@5": 0.7375,
-   "recall@5": 0.8438,
-   "latency_ms_p50": 1824.4,
+   "hit@1": 0.6458,
+   "hit@5": 0.8333,
+   "mrr@5": 0.7205,
+   "recall@5": 0.8125,
+   "latency_ms_p50": 1313.9,
    "by_type": {
     "definition": {
      "n": 13,
@@ -2392,7 +2392,7 @@
     "multi_hop": {
      "n": 6,
      "hit@5": 0.8333,
-     "recall@5": 0.75
+     "recall@5": 0.6667
     },
     "numeric": {
      "n": 4,
@@ -2401,19 +2401,19 @@
     },
     "purpose": {
      "n": 9,
-     "hit@5": 1.0,
-     "recall@5": 1.0
+     "hit@5": 0.8889,
+     "recall@5": 0.8889
     }
    },
    "per_question": [
     {
      "id": "q001",
      "type": "purpose",
-     "hit@1": 1.0,
+     "hit@1": 0.0,
      "hit@5": 1.0,
-     "mrr@5": 1.0,
+     "mrr@5": 0.3333333333333333,
      "recall@5": 1.0,
-     "rank": 1
+     "rank": 3
     },
     {
      "id": "q002",
@@ -2582,9 +2582,9 @@
      "type": "definition",
      "hit@1": 0.0,
      "hit@5": 1.0,
-     "mrr@5": 0.2,
+     "mrr@5": 0.25,
      "recall@5": 1.0,
-     "rank": 5
+     "rank": 4
     },
     {
      "id": "q021",
@@ -2716,10 +2716,10 @@
      "id": "q035",
      "type": "purpose",
      "hit@1": 0.0,
-     "hit@5": 1.0,
-     "mrr@5": 0.2,
-     "recall@5": 1.0,
-     "rank": 5
+     "hit@5": 0.0,
+     "mrr@5": 0.0,
+     "recall@5": 0.0,
+     "rank": null
     },
     {
      "id": "q036",
@@ -2745,7 +2745,7 @@
      "hit@1": 0.0,
      "hit@5": 1.0,
      "mrr@5": 0.3333333333333333,
-     "recall@5": 1.0,
+     "recall@5": 0.5,
      "rank": 3
     },
     {
@@ -2909,9 +2909,9 @@
    "a": "hybrid_rerank",
    "b": "hybrid",
    "metric": "mrr@5",
-   "mean": 0.2052,
-   "lo": 0.1062,
-   "hi": 0.3111,
+   "mean": 0.2104,
+   "lo": 0.1115,
+   "hi": 0.3153,
    "significant": true
   },
   {
@@ -2936,9 +2936,9 @@
    "a": "hyde_rerank_q",
    "b": "hybrid_rerank",
    "metric": "mrr@5",
-   "mean": 0.0017,
-   "lo": -0.0087,
-   "hi": 0.0122,
+   "mean": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
    "significant": false
   },
   {
@@ -2954,27 +2954,27 @@
    "a": "hyde_rerank_hyde",
    "b": "hybrid_rerank",
    "metric": "hit@1",
-   "mean": -0.2083,
-   "lo": -0.3333,
-   "hi": -0.1042,
+   "mean": -0.2292,
+   "lo": -0.3542,
+   "hi": -0.125,
    "significant": true
   },
   {
    "a": "hyde_rerank_hyde",
    "b": "hybrid_rerank",
    "metric": "mrr@5",
-   "mean": -0.1809,
-   "lo": -0.2826,
-   "hi": -0.0917,
+   "mean": -0.2031,
+   "lo": -0.3056,
+   "hi": -0.1128,
    "significant": true
   },
   {
    "a": "hyde_rerank_hyde",
    "b": "hybrid_rerank",
    "metric": "hit@5",
-   "mean": -0.125,
+   "mean": -0.1458,
    "lo": -0.25,
-   "hi": -0.0208,
+   "hi": -0.0625,
    "significant": true
   }
  ]

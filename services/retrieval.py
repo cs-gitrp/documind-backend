@@ -14,6 +14,7 @@ import json
 import logging
 import os
 import time
+from pathlib import Path
 from typing import Any
 
 import faiss
@@ -32,7 +33,20 @@ _reranker: Ranker | None = None
 def get_reranker() -> Ranker:
     global _reranker
     if _reranker is None:
-        _reranker = Ranker(model_name="ms-marco-MiniLM-L-12-v2", cache_dir="/tmp/flashrank_cache")
+        import onnxruntime as ort
+
+        # Persistent cache next to the Hugging Face models (not /tmp, which can be wiped on boot).
+        hf_home = os.getenv("HF_HOME", os.path.join(os.path.expanduser("~"), ".cache", "huggingface"))
+        cache = os.getenv("FLASHRANK_CACHE", os.path.join(hf_home, "flashrank"))
+        ranker = Ranker(model_name="ms-marco-MiniLM-L-12-v2", cache_dir=cache)
+        # Same model, but without onnxruntime's memory arena, which otherwise keeps peak
+        # buffers allocated for the life of the process (matters on a 1 GB VM).
+        model = next(Path(ranker.model_dir).glob("*.onnx"), None)
+        if model is not None:
+            opts = ort.SessionOptions()
+            opts.enable_cpu_mem_arena = False
+            ranker.session = ort.InferenceSession(str(model), opts, providers=["CPUExecutionProvider"])
+        _reranker = ranker
     return _reranker
 
 
@@ -135,8 +149,16 @@ def _rerank(query: str, candidates: list[dict], top_k: int) -> list[dict]:
     """
     ranker    = get_reranker()
     passages  = [{"id": c["chunk_id"], "text": c["chunk"]} for c in candidates]
-    request   = RerankRequest(query=query, passages=passages)
-    ranked    = ranker.rerank(request)
+    # Score each (query, passage) pair on its own. FlashRank's model is int8 with *dynamic*
+    # quantization: activation scales are computed over the whole batch, so in a batch a
+    # passage's score shifted by up to 0.09 depending on which other candidates it was
+    # batched with. One pair at a time makes scores deterministic, and it also bounds
+    # memory: one batch of 20 long passages peaked ~490 MB above baseline (attention grows
+    # with batch x tokens^2), which a 1 GB VM can't absorb.
+    size      = max(1, int(os.getenv("RERANK_BATCH", "1")))
+    ranked    = []
+    for i in range(0, len(passages), size):
+        ranked += ranker.rerank(RerankRequest(query=query, passages=passages[i:i + size]))
 
     # ranked is a list of {"id": ..., "text": ..., "score": ...}
     id_to_score = {r["id"]: r["score"] for r in ranked}
