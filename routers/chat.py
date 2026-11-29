@@ -20,6 +20,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from models.database import ChatSession, Message, RAGSettings, SessionLocal, get_db
+from services import tracing
 from services.graph_agent import run_graph_agent
 from services.llm import build_prompt, stream_response
 from services.query_rewriter import rewrite_and_expand
@@ -45,6 +46,14 @@ def chat(
     x_client_id: str | None = Header(None),
     db: Session = Depends(get_db),
 ):
+    trace = tracing.RequestTrace(
+        f"chat.{req.mode}",
+        user_id=tracing.anonymous_user(x_client_id),
+        session_id=req.session_id,
+        input={"query": req.query, "document_id": req.document_id, "mode": req.mode},
+    )
+    tracing.bind(trace)  # retrieval below runs in this context; streaming re-binds per step
+
     settings      = db.query(RAGSettings).filter(RAGSettings.id == 1).first()
     top_k         = settings.top_k if settings else 5
     temperature   = settings.temperature if settings else 0.3
@@ -109,9 +118,10 @@ def chat(
 
             final = "".join(answer_parts).strip()
             _save_assistant_message(session_id, final, agent_sources, session_db=None)
+            yield f"\n⟦trace {_dumps(trace.finish(output=final))}⟧\n"
             yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(agent_sources)}"
 
-        return StreamingResponse(agent_generate(), media_type="text/plain")
+        return StreamingResponse(tracing.iterate_with_trace(trace, agent_generate()), media_type="text/plain")
 
     # ─────────────────────────────────────────
     #  RAG MODE  (hybrid retrieval + reranking)
@@ -164,9 +174,10 @@ def chat(
             yield token
         final = "".join(full_response)
         _save_assistant_message(session_id, final, sources, session_db=None)
+        yield f"\n⟦trace {_dumps(trace.finish(output=final))}⟧\n"
         yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
 
-    return StreamingResponse(rag_generate(), media_type="text/plain")
+    return StreamingResponse(tracing.iterate_with_trace(trace, rag_generate()), media_type="text/plain")
 
 
 _HISTORY_MESSAGES = 6        # last 3 exchanges

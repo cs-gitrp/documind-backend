@@ -13,6 +13,7 @@ New:   retrieve_hybrid()  — used by chat and eval routers.
 import json
 import logging
 import os
+import time
 from typing import Any
 
 import faiss
@@ -182,19 +183,32 @@ def retrieve_hybrid(
         List of top_k dicts with keys: chunk, chunk_id, page, score, rrf_score, rerank_score
         When diagnostics=True, returns the final results and IDs from each pipeline stage.
     """
-    index, meta = _load_index_and_meta(doc_id)
-    candidate_k  = top_k * overretrieve_factor
+    from services import tracing
 
     if not (use_dense or use_bm25):
         raise ValueError("At least one of use_dense / use_bm25 must be enabled")
-    dense_results = _dense_retrieve(index, meta, query, candidate_k) if use_dense else []
-    bm25_results  = _bm25_retrieve(meta, query, candidate_k) if use_bm25 else []
-    fused         = _rrf_fuse(dense_results, bm25_results)
 
-    if use_reranker and len(fused) > 0:
-        final = _rerank(rerank_query or query, fused, top_k)
-    else:
-        final = fused[:top_k]
+    with tracing.span("retrieval", as_type="retriever", input=query, stage="retrieval") as obs:
+        t = time.perf_counter()
+        index, meta = _load_index_and_meta(doc_id)
+        candidate_k  = top_k * overretrieve_factor
+        dense_results = _dense_retrieve(index, meta, query, candidate_k) if use_dense else []
+        t_dense = time.perf_counter()
+        bm25_results  = _bm25_retrieve(meta, query, candidate_k) if use_bm25 else []
+        t_bm25 = time.perf_counter()
+        fused         = _rrf_fuse(dense_results, bm25_results)
+
+        if use_reranker and len(fused) > 0:
+            final = _rerank(rerank_query or query, fused, top_k)
+        else:
+            final = fused[:top_k]
+        t_end = time.perf_counter()
+        obs["output"] = [{"chunk_id": int(r["chunk_id"]), "page": r.get("page"), "rerank": round(float(r.get("rerank_score", 0)), 3)} for r in final]
+        obs["metadata"] = {
+            "doc_id": doc_id, "top_k": top_k, "candidates": len(fused),
+            "dense_ms": round((t_dense - t) * 1000, 1), "bm25_ms": round((t_bm25 - t_dense) * 1000, 1),
+            "rerank_ms": round((t_end - t_bm25) * 1000, 1), "reranked": bool(use_reranker),
+        }
 
     # Normalise key names so downstream code (chat router, eval) stays unchanged
     for item in final:

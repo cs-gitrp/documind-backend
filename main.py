@@ -38,6 +38,13 @@ async def startup():
     os.makedirs(INDEX_DIR, exist_ok=True)
     init_db()
 
+@app.on_event("shutdown")
+def flush_traces():
+    from services import tracing
+
+    tracing.shutdown()
+
+
 @app.get("/")
 def root():
     return {"status": "DocuMind backend running", "version": "1.0.0"}

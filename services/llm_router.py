@@ -24,6 +24,7 @@ from __future__ import annotations
 import logging
 import os
 import threading
+import time
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -167,19 +168,64 @@ def _create(role: str, messages: list[dict], stream: bool, **kwargs: Any) -> tup
     raise AllProvidersFailed("All LLM providers failed (" + "; ".join(errors) + ")")
 
 
+def _usage(obj: Any) -> dict | None:
+    """OpenAI-format usage → {'input', 'output'} token counts (None if absent)."""
+    u = getattr(obj, "usage", None)
+    if u is None:
+        return None
+    return {"input": getattr(u, "prompt_tokens", 0) or 0, "output": getattr(u, "completion_tokens", 0) or 0}
+
+
+def _record(role: str, served: Candidate, messages: list[dict], output: str, usage: dict | None,
+            t0: float, ttft: float | None, params: dict) -> None:
+    from services import tracing
+
+    trace = tracing.current()
+    if trace is not None:
+        trace.generation(role=role, provider=served.provider, model=served.model, messages=messages, output=output,
+                         usage=usage, ms=(time.perf_counter() - t0) * 1000,
+                         ttft_ms=(ttft - t0) * 1000 if ttft else None, params=params)
+
+
 def complete(role: str, messages: list[dict], **kwargs: Any) -> tuple[str, Candidate]:
     """Non-streaming call. Returns (text, who served it). Text may be '' for reasoning models."""
+    t0 = time.perf_counter()
     resp, served = _create(role, messages, stream=False, **kwargs)
-    return (resp.choices[0].message.content or "").strip(), served
+    text = (resp.choices[0].message.content or "").strip()
+    _record(role, served, messages, text, _usage(resp), t0, None, kwargs)
+    return text, served
+
+
+def _traced(chunks: Iterator[Any], role: str, served: Candidate, messages: list[dict], t0: float, params: dict) -> Iterator[Any]:
+    """Pass chunks through while timing the stream and collecting text + usage for the trace."""
+    parts: list[str] = []
+    usage, ttft = None, None
+    try:
+        for chunk in chunks:
+            if chunk.choices and chunk.choices[0].delta and chunk.choices[0].delta.content:
+                ttft = ttft or time.perf_counter()
+                parts.append(chunk.choices[0].delta.content)
+            usage = _usage(chunk) or usage
+            # Groq also reports usage under x_groq on the final chunk
+            xg = getattr(chunk, "x_groq", None)
+            if usage is None and isinstance(xg, dict) and xg.get("usage"):
+                u = xg["usage"]
+                usage = {"input": u.get("prompt_tokens", 0), "output": u.get("completion_tokens", 0)}
+            yield chunk
+    finally:
+        _record(role, served, messages, "".join(parts), usage, t0, ttft, params)
 
 
 def stream(role: str, messages: list[dict], **kwargs: Any) -> tuple[Iterator[Any], Candidate]:
     """
     Streaming call. Failover happens only while opening the stream; once tokens
     flow, a mid-stream failure is the caller's to handle (text was already shown).
+    Token usage is requested in the final chunk so traces can count it.
     """
+    t0 = time.perf_counter()
+    kwargs.setdefault("stream_options", {"include_usage": True})
     resp, served = _create(role, messages, stream=True, **kwargs)
-    return iter(resp), served
+    return _traced(iter(resp), role, served, messages, t0, kwargs), served
 
 
 def stream_text(role: str, messages: list[dict], **kwargs: Any) -> Iterator[str]:

@@ -202,13 +202,26 @@ def verify(state: AgentState) -> AgentState:
 
 # ── Graph ────────────────────────────────────────────────────────────────
 
+def _traced_node(name: str, fn):
+    """Wrap a node in a trace span, so LLM calls and retrieval nest under the step that made them."""
+    def node(state: AgentState) -> AgentState:
+        from services import tracing
+
+        with tracing.span(f"agent.{name}", as_type="agent" if name == "plan" else "span", stage=f"agent.{name}") as obs:
+            out = fn(state)
+            obs["output"] = {k: v for k, v in out.items() if k in ("sub_questions", "weak", "queries", "answer")}
+            return out
+    node.__name__ = name
+    return node
+
+
 def build_graph(with_verify: bool = True):
     g = StateGraph(AgentState)
     nodes = [("plan", plan), ("retrieve", retrieve), ("grade", grade), ("rewrite", rewrite), ("answer", answer)]
     if with_verify:
         nodes.append(("verify", verify))
     for name, fn in nodes:
-        g.add_node(name, fn)
+        g.add_node(name, _traced_node(name, fn))
     g.set_entry_point("plan")
     g.add_edge("plan", "retrieve")
     g.add_edge("retrieve", "grade")
