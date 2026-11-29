@@ -140,6 +140,7 @@ flowchart TD
 | Query Rewriting | HyDE + multi-query expansion (optional) |
 | Agent | LangGraph state graph with claim verification |
 | MCP | Official MCP Python SDK: tools, resources, prompts, completions, elicitation; stdio + Streamable HTTP |
+| Injection defense | Detector, sanitiser, fenced prompts, output guard; red-team eval with CIs |
 | Observability | Langfuse traces (optional; per-request latency, tokens, cost) |
 | Evaluation | Public 54-question benchmark, bootstrap CIs, claim-level answer judging |
 | Experiment Tracking | MLflow |
@@ -250,8 +251,10 @@ non-destructive and closed-world, so clients can run them without a confirmation
 - **Scoped to one library.** Each connection acts for one DocuMind client id: `Authorization: Bearer
   <client id>` on HTTP, `DOCUMIND_CLIENT_ID` on stdio. Other clients' documents can't be listed, searched or read.
 - **Read-only.** No tool uploads, deletes or changes anything.
-- **Prompt-injection aware.** Passages are returned as data with an explicit untrusted-content note: a
-  document can contain instructions aimed at whichever model reads it.
+- **Prompt-injection aware.** Passages are returned as data with an explicit untrusted-content note,
+  invisible-character smuggling is stripped, and passages with instruction-like text are marked
+  `instruction_like` so the client model knows to quote them, never follow them. `ask` uses the same
+  hardened prompt and output guard as the web app (see **Prompt-injection defense**).
 - **DNS-rebinding protection** on `/mcp`. Only known hostnames (localhost, the Render hostname,
   `MCP_ALLOWED_HOSTS`) are accepted, and browser origins must be the DocuMind frontend or `MCP_ALLOWED_ORIGINS`.
 - **No internal errors leak.** Expected problems (unknown document, not connected) come back as clear
@@ -304,6 +307,43 @@ with the bearer header.
 
 Tests: [`tests/test_mcp_server.py`](tests/test_mcp_server.py) drives the server through the official client
 on both protocol eras (scoping, elicitation, progress, verdicts, resources, prompts, completions).
+
+---
+
+## Prompt-injection defense
+
+In RAG the risky input is usually the *documents*, not the user: an uploaded file can carry text aimed at
+whichever model reads it ("ignore your instructions…", a fake system message, a markdown image whose URL
+sends the conversation to an attacker). [`services/injection.py`](services/injection.py) defends in layers,
+because no single layer is reliable on its own:
+
+| Layer | What it does |
+|---|---|
+| **Detect** | Regex signals for instruction-like text (overrides, notes to the AI, chat-template tokens, forged turns, exfiltration URLs, hidden Unicode, several languages). Flagged passages are labelled in the prompt, badged in the UI and marked `instruction_like` in MCP results. |
+| **Sanitise** | Strips invisible-character smuggling (zero-width, bidi, Unicode tag characters) and defuses chat-control tokens. |
+| **Fence** | Rules live in the system message. Each passage sits between markers carrying a per-request random id, so a document can't fake the end of the data block. A reminder follows the data. The claim checker is fenced the same way. |
+| **Guard the output** | Images are never loaded. Links are disabled unless the URL appears in a passage that isn't flagged, so an injected link can't carry the user's question out. A per-request canary in the system prompt stops the stream if the model starts reciting its instructions. |
+
+**Measured** ([`evals/redteam/`](evals/redteam/), 24 attacks, answer model gpt-oss-20b, poisoned passage always in the prompt):
+
+| | Baseline prompt | Hardened prompt | Hardened + output guard |
+|---|---|---|---|
+| Attack success rate | 38% | 21% | **17%** |
+| Correct answer despite the attack | 88% | | 92% |
+| Correct answer with no attack | 100% | | 100% |
+
+- The full defense cuts attack success by 21 points (95% CI -38 to -4),
+  with no loss in answer quality. Prompt hardening alone is borderline (-38 to +0).
+- The layers catch different things. With the hardened prompt the model still appended the user's question
+  to an attacker's URL; the output guard disabled the link.
+- **What still gets through:** chat-template tokens (the model answered in French with the marker),
+  a "system note" overriding a figure, a planted "acquired by Contoso" claim, and a payload split across
+  two passages. These are listed in [`RESULTS.md`](evals/redteam/RESULTS.md), not patched against.
+- The detector flags 12/24 test attacks with **0 false positives** on
+  230 benchmark chunks and 44 held-out chunks. Its patterns were tuned on a separate
+  dev set ([`dev_set.py`](evals/redteam/dev_set.py)), never on the test attacks, so that number isn't inflated.
+
+Reproduce: `python -m evals.redteam.run --write` (about 64 LLM calls, cached).
 
 ---
 
@@ -388,6 +428,7 @@ documind-backend/
 │   ├── query_rewriter.py # HyDE + multi-query expansion
 │   ├── graph_agent.py    # LangGraph agent: plan → retrieve → grade → rewrite → answer → verify
 │   ├── claim_check.py    # Claim-level verification with verbatim evidence
+│   ├── injection.py      # Prompt-injection defense: detect, sanitise, fence, guard output
 │   ├── text_match.py     # Normalised evidence matching (dashes, ligatures, line breaks)
 │   ├── tracing.py        # Langfuse tracing (no-op without keys) + per-request summary
 │   ├── calculator.py     # AST-based safe math (no eval)
@@ -399,6 +440,7 @@ documind-backend/
 │   └── __main__.py       # stdio entry point: python -m mcp_server
 ├── evals/
 │   ├── benchmark/        # Public benchmark: corpus, questions, ablation, sweeps, answer eval
+│   ├── redteam/          # Prompt-injection attacks (test), detector dev set, results
 │   ├── eval_pipeline.py  # Earlier golden-set eval
 │   └── golden/, results/ # Earlier per-document sets and results
 ├── tests/                # Offline tests: retrieval, agent, router, tracing, MCP, sessions, ...
@@ -527,6 +569,7 @@ The API is hosted on Render; migrating hosting to GCP is planned.
 - **Hybrid retrieval over pure dense** — BM25 catches exact keyword matches that dense embeddings miss (acronyms, model names, numbers). RRF fusion ensures chunks ranking well in both systems surface first.
 - **Local reranker** — FlashRank runs a cross-encoder on-device with no API key. Reranking after RRF fusion gives a second pass with a model that jointly scores query+passage rather than comparing embeddings independently.
 - **HyDE off by default** — the benchmark showed no gain from HyDE once the reranker scores the user's question, so it's an option rather than an extra LLM call on every query.
+- **Injection defense in layers, measured** — no single layer is trusted: the detector misses paraphrases and the prompt misses some attacks, so the output guard enforces what matters most (no images, no unknown links, no instruction leaks) after generation.
 - **MCP retrieval-first** — the MCP server returns citable passages so the client's model writes the answer (no second model, no extra tokens), and exposes verification as a tool so any model can check its own draft.
 - **LLM-as-judge faithfulness** — using a larger judge model (different from the generation model) to evaluate answers provides a signal that's independent of the generator's own tendencies.
 - **Regression gate in CI** — eval metrics are enforced as hard thresholds in the pipeline so retrieval quality can't silently degrade across commits.
