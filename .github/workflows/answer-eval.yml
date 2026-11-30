@@ -1,0 +1,107 @@
+# Long-running answer-quality eval (agent vs RAG) on GitHub's runners, so no PC has to stay on.
+#
+# The LLM judge is rate-limited (Groq free tier, 200K tokens/day), so the full run takes ~3 days.
+# Each run works for up to ~5.5 h, then saves the answer/verdict cache to the `eval-cache` branch;
+# the next scheduled run resumes from it. When both evals finish, the results are committed to
+# that branch under results/ and later runs exit immediately.
+#
+# Setup: add the repository secret GROQ_API_KEY (Settings → Secrets and variables → Actions).
+name: Answer eval
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"     # every 6 hours; a run never overlaps the next (concurrency below)
+  workflow_dispatch:
+
+concurrency:
+  group: answer-eval
+  cancel-in-progress: false
+
+permissions:
+  contents: write              # push progress to the eval-cache branch only
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      HF_HOME: /home/runner/.cache/huggingface
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Restore progress
+        id: state
+        run: |
+          mkdir -p evals/benchmark/.cache
+          if git ls-remote --exit-code --heads origin eval-cache >/dev/null; then
+            git fetch -q origin eval-cache
+            git worktree add -q /tmp/state origin/eval-cache
+            cp /tmp/state/eval-state/*.json evals/benchmark/.cache/ 2>/dev/null || true
+            [ -f /tmp/state/DONE ] && echo "done=true" >> "$GITHUB_OUTPUT" || true
+          fi
+          ls -la evals/benchmark/.cache
+
+      - name: Check setup
+        id: ready
+        if: steps.state.outputs.done != 'true'
+        run: |
+          if [ -z "$GROQ_API_KEY" ]; then
+            echo "::warning::GROQ_API_KEY secret is not set; nothing to do."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.ready.outputs.go == 'true'
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Cache models
+        if: steps.ready.outputs.go == 'true'
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.cache/huggingface
+          key: models-minilm-l6-onnx-flashrank-l12-v1
+
+      - name: Install
+        if: steps.ready.outputs.go == 'true'
+        run: pip install -q -r requirements.txt
+
+      - name: Run evals (resumes from cache; stops cleanly before the job limit)
+        id: run
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          set +e
+          timeout 320m bash -c '
+            python -m evals.benchmark.answers --config agent --write &&
+            python -m evals.benchmark.answers --config hybrid_rerank --write
+          '
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          [ $code -eq 124 ] && echo "::notice::Time budget used; progress saved, the next run continues."
+          [ $code -eq 0 ] || [ $code -eq 124 ]
+
+      - name: Save progress
+        if: always() && steps.ready.outputs.go == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ ! -d /tmp/state ]; then
+            git worktree add -q --orphan -b eval-cache /tmp/state
+          fi
+          mkdir -p /tmp/state/eval-state /tmp/state/results
+          cp evals/benchmark/.cache/*.json /tmp/state/eval-state/
+          if [ "${{ steps.run.outputs.code }}" = "0" ]; then
+            cp evals/benchmark/answers.json evals/benchmark/answers-agent.json evals/benchmark/ANSWERS.md /tmp/state/results/
+            date -u +%FT%TZ > /tmp/state/DONE
+          fi
+          cd /tmp/state
+          git add -A
+          git commit -q -m "chore(evals): save answer-eval progress" || { echo "no changes"; exit 0; }
+          git push -q origin HEAD:eval-cache
