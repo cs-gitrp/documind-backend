@@ -126,11 +126,26 @@ def _parse_json(raw: str) -> dict | None:
         return None
 
 
+# Bump when the answering pipeline changes, so cached answers from an older pipeline
+# aren't mixed into a new run. v2 = injection-hardened prompts + output guard, ONNX
+# embeddings, rerank pairs scored one at a time (30 Nov 2026).
+PIPELINE = "v2"
+
+
+def _fence(q: dict):
+    """Deterministic per-question fence: same prompt on every run, so the cache resumes."""
+    from services.injection import Fence
+
+    h = hashlib.sha256(f"{PIPELINE}\x1f{q['doc']}\x1f{q['question']}".encode("utf-8")).hexdigest()
+    return Fence(nonce=h[:8], canary="dm-" + h[8:20])
+
+
 def answer(q: dict, config: str, cache: Cache) -> dict:
-    from services.llm import build_prompt
+    from services.injection import guard_output
+    from services.llm import build_messages
 
     if config == "agent":
-        key = _key("agent-answer", q["doc"], q["question"])
+        key = _key("agent-answer", PIPELINE, q["doc"], q["question"])
         hit = cache.get(key)
         if hit is None:
             from services.graph_agent import answer_for_eval
@@ -151,15 +166,17 @@ def answer(q: dict, config: str, cache: Cache) -> dict:
                 cache.put(key, hit)
         return hit
 
+    # Exactly what chat's RAG mode sends: hardened messages, then the output guard.
     chunks = bench.retrieve(config, q, None)
-    prompt = build_prompt(q["question"], chunks, "balanced")
-    key = _key("answer", config, prompt)
+    fence = _fence(q)
+    messages, _ = build_messages(q["question"], chunks, "balanced", fence=fence)
+    key = _key("answer", PIPELINE, config, json.dumps(messages, ensure_ascii=False))
     hit = cache.get(key)
     if hit is None:
-        text, served = _complete_patiently("answer", [{"role": "user", "content": prompt}], temperature=0.2, max_tokens=1500)
+        text, served = _complete_patiently("answer", messages, temperature=0.2, max_tokens=1500)
         hit = {"text": text, "model": served}
         cache.put(key, hit)
-    return {**hit, "chunks": chunks}
+    return {**hit, "text": guard_output(hit["text"], chunks, fence)["text"], "chunks": chunks}
 
 
 def judge(q: dict, ans: dict, cache: Cache) -> dict:
@@ -279,7 +296,7 @@ def run(config: str, limit: int | None = None) -> dict:
             ci = paired_bootstrap(vals, [0.0] * len(vals))
             cis[key] = {"lo": ci["lo"], "hi": ci["hi"]}
     judges = sorted({d["judge_model"] for d in details if d["judge_model"]})
-    return {"config": config, "summary": summary, "ci95": cis, "judge_models": judges,
+    return {"config": config, "pipeline": PIPELINE, "summary": summary, "ci95": cis, "judge_models": judges,
             "answer_models": sorted({d["answer_model"] for d in details}), "per_question": rows, "details": details}
 
 
