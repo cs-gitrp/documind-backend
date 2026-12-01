@@ -4431,5 +4431,1063 @@
    "correct": "yes"
   },
   "model": "groq:openai/gpt-oss-120b"
+ },
+ "e94d3a2cc36ee9687bbf": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Risk metrics can differ between a developer and a deployer because each party focuses on different contexts, data, and usage scenarios.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "Risk metrics or methodologies used by the organization developing the AI system may not align with the risk metrics or methodologies uses by the organization deploying or operating the system.",
+     "citation_ok": null
+    },
+    {
+     "text": "Developers often evaluate risk in a controlled or laboratory setting, using the metrics and methodologies that fit their own development process.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "While measuring AI risks in a laboratory or a controlled environment may yield important insights pre-deployment, these measurements may differ from risks that emerge in operational, real‑world settings.",
+     "citation_ok": null
+    },
+    {
+     "text": "Deployer organizations may use different risk metrics that reflect how the system will actually be used in the field, including the integration of third‑party data or systems and the specific operational environment.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "Risk measurement and management can be complicated by how customers use or integrate third‑party data or systems into AI products or services.",
+     "citation_ok": null
+    },
+    {
+     "text": "These differing perspectives and lack of transparency about the metrics used can lead to misaligned risk assessments.",
+     "cited": [
+      2,
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Risk metrics or methodologies used by the organization developing the AI system may not align with the risk metrics or methodologies uses by the organization deploying or operating the system. Also, the organization developing the AI system may not be transparent about the risk metrics or methodologies it used.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "db32057e6b7cd44a420b": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "If an AI system presents unacceptable negative risk levels—such as where significant negative impacts are imminent, severe harms are actually occurring, or catastrophic risks are present—development and deployment should cease in a safe manner until risks can be sufficiently managed.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "In cases where an AI system presents unacceptable negative risk levels – such as where significant negative impacts are imminent, severe harms are actually occurring, or catastrophic risks are present – development and deployment should cease in a safe manner until risks can be sufficiently managed.",
+     "citation_ok": true
+    },
+    {
+     "text": "This is the most urgent prioritization and the most thorough risk‑management process required for such cases.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "risks which the organization determines to be highest ... call for the most urgent prioritization and most thorough risk management process.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "3b3d3108380a40cb35a1": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The online companion resource that accompanies the AI RMF is the NIST AI RMF Playbook.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "An online companion resource to the AI RMF, the NIST AI RMF Playbook, is available to help organizations navigate the AI RMF and achieve its outcomes through suggested tactical actions.",
+     "citation_ok": true
+    },
+    {
+     "text": "It provides suggested tactical actions and guidance to help organizations navigate and implement the AI RMF in their own contexts.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "An online companion resource to the AI RMF, the NIST AI RMF Playbook, is available to help organizations navigate the AI RMF and achieve its outcomes through suggested tactical actions.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "4a5c146c8a2a9b99de11": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "AI teams must document the risks and potential impacts of the AI technology they design, develop, deploy, evaluate, and use.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Organizational teams document the risks and potential impacts of the AI technology they design, develop, deploy, evaluate, and use",
+     "citation_ok": true
+    },
+    {
+     "text": "AI teams must communicate those impacts more broadly.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "and they communicate about the impacts more broadly",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "8f5f5f94d31185a26afc": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The MAP item that specifies how human oversight procedures should be defined, assessed, and recorded is MAP 3.5, which states: \"Processes for human oversight are defined, assessed, and documented in accordance with organizational policies from the GOVERN function.\"",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MAP 3.5: Processes for human oversight are defined, assessed, and documented in accordance with organizational policies from the GOVERN function.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "047f43adbb9387862328": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The measure that covers regular safety evaluation and ensuring the system can fail safely is MEASURE 2.6.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MEASURE 2.6: The AI system is evaluated regularly for safety risks … and it can fail safely, particularly if made to operate beyond its knowledge limits.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "20bffb6167eb7ae2c041": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "MEASURE 2.11: Fairness and bias – as identified in the MAP function – are evaluated and results are documented.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MEASURE 2.11: Fairness and bias – as identified in the MAP function – are evaluated and results are documented.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "e104e771256fc9737ad8": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The subcategory identifier for post‑deployment monitoring of AI systems is MANAGE 4.1.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MANAGE 4.1: Post-deployment AI system monitoring plans are implemented, including mechanisms for capturing and evaluating input from users and other relevant AI actors.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "dc2e734efb0c61d24d65": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Temporal profiles describe the current state or the desired, target state of specific AI risk‑management activities within a given sector, industry, organization, or application context.",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "AI RMF temporal profiles are descriptions of either the current state or the desired, target state of specific AI risk management activities within a given sector, industry, organization,",
+     "citation_ok": true
+    },
+    {
+     "text": "Temporal profiles help illustrate how AI is presently managed and what outcomes are needed to reach risk‑management goals, enabling gap analysis and action‑plan development.",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Comparing Current and Target Profiles likely reveals gaps to be addressed to meet AI risk management objectives. Action plans can be developed to address these gaps.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "8ca79e3a4c733ba28f7e": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The CSF Core is organized around six high‑level Functions: Govern, Identify, Protect, Detect, Respond, Recover.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "The CSF Core Functions — GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, and RECOVER — organize cybersecurity outcomes at their highest level.",
+     "citation_ok": true
+    },
+    {
+     "text": "Govern is one of the six high‑level Functions of the CSF Core.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "The CSF Core Functions — GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, and RECOVER — organize cybersecurity outcomes at their highest level.",
+     "citation_ok": true
+    },
+    {
+     "text": "Identify is one of the six high‑level Functions of the CSF Core.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "The CSF Core Functions — GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, and RECOVER — organize cybersecurity outcomes at their highest level.",
+     "citation_ok": true
+    },
+    {
+     "text": "Protect is one of the six high‑level Functions of the CSF Core.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "The CSF Core Functions — GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, and RECOVER — organize cybersecurity outcomes at their highest level.",
+     "citation_ok": true
+    },
+    {
+     "text": "Detect is one of the six high‑level Functions of the CSF Core.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "The CSF Core Functions — GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, and RECOVER — organize cybersecurity outcomes at their highest level.",
+     "citation_ok": true
+    },
+    {
+     "text": "Respond is one of the six high‑level Functions of the CSF Core.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "The CSF Core Functions — GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, and RECOVER — organize cybersecurity outcomes at their highest level.",
+     "citation_ok": true
+    },
+    {
+     "text": "Recover is one of the six high‑level Functions of the CSF Core.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "The CSF Core Functions — GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, and RECOVER — organize cybersecurity outcomes at their highest level.",
+     "citation_ok": true
+    },
+    {
+     "text": "These functions form the top‑level structure of the NIST Cybersecurity Framework Core.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "The CSF Core Functions — GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, and RECOVER — organize cybersecurity outcomes at their highest level.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "f004c1a84f4a5ccf23ae": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Establishing, communicating, and monitoring the organization’s cybersecurity risk‑management strategy, expectations, and policy.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "The organization’s cybersecurity risk management strategy, expectations, and policy are established, communicated, and monitored.",
+     "citation_ok": false
+    },
+    {
+     "text": "Defining the organization’s cybersecurity strategy and supply‑chain risk management.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "the establishment of cybersecurity strategy and cybersecurity supply chain risk management",
+     "citation_ok": false
+    },
+    {
+     "text": "Clarifying roles, responsibilities, and authorities related to cybersecurity.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "roles, responsibilities, and authorities",
+     "citation_ok": false
+    },
+    {
+     "text": "Overseeing the implementation of cybersecurity strategy and ensuring it aligns with broader enterprise risk management (ERM).",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "the oversight of cybersecurity strategy. ... integrating cybersecurity risk management with ERM programs",
+     "citation_ok": false
+    },
+    {
+     "text": "Facilitating executive communication and decision‑making around risk appetite, accountability, and resource allocation.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "supports organizational risk communication with executives ... communicate expectations about risk appetite, accountability, and resources.",
+     "citation_ok": false
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "c08ac26d899b5b48b25b": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The RESPOND and RECOVER functions must be ready at all times and act when cybersecurity incidents occur.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "actions that support RESPOND and RECOVER should be ready at all times and happen when cybersecurity incidents occur.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "c62192a79cf596309362": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The CSF Core applies to information technology (IT).",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "including information technology (IT), the Internet of Things (IoT), and operational technology (OT)",
+     "citation_ok": true
+    },
+    {
+     "text": "The CSF Core applies to the Internet of Things (IoT).",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "including information technology (IT), the Internet of Things (IoT), and operational technology (OT)",
+     "citation_ok": true
+    },
+    {
+     "text": "The CSF Core applies to operational technology (OT).",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "including information technology (IT), the Internet of Things (IoT), and operational technology (OT)",
+     "citation_ok": true
+    },
+    {
+     "text": "The CSF Core applies to cloud environments.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "including cloud, mobile, and artificial intelligence systems",
+     "citation_ok": true
+    },
+    {
+     "text": "The CSF Core applies to mobile environments.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "including cloud, mobile, and artificial intelligence systems",
+     "citation_ok": true
+    },
+    {
+     "text": "The CSF Core applies to artificial intelligence (AI) systems.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "including cloud, mobile, and artificial intelligence systems",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "partial"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "4717456faad42743bd35": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Tier 1 is Partial",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "There are four Tiers: Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4).",
+     "citation_ok": false
+    },
+    {
+     "text": "Tier 2 is Risk‑Informed",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "There are four Tiers: Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4).",
+     "citation_ok": false
+    },
+    {
+     "text": "Tier 3 is Repeatable",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "There are four Tiers: Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4).",
+     "citation_ok": false
+    },
+    {
+     "text": "Tier 4 is Adaptive",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "There are four Tiers: Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4).",
+     "citation_ok": false
+    },
+    {
+     "text": "These four tiers characterize the rigor of an organization’s cybersecurity risk governance and management practices.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "CSF Tier: A characterization of the rigor of an organization’s cybersecurity risk governance and management practices.",
+     "citation_ok": false
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "f4e35418f95f46bd8eca": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "A Current Profile can be used to document and communicate the organization’s cybersecurity capabilities and known opportunities for improvement with external stakeholders such as business partners or prospective customers.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "a Current Profile can be used to document and communicate the organization’s cybersecurity capabilities and known opportunities for improvement with external stakeholders, such as business partners or prospective customers.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "fe3a4c58269534b10ec9": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The CSF 2.0 describes three kinds of supplemental online resources.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "overview of three types of online resources: Informative References, Implementation Examples, and Quick Start Guides",
+     "citation_ok": null
+    },
+    {
+     "text": "Informative References – mappings that point to guidance on each outcome from existing standards, guidelines, frameworks, regulations, policies, etc.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "Informative References that point to sources of guidance on each outcome from existing global standards, guidelines, frameworks, regulations, policies, etc.",
+     "citation_ok": null
+    },
+    {
+     "text": "Implementation Examples – illustrative ways to achieve each outcome.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "Implementation Examples that illustrate potential ways to achieve each outcome",
+     "citation_ok": null
+    },
+    {
+     "text": "Quick‑Start Guides (QSGs) – actionable guidance on using the CSF and its online resources, including transition from previous CSF versions to version 2.0.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "Quick-Start Guides that give actionable guidance on using the CSF and its online resources, including transitioning from previous CSF versions to version 2.0",
+     "citation_ok": null
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "9ab528a12b9fe8d5e236": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Proposals for additional Informative References should be sent to olir@nist.gov.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Suggestions for new Informative References for CSF 2.0 can always be shared with NIST at olir@nist.gov.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "7e2ab5d3ae12a48f5e27": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The GOVERN function aids risk communication between the organization and executives.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "The GOVERN Function supports organizational risk communication with executives.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "1cedbee8948a29e12630": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The data that feeds an Organizational Profile comes from the organization’s own stakeholders—primarily executives, managers, and practitioners.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "gathering information about organizational priorities, resources, and risk direction from executives. Managers then collaborate with practitioners to communicate business needs and create risk‑informed Organizational Profiles.",
+     "citation_ok": true
+    },
+    {
+     "text": "Executives provide the high‑level priorities and risk direction.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "gathering information about organizational priorities, resources, and risk direction from executives.",
+     "citation_ok": true
+    },
+    {
+     "text": "Managers and practitioners gather the detailed information such as policies, risk profiles, BIA registers, cybersecurity requirements, and operational practices that are then used to build the Profile.",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "partial",
+     "evidence": "Examples of information may include organizational policies, risk management priorities and resources, enterprise risk profiles, business impact analysis (BIA) registers, cybersecurity requirements ... Managers then collaborate with practitioners to communicate business needs and create risk‑informed Organizational Profiles.",
+     "citation_ok": true
+    },
+    {
+     "text": "Executives supply strategic priorities and risk direction.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "gathering information about organizational priorities, resources, and risk direction from executives.",
+     "citation_ok": true
+    },
+    {
+     "text": "Managers and practitioners collect the operational and technical details needed for the Profile.",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "partial",
+     "evidence": "Examples of information may include ... policies, risk management priorities, enterprise risk profiles, BIA registers, cybersecurity requirements ... Managers then collaborate with practitioners to communicate business needs and create risk‑informed Organizational Profiles.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "8fa96584e6a1fc61c59f": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Identifying and mitigating privacy‑related harms that can arise from data breaches or other cybersecurity incidents, such as identity theft, discrimination, or economic loss.",
+     "cited": [
+      1,
+      2,
+      3
+     ],
+     "supported": "yes",
+     "evidence": "Cybersecurity risk management is essential for addressing privacy risks ... For example, data breaches could lead to identity theft ... tangible harms (e.g., discrimination, economic loss, or physical harm).",
+     "citation_ok": true
+    },
+    {
+     "text": "Providing a framework that can be integrated with privacy‑specific tools (e.g., the NIST Privacy Framework and the Privacy Risk Assessment Methodology) so that privacy risks are considered alongside cybersecurity risks.",
+     "cited": [
+      1,
+      2,
+      3
+     ],
+     "supported": "yes",
+     "evidence": "The NIST Privacy Framework and Cybersecurity Framework can be used together to address the different aspects of cybersecurity and privacy risks.",
+     "citation_ok": true
+    },
+    {
+     "text": "Enabling organizations to assess and prioritize controls that protect both cybersecurity and privacy, using the CSF to complement existing risk‑management programs like the NIST RMF and SP 800‑53.",
+     "cited": [
+      1,
+      2,
+      3
+     ],
+     "supported": "yes",
+     "evidence": "the CSF can be used to complement the RMF’s approach to selecting and prioritizing controls from SP 800‑53.",
+     "citation_ok": true
+    },
+    {
+     "text": "Supporting a holistic view of enterprise risk by encouraging the CSF to be used together with other risk domains (financial, supply‑chain, reputational, etc.), thereby ensuring that privacy is not treated in isolation but as part of the overall risk posture.",
+     "cited": [
+      1,
+      2,
+      3
+     ],
+     "supported": "yes",
+     "evidence": "CSF will be used to address cybersecurity risks alongside other risks of the enterprise, including those that are financial, privacy, supply chain, reputational, technological, or physical in nature.",
+     "citation_ok": false
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "cdd49056d9ad1a1f3036": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Cybersecurity SCRM refers to a systematic process for managing exposure to cybersecurity risk throughout supply chains.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Cybersecurity SCRM (C-SCRM) is a systematic process for managing exposure to cybersecurity risk throughout supply chains",
+     "citation_ok": true
+    },
+    {
+     "text": "Cybersecurity SCRM involves developing appropriate response strategies, policies, processes, and procedures.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "and developing appropriate response strategies, policies, processes, and procedures",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "54b422c7dd6d0d5d3739": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The subcategory code that specifies that organizational leadership must be responsible and accountable for cybersecurity risk is GV.RR-01.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "GV.RR-01: Organizational leadership is responsible and accountable for cybersecurity risk and fosters a culture that is risk-aware, ethical, and continually improving",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "c56202b128ea5fefe9d2": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "GV.SC-04 is the subcategory that states suppliers are identified and given priority according to their criticality.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Suppliers are known and prioritized by criticality",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "83a50945f97a92b6a4b7": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The control that specifies that cyber threat intelligence is received from information‑sharing forums and sources is ID.RA‑02.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "ID.RA-02: Cyber threat intelligence is received from information sharing forums and sources",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "2f5588c50dcff5c7e5f1": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "314ef5bd70c0250be35a": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The identifier for the DETECT subcategory that monitors network traffic and services for possible adverse events is DE.CM-01.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "DE.CM-01: Networks and network services are monitored to find potentially adverse events",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "3b70022142feb10777cd": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The six CSF Functions are Govern, Identify, Protect, Detect, Respond, and Recover.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "There are six CSF Functions: Govern, Identify, Protect, Detect, Respond, and Recover.",
+     "citation_ok": true
+    },
+    {
+     "text": "The functions that must be ready at all times are Respond and Recover.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "actions that support RESPOND and RECOVER should be ready at all times and happen when cybersecurity incidents occur.",
+     "citation_ok": true
+    },
+    {
+     "text": "Respond and Recover are designed to be prepared for immediate action whenever a cybersecurity incident occurs.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "actions that support RESPOND and RECOVER should be ready at all times and happen when cybersecurity incidents occur.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "49a4dcc4671f31d58bef": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The AI RMF identifies three categories of AI bias: systemic bias, computational and statistical bias, and human-cognitive bias.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "NIST has identified three major categories of AI bias to be considered and managed: systemic, computational and statistical, and human-cognitive.",
+     "citation_ok": false
+    },
+    {
+     "text": "None of the listed MEASURE subcategories explicitly evaluate fairness or bias, so no MEASURE subcategory evaluates fairness and bias.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "MEASURE 2.8: Risks associated with transparency and accountability – as identified in the MAP function – are examined and documented.",
+     "citation_ok": false
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "0f661220defe44724961": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Residual risk is the risk remaining after risk treatment, directly impacts end users or affected communities, and documenting it requires the provider to fully consider deployment risks and inform end users of potential negative impacts.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Residual risk – defined as risk remaining after risk treatment … directly impacts end users or affected individuals and communities. Documenting residual risks will call for the system provider to fully consider the risks of deploying the AI product and will inform end users about potential negative impacts of interacting with the system.",
+     "citation_ok": true
+    },
+    {
+     "text": "When an AI system presents unacceptable negative risk levels, development and deployment should be halted in a safe manner until the risks can be sufficiently managed.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "development and deployment should cease in a safe manner until risks can be sufficiently managed.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "4ef735ab68e5dd0b230e": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Subcategory that makes leadership accountable for cybersecurity risk: Leadership Accountability (the subcategory that holds senior leaders responsible for overseeing and owning cybersecurity risk).",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    },
+    {
+     "text": "Function that supports risk communication with executives: The GOVERN Function (which facilitates organizational risk communication with executives).",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "The GOVERN Function supports organizational risk communication with executives.",
+     "citation_ok": false
+    }
+   ],
+   "abstained": false,
+   "correct": "partial"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "8674881985069299fe32": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Valid & Reliable is a necessary trustworthiness characteristic, described as the base condition for all other trustworthiness characteristics.",
+     "cited": [
+      1,
+      4
+     ],
+     "supported": "yes",
+     "evidence": "Valid & Reliable is a necessary condition of trustworthiness and is shown as the base for other trustworthiness characteristics.",
+     "citation_ok": true
+    },
+    {
+     "text": "The document does not list a specific MEASURE subcategory name that explicitly covers regular safety evaluation; it only states that the MEASURE function employs tools to analyze, assess, benchmark, and monitor AI risk and that AI systems should be tested before deployment and regularly while in operation.",
+     "cited": [
+      5
+     ],
+     "supported": "yes",
+     "evidence": "The MEASURE function employs quantitative, qualitative, or mixed‑method tools... to analyze, assess, benchmark, and monitor AI risk and related impacts. AI systems should be tested before their deployment and regularly while in operation.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "partial"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "58c6ec9c9f2f6dfdc229": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Northwind Analytics generated $48.2 million in revenue during Q3 2026.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "revenue of 48.2 million dollars",
+     "citation_ok": false
+    },
+    {
+     "text": "This represented an 18 % year‑over‑year growth.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "up 18 percent year over year",
+     "citation_ok": false
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "0011108e7ec607a33a27": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "61% of its total revenue comes from the Atlas data platform",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "which now accounts for 61 percent of total revenue",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "f66e29371b9a7fa612a1": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Customer churn was concentrated in small-business accounts on the legacy Starter plan.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "concentrated in small-business accounts on the legacy Starter plan",
+     "citation_ok": null
+    },
+    {
+     "text": "That plan is being retired on 31 March 2027.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "which will be retired on 31 March 2027",
+     "citation_ok": null
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "54ed44f843ffaecdf268": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "EU data‑residency rules could trigger a one‑time cost of approximately $2.5 million for a dedicated Frankfurt region.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "could require a dedicated Frankfurt region, estimated at 2.5 million dollars of one-time cost.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "47decbbca67913c1328f": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Northwind plans to employ 690 people by year‑end.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Headcount is planned to grow from 640 to 690 employees.",
+     "citation_ok": true
+    },
+    {
+     "text": "Northwind plans to employ 690 people, up from 640 at the start of the quarter.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Headcount is planned to grow from 640 to 690 employees.",
+     "citation_ok": true
+    },
+    {
+     "text": "There were 11 open data‑engineering roles remaining at quarter‑end.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "hiring delays in the data engineering team, which ended the quarter with 11 open roles.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "d49cf7fd09b04cd3b8c0": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": true,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
  }
 }
