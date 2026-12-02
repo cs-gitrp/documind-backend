@@ -16,15 +16,44 @@ middleware that reports startup to the ZeroGPU scheduler. Off Spaces it is a no-
 so `python app.py` also works locally.
 """
 
-import spaces  # noqa: I001  (must be imported before gradio)
-
 import os
-import time
+import subprocess
+import sys
+from pathlib import Path
 
-import gradio as gr
-import uvicorn
 
-from main import app as api
+def _ensure_mcp2() -> None:
+    """
+    Spaces install gradio[mcp], which pins the MCP SDK below 2.0, while our server is
+    written for MCP 2.x. Install our pinned 2.x (no dependencies: they're already present)
+    into a private folder that shadows it. Runs before anything imports `mcp`. On failure,
+    the API starts without /mcp rather than not at all.
+    """
+    pin = Path(__file__).with_name(".space-mcp-version")
+    if not pin.exists():          # local runs: the venv already has the right MCP
+        return
+    version = pin.read_text().strip()
+    target = Path("/tmp/mcp2")
+    try:
+        subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--no-deps", "--no-cache-dir",
+                        "--target", str(target), f"mcp=={version}", f"mcp-types=={version}"], check=True, timeout=180)
+        sys.path.insert(0, str(target))
+        import mcp.server.mcpserver  # noqa: F401  (fails fast if the shadowing didn't work)
+    except Exception as e:  # noqa: BLE001
+        print(f"MCP {version} unavailable ({type(e).__name__}: {e}); starting without /mcp", flush=True)
+        os.environ["DOCUMIND_DISABLE_MCP"] = "1"
+
+
+_ensure_mcp2()
+
+import spaces  # noqa: E402,I001  (must be imported before gradio)
+
+import time  # noqa: E402
+
+import gradio as gr  # noqa: E402
+import uvicorn  # noqa: E402
+
+from main import app as api  # noqa: E402
 
 PORT = int(os.getenv("PORT", "7860"))
 WEB_APP = os.getenv("DOCUMIND_WEB_URL", "https://documind-ai-ashy-ten.vercel.app")

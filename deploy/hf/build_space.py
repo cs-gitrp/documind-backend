@@ -26,6 +26,12 @@ ROOT = Path(__file__).resolve().parents[2]
 GRADIO_VERSION = "6.33.0"     # must stay < 7: the `spaces` ZeroGPU patches apply only to Gradio 6
 SKIP_PREFIXES = ("tests/", ".github/", "deploy/", "docker-compose", "Dockerfile", "requirements-dev", "requirements-eval")
 PLATFORM_MANAGED = ("gradio", "spaces", "huggingface_hub", "huggingface-hub")
+# Spaces install gradio[mcp], which pins mcp<2. Our pinned MCP 2.x is left out of requirements and
+# installed by app.py at startup from .space-mcp-version (see app._ensure_mcp2).
+INSTALLED_AT_STARTUP = ("mcp",)
+# Pins gradio[mcp] 6.x can't accept (it caps pydantic at 2.12.x): left unpinned so the platform's
+# resolver picks a compatible version. Everything we use works on pydantic >= 2.12.
+RELAXED = ("pydantic",)
 
 SPACE_README = f"""---
 title: DocuMind
@@ -56,14 +62,26 @@ def tracked_files(ref: str) -> zipfile.ZipFile:
     return zipfile.ZipFile(io.BytesIO(blob))
 
 
+def _name(line: str) -> str:
+    return line.split("==")[0].split(">=")[0].split("#")[0].strip().lower().replace("_", "-")
+
+
 def space_requirements(text: str) -> str:
+    drop = {p.replace("_", "-") for p in PLATFORM_MANAGED + INSTALLED_AT_STARTUP}
     keep = []
     for line in text.splitlines():
-        name = line.split("==")[0].split(">=")[0].split("#")[0].strip().lower().replace("_", "-")
-        if name and name in {p.replace("_", "-") for p in PLATFORM_MANAGED}:
+        name = _name(line)
+        if name and name in drop:
             continue
-        keep.append(line)
+        keep.append(f"{name}>=2.12" if name in RELAXED else line)
     return "\n".join(keep).rstrip() + "\n"
+
+
+def mcp_version(text: str) -> str:
+    for line in text.splitlines():
+        if _name(line) == "mcp" and "==" in line:
+            return line.split("==")[1].split("#")[0].strip()
+    raise SystemExit("requirements.txt must pin mcp==<version>")
 
 
 def build(out: Path, ref: str) -> list[str]:
@@ -78,7 +96,10 @@ def build(out: Path, ref: str) -> list[str]:
                 continue
             data = z.read(info)
             if name == "requirements.txt":
-                data = space_requirements(data.decode("utf-8")).encode("utf-8")
+                text = data.decode("utf-8")
+                (out / ".space-mcp-version").write_text(mcp_version(text) + "\n", encoding="utf-8")
+                written.append(".space-mcp-version")
+                data = space_requirements(text).encode("utf-8")
             target = out / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
