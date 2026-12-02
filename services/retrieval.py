@@ -18,6 +18,10 @@ from pathlib import Path
 from typing import Any
 
 import faiss
+
+from services.cpu import cpu_budget
+
+faiss.omp_set_num_threads(cpu_budget())   # FAISS's OpenMP pool would otherwise use the host's core count
 import numpy as np
 from flashrank import Ranker, RerankRequest  # pip install flashrank
 from rank_bm25 import BM25Okapi  # pip install rank-bm25
@@ -45,6 +49,8 @@ def get_reranker() -> Ranker:
         if model is not None:
             opts = ort.SessionOptions()
             opts.enable_cpu_mem_arena = False
+            opts.intra_op_num_threads = cpu_budget()      # not the host's core count (see services/cpu.py)
+            opts.inter_op_num_threads = 1
             ranker.session = ort.InferenceSession(str(model), opts, providers=["CPUExecutionProvider"])
         _reranker = ranker
     return _reranker

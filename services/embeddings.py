@@ -33,7 +33,11 @@ class MiniLM:
         self.tokenizer.enable_truncation(max_length=MAX_TOKENS)
         self.tokenizer.enable_padding(pad_id=0, pad_token="[PAD]")
         opts = ort.SessionOptions()
-        opts.intra_op_num_threads = int(os.getenv("EMBED_THREADS", "0"))   # 0 = onnxruntime default
+        from services.cpu import cpu_budget
+
+        # Size the pool to the cores we may actually use (containers report the host's count).
+        opts.intra_op_num_threads = int(os.getenv("EMBED_THREADS") or cpu_budget())
+        opts.inter_op_num_threads = 1
         # The CPU memory arena keeps peak buffers forever: ingesting a 32-page PDF grew the
         # process by ~330 MB with it, ~10 MB without, at no measurable speed cost.
         opts.enable_cpu_mem_arena = False

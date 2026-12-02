@@ -54,6 +54,9 @@ import gradio as gr  # noqa: E402
 import uvicorn  # noqa: E402
 
 from main import app as api  # noqa: E402
+from services.cpu import cpu_budget, cpu_info  # noqa: E402
+
+print(f"CPU: {cpu_info()} -> using {cpu_budget()} thread(s) for inference", flush=True)
 
 PORT = int(os.getenv("PORT", "7860"))
 WEB_APP = os.getenv("DOCUMIND_WEB_URL", "https://documind-ai-ashy-ten.vercel.app")
