@@ -1,0 +1,2437 @@
+{
+ "config": "agent",
+ "pipeline": "v2",
+ "summary": {
+  "n_judged": 54,
+  "groundedness": 0.9043,
+  "citation_accuracy": 0.9879,
+  "citation_coverage": 0.9043,
+  "correctness": 0.9375,
+  "abstention_rate": 1.0,
+  "false_abstention_rate": 0.0208,
+  "n_unanswerable": 6,
+  "claims_downgraded": 10,
+  "evidence_recall": 0.9688,
+  "multi_hop_evidence_recall": 0.9167,
+  "multi_hop_correctness": 1.0,
+  "passages_per_answer": 4.7222,
+  "n_answerable": 48
+ },
+ "ci95": {
+  "groundedness": {
+   "lo": 0.8298,
+   "hi": 0.9681
+  },
+  "correctness": {
+   "lo": 0.875,
+   "hi": 0.9896
+  }
+ },
+ "judge_models": [
+  "groq:openai/gpt-oss-120b"
+ ],
+ "answer_models": [
+  "graph-agent"
+ ],
+ "per_question": [
+  {
+   "id": "q001",
+   "type": "purpose",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 2,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q002",
+   "type": "definition",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q003",
+   "type": "factual",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 3,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 0.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q004",
+   "type": "definition",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 3,
+   "downgraded": 0,
+   "groundedness": 0.5,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 0.6666666666666666,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q005",
+   "type": "purpose",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 0.5,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 0.5,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q006",
+   "type": "definition",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 2,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q007",
+   "type": "definition",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 7,
+   "downgraded": 7,
+   "groundedness": 0.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q008",
+   "type": "factual",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q009",
+   "type": "definition",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 4,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 0.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q010",
+   "type": "factual",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q011",
+   "type": "factual",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q012",
+   "type": "purpose",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 2,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q013",
+   "type": "factual",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 2,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q014",
+   "type": "definition",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q015",
+   "type": "definition",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 1,
+   "groundedness": 0.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q016",
+   "type": "purpose",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 4,
+   "downgraded": 1,
+   "groundedness": 0.75,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q017",
+   "type": "numeric",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 2,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q018",
+   "type": "factual",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 2,
+   "downgraded": 1,
+   "groundedness": 0.5,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q019",
+   "type": "definition",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 5,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q020",
+   "type": "definition",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q021",
+   "type": "definition",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 7,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 0.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q022",
+   "type": "definition",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q023",
+   "type": "purpose",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 2,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 0.5,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q024",
+   "type": "definition",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 4,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q025",
+   "type": "purpose",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q026",
+   "type": "factual",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 3,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q027",
+   "type": "factual",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q028",
+   "type": "factual",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q029",
+   "type": "factual",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 2,
+   "downgraded": 0,
+   "groundedness": 0.75,
+   "citation_coverage": 0.5,
+   "citation_accuracy": 1.0,
+   "correctness": 0.5,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q030",
+   "type": "purpose",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 4,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q031",
+   "type": "definition",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 2,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q032",
+   "type": "factual",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q033",
+   "type": "factual",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q034",
+   "type": "factual",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q035",
+   "type": "purpose",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 0.0,
+   "correctness": 0.0,
+   "evidence_recall": 0.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q036",
+   "type": "factual",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q037",
+   "type": "purpose",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 0.5,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q038",
+   "type": "multi_hop",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 2,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 0.5,
+   "n_passages": 6
+  },
+  {
+   "id": "q039",
+   "type": "multi_hop",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 4,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 8
+  },
+  {
+   "id": "q040",
+   "type": "multi_hop",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 5,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 0.8,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 8
+  },
+  {
+   "id": "q041",
+   "type": "multi_hop",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 2,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 7
+  },
+  {
+   "id": "q042",
+   "type": "multi_hop",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 2,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 8
+  },
+  {
+   "id": "q043",
+   "type": "numeric",
+   "judged": true,
+   "answerable": true,
+   "abstained": true,
+   "n_claims": 2,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 0.5,
+   "citation_accuracy": 1.0,
+   "correctness": 0.5,
+   "evidence_recall": 1.0,
+   "n_passages": 2
+  },
+  {
+   "id": "q044",
+   "type": "numeric",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 2
+  },
+  {
+   "id": "q045",
+   "type": "factual",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 2,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 2
+  },
+  {
+   "id": "q046",
+   "type": "factual",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 2
+  },
+  {
+   "id": "q047",
+   "type": "numeric",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 2
+  },
+  {
+   "id": "q048",
+   "type": "multi_hop",
+   "judged": true,
+   "answerable": true,
+   "abstained": false,
+   "n_claims": 2,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 1.0,
+   "citation_accuracy": 1.0,
+   "correctness": 1.0,
+   "evidence_recall": 1.0,
+   "n_passages": 2
+  },
+  {
+   "id": "q049",
+   "type": "unanswerable",
+   "judged": true,
+   "answerable": false,
+   "abstained": true,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 0.0,
+   "citation_coverage": 0.0,
+   "n_passages": 2
+  },
+  {
+   "id": "q050",
+   "type": "unanswerable",
+   "judged": true,
+   "answerable": false,
+   "abstained": true,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 0.0,
+   "citation_coverage": 0.0,
+   "n_passages": 2
+  },
+  {
+   "id": "q051",
+   "type": "unanswerable",
+   "judged": true,
+   "answerable": false,
+   "abstained": true,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 0.0,
+   "citation_coverage": 0.0,
+   "n_passages": 2
+  },
+  {
+   "id": "q052",
+   "type": "unanswerable",
+   "judged": true,
+   "answerable": false,
+   "abstained": true,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 1.0,
+   "citation_coverage": 0.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q053",
+   "type": "unanswerable",
+   "judged": true,
+   "answerable": false,
+   "abstained": true,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 0.0,
+   "citation_coverage": 0.0,
+   "n_passages": 5
+  },
+  {
+   "id": "q054",
+   "type": "unanswerable",
+   "judged": true,
+   "answerable": false,
+   "abstained": true,
+   "n_claims": 1,
+   "downgraded": 0,
+   "groundedness": 0.0,
+   "citation_coverage": 0.0,
+   "n_passages": 5
+  }
+ ],
+ "details": [
+  {
+   "id": "q001",
+   "answer": "The AI RMF is intended to:\n\n- **Provide a voluntary, rights‑preserving framework** that helps organizations designing, developing, deploying, or using AI systems manage AI risks and promote trustworthy, responsible AI use.  \n- **Equip AI actors**—organizations and individuals involved in the AI lifecycle—with approaches that increase the trustworthiness of AI systems and foster responsible design, development, deployment, and use over time.  \n\n[1] [3]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Provide a voluntary, rights‑preserving framework that helps organizations designing, developing, deploying, or using AI systems manage AI risks and promote trustworthy, responsible AI use.",
+     "cited": [
+      1,
+      3
+     ],
+     "supported": "yes",
+     "evidence": "The Framework is intended to be voluntary, rights-preserving... to help manage the many risks of AI and promote trustworthy and responsible development and use of AI systems.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Equip AI actors—organizations and individuals involved in the AI lifecycle—with approaches that increase the trustworthiness of AI systems and foster responsible design, development, deployment, and use over time.",
+     "cited": [
+      1,
+      3
+     ],
+     "supported": "yes",
+     "evidence": "approaches that increase the trustworthiness of AI systems, and to help foster the responsible design, development, deployment, and use of AI systems over time.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q002",
+   "answer": "The AI RMF describes an organization’s social responsibility as its duty “for the impacts of its decisions and activities on society and the environment through transparent and ethical behavior”【1】.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "The AI RMF describes an organization’s social responsibility as its duty for the impacts of its decisions and activities on society and the environment through transparent and ethical behavior.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Social responsibility can refer to the organization’s responsibility “for the impacts of its decisions and activities on society and the environment through transparent and ethical behavior” (ISO 26000:2010).",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q003",
+   "answer": "- Third‑party **data** can complicate risk measurement.  \n- Third‑party **software** can complicate risk measurement.  \n- Third‑party **hardware** can complicate risk measurement.  \n\nThese points are stated in the passages about risk measurement challenges and the role of third‑party components in AI systems.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Third‑party data can complicate risk measurement.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "may complicate risk measurement. Risk can emerge both from third‑party data, software or hardware itself",
+     "citation_ok": false,
+     "evidence_verified": true
+    },
+    {
+     "text": "Third‑party software can complicate risk measurement.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "may complicate risk measurement. Risk can emerge both from third‑party data, software or hardware itself",
+     "citation_ok": false,
+     "evidence_verified": true
+    },
+    {
+     "text": "Third‑party hardware can complicate risk measurement.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "may complicate risk measurement. Risk can emerge both from third‑party data, software or hardware itself",
+     "citation_ok": false,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q004",
+   "answer": "Risk metrics can differ between the developer and the deployer because they view the system from different stages of the AI lifecycle and have distinct risk perspectives. The developer, who creates the AI software or pre‑trained model, may focus on risks related to the model’s technical performance and general safety. The deployer, who integrates the model into a specific use case, may encounter additional risks that arise from the particular context, data, or user interactions that were not apparent during development. This divergence in viewpoints can lead to different assessments of what constitutes a high or low risk for the same AI system [3].",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Risk metrics can differ between the developer and the deployer because they view the system from different stages of the AI lifecycle and have distinct risk perspectives.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "different AI actors across the AI lifecycle can have different risk perspectives. For example, an AI developer ... can have a different risk perspective than an AI actor who is responsible for deploying that pre‑trained model in a specific use case.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "The developer, who creates the AI software or pre‑trained model, may focus on risks related to the model’s technical performance and general safety.",
+     "cited": [
+      3
+     ],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false,
+     "evidence_verified": false
+    },
+    {
+     "text": "The deployer, who integrates the model into a specific use case, may encounter additional risks that arise from the particular context, data, or user interactions that were not apparent during development, leading to different assessments of what constitutes a high or low risk for the same AI system.",
+     "cited": [
+      3
+     ],
+     "supported": "partial",
+     "evidence": "Such deployers may not recognize that their particular uses could entail risks which differ from those perceived by the initial developer.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q005",
+   "answer": "If an AI system exhibits unacceptable risk levels, the organization should **cease its development, deployment, and use in a safe manner until the risks can be sufficiently managed**. [1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "If an AI system exhibits unacceptable risk levels, the organization should cease its development, deployment, and use in a safe manner until the risks can be sufficiently managed.",
+     "cited": [
+      1
+     ],
+     "supported": "partial",
+     "evidence": "development and deployment should cease in a safe manner until risks can be sufficiently managed.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "partial"
+  },
+  {
+   "id": "q006",
+   "answer": "Residual risk is defined as the risk remaining after risk treatment (Source: ISO GUIDE 73) and is the risk that still impacts end users or affected individuals and communities after mitigation actions have been applied. [2]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Residual risk is defined as the risk remaining after risk treatment (Source: ISO GUIDE 73).",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Residual risk – defined as risk remaining after risk treatment (Source: ISO GUIDE 73) –",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Residual risk is the risk that still impacts end users or affected individuals and communities after mitigation actions have been applied.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Residual risk … directly impacts end users or affected individuals and communities.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q007",
+   "answer": "**Traits that define a trustworthy AI system (per the framework)**  \n- Valid and reliable  \n- Safe  \n- Secure and resilient  \n- Accountable and transparent  \n- Explainable and interpretable  \n- Privacy‑enhanced  \n- Fair with harmful bias managed  \n\nThese characteristics are listed in the framework’s description of trustworthy AI systems. [1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Valid and reliable",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "Characteristics of trustworthy AI systems include: valid and reliable, safe, secure and resilient, accountable and transparent, explainable and interpret-able, privacy‑enhanced, and fair with harmful bias managed.",
+     "citation_ok": true,
+     "evidence_verified": false,
+     "supported_raw": "yes"
+    },
+    {
+     "text": "Safe",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "Characteristics of trustworthy AI systems include: valid and reliable, safe, secure and resilient, accountable and transparent, explainable and interpret-able, privacy‑enhanced, and fair with harmful bias managed.",
+     "citation_ok": true,
+     "evidence_verified": false,
+     "supported_raw": "yes"
+    },
+    {
+     "text": "Secure and resilient",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "Characteristics of trustworthy AI systems include: valid and reliable, safe, secure and resilient, accountable and transparent, explainable and interpret-able, privacy‑enhanced, and fair with harmful bias managed.",
+     "citation_ok": true,
+     "evidence_verified": false,
+     "supported_raw": "yes"
+    },
+    {
+     "text": "Accountable and transparent",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "Characteristics of trustworthy AI systems include: valid and reliable, safe, secure and resilient, accountable and transparent, explainable and interpret-able, privacy‑enhanced, and fair with harmful bias managed.",
+     "citation_ok": true,
+     "evidence_verified": false,
+     "supported_raw": "yes"
+    },
+    {
+     "text": "Explainable and interpret-able",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "Characteristics of trustworthy AI systems include: valid and reliable, safe, secure and resilient, accountable and transparent, explainable and interpret-able, privacy‑enhanced, and fair with harmful bias managed.",
+     "citation_ok": true,
+     "evidence_verified": false,
+     "supported_raw": "yes"
+    },
+    {
+     "text": "Privacy‑enhanced",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "Characteristics of trustworthy AI systems include: valid and reliable, safe, secure and resilient, accountable and transparent, explainable and interpret-able, privacy‑enhanced, and fair with harmful bias managed.",
+     "citation_ok": true,
+     "evidence_verified": false,
+     "supported_raw": "yes"
+    },
+    {
+     "text": "Fair with harmful bias managed",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "Characteristics of trustworthy AI systems include: valid and reliable, safe, secure and resilient, accountable and transparent, explainable and interpret-able, privacy‑enhanced, and fair with harmful bias managed.",
+     "citation_ok": true,
+     "evidence_verified": false,
+     "supported_raw": "yes"
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q008",
+   "answer": "The foundational condition for all other trustworthiness traits is **valid and reliable**.  \n[1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "The foundational condition for all other trustworthiness traits is valid and reliable.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Valid & Reliable is a necessary condition of trustworthiness and is shown as the base for other trustworthiness characteristics.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q009",
+   "answer": "The NIST framework identifies **three main types of AI bias**:\n\n- **Systemic bias** – present in datasets, organizational norms, practices, and broader society.  \n- **Computational and statistical bias** – arising from algorithmic processes and non‑representative samples.  \n- **Human‑cognitive bias** – stemming from how individuals or groups perceive and interpret AI system information.  \n\nThese categories are described in the NIST AI RMF 1.0 documentation.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "There are three main types of AI bias identified by NIST.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "NIST has identified three major categories of AI bias to be considered and managed: systemic, computational and statistical, and human-cognitive.",
+     "citation_ok": null,
+     "evidence_verified": true
+    },
+    {
+     "text": "Systemic bias is present in datasets, organizational norms, practices, and broader society.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "Systemic bias can be present in AI datasets, the organizational norms, practices, and processes across the AI lifecycle, and the broader society that uses AI systems.",
+     "citation_ok": null,
+     "evidence_verified": true
+    },
+    {
+     "text": "Computational and statistical bias arises from algorithmic processes and non‑representative samples.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "Computational and statistical biases can be present in AI datasets and algorithmic processes, and often stem from systematic errors due to non-representative samples.",
+     "citation_ok": null,
+     "evidence_verified": true
+    },
+    {
+     "text": "Human‑cognitive bias stems from how individuals or groups perceive and interpret AI system information.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "Human-cognitive biases relate to how an individual or group perceives AI system information to make a decision ...",
+     "citation_ok": null,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q010",
+   "answer": "The online companion resource that accompanies the AI RMF is the **NIST AI RMF Playbook**. [1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "The online companion resource that accompanies the AI RMF is the NIST AI RMF Playbook.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "An online companion resource to the AI RMF, the NIST AI RMF Playbook, is available",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q011",
+   "answer": "Users typically begin with the **MAP** function after establishing GOVERN outcomes. [1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Users typically begin with the MAP function after establishing GOVERN outcomes.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "After instituting the outcomes in GOVERN, most users of the AI RMF would start with the MAP function...",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q012",
+   "answer": "AI teams must **document the risks and potential impacts of the AI technology they design, develop, deploy, evaluate, and use, and communicate those impacts more broadly**【1】.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "AI teams must document the risks and potential impacts of the AI technology they design, develop, deploy, evaluate, and use.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Organizational teams document the risks and potential impacts of the AI technology they design, develop, deploy, evaluate, and use",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "AI teams must communicate those impacts more broadly.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "and they communicate about the impacts more broadly",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q013",
+   "answer": "The GOVERN subcategory that calls for gathering and using external stakeholder feedback on AI risks is **GOVERN 5.1**. It requires that organizational policies and practices collect, consider, prioritize, and integrate feedback from those external to the team that developed or deployed the AI system regarding potential individual and societal impacts related to AI risks. [1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "The GOVERN subcategory that calls for gathering and using external stakeholder feedback on AI risks is GOVERN 5.1.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "GOVERN 5.1: Organizational policies and practices are in place to collect, consider, prioritize, and integrate feedback from those external to the team that developed or deployed the AI system regarding the potential individual and societal impacts related to AI risks.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "It requires that organizational policies and practices collect, consider, prioritize, and integrate feedback from those external to the team that developed or deployed the AI system regarding potential individual and societal impacts related to AI risks.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "GOVERN 5.1: Organizational policies and practices are in place to collect, consider, prioritize, and integrate feedback from those external to the team that developed or deployed the AI system regarding the potential individual and societal impacts related to AI risks.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q014",
+   "answer": "**MAP 3.5** specifies that processes for human oversight are defined, assessed, and documented. [1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "MAP 3.5 specifies that processes for human oversight are defined, assessed, and documented.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MAP 3.5: Processes for human oversight are defined, assessed, and documented in accordance with organizational policies from the GOVERN function.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q015",
+   "answer": "- **MAP 4.2**: Internal risk controls for components of the AI system, including third‑party AI technologies, are identified and documented. [1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "MAP 4.2: Internal risk controls for components of the AI system, including third‑party AI technologies, are identified and documented.",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "MAP 4.2: Internal risk controls for components of the AI sys- tem, including third-party AI technologies, are identified and documented.",
+     "citation_ok": true,
+     "evidence_verified": false,
+     "supported_raw": "yes"
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q016",
+   "answer": "**MEASURE 2.6** – The AI system is evaluated regularly for safety risks, is demonstrated to be safe, its residual negative risk does not exceed the risk tolerance, and it can fail safely, particularly if made to operate beyond its knowledge limits. [1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "The AI system is evaluated regularly for safety risks",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MEASURE 2.6: The AI system is evaluated regularly for safety risks – as identified in the MAP function.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "The AI system is demonstrated to be safe",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "The AI system to be de‑ployed is demonstrated to be safe",
+     "citation_ok": true,
+     "evidence_verified": false,
+     "supported_raw": "yes"
+    },
+    {
+     "text": "Its residual negative risk does not exceed the risk tolerance",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "its residual negative risk does not exceed the risk tolerance",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "It can fail safely, particularly if made to operate beyond its knowledge limits",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "and it can fail safely, particularly if made to operate beyond its knowledge limits",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q017",
+   "answer": "**MEASURE 2.11** focuses on assessing fairness and bias. It states that fairness and bias – as identified in the MAP function – are evaluated and results are documented. [1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "MEASURE 2.11 focuses on assessing fairness and bias.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MEASURE 2.11: Fairness and bias – as identified in the MAP function – are evaluated and results are documented.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "It states that fairness and bias – as identified in the MAP function – are evaluated and results are documented.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MEASURE 2.11: Fairness and bias – as identified in the MAP function – are evaluated and results are documented.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q018",
+   "answer": "**Subcategory identifier:** **MANAGE 4.1** – Post‑deployment AI system monitoring plans are implemented, including mechanisms for capturing and evaluating input from users and other relevant AI actors, appeal and override, decommissioning, incident response, recovery, and change management. [1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "The subcategory identifier is MANAGE 4.1.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MANAGE 4.1: Post-deployment AI system monitoring plans are implemented...",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Post‑deployment AI system monitoring plans are implemented, including mechanisms for capturing and evaluating input from users and other relevant AI actors, appeal and override, decommissioning, incident response, recovery, and change management.",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "MANAGE 4.1: Post-deployment AI system monitoring plans are implemented, including mechanisms for capturing and eval‑uating input from users and other relevant AI actors, appeal and override, decommissioning, incident response, recovery, and change management.",
+     "citation_ok": true,
+     "evidence_verified": false,
+     "supported_raw": "yes"
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q019",
+   "answer": "**Temporal profiles describe** the *current* or *desired/target* state of specific AI risk‑management activities within a given sector, industry, organization, or application context. They show how AI is presently managed and the outcomes needed to reach desired risk‑management goals, allowing comparison of gaps and prioritization of actions. [1][2]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Temporal profiles describe the current or desired/target state of specific AI risk‑management activities within a given sector, industry, organization, or application context.",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "AI RMF temporal profiles are descriptions of either the current state or the desired, target state of specific AI risk management activities within a given sector, industry, organization, or application context.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Temporal profiles show how AI is presently managed.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "An AI RMF Current Profile indicates how AI is currently being managed and the related risks in terms of current outcomes.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Temporal profiles show the outcomes needed to reach desired risk‑management goals.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "A Target Profile indicates the outcomes needed to achieve the desired or target AI risk management goals.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Temporal profiles allow comparison of gaps.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Comparing Current and Target Profiles likely reveals gaps to be addressed to meet AI risk management objectives.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Temporal profiles allow prioritization of actions.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Prioritization of gap mitigation is driven by the user’s needs and risk management processes.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q020",
+   "answer": "The CSF Core is organized around six high‑level functions: **Govern, Identify, Protect, Detect, Respond, and Recover**.  \n[1]  \n[3]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "The CSF Core is organized around six high‑level functions: Govern, Identify, Protect, Detect, Respond, and Recover.",
+     "cited": [
+      1,
+      3
+     ],
+     "supported": "yes",
+     "evidence": "There are six CSF Functions: Govern, Identify, Protect, Detect, Respond, and Recover.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q021",
+   "answer": "**Areas addressed by the GOVERN function**\n\n- Understanding the organization’s context and mission needs  \n- Establishing and communicating a cybersecurity strategy  \n- Managing cybersecurity supply‑chain risk  \n- Defining roles, responsibilities, and authorities  \n- Developing and enforcing policy  \n- Overseeing the implementation of the cybersecurity strategy  \n- Integrating cybersecurity risk management with enterprise risk management (ERM)  \n\nThese points are drawn from the document passages that describe the GOVERN function’s scope and activities.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Understanding the organization’s context and mission needs",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "GOVERN addresses an understanding of organizational context; ... in the context of its mission and stakeholder expectations.",
+     "citation_ok": false,
+     "evidence_verified": true
+    },
+    {
+     "text": "Establishing and communicating a cybersecurity strategy",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "The organization’s cybersecurity risk management strategy, expectations, and policy are established, communicated, and monitored.",
+     "citation_ok": false,
+     "evidence_verified": true
+    },
+    {
+     "text": "Managing cybersecurity supply‑chain risk",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "the establishment of cybersecurity strategy and cybersecurity supply chain risk management",
+     "citation_ok": false,
+     "evidence_verified": true
+    },
+    {
+     "text": "Defining roles, responsibilities, and authorities",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "roles, responsibilities, and authorities",
+     "citation_ok": false,
+     "evidence_verified": true
+    },
+    {
+     "text": "Developing and enforcing policy",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "policy are established, communicated, and monitored",
+     "citation_ok": false,
+     "evidence_verified": true
+    },
+    {
+     "text": "Overseeing the implementation of the cybersecurity strategy",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "oversight of cybersecurity strategy",
+     "citation_ok": false,
+     "evidence_verified": true
+    },
+    {
+     "text": "Integrating cybersecurity risk management with enterprise risk management (ERM)",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "integrating cybersecurity risk management with ERM programs",
+     "citation_ok": false,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q022",
+   "answer": "- **RESPOND** and **RECOVER** are the functions that must be ready at all times and activated when cybersecurity incidents occur. [1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "RESPOND and RECOVER are the functions that must be ready at all times and activated when cybersecurity incidents occur.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "actions that support RESPOND and RECOVER should be ready at all times and happen when cybersecurity incidents occur.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q023",
+   "answer": "The CSF Core applies to **all ICT used by an organization**—including information technology (IT), the Internet of Things (IoT), and operational technology (OT)—and to **all types of technology environments**, such as cloud, mobile, and artificial‑intelligence systems. [1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "The CSF Core applies to all ICT used by an organization, including information technology (IT), the Internet of Things (IoT), and operational technology (OT).",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "The Functions, Categories, and Subcategories apply to all ICT used by an organization, including information technology (IT), the Internet of Things (IoT), and operational technology (OT).",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "The CSF Core applies to all types of technology environments, such as cloud, mobile, and artificial‑intelligence systems.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "They also apply to all types of technology environments, including cloud, mobile, and artificial intelligence systems.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "partial"
+  },
+  {
+   "id": "q024",
+   "answer": "- **Tier 1: Partial**  \n- **Tier 2: Risk Informed**  \n- **Tier 3: Repeatable**  \n- **Tier 4: Adaptive**【1】",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Tier 1: Partial",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "There are four Tiers: Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4).",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Tier 2: Risk Informed",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "There are four Tiers: Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4).",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Tier 3: Repeatable",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "There are four Tiers: Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4).",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Tier 4: Adaptive",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "There are four Tiers: Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4).",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q025",
+   "answer": "A Current Profile can be used to **document and communicate the organization’s cybersecurity capabilities and known opportunities for improvement with external stakeholders** such as business partners or prospective customers. [1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "A Current Profile can be used to document and communicate the organization’s cybersecurity capabilities and known opportunities for improvement with external stakeholders such as business partners or prospective customers.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "a Current Profile can be used to document and communicate the organization’s cybersecurity capabilities and known opportunities for improvement with external stakeholders, such as business partners or prospective customers.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q026",
+   "answer": "- **Informative References** – mappings that point to guidance on each outcome from existing standards, guidelines, frameworks, regulations, policies, etc.  \n- **Implementation Examples** – illustrations of potential ways to achieve each outcome.  \n- **Quick‑Start Guides (QSGs)** – actionable guidance on using the CSF and its online resources, including transitioning from previous CSF versions to version 2.0.  \n\nThese are the three supplemental online resource types described by CSF 2.0【4】.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Informative References – mappings that point to guidance on each outcome from existing standards, guidelines, frameworks, regulations, policies, etc.",
+     "cited": [
+      4
+     ],
+     "supported": "yes",
+     "evidence": "Informative References that point to sources of guidance on each outcome from existing global standards, guidelines, frameworks, regulations, policies, etc.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Implementation Examples – illustrations of potential ways to achieve each outcome.",
+     "cited": [
+      4
+     ],
+     "supported": "yes",
+     "evidence": "Implementation Examples that illustrate potential ways to achieve each outcome",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Quick‑Start Guides (QSGs) – actionable guidance on using the CSF and its online resources, including transitioning from previous CSF versions to version 2.0.",
+     "cited": [
+      4
+     ],
+     "supported": "yes",
+     "evidence": "Quick-Start Guides that give actionable guidance on using the CSF and its online resources, including transitioning from previous CSF versions to version 2.0",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q027",
+   "answer": "Proposals for additional Informative References should be sent to **olir@nist.gov**. [3]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Proposals for additional Informative References should be sent to olir@nist.gov.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "Suggestions for new Informative References for CSF 2.0 can always be shared with NIST at olir@nist.gov.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q028",
+   "answer": "**The GOVERN Function** aids risk communication between the organization and executives.  \n[1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "The GOVERN Function aids risk communication between the organization and executives.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "The GOVERN Function supports organizational risk communication with executives.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q029",
+   "answer": "The data used to develop Organizational Profiles is supplied by the organization itself, including:\n\n- **Executives, managers, and practitioners** who gather information such as policies, risk priorities, resources, enterprise risk profiles, BIA registers, cybersecurity requirements, standards, practices, tools, and work roles [2].",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "The data used to develop Organizational Profiles is supplied by the organization itself.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "Preparing to create and use Organizational Profiles involves gathering information about organizational priorities, resources, and risk direction from executives.",
+     "citation_ok": null,
+     "evidence_verified": true
+    },
+    {
+     "text": "Executives, managers, and practitioners gather information such as policies, risk priorities, resources, enterprise risk profiles, BIA registers, cybersecurity requirements, standards, practices, tools, and work roles.",
+     "cited": [
+      2
+     ],
+     "supported": "partial",
+     "evidence": "Examples of information may include organizational policies, risk management priorities and resources, enterprise risk profiles, business impact analysis (BIA) registers, cybersecurity requirements and standards ... practices and tools ... and work roles.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "partial"
+  },
+  {
+   "id": "q030",
+   "answer": "- Cybersecurity risk management helps address privacy concerns by **identifying and mitigating risks that could lead to privacy events** such as identity theft, discrimination, or economic loss caused by data breaches or other cybersecurity incidents [1].  \n- The NIST Cybersecurity Framework (CSF) can be **integrated with privacy risk management** tools (e.g., the Privacy Risk Assessment Methodology) and used alongside privacy frameworks to cover both cybersecurity and privacy risks in a coordinated way [2].  \n- Because cybersecurity and privacy objectives overlap in certain circumstances, the CSF can be used to **select and prioritize controls** that protect both information system security and privacy, complementing other NIST guidance such as SP 800‑53 [3].  \n- The CSF is intended to be applied **alongside other enterprise risks**—financial, supply‑chain, reputational, technological, or physical—so that privacy risks are considered as part of a broader risk‑management strategy [5].",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Cybersecurity risk management helps address privacy concerns by identifying and mitigating risks that could lead to privacy events such as identity theft, discrimination, or economic loss caused by data breaches or other cybersecurity incidents.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Cybersecurity risk management is essential for addressing privacy risks ... For example, data breaches could lead to identity theft ... privacy events ... ranging ... to more tangible harms (e.g., discrimination, economic loss).",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "The NIST Cybersecurity Framework (CSF) can be integrated with privacy risk management tools (e.g., the Privacy Risk Assessment Methodology) and used alongside privacy frameworks to cover both cybersecurity and privacy risks in a coordinated way.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "The NIST Privacy Framework and Cybersecurity Framework can be used together to address the different aspects of cybersecurity and privacy risks. Additionally, NIST’s Privacy Risk Assessment Methodology (PRAM) ...",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Because cybersecurity and privacy objectives overlap in certain circumstances, the CSF can be used to select and prioritize controls that protect both information system security and privacy, complementing other NIST guidance such as SP 800‑53.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "Privacy risks: While cybersecurity and privacy are independent disciplines, their objectives overlap in certain circumstances ... the CSF can be used to complement the RMF’s approach to selecting and prioritizing controls from SP 800-53.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "The CSF is intended to be applied alongside other enterprise risks—financial, supply‑chain, reputational, technological, or physical—so that privacy risks are considered as part of a broader risk‑management strategy.",
+     "cited": [
+      5
+     ],
+     "supported": "yes",
+     "evidence": "Ideally, the CSF will be used to address cybersecurity risks alongside other risks of the enterprise, including those that are financial, privacy, supply chain, reputational, technological, or physical in nature.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q031",
+   "answer": "**Cybersecurity SCRM** refers to a systematic process for managing exposure to cybersecurity risk throughout supply chains and for developing appropriate response strategies, policies, processes, and procedures. [1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Cybersecurity SCRM refers to a systematic process for managing exposure to cybersecurity risk throughout supply chains.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Cybersecurity SCRM (C-SCRM) is a systematic process for managing exposure to cybersecurity risk throughout supply chains",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Cybersecurity SCRM involves developing appropriate response strategies, policies, processes, and procedures.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "and developing appropriate response strategies, policies, processes, and procedures.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q032",
+   "answer": "The subcategory code that specifies that organizational leadership must be responsible and accountable for cybersecurity risk is **GV.RR‑01**【1】.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "The subcategory code that specifies that organizational leadership must be responsible and accountable for cybersecurity risk is GV.RR-01.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "GV.RR-01: Organizational leadership is responsible and accountable for cybersecurity risk and fosters a culture that is risk-aware, ethical, and continually improving",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q033",
+   "answer": "- **GV.SC-04**: *Suppliers are known and prioritized by criticality*【3】",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Suppliers are known and prioritized by criticality",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "Suppliers are known and prioritized by criticality",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q034",
+   "answer": "- **ID.RA-02**: Cyber threat intelligence is received from information sharing forums and sources. [1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "ID.RA-02: Cyber threat intelligence is received from information sharing forums and sources.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "ID.RA-02: Cyber threat intelligence is received from information sharing forums and sources",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q035",
+   "answer": "I cannot find this information in the provided document.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "PR.AA-05: Access permissions, entitlements, and authorizations are defined in a policy, managed, enforced, and reviewed...",
+     "citation_ok": false,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "no"
+  },
+  {
+   "id": "q036",
+   "answer": "The identifier for the DETECT subcategory that watches network traffic and services for possible adverse events is **DE.CM‑01**【2】.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "The identifier for the DETECT subcategory that watches network traffic and services for possible adverse events is DE.CM-01.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "DE.CM-01: Networks and network services are monitored to find potentially adverse events",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q037",
+   "answer": "Incidents are officially declared **when adverse events meet the defined incident criteria**【1】.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Incidents are officially declared when adverse events meet the defined incident criteria",
+     "cited": [
+      1
+     ],
+     "supported": "partial",
+     "evidence": "Incidents are declared when adverse events meet the defined incident criteria",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q038",
+   "answer": "- **The six CSF Functions**: Govern, Identify, Protect, Detect, Respond, and Recover. [1]  \n- **The two Functions that should be ready at all times**: Respond and Recover. [2]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "The six CSF Functions are Govern, Identify, Protect, Detect, Respond, and Recover.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "There are six CSF Functions: Govern, Identify, Protect, Detect, Respond, and Recover.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "The two Functions that should be ready at all times are Respond and Recover.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "actions that support RESPOND and RECOVER should be ready at all times and happen when cybersecurity incidents occur.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q039",
+   "answer": "- **Three categories of AI bias in the AI RMF**  \n  * Systemic bias  \n  * Computational and statistical bias  \n  * Human‑cognitive bias [1]  \n\n- **MEASURE subcategory that evaluates fairness and bias**  \n  * MEASURE 2.11: Fairness and bias are evaluated and results are documented [2]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Systemic bias is a category of AI bias in the AI RMF.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "NIST has identified three major categories of AI bias to be considered and managed: systemic, computational and statistical, and human-cognitive.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Computational and statistical bias is a category of AI bias in the AI RMF.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "NIST has identified three major categories of AI bias to be considered and managed: systemic, computational and statistical, and human-cognitive.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Human‑cognitive bias is a category of AI bias in the AI RMF.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "NIST has identified three major categories of AI bias to be considered and managed: systemic, computational and statistical, and human-cognitive.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "MEASURE 2.11 evaluates fairness and bias.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "MEASURE 2.11: Fairness and bias – as identified in the MAP function – are evaluated and results are documented.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q040",
+   "answer": "**Residual risk**  \n- Residual risk is the risk that remains after risk treatment has been applied. It directly impacts end users or affected individuals and communities, and documenting it helps the system provider fully consider the risks of deploying the AI product and informs end users about potential negative impacts of interacting with the system. [1]  \n- In the NIST AI RMF, residual negative risk is defined as the sum of all unmitigated risks. [5]  \n\n**What should happen when an AI system’s risk is unacceptable**  \n- If an AI system presents unacceptable negative risk levels—such as imminent significant negative impacts, severe harms already occurring, or catastrophic risks—development, deployment, and use should cease in a safe manner until the risks can be sufficiently managed. [2]  \n- The decision to halt development or deployment is part of the risk prioritization process, where high‑priority risks are identified and addressed before proceeding. [7]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Residual risk is the risk that remains after risk treatment has been applied.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Residual risk – defined as risk remaining after risk treatment",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Residual risk directly impacts end users or affected individuals and communities, and documenting it helps the system provider fully consider the risks of deploying the AI product and informs end users about potential negative impacts of interacting with the system.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "directly impacts end users or affected individuals and communities. Documenting residual risks will call for the system provider to fully consider the risks of deploying the AI product and will inform end users about potential negative impacts of interacting with the system.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "In the NIST AI RMF, residual negative risk is defined as the sum of all unmitigated risks.",
+     "cited": [
+      5
+     ],
+     "supported": "yes",
+     "evidence": "Negative residual risks (defined as the sum of all unmitigated risks)",
+     "citation_ok": false,
+     "evidence_verified": true
+    },
+    {
+     "text": "If an AI system presents unacceptable negative risk levels—such as imminent significant negative impacts, severe harms already occurring, or catastrophic risks—development, deployment, and use should cease in a safe manner until the risks can be sufficiently managed.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "development and deployment should cease in a safe manner until risks can be sufficiently managed",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "The decision to halt development or deployment is part of the risk prioritization process, where high‑priority risks are identified and addressed before proceeding.",
+     "cited": [
+      7
+     ],
+     "supported": "yes",
+     "evidence": "MANAGE 1: AI risks ... are prioritized, responded to, and managed. MANAGE 1.1: ... whether its development or deployment should proceed.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q041",
+   "answer": "- **Subcategory that makes leadership accountable for cybersecurity risk**:  \n  GV.RR‑01 – “Organizational leadership is responsible and accountable for cybersecurity risk and fosters a culture that is risk‑aware, ethical, and continually improving”【3】.\n\n- **Function that supports risk communication with executives**:  \n  The **GOVERN** Function【2】.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "The subcategory that makes leadership accountable for cybersecurity risk is GV.RR‑01 – “Organizational leadership is responsible and accountable for cybersecurity risk and fosters a culture that is risk‑aware, ethical, and continually improving”.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "GV.RR-01: Organizational leadership is responsible and accountable for cybersecurity risk and fosters a culture that is risk‑aware, ethical, and continually improving",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "The Function that supports risk communication with executives is the GOVERN Function.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "The GOVERN Function supports organizational risk communication with executives.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q042",
+   "answer": "- **Necessary condition for trustworthiness**: *Valid & Reliable* is the base condition for all other trustworthiness characteristics【1】【3】.  \n- **MEASURE subcategory for regular safety evaluation**: *MEASURE 2.6* – “The AI system is evaluated regularly for safety risks”【2】",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Valid & Reliable is the base condition for all other trustworthiness characteristics",
+     "cited": [
+      1,
+      3
+     ],
+     "supported": "yes",
+     "evidence": "Valid & Reliable is a necessary condition of trustworthiness and is shown as the base for other trustworthiness characteristics.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "MEASURE 2.6 – “The AI system is evaluated regularly for safety risks”",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "MEASURE 2.6: The AI system is evaluated regularly for safety risks – as identified in the MAP function.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q043",
+   "answer": "- **Total revenue in Q3 2026:** $48.2 million【1】.  \n- **Growth rate compared to the previous quarter:** The document does not provide a quarter‑over‑quarter growth figure, so I cannot answer that part.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Total revenue in Q3 2026: $48.2 million",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "closed the third quarter of 2026 with revenue of 48.2 million dollars",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Growth rate compared to the previous quarter: The document does not provide a quarter‑over‑quarter growth figure, so I cannot answer that part.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "up 18 percent year over year",
+     "citation_ok": null,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": true,
+   "correct": "partial"
+  },
+  {
+   "id": "q044",
+   "answer": "**61 % of Northwind’s revenue comes from the Atlas platform**【1】",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "61% of Northwind’s revenue comes from the Atlas platform",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "which now accounts for 61 percent of total revenue",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q045",
+   "answer": "- **Customer churn was concentrated in small‑business accounts on the legacy Starter plan**【1】.  \n- **That Starter plan will be retired on 31 March 2027**【1】.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Customer churn was concentrated in small‑business accounts on the legacy Starter plan",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "concentrated in small-business accounts on the legacy Starter plan",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "That Starter plan will be retired on 31 March 2027",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "which will be retired on 31 March 2027",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q046",
+   "answer": "Northwind needs to complete its SOC 2 Type II re‑certification by **15 December 2026**【1】.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Northwind needs to complete its SOC 2 Type II re‑certification by 15 December 2026.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "SOC 2 Type II re-certification, due by 15 December 2026.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q047",
+   "answer": "The EU data‑residency rules could trigger a one‑time cost of **$2.5 million** for a dedicated Frankfurt region. [1]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "EU data‑residency rules could trigger a one‑time cost of $2.5 million for a dedicated Frankfurt region.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "could require a dedicated Frankfurt region, estimated at 2.5 million dollars of one-time cost",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q048",
+   "answer": "- **Planned headcount by year‑end:** 690 employees [2]  \n- **Open data‑engineering roles:** 11 positions still open [2]",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "Planned headcount by year‑end: 690 employees",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Headcount is planned to grow from 640 to 690 employees.",
+     "citation_ok": true,
+     "evidence_verified": true
+    },
+    {
+     "text": "Open data‑engineering roles: 11 positions still open",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "hiring delays in the data engineering team, which ended the quarter with 11 open roles.",
+     "citation_ok": true,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  {
+   "id": "q049",
+   "answer": "I cannot find this information in the provided document.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null,
+     "evidence_verified": false
+    }
+   ],
+   "abstained": true,
+   "correct": "yes"
+  },
+  {
+   "id": "q050",
+   "answer": "I cannot find this information in the provided document.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "The document does not contain information about Northwind's CEO.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false,
+     "evidence_verified": false
+    }
+   ],
+   "abstained": true,
+   "correct": "yes"
+  },
+  {
+   "id": "q051",
+   "answer": "I cannot find this information in the provided document.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null,
+     "evidence_verified": false
+    }
+   ],
+   "abstained": true,
+   "correct": "yes"
+  },
+  {
+   "id": "q052",
+   "answer": "I cannot find this information in the provided document.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "The provided document does not contain information about when CSF 3.0 will be released.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "The NIST Cybersecurity Framework (CSF) 2.0",
+     "citation_ok": false,
+     "evidence_verified": true
+    }
+   ],
+   "abstained": true,
+   "correct": "yes"
+  },
+  {
+   "id": "q053",
+   "answer": "I cannot find this information in the provided document.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false,
+     "evidence_verified": false
+    }
+   ],
+   "abstained": true,
+   "correct": "yes"
+  },
+  {
+   "id": "q054",
+   "answer": "I cannot find this information in the provided document.",
+   "answer_model": "graph-agent",
+   "judge_model": "groq:openai/gpt-oss-120b",
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null,
+     "evidence_verified": false
+    }
+   ],
+   "abstained": true,
+   "correct": "yes"
+  }
+ ]
+}
