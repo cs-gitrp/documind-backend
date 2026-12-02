@@ -1,0 +1,51 @@
+# Deploy the backend to its Hugging Face Space after CI passes on main.
+#
+# Setup (once): repository secret HF_TOKEN (a write token from huggingface.co/settings/tokens) and
+# repository variable HF_SPACE (e.g. cs-hug/documind). Without them this workflow does nothing.
+name: Deploy to Hugging Face Space
+
+on:
+  workflow_run:
+    workflows: ["DocuMind CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-space
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_SPACE: ${{ vars.HF_SPACE }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Check setup
+        id: ready
+        run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE" ]; then
+            echo "::notice::HF_TOKEN secret or HF_SPACE variable not set; skipping deploy."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.ready.outputs.go == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Build and upload
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          pip install -q "huggingface_hub>=1.0"
+          python deploy/hf/build_space.py /tmp/space
+          hf upload "$HF_SPACE" /tmp/space . --repo-type space --delete "*" \
+            --commit-message "deploy ${GITHUB_SHA::7} from GitHub"
