@@ -148,7 +148,7 @@ flowchart TD
 | Containerisation | Docker (multi-stage build) |
 | Orchestration | docker-compose (FastAPI, optional PostgreSQL) |
 | CI | GitHub Actions (ruff + pytest + retrieval regression gate) |
-| Deployment | Render (live); GCP Always Free e2-micro kit ready (`deploy/gcp`, no Docker) |
+| Deployment | Hugging Face Spaces, free tier (live, deployed from CI); GCP Always Free VM kit in `deploy/gcp` |
 
 ---
 
@@ -626,8 +626,26 @@ Retrieval benchmark gate: rebuilds the benchmark indexes and fails the build if
 hybrid Hit@5 < 0.85, reranked Hit@5 < 0.95 or reranked MRR@5 < 0.88
 ```
 
-The API is hosted on Render. A no-Docker kit for Google Cloud's Always Free e2-micro VM (systemd, Caddy HTTPS,
-hardening, budget alert) is in [`deploy/gcp/`](deploy/gcp/README.md); it runs in ~370 MB of RAM.
+## Hosting (free)
+
+The API runs on a **Hugging Face Space** ([`cs-hug/documind`](https://huggingface.co/spaces/cs-hug/documind)) at
+no cost and with no payment method. Free accounts can only host Gradio Spaces on ZeroGPU hardware, and DocuMind
+needs no GPU, so [`app.py`](app.py) follows Hugging Face's pattern for CPU-only apps:
+
+- The FastAPI backend (REST, streaming chat, MCP) is the host app. A small Gradio page is mounted at `/`, and
+  the one `@spaces.GPU` function ZeroGPU requires sits on a hidden button, so no GPU quota is ever used.
+- The platform pins the MCP SDK below 2.0 for Gradio, so `app.py` installs our pinned MCP 2.x into a private
+  path at startup. If that fails, the API starts without `/mcp` instead of not at all.
+- [`deploy/hf/build_space.py`](deploy/hf/build_space.py) builds the Space from committed code only, and
+  [`deploy-space.yml`](.github/workflows/deploy-space.yml) redeploys it after CI passes on `main`.
+
+**What deploying taught:** the container reported 192 CPUs, but its quota was 16. ONNX Runtime and FAISS size
+their thread pools from the reported count, so 192 threads fought over 16 cores. Sizing the pools from the
+cgroup quota ([`services/cpu.py`](services/cpu.py)) cut retrieval from ~9.5 s to ~0.9 s per question and
+indexing a 32-page PDF from 28 s to 8 s, with identical results.
+
+A no-Docker kit for Google Cloud's Always Free e2-micro VM (systemd, Caddy HTTPS, hardening, budget alert) is
+also in [`deploy/gcp/`](deploy/gcp/README.md); the backend runs in ~370 MB of RAM.
 
 ---
 
