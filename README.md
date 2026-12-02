@@ -425,7 +425,7 @@ Latency is retrieval only on a laptop CPU (HyDE's LLM call excluded); the produc
 - Hybrid search beats dense-only significantly (+0.15); against BM25-only the gain (+0.08) is within noise on 48 questions.
 - Reranker cost tracks how much text it re-scores: 512-char chunks halve latency with no significant change in Hit@1,
   and a larger pool adds cost without gain. 1024 stays the default until a larger benchmark confirms the trade-off.
-- Multi-hop recall drops with reranking (0.83 → 0.75, n=6): the next target for the agent.
+- Multi-hop recall drops with reranking (0.83 → 0.75, n=6). The agent addresses this: see **Answer quality** below (multi-hop correctness 67% → 100%).
 - The reranker's int8 model uses *dynamic* quantization, so scoring candidates in one batch made each
   passage's score depend on the others in the batch (shifts up to 0.09). Scoring each pair on its own fixed
   that, cut rerank latency from 1.3 s to 0.9 s and peak memory by ~450 MB; Hit@1, Hit@5 and MRR are unchanged.
@@ -433,6 +433,41 @@ Latency is retrieval only on a laptop CPU (HyDE's LLM call excluded); the produc
 Reproduce: `python -m evals.benchmark.run --write` (add `--no-llm` to skip HyDE). CI runs it on every push
 and fails the build below set thresholds. The frontend's **Benchmarks** page renders these results
 from `GET /api/eval/benchmark`.
+
+### Answer quality (end to end)
+
+Retrieval metrics don't show whether the *answers* are right, so every benchmark question is also answered by
+the production pipeline and judged claim by claim ([`answers.py`](evals/benchmark/answers.py); judge
+groq:openai/gpt-oss-120b). The judge must quote the passage behind each claim it accepts, and quotes are
+checked against the retrieved text, so it can't approve claims on its own say-so.
+
+| Production RAG (hybrid + rerank) | Result |
+|---|---|
+| Correct vs reference answer (48 answerable) | **88%** (95% CI 78%–95%) |
+| Claims supported by the retrieved passages | **93%** (95% CI 88%–97%) |
+| Citations that support their claim | 98% |
+| Declines when the answer isn't in the document (6 unanswerable) | 100% |
+| Wrongly declines an answerable question | 4% |
+
+**Agent vs single-pass RAG.** Same questions, same judge, paired per question
+([`compare_answers.py`](evals/benchmark/compare_answers.py), 95% bootstrap CIs on agent − RAG):
+
+| | RAG | Agent | Δ (pts) | 95% CI |
+|---|---|---|---|---|
+| Correct, all answerable (n=48) | 88% | 94% | +6 | -1 to +14 |
+| **Correct, multi-hop** (n=6) | 67% | **100%** | **+33** | **+8 to +67** |
+| Claims supported by passages (n=45) | 93% | 90% | -3 | -11 to +4 |
+| Claims with a citation (n=45) | 83% | 92% | +9 | -3 to +22 |
+
+- The agent was built for the weakness the retrieval benchmark found: reranking drops multi-hop recall. On
+  multi-hop questions it is significantly better (67% → 100%). Six questions is a
+  small group, so the interval is wide, but it excludes zero, and this was the planned test.
+- Everywhere else the difference is within noise. The agent costs about three LLM calls per question
+  (plan, answer, verify) instead of one, so RAG stays the default and the agent is a mode for multi-part questions.
+- Both decline all 6 unanswerable questions. Full per-question results: [`ANSWERS.md`](evals/benchmark/ANSWERS.md).
+
+The run takes hours on Groq's free tier (the judge is capped per day), so it runs on GitHub Actions
+([`answer-eval.yml`](.github/workflows/answer-eval.yml)) and resumes from a cache branch between runs.
 
 ### Earlier single-document eval
 
