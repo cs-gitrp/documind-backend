@@ -14,6 +14,16 @@ ZONE="${ZONE:-us-central1-a}"          # free tier: us-central1, us-east1 or us-
 NAME="${NAME:-documind}"
 BUDGET="${BUDGET:-100INR}"             # amount + your billing account's currency, e.g. 100INR or 2USD
 
+# Cost guard: anything outside the Always Free shape is refused, not silently billed.
+case "$ZONE" in
+  us-central1-*|us-east1-*|us-west1-*) ;;
+  *) echo "ZONE=$ZONE is outside the free tier (use us-central1-*, us-east1-* or us-west1-*)"; exit 1 ;;
+esac
+EXISTING=$(gcloud compute instances list --project "$PROJECT" --filter="machineType~e2-micro" --format="value(name)" 2>/dev/null | grep -vx "$NAME" || true)
+if [[ -n "$EXISTING" ]]; then
+  echo "Another e2-micro already exists ($EXISTING): only ONE is free per billing account. Delete it or reuse it."; exit 1
+fi
+
 gcloud config set project "$PROJECT" >/dev/null
 gcloud services enable compute.googleapis.com billingbudgets.googleapis.com
 
@@ -47,6 +57,20 @@ if [[ -n "${BILLING:-}" ]]; then
 else
   echo "!! BILLING not set: create the budget alert in the console (Billing > Budgets & alerts)."
 fi
+
+# Cost audit: everything in the project that could bill, with what "free" looks like.
+echo
+echo "== Cost check (free tier = 1 e2-micro in us-central1/east1/west1, pd-standard <= 30 GB, no snapshots, no static IPs)"
+gcloud compute instances list --format="table(name,zone.basename(),machineType.basename(),status)"
+gcloud compute disks list --format="table(name,zone.basename(),type.basename(),sizeGb)"
+SNAPS=$(gcloud compute snapshots list --format="value(name)" | wc -l)
+ADDRS=$(gcloud compute addresses list --format="value(name)" | wc -l)
+BADDISK=$(gcloud compute disks list --format="value(type.basename())" | grep -vc '^pd-standard$' || true)
+DISKGB=$(gcloud compute disks list --format="value(sizeGb)" | paste -sd+ | bc 2>/dev/null || echo 0)
+[[ "$SNAPS" -eq 0 ]] || echo "!! $SNAPS snapshot(s) exist: snapshots are billed. Delete them unless you need them."
+[[ "$ADDRS" -eq 0 ]] || echo "!! $ADDRS reserved IP address(es): unused or static IPs are billed. Release them."
+[[ "$BADDISK" -eq 0 ]] || echo "!! A disk is not pd-standard: only standard persistent disk is free."
+[[ "${DISKGB:-0}" -le 30 ]] || echo "!! Disks total ${DISKGB} GB: only 30 GB is free."
 
 IP=$(gcloud compute instances describe "$NAME" --zone "$ZONE" --format="get(networkInterfaces[0].accessConfigs[0].natIP)")
 echo

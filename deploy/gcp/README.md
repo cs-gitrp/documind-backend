@@ -32,7 +32,11 @@ absorbs anything unusual, and systemd throttles the service above 700 MB instead
 - **External IPv4:** Google's free-tier page says the free e2-micro isn't charged for an external IP, but
   some 2026 reports show about $3.65/month. Check **Billing → Reports** 48 hours after creating the VM. If
   the IP is billed, it falls within the $300 trial credits while you decide what to do.
-- **Budget alert:** the script creates one (default ₹100) at 50/90/100%.
+- **Budget alert:** the script creates one (default ₹100) at 50/90/100%. An alert *emails* you; it doesn't cap
+  spending, so act on it (Billing → Reports shows exactly what's billed).
+- **Create the VM only with `create-vm.sh`,** not the console: the console defaults (balanced disk, sometimes a
+  snapshot schedule) are billed. The script refuses non-free zones and a second e2-micro, and ends with a cost
+  check of every disk, snapshot and reserved IP in the project.
 
 ## Steps (about 20 minutes)
 
