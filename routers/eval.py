@@ -166,6 +166,10 @@ def get_benchmark():
     if os.path.exists(answers_path):
         with open(answers_path, encoding="utf-8") as f:
             results["answers"] = json.load(f)
+    compare_path = os.path.join(_BENCH_DIR, "answers-compare.json")   # agent vs RAG (compare_answers.py)
+    if os.path.exists(compare_path):
+        with open(compare_path, encoding="utf-8") as f:
+            results["answers_compare"] = json.load(f)
     sweep_path = os.path.join(_BENCH_DIR, "sweep.json")
     if os.path.exists(sweep_path):
         with open(sweep_path, encoding="utf-8") as f:

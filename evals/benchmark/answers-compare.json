@@ -1,0 +1,139 @@
+{
+ "pipeline": "v2",
+ "judge": [
+  "groq:openai/gpt-oss-120b"
+ ],
+ "n_questions": 54,
+ "metrics": [
+  {
+   "metric": "correctness",
+   "label": "Correct vs reference",
+   "n": 48,
+   "rag": 0.875,
+   "agent": 0.9375,
+   "delta": 0.0625,
+   "lo": -0.0104,
+   "hi": 0.1354,
+   "significant": false
+  },
+  {
+   "metric": "groundedness",
+   "label": "Claims supported by passages",
+   "n": 45,
+   "rag": 0.9261,
+   "agent": 0.9,
+   "delta": -0.0261,
+   "lo": -0.1061,
+   "hi": 0.0437,
+   "significant": false
+  },
+  {
+   "metric": "citation_accuracy",
+   "label": "Cited passage supports the claim",
+   "n": 36,
+   "rag": 0.9782,
+   "agent": 0.9852,
+   "delta": 0.0069,
+   "lo": -0.0264,
+   "hi": 0.0398,
+   "significant": false
+  },
+  {
+   "metric": "citation_coverage",
+   "label": "Claims with a citation",
+   "n": 45,
+   "rag": 0.8278,
+   "agent": 0.9222,
+   "delta": 0.0944,
+   "lo": -0.0333,
+   "hi": 0.2222,
+   "significant": false
+  },
+  {
+   "metric": "evidence_recall",
+   "label": "Evidence passages retrieved",
+   "n": 48,
+   "rag": 0.9375,
+   "agent": 0.9688,
+   "delta": 0.0312,
+   "lo": 0.0,
+   "hi": 0.0729,
+   "significant": false
+  }
+ ],
+ "by_type": [
+  {
+   "type": "definition",
+   "n": 13,
+   "rag": 0.9615,
+   "agent": 1.0,
+   "delta": 0.0385,
+   "lo": 0.0,
+   "hi": 0.1154,
+   "significant": false
+  },
+  {
+   "type": "factual",
+   "n": 16,
+   "rag": 0.875,
+   "agent": 0.9688,
+   "delta": 0.0938,
+   "lo": 0.0,
+   "hi": 0.25,
+   "significant": false
+  },
+  {
+   "type": "multi_hop",
+   "n": 6,
+   "rag": 0.6667,
+   "agent": 1.0,
+   "delta": 0.3333,
+   "lo": 0.0833,
+   "hi": 0.6667,
+   "significant": true
+  },
+  {
+   "type": "numeric",
+   "n": 4,
+   "rag": 1.0,
+   "agent": 0.875,
+   "delta": -0.125,
+   "lo": -0.375,
+   "hi": 0.0,
+   "significant": false
+  },
+  {
+   "type": "purpose",
+   "n": 9,
+   "rag": 0.8333,
+   "agent": 0.7778,
+   "delta": -0.0556,
+   "lo": -0.1667,
+   "hi": 0.0,
+   "significant": false
+  }
+ ],
+ "correctness_changes": {
+  "agent_better": [
+   "q006",
+   "q013",
+   "q029",
+   "q039",
+   "q041",
+   "q042"
+  ],
+  "agent_worse": [
+   "q005",
+   "q043"
+  ]
+ },
+ "unanswerable": {
+  "n": 6,
+  "rag_abstained": 6,
+  "agent_abstained": 6
+ },
+ "false_abstentions": {
+  "rag": 0.0417,
+  "agent": 0.0208
+ }
+}
