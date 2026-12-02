@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Create DocuMind's Always Free VM. Run in Google Cloud Shell (browser, nothing to install):
 #
-#   PROJECT=my-project BILLING=XXXXXX-XXXXXX-XXXXXX BUDGET=100INR bash create-vm.sh
+#   PROJECT=my-project BILLING=XXXXXX-XXXXXX-XXXXXX BUDGET=50INR bash create-vm.sh
 #
 # Stays inside the Always Free tier: one e2-micro in us-central1, 30 GB *standard*
 # persistent disk (the console defaults to "balanced", which is NOT free), HTTP/HTTPS
@@ -12,7 +12,7 @@ set -euo pipefail
 : "${PROJECT:?set PROJECT to your project id}"
 ZONE="${ZONE:-us-central1-a}"          # free tier: us-central1, us-east1 or us-west1 only
 NAME="${NAME:-documind}"
-BUDGET="${BUDGET:-100INR}"             # amount + your billing account's currency, e.g. 100INR or 2USD
+BUDGET="${BUDGET:-50INR}"             # amount + your billing account's currency, e.g. 50INR or 1USD
 
 # Cost guard: anything outside the Always Free shape is refused, not silently billed.
 case "$ZONE" in
