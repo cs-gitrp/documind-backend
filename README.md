@@ -4,6 +4,9 @@ The backend for **DocuMind AI**, a production-grade Retrieval-Augmented Generati
 
 This is the FastAPI service handling document ingestion, hybrid retrieval, grounded chat, a LangGraph agent that checks its own claims, an **MCP server** that puts your documents inside Claude, Cursor or VS Code, tracing, and a public evaluation benchmark.
 
+**Live app:** [documind-ai-ashy-ten.vercel.app](https://documind-ai-ashy-ten.vercel.app) ·
+**Live API:** [cs-hug-documind.hf.space](https://cs-hug-documind.hf.space) ([docs](https://cs-hug-documind.hf.space/docs),
+[MCP](https://cs-hug-documind.hf.space/mcp)) ·
 **Frontend repo:** [github.com/cs-gitrp/documind-ai](https://github.com/cs-gitrp/documind-ai)
 
 ---
