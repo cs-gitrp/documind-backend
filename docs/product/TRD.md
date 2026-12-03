@@ -1,0 +1,463 @@
+# DocuMind 2.0: Technical Requirements and Design
+
+**Status:** draft for build, 3 Dec 2026 · **Companion docs:** [PRD](PRD.md) (what and why) · [Plan](PLAN.md) (order)
+
+Feature IDs (T1, S3, M2 …) refer to the PRD.
+
+## 1. Starting point (1.0, as built)
+
+| Layer | Today |
+|---|---|
+| Web app | Next.js 16 / React 19 on Vercel (hobby). Pages: home, documents, chat, history, benchmarks, settings. |
+| API | FastAPI, served by uvicorn inside a Gradio 6 app on a **free ZeroGPU Space** (`app.py`; GPU unused so far). |
+| Ingestion | PyMuPDF / python-docx / txt → `RecursiveCharacterTextSplitter` → MiniLM embeddings (ONNX) → FAISS per document. Background task; status on `Document`. |
+| Retrieval | BM25 + vectors, fused with RRF, reranked by a FlashRank cross-encoder (ONNX). |
+| Generation | `llm_router`: roles (answer, rewrite, agent, judge, plan, verify) → Groq (gpt-oss-20b/120b) → Gemini → OpenRouter, all no-card free tiers. |
+| Agent | LangGraph plan → search → answer → verify (claim-level self-check, `claim_check`). |
+| Conversation | `services/conversation.py`: small talk, follow-up condensing, opinion sections. First-turn prompts byte-identical to the benchmarked ones. |
+| Safety | Injection fence + output guard (`injection.py`), daily limits (`limits.py`, `UsageCounter`). |
+| Data | SQLite (`Document`, `ChatSession`, `Message`, `UsageCounter`, `RAGSettings`), snapshotted to a private HF dataset repo (`persistence.py`). |
+| Interfaces | REST, streaming chat, MCP (Streamable HTTP at `/mcp`, stdio). |
+| Quality | 54-question benchmark (retrieval + answer evals), red-team suite, CI, answer eval on GitHub Actions, Langfuse tracing, MLflow tracking. |
+
+## 2. Target architecture
+
+```mermaid
+flowchart LR
+  subgraph Client["Browser (Vercel app + extension)"]
+    UI[Next.js app]
+    EXT[Browser extension<br/>side panel]
+    VAD[Silero VAD<br/>(vad-web)]
+    TTSB[Kokoro TTS<br/>(kokoro-js, WebGPU/WASM)]
+    PDF[pdf.js viewer<br/>+ highlights]
+    VIS[React Flow + ELK<br/>Recharts]
+  end
+
+  subgraph Space["HF Space (ZeroGPU host, FastAPI inside Gradio)"]
+    API[FastAPI routers]
+    CONV[Conversation layer<br/>M1 intent · condense · cache C3]
+    RAG[Hybrid RAG]
+    AG[LangGraph agent<br/>+ M2 verifier]
+    ART[Artifact service<br/>brief · map · visuals · actions · quiz · audio]
+    JOBS[Job runner<br/>+ quota governor]
+    GPU["GPU gateway<br/>@spaces.GPU: VLM parsing (U1), TTS (S6), STT fallback"]
+    CPUML[CPU models (ONNX)<br/>embedder · reranker · M1 · M2 · M4]
+    DB[(SQLite + HF dataset snapshot)]
+  end
+
+  subgraph Free["Free external services"]
+    GROQ[Groq: LLMs + Whisper]
+    GEM[Gemini / OpenRouter fallback]
+    LF[Langfuse]
+    GHA[GitHub Actions<br/>evals · live eval R4 · deploy]
+    HUB[HF Hub: our models + cards]
+    KAG[Kaggle / Colab: training]
+  end
+
+  UI -->|REST + SSE| API
+  EXT -->|REST + SSE| API
+  UI --> VAD --> UI
+  UI --> TTSB
+  API --> CONV --> RAG & AG
+  API --> ART --> JOBS --> GPU
+  RAG & AG & ART --> CPUML
+  RAG & AG & ART --> GROQ
+  GROQ -.fallback.-> GEM
+  API --> DB
+  API --> LF
+  GHA --> API
+  KAG --> HUB --> CPUML
+```
+
+## 3. ZeroGPU: measured, not assumed
+
+Spike run on 3 Dec 2026 on a private test Space (`cs-hug/documind-gpu-spike`), same setup as production
+(Gradio 6.33, FastAPI mounted with `gr.mount_gradio_app`, uvicorn, Python 3.12).
+
+| Question | Result |
+|---|---|
+| Hardware | **NVIDIA RTX PRO 6000 Blackwell, MIG slice 2g.48gb**: 48 GB VRAM, compute capability 12.0, torch 2.13 + CUDA 13.0 |
+| Speed | **~172 TFLOPS** fp16 matmul (warm) |
+| Host | 192 vCPUs visible; ~104 GB RAM shown on the Space page |
+| Can a plain FastAPI route call a `@spaces.GPU` function? | **Yes.** No Gradio event needed. |
+| GPU acquire overhead | ~0.2 s warm; ~1 s on the first call |
+| How is quota charged? | **By actual GPU time**, not declared duration (30 calls declaring 30 s each = 15 min declared, all accepted on a 5-min quota). |
+| Admission rule | A call is refused if its **declared** duration (×1.5 observed: 60 s → "90 s requested") exceeds the remaining quota. Keep `duration` tight. |
+| Daily quota (free account) | **~5 min of GPU time**, refused after ~204 s of measured burn + 90 s headroom; resets 24 h after first use. Error type `ZeroGPUQuotaExceeded`. |
+| Whose quota? | Calls with the owner's token counted against the owner's account. Anonymous callers (no token) get ~2 min/day per IP according to the docs; not measured (making the test Space public was not approved). |
+| Startup gotcha | Space variable **`GRADIO_SSR_MODE=false` is required** when we run our own uvicorn; otherwise Gradio's SSR server takes port 7860 and the app crash-loops. Production already sets it. |
+
+**Design consequences**
+
+1. **GPU is for bursts and precompute**, not for every chat turn: VLM page parsing at upload (U1), audio
+   overview synthesis (S6), Whisper fallback when Groq's audio quota is out. Training never runs here.
+2. **Budget ≈ 5 GPU-minutes a day** on the owner's account. At ~1 s per page for a small VLM that is ~300
+   scanned pages a day; Kokoro on GPU synthesises many minutes of audio in seconds.
+3. **Every GPU path has a CPU or API fallback** (RapidOCR on CPU for U1, Kokoro on CPU for S6, Groq Whisper
+   for STT). The quota governor (§5.3) decides before calling.
+4. **Optional per-visitor quota:** GPU features can also be exposed as Gradio API endpoints called from the
+   browser with `@gradio/client`, so each visitor spends their own ZeroGPU quota. Decide in Phase 6 after
+   measuring anonymous behaviour on the real Space.
+5. Import heavy GPU libraries inside the `@spaces.GPU` functions, and keep `duration` close to the real need.
+
+## 4. Non-negotiable engineering rules
+
+1. **Frozen prompts.** `tests/test_conversation.py` keeps asserting the 54 benchmark questions produce
+   byte-identical first-turn prompts in every existing response mode. New behaviour = new mode or new
+   pipeline version (`PIPELINE="v3"` …) with its own eval run, never an edit of a frozen prompt.
+2. **No tuning on benchmark or test sets.** Training and model selection use separate train/validation data
+   built from documents outside `evals/benchmark/corpus`. The benchmark is used once per model, at the end.
+3. **Grounded artifacts.** Every generated artifact goes through the same contract (§5.2): schema →
+   citations required → verifier (M2) → output guard. Elements without support are dropped, not shown.
+4. **₹0.** No dependency on a paid tier. Each external call has a free-tier budget in the quota governor.
+5. **Graceful degradation.** Every feature defines its fallback and the note the user sees.
+6. **Same safety surface.** Retrieved text is fenced in every new prompt; every new model output (labels,
+   TTS text, quiz text, actions, share pages) passes the output guard.
+
+## 5. Cross-cutting components (Phase 0)
+
+### 5.1 Artifact store and jobs
+
+One table for everything generated per document, so briefs, maps, quizzes and audio are cached, shareable and
+regenerable.
+
+```text
+DocArtifact
+  id            str (uuid)
+  doc_id        str  (FK Document.id, cascade delete with files)
+  kind          str  brief | glossary | map | visual | chart | actions | quiz | audio | contradictions | template:<name>
+  params_hash   str  hash of (kind, params, pipeline version, model ids)  -> cache key
+  status        str  queued | running | ready | failed
+  payload       JSON validated by the kind's schema
+  file_path     str? audio files, rendered images
+  models        JSON which models produced it (for the Models page and debugging)
+  created_at, updated_at
+```
+
+- `services/jobs.py`: a small in-process job runner (thread pool, bounded) with status polling
+  (`GET /api/artifacts/{id}`) and SSE progress for long jobs. No new infrastructure.
+- Artifacts are included in the HF dataset snapshot (`persistence.py`) like documents.
+
+### 5.2 Structured generation contract (`services/structured.py`)
+
+```text
+generate(kind, schema, prompt, passages) ->
+  1. LLM call in JSON mode (role chosen per kind), fenced passages, citation numbers required per element
+  2. parse + pydantic validation; one repair retry with the validation error; then fail cleanly
+  3. drop elements whose citations are missing or out of range
+  4. verify each element's claim against its cited passage with M2 (LLM verifier until M2 ships)
+  5. output guard on all strings (injection, links, leaks)
+  6. store as DocArtifact with models + timings; trace in Langfuse
+```
+
+Every visual, quiz, action and audio script uses this path, which is what makes "every node cites" true.
+
+### 5.3 Quota governor (`services/quota.py`)
+
+Extends `UsageCounter` with per-day budgets for each free resource and a `can_spend(resource, amount)` check
+before expensive calls.
+
+| Resource | Free limit (as of Dec 2026; re-check) | Budget rule |
+|---|---|---|
+| Groq chat tokens | per-model daily caps (e.g. ~200K/day for gpt-oss-120b) | Interactive chat first; artifacts and live eval take what's left; fall back to Gemini/OpenRouter |
+| Groq Whisper | 28,800 audio-seconds/day, 2,000 requests/day, 20 req/min, 25 MB/file | Per-client daily cap; GPU Whisper fallback, then browser-only notice |
+| ZeroGPU | ~5 GPU-min/day (owner) | U1 and S6 only; CPU fallback |
+| Langfuse cloud (hobby) | monthly event cap | Sample traces when near the cap |
+| GitHub Actions | free for public repos | Nightly jobs stagger with the answer-eval workflow |
+| Kaggle | ~30 GPU-h/week | Training only |
+
+### 5.4 Feature flags
+
+`config.py` flags (env) per feature (`FEATURE_VOICE`, `FEATURE_MAP` …) plus `/api/features` so the web app
+hides what the backend can't serve. Lets each feature ship dark, then go live.
+
+## 6. Feature designs
+
+### T1 Voice mode
+
+- **Capture:** `getUserMedia({audio: {echoCancellation, noiseSuppression, autoGainControl}})` →
+  `MediaRecorder` (webm/opus) → `POST /api/voice/transcribe` (multipart, ≤ 25 MB, ≤ 60 s per utterance).
+- **STT:** Groq `whisper-large-v3-turbo` (returns text + detected language). Fallback: Whisper on ZeroGPU,
+  then a "voice unavailable today, type instead" note.
+- **Answer:** the transcript goes through the normal chat endpoint with `response_mode="spoken"`, a **new**
+  mode: shorter sentences, no markdown tables, citations kept as `[n]` in text but rendered on screen. The
+  frozen modes are untouched.
+- **TTS:** `kokoro-js` (Kokoro-82M, Apache-2.0) in a Web Worker, WebGPU when available, else WASM. The
+  streamed answer is split into sentences; each sentence is spoken as soon as it completes. `[n]` becomes
+  "(page N)" in the spoken text only. Model (~80–300 MB depending on dtype) is downloaded once with a
+  progress bar and cached; fallback: the browser's `speechSynthesis`.
+- **UI:** mic button in the composer, live waveform, transcript bubble (editable before send in push-to-talk).
+
+### T2 Hands-free conversation
+
+- `@ricky0123/vad-web` (Silero VAD, ONNX in the browser) detects speech start/end; end of speech → upload the
+  utterance → answer → speak → listen again.
+- **Barge-in:** VAD speech-start while TTS is playing stops playback and aborts the stream (AbortController).
+- Echo: rely on browser AEC + pause VAD sensitivity during the first 300 ms of each TTS sentence.
+- Small talk ("thanks", "bye") is answered by the conversation layer; "bye" ends the hands-free loop.
+
+### T3 Voice parity benchmark
+
+- `evals/voice/`: synthesise the 54 questions with Kokoro in several voices and speeds, add noise at 3 SNR
+  levels, transcribe with the production STT, then run the **same `balanced` pipeline** on the transcripts.
+- Report: word error rate, and correctness/groundedness difference vs the typed run, with paired bootstrap CIs.
+  The spoken mode's own quality is judged separately on a new set (it has a different prompt).
+
+### T4 Hindi and Hinglish
+
+- **Detect:** Whisper's language for voice; for text, script detection (Devanagari) + M1's language head for
+  romanised Hinglish.
+- **Retrieve in English:** the `rewrite` role translates/condenses the question to English for retrieval
+  (documents are English in 2.0).
+- **Answer in the user's language:** a language rule is appended (new pipeline version; first-turn English
+  prompts unchanged). Citations and passages stay original.
+- **TTS:** Kokoro has Hindi voices in its Python package; if `kokoro-js` lacks them, Hindi audio is
+  synthesised server-side (CPU, or GPU when budget allows) or by the browser's `hi-IN` voice. Verify in the
+  Phase 2 spike.
+- **Eval:** `evals/hindi/`: the 54 questions translated (LLM draft + manual check), parity report like T3.
+
+### S1 Document brief (+ glossary for U2)
+
+- Generated after ingestion as a `DocArtifact(kind="brief")` through the structured contract: summary (5–8
+  sentences, cited), key numbers (value, label, citation), outline (headings → page), 4 suggested questions
+  (filtered: must retrieve a passage above a rerank threshold), glossary terms (term, definition, citation).
+- Long documents: map-reduce over sections with the small model; cost capped by the quota governor.
+
+### S2 Original document with highlights
+
+- Store per-chunk character offsets and page at ingestion (`chunk_spans` in the FAISS sidecar JSON; backfill
+  job for existing documents).
+- Web: `pdfjs-dist` viewer in the evidence panel (lazy-loaded); highlight by locating the chunk text in the
+  page's text layer (normalised whitespace, fuzzy fallback with the existing `text_match` logic). DOCX/TXT
+  show the text view with the same highlight.
+
+### S3 Map this document (knowledge graph)
+
+- Candidates: entities from M4 (GLiNER) per chunk; relations proposed by the LLM per chunk window with
+  citations; merge duplicate entities (normalised name + embedding similarity).
+- Schema: `nodes[{id, label, type, cites[]}]`, `edges[{source, target, label, cites[]}]`, communities for
+  colour (Louvain on the graph, CPU).
+- Verify each edge sentence with M2; drop unsupported. Size caps (e.g. 60 nodes) with "show more".
+- Render: `@xyflow/react` + `elkjs` layout; click → evidence panel opens the passage (S2). Export PNG/SVG.
+
+### S4 Visual answers
+
+- M1 routes visual intents (flowchart, timeline, comparison, hierarchy). One schema per type, e.g.
+  `flow{steps[{id, text, cites}], links[{from, to, label}]}`, `timeline{events[{date, text, cites}]}`,
+  `table{columns, rows[{cells, cites}]}`.
+- Rendered natively (React Flow / custom timeline / table); also exported as Mermaid text for portability.
+
+### S5 Charts from the document's numbers
+
+- Extract `(entity, measure, value, unit, period, cite)` tuples with the structured contract; **reject any
+  value whose digits don't appear verbatim in the cited passage** (string check, not LLM).
+- Chart type chosen by shape (time series → line, categories → bar); Recharts; every bar's tooltip shows the
+  passage.
+
+### S6 Audio overview
+
+- Script: two speakers, 3–5 minutes, structured contract with a citation per line, verified by M2.
+- Synthesis: Kokoro (Python) on ZeroGPU in one `@spaces.GPU(duration≈30)` call; fallback Kokoro on CPU in a
+  background job. Output MP3 as a `DocArtifact` file; player with a synced, cited transcript.
+
+### U1 Scanned PDFs, tables and charts
+
+- At ingestion, classify pages: text layer present vs image-only/low-text, and detect figures/tables.
+- Image pages → rendered with PyMuPDF → VLM on ZeroGPU: a document-conversion model (candidate:
+  IBM Granite-Docling-258M, Apache-2.0) for text + tables as Markdown; a general VLM for figure/chart
+  descriptions (candidates: Qwen2.5-VL-7B or SmolVLM2, licence checked before use). Batched per document.
+- Output chunks carry `chunk_type` (text, table, figure) and page; figures get a caption chunk.
+- CPU fallback: RapidOCR (ONNX) for text only; the UI notes "charts not described today".
+- Eval: `evals/scanned/`: benchmark-corpus documents rendered to images, then the same questions; report
+  ratio vs the born-digital score.
+
+### D1 Actions and deadlines
+
+- Structured contract: `items[{kind: obligation|deadline|todo, text, who?, due?, cites}]`; dates normalised
+  with the document's own date as reference (`dateparser`), ambiguous dates flagged, not guessed.
+- `.ics` export generated server-side (one VEVENT per dated item, description includes the passage).
+
+### D2 Templates
+
+- A template = (agent plan of sub-questions, output schema, renderer). Stored as YAML in
+  `services/templates/`. Runs through the LangGraph agent with self-check; output saved as an artifact.
+- Initial set: contract review (parties, term, payment, termination, risks), paper digest (question, method,
+  results, limits), meeting notes → actions, policy summary.
+
+### D3 Export and share
+
+- Export: Markdown built server-side (answer + numbered sources with page and passage); PDF via the browser's
+  print stylesheet (no server PDF engine).
+- Share: `ShareLink{id (128-bit random), session_id, client_id, created_at, revoked}`; `/share/[id]` is a
+  read-only Next.js page; revocation deletes the row. Shared content passes the output guard again.
+
+### D4 Browser extension
+
+- Manifest V3, side panel; content script extracts readable text (Mozilla Readability) or detects a PDF URL
+  and fetches it; uploads through the existing upload endpoint under the user's client ID (or account, A1).
+- **YouTube:** on a video page, the content script reads the transcript the page already loads (captions
+  track) and uploads it with timestamps as "pages", so citations jump to the moment in the video. This avoids
+  server-side fetching, which YouTube often blocks from cloud IPs.
+- **Pairing:** Settings in the web app shows a short code that links the extension to the same client ID,
+  so documents appear in both.
+- Citations: scroll to the passage on the page via text fragments (`#:~:text=`) or in-page highlight.
+- Permissions: `activeTab`, `sidePanel`, `storage`; host permission only for the API.
+- **Distribution at ₹0:** Microsoft Edge Add-ons and Firefox Add-ons are free to publish; the Chrome Web Store
+  charges a one-time developer fee, so for Chrome we ship a signed ZIP on GitHub Releases (load unpacked).
+
+### D5 Import from a link
+
+- `POST /api/documents/import-url {url}`. Server-side fetch with an **SSRF guard**: http/https only, DNS
+  resolved and private/loopback/link-local ranges refused (re-checked after redirects), 10 s timeout, 20 MB cap,
+  content-type allow-list.
+- HTML → main text with `trafilatura` (Apache-2.0), keeping headings for the outline; PDF links go through the
+  normal PDF ingestion. The source URL is stored on `Document` and shown in citations.
+- Fetched content is untrusted like any upload: fenced, injection-scanned, output-guarded.
+
+### D6 Import from Google Drive
+
+- Web app loads the Google Picker with an OAuth token for the **`drive.file`** scope only (access to files the
+  user picks; no Google app verification needed for this scope). Free Google Cloud project, no billing.
+- The picked file ID + short-lived token go to `POST /api/documents/import-drive`; the backend downloads the
+  file (Google Docs exported as PDF) and ingests it. The token is used once and never stored.
+
+### A1 Optional sign-in and sync
+
+- **Auth.js** in the Next.js app with Google and GitHub providers (free OAuth apps). The web app sends a signed
+  JWT (shared secret, short expiry) to the API; FastAPI verifies it in a dependency that yields
+  `owner = user_id or client_id`.
+- Data model: `User{id, provider, provider_id, email_hash, created_at}`; existing tables gain `user_id`
+  (nullable) next to `client_id`. Queries filter by `user_id` when signed in, else `client_id`.
+- **Claim:** on first sign-in, all rows with this device's `client_id` get the `user_id` (one transaction).
+  Further devices claim the same way.
+- **Delete account:** removes rows, files, artifacts and share links; snapshot pruned on the next sync.
+- Store no raw emails (hash only) and no provider tokens. CSRF: Auth.js defaults; API is token-based.
+- Extension pairing (D4) becomes "sign in" when an account exists; pairing codes remain for anonymous use.
+
+### R1 Feedback
+
+- `Feedback{id, message_id, session_id, client_id, rating(+1/-1), reason, comment, created_at}`;
+  `POST /api/feedback`; sent to Langfuse as a score on the message's trace.
+- Quality page (in Benchmarks): rating trend, reasons breakdown, latest thumbs-down cases (text visible only
+  to the owner's client ID; public view shows aggregates).
+- Thumbs-down cases are exported to `evals/review/` for manual labelling; never added to the benchmark.
+
+### R2 Partial answers and confidence
+
+- No prompt change. After the answer: split the question into parts (M1 multi-part head or the agent's plan),
+  check each part against the cited passages with M2 → "covered / not covered" chips under the answer.
+- Confidence = calibrated function of max rerank score, citation coverage and verifier support; calibration
+  fitted on a labelled set (isotonic regression), reported with a reliability diagram.
+
+### R3 Contradiction and gap finder
+
+- Numbers: extract numeric statements (S5 extractor) and check sums/percentages with the existing calculator.
+- Statements: candidate pairs by embedding similarity across chunks (top-k per chunk), then M2 in
+  contradiction mode; LLM confirmation only for the top candidates (quota-bounded).
+- Gaps: outline promises ("see section 5", "risks are discussed below") vs headings found.
+- Eval: documents with seeded contradictions (built outside the benchmark corpus).
+
+### R4 Live evaluation
+
+- Nightly GitHub Action: pulls a sample of yesterday's traces from Langfuse (answer + passages), judges
+  groundedness with the pinned judge model, writes scores back to Langfuse and an aggregate JSON to the API
+  (`/api/eval/live`). Publishes aggregates only.
+
+### C1 Suggested follow-ups
+
+- One short call to the small model after the answer (role `rewrite`, ~150 tokens), skipped when the quota
+  governor says no; candidates filtered by a quick retrieval check (must hit a passage above threshold).
+
+### C2 Auto mode
+
+- M1 → route: small talk → fixed reply; fact → RAG; multi-part/comparison → agent; visual → S4; summary →
+  brief (S1). The route and reason are streamed in a `⟦route …⟧` marker and shown as a chip. User override
+  persists per session.
+
+### C3 Answer cache
+
+- Key: `(doc_id, pipeline version, response mode, language)`; lookup by question embedding cosine ≥ 0.95
+  **and** same normalised numbers/entities (prevents "Q3 revenue" hitting "Q4 revenue").
+- First turns only (follow-ups depend on history). Invalidated on document delete/re-ingest. Marked "cached".
+
+## 7. Models we train (M1–M4)
+
+| ID | Base (candidate, licence) | Data | Training | Runtime | Metric |
+|---|---|---|---|---|---|
+| M1 intent | `intfloat/multilingual-e5-small` (MIT) + SetFit head | LLM-generated utterances per intent in English, Hindi, Hinglish from non-benchmark docs + ~400 hand-labelled; benchmark questions only as a final check | SetFit / LoRA on Kaggle | ONNX, CPU, < 20 ms | macro-F1 vs regex; 0 benchmark misroutes |
+| M2 verifier | `cross-encoder/nli-deberta-v3-xsmall` or a DeBERTa-v3 NLI checkpoint (Apache/MIT) | (claim, passage, label) pairs labelled by the LLM verifier on non-benchmark docs + a 200-pair human-checked test set | Full fine-tune on Kaggle | ONNX, CPU | agreement with LLM, F1 on human set, latency |
+| M3 retrieval | `all-MiniLM-L6-v2` (current, Apache) | synthetic question–passage pairs from public docs outside the benchmark corpus; hard negatives from BM25 | MultipleNegativesRanking loss | ONNX, CPU (drop-in) | recall@5, MRR on validation; benchmark once at the end |
+| M4 entities | `urchade/gliner_multi-v2.1` (Apache) zero-shot; fine-tune only if precision is low | labelled sample from our docs | optional | ONNX/CPU | precision/recall on labelled sample |
+
+Pipeline: notebooks in `training/` (data generation, training, ONNX export, eval), experiments tracked with
+the existing MLflow tracker, models pushed to the Hub under `cs-hug/` with model cards (data, metrics vs
+baseline, limits, licence). The backend downloads pinned revisions at startup (same as today's models).
+
+## 8. API additions (summary)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/features` | Feature flags and quota status for the UI |
+| POST | `/api/voice/transcribe` | Audio → text + language (T1, T2, D4) |
+| POST/GET | `/api/documents/{id}/artifacts/{kind}` | Create or fetch brief, map, visual, chart, actions, quiz, audio, contradictions, template runs |
+| GET | `/api/artifacts/{id}` (+ `/events` SSE) | Job status and progress |
+| GET | `/api/documents/{id}/actions.ics` | Calendar export (D1) |
+| GET | `/api/documents/{id}/chunks/{n}/span` | Page + character span for highlights (S2) |
+| POST | `/api/feedback` | Thumbs + reason (R1) |
+| GET | `/api/quality` | Feedback + live eval aggregates (R1, R4) |
+| POST/DELETE | `/api/share` · `/api/share/{id}` | Share links (D3) |
+| GET | `/api/share/{id}` | Public read-only payload |
+| GET | `/api/export/{session_id}.md` | Markdown export (D3) |
+| POST | `/api/extension/pair` | Pairing code → client ID (D4) |
+| POST | `/api/documents/import-url` | Import a web page or PDF link (D5) |
+| POST | `/api/documents/import-drive` | Import a picked Google Drive file (D6) |
+| POST/DELETE | `/api/account/claim` · `/api/account` | Claim device data; delete account and data (A1) |
+| GET | `/api/models` | Models page data (M5) |
+| — | `/api/chat` | gains `response_mode="spoken"`, `language`, `mode="auto"`; streams `⟦route⟧`, `⟦followups⟧`, `⟦coverage⟧` markers |
+
+MCP: expose `get_brief`, `get_actions`, `map_document` as tools once stable.
+
+## 9. Web app additions
+
+- Libraries: `pdfjs-dist`, `@xyflow/react` + `elkjs`, `recharts`, `kokoro-js`, `@ricky0123/vad-web`,
+  `@gradio/client` (only if per-visitor GPU is adopted). All lazy-loaded per feature to keep first load small.
+- New surfaces: document home (brief, outline, map, actions, study tabs), voice composer and hands-free
+  overlay, PDF viewer in the evidence panel, Quality page, Models page, share page, extension pairing in
+  Settings.
+- Every new screen: both themes, keyboard paths, screen-reader labels, mobile layout.
+
+## 10. Testing and evaluation
+
+| Level | What |
+|---|---|
+| Unit | Schemas, citation dropping, number string-check, date normalisation, cache keys, quota governor, route mapping |
+| Contract | Every artifact kind: invalid LLM JSON → repaired or failed cleanly; uncited elements removed; output guard applied |
+| Regression | Frozen-prompt test (existing); benchmark retrieval eval in CI; full answer eval per pipeline version |
+| Feature evals | `evals/voice`, `evals/hindi`, `evals/scanned`, `evals/maps`, `evals/actions`, `evals/router`, `evals/verifier`, `evals/cache` — each writes a results JSON shown on the Benchmarks page |
+| UI | Puppeteer runs in both themes per feature (existing `ux-check` approach), no page errors |
+| Red team | Injection suite extended to new outputs (map labels, TTS text, actions, share pages, extension-fetched pages) |
+
+## 11. Observability
+
+- Langfuse: one trace per user action (answer, artifact job, voice turn) with spans per model call; feedback
+  and live-eval scores attached.
+- `/health` gains quota status and GPU availability; the Settings page shows "today's free capacity".
+
+## 12. Risks and open questions
+
+| Risk | Mitigation |
+|---|---|
+| ZeroGPU quota (5 min/day) or attribution changes | Precompute-only use, CPU fallbacks, governor; per-visitor Gradio path as plan B |
+| Groq daily token caps with more features | Governor priorities; small model for artifacts; caching artifacts; Gemini/OpenRouter fallback |
+| `kokoro-js` size and Next.js integration issues | Web Worker, CDN model files, progress UI, `speechSynthesis` fallback |
+| Hindi TTS quality in the browser | Server-side Kokoro Hindi voices; browser `hi-IN` voice fallback |
+| LLM JSON reliability | JSON mode + pydantic + one repair retry + clean failure |
+| Mobile Safari audio/mic quirks | Push-to-talk default on iOS; hands-free behind a feature check |
+| Extension store fees | Edge and Firefox stores (free); Chrome via GitHub release ZIP |
+| SSRF through URL import | Resolve-then-check IP ranges, re-check on redirects, size/time caps, tests with internal addresses |
+| Auth mistakes (data leaking between owners) | Single owner dependency used by every query; tests that cross-owner access returns 404 |
+| Scope (≈ 30 features) | Phased plan with P0/P1/P2; each phase ships on its own |
+
+Open questions to settle in the named phase: anonymous ZeroGPU quota on the real Space (Phase 6); Kokoro
+Hindi voices in the browser (Phase 2); VLM choice and licence for figures (Phase 6); whether M3 beats the
+current embedder enough to ship (Phase 7).
