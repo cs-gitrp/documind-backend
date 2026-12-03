@@ -4,11 +4,14 @@
 
 **Ask your documents anything. Every answer cites its source, and every claim is checked.**
 
-[![Live app](https://img.shields.io/badge/live_app-documind-1d1c1a?style=flat-square)](https://documind-ai-ashy-ten.vercel.app) [![API](https://img.shields.io/badge/API-Hugging_Face_Space-f5d76e?style=flat-square)](https://cs-hug-documind.hf.space/docs) [![CI](https://github.com/cs-gitrp/documind-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/cs-gitrp/documind-backend/actions/workflows/ci.yml) [![Case study](https://img.shields.io/badge/read-the_case_study-e2552b?style=flat-square)](docs/CASE_STUDY.md)
+[![Live app](https://img.shields.io/badge/live_app-documind-1d1c1a?style=flat-square)](https://documind-ai-ashy-ten.vercel.app)
+[![API](https://img.shields.io/badge/API-Hugging_Face_Space-f5d76e?style=flat-square)](https://cs-hug-documind.hf.space/docs)
+[![CI](https://github.com/cs-gitrp/documind-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/cs-gitrp/documind-backend/actions/workflows/ci.yml)
+[![Case study](https://img.shields.io/badge/read-the_case_study-e2552b?style=flat-square)](docs/CASE_STUDY.md)
 
-<img src="docs/media/demo.gif" alt="DocuMind demo: a cited answer with evidence, then the agent answering a two-part question and verifying each claim" width="900">
+<img src="docs/media/demo.gif" alt="DocuMind tour: home, library, a cited answer with evidence, the agent verifying its claims, history, benchmarks and MCP setup" width="900">
 
-<sub>Live recording: a cited answer with its evidence, then agent mode splitting a two-part question, searching for each part and verifying every claim.</sub>
+<sub>A live tour of every page: a cited answer with its evidence, the agent splitting a two-part question and verifying each claim, history, the benchmarks, and MCP setup.</sub>
 
 </div>
 
@@ -51,6 +54,10 @@ defense, tracing and the evaluation suite. The web app is in [documind-ai](https
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="docs/media/library.png" alt="Library with shared sample documents, ready to try"><br><sub>Library with shared sample documents, ready to try</sub></td>
+    <td width="50%" valign="top"><img src="docs/media/history.png" alt="Every conversation kept and searchable, per document"><br><sub>Every conversation kept and searchable, per document</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/media/bench-answers.png" alt="Answer quality: correctness, grounding and citations per question type"><br><sub>Answer quality: correctness, grounding and citations per question type</sub></td>
     <td width="50%" valign="top"><img src="docs/media/wake-up.png" alt="Free hosting sleeps when idle: the app explains the one-minute wake-up"><br><sub>Free hosting sleeps when idle: the app explains the one-minute wake-up</sub></td>
   </tr>
 </table>

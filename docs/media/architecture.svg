@@ -2,24 +2,24 @@
   <title>DocuMind architecture</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#6b6760"/>
+      <path d="M0,0 L10,5 L0,10 z" fill="#8f8a80"/>
     </marker>
     <style>
-      .card { fill: #ffffff; stroke: #dcd7cc; stroke-width: 1.2; }
-      .zone { fill: #f3f0e8; stroke: #dcd7cc; stroke-width: 1; }
-      .h { font-size: 15px; font-weight: 650; fill: #1d1c1a; }
-      .t { font-size: 12.5px; fill: #4a4741; }
-      .s { font-size: 11px; fill: #6b6760; }
-      .k { font-size: 10.5px; font-weight: 600; fill: #6b6760; letter-spacing: 0.12em; }
-      .line { stroke: #6b6760; stroke-width: 1.4; fill: none; }
-      .dash { stroke: #9a958b; stroke-width: 1.2; fill: none; stroke-dasharray: 4 4; }
-      .pill { fill: #fbe9a6; }
+      .card { fill: #1f1e1b; stroke: #3a3833; stroke-width: 1.2; }
+      .zone { fill: #191816; stroke: #33312c; stroke-width: 1; }
+      .h { font-size: 15px; font-weight: 650; fill: #f2efe8; }
+      .t { font-size: 12.5px; fill: #cfcac0; }
+      .s { font-size: 11px; fill: #9a958b; }
+      .k { font-size: 10.5px; font-weight: 600; fill: #9a958b; letter-spacing: 0.12em; }
+      .line { stroke: #8f8a80; stroke-width: 1.4; fill: none; }
+      .dash { stroke: #6f6b63; stroke-width: 1.2; fill: none; stroke-dasharray: 4 4; }
+      .pill { fill: #4a3f16; } .pill + text { fill: #f5dc8a; }
       .accent { fill: #e2552b; }
     </style>
   </defs>
 
-  <rect width="1200" height="720" rx="18" fill="#f8f6f1"/>
-  <text x="40" y="52" font-size="22" font-weight="700" fill="#1d1c1a">DocuMind</text>
+  <rect width="1200" height="720" rx="18" fill="#141311"/>
+  <text x="40" y="52" font-size="22" font-weight="700" fill="#f2efe8">DocuMind</text>
   <text x="166" y="52" class="t">RAG + agent platform: grounded, cited, measured</text>
 
   <!-- Clients -->
