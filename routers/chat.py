@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from models.database import ChatSession, Document, Message, RAGSettings, SessionLocal, get_db
 from services import tracing
+from services.conversation import prepare_turn, smalltalk_kind, smalltalk_reply
 from services.demo import visible_to
 from services.graph_agent import run_graph_agent
 from services.injection import GuardedStream, passage_flags
@@ -51,7 +52,8 @@ def chat(
     db: Session = Depends(get_db),
 ):
     # The document must be the caller's own or a shared demo document.
-    if not db.query(Document).filter(Document.id == req.document_id, visible_to(x_client_id)).first():
+    doc = db.query(Document).filter(Document.id == req.document_id, visible_to(x_client_id)).first()
+    if not doc:
         raise HTTPException(404, "Document not found")
     check_and_count("answer", x_client_id, request.client.host if request.client else None)
 
@@ -97,6 +99,26 @@ def chat(
     ))
     db.commit()
 
+    # Small talk gets a fixed on-topic reply; follow-ups become self-contained questions for search,
+    # and opinion questions may end with a labelled reasoning section (services/conversation.py).
+    turn = prepare_turn(req.query, history)
+    if turn.smalltalk:
+        reply = smalltalk_reply(turn.smalltalk, doc.filename)
+
+        def smalltalk_generate():
+            yield reply
+            _save_assistant_message(session_id, reply, [], session_db=None)
+            yield f"\n⟦trace {_dumps(trace.finish(output=reply))}⟧\n"
+            yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
+
+        return StreamingResponse(tracing.iterate_with_trace(trace, smalltalk_generate()), media_type="text/plain")
+    question = turn.question
+    # A chat that opened with "hi" is titled by its first real question instead.
+    session_row = db.query(ChatSession).filter(ChatSession.id == session_id).first()
+    if session_row and smalltalk_kind(session_row.title or ""):
+        session_row.title = req.query[:60]
+        db.commit()
+
     # ─────────────────────────────────────────
     #  AGENT MODE
     # ─────────────────────────────────────────
@@ -109,10 +131,11 @@ def chat(
             agent_sources: list[dict] = []
             guard_notice: dict = {}
             for event in run_graph_agent(
-                query=req.query,
+                query=question,
                 doc_id=req.document_id,
                 history=history,
                 temperature=temperature,
+                reasoning=turn.reasoning,
             ):
                 kind = event["type"]
                 if kind == "token":
@@ -149,7 +172,7 @@ def chat(
 
     # Query rewriting — use HyDE embedding for retrieval, original for prompt
     rewritten = rewrite_and_expand(
-        req.query,
+        question,
         use_hyde=req.use_hyde,
         use_multi=req.use_multi_query,
     )
@@ -159,7 +182,7 @@ def chat(
     if req.use_multi_query:
         all_chunks: dict[int, dict] = {}
         for sub_q in rewritten["sub_queries"]:
-            for chunk in retrieve_hybrid(req.document_id, sub_q, top_k=top_k, rerank_query=req.query):
+            for chunk in retrieve_hybrid(req.document_id, sub_q, top_k=top_k, rerank_query=question):
                 cid = chunk["chunk_id"]
                 if cid not in all_chunks or chunk.get("rerank_score", 0) > all_chunks[cid].get("rerank_score", 0):
                     all_chunks[cid] = chunk
@@ -168,12 +191,12 @@ def chat(
         try:
             # Always rerank against the user's real question, never the HyDE draft:
             # reranking on the draft cut Hit@1 from 0.90 to 0.69 in the benchmark.
-            chunks = retrieve_hybrid(req.document_id, retrieval_query, top_k=top_k, rerank_query=req.query)
+            chunks = retrieve_hybrid(req.document_id, retrieval_query, top_k=top_k, rerank_query=question)
         except FileNotFoundError:
             raise HTTPException(404, "Document index not found. Please re-upload.")
 
     # Injection-hardened prompt: rules in the system message, passages fenced (services/injection.py).
-    messages, fence = build_messages(req.query, chunks, response_mode)
+    messages, fence = build_messages(question, chunks, response_mode, turn=turn)
 
     sources = [
         {

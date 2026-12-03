@@ -1,0 +1,225 @@
+"""
+Conversation handling around the document pipeline: small talk, follow-ups and opinion questions.
+
+The RAG and agent pipelines answer *document questions*. Real users also write "hi", "thanks",
+"why?" or "which is best in your opinion?". This module decides what kind of turn it is:
+
+* small talk ("hi", "thanks", "bye", "what can you do") -> a fixed, friendly reply that points back to
+  the document. No retrieval, no LLM call, nothing to hallucinate.
+* follow-up (any turn with earlier messages) -> one small LLM call rewrites it into a self-contained
+  question ("why?" -> "Why is Progress Pulse the strongest idea?") so retrieval searches for the right
+  thing, and the answer step sees the recent conversation.
+* opinion ("your view", "which is best", "recommend") -> the answer may end with a clearly labelled
+  reasoning section (REASONING_HEADING) built only from the cited facts. The self-check ignores that
+  section, so it can't hide unsupported facts.
+
+Benchmark safety: a first-turn document question (no history, no opinion phrasing) gets exactly the
+same prompt as before. tests/test_conversation.py checks that for all 54 benchmark questions.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+from dataclasses import dataclass
+
+logger = logging.getLogger(__name__)
+
+REASONING_HEADING = "My reasoning (not stated in the document)"
+
+# ── Small talk ───────────────────────────────────────────────────────────
+
+_END = r"[\s!.?,:;)(\-~*^_]*(?:😊|🙂|👋|🙏|👍)?[\s!.?]*$"
+_SMALLTALK: list[tuple[str, re.Pattern]] = [
+    ("greeting", re.compile(r"^\s*(hi+|hii+|hey+|hello+|helo|hola|yo|namaste|good\s+(morning|afternoon|evening|day))(\s+(there|all|everyone|documind|bot))?" + _END, re.I)),
+    ("thanks", re.compile(r"^\s*(thanks?|thank\s*you|thx|ty|tysm|thanks a lot|thank you so much|much appreciated)(\s+(so much|a lot|again))?" + _END, re.I)),
+    ("bye", re.compile(r"^\s*(bye+|goodbye|good\s*bye|see\s*(you|ya)|cya|take care|good\s*night|that'?s all|that is all)(\s+(for now|then))?" + _END, re.I)),
+    ("ack", re.compile(r"^\s*(ok(ay)?|k+|cool|great|nice|awesome|perfect|got it|understood|alright|sure|fine|wow|good|makes sense)" + _END, re.I)),
+    ("help", re.compile(r"^\s*(help|who are you|what are you|what can you do|how does this work|how do (i|you) use (this|you)|what do you do)" + _END, re.I)),
+]
+
+
+def smalltalk_kind(query: str) -> str | None:
+    """'greeting' | 'thanks' | 'bye' | 'ack' | 'help', or None for anything else. Whole-message match only."""
+    q = query.strip()
+    if not q or len(q) > 60:
+        return None
+    for kind, pattern in _SMALLTALK:
+        if pattern.match(q):
+            return kind
+    return None
+
+
+def _title(filename: str) -> str:
+    return re.sub(r"\.(pdf|docx?|txt|md)$", "", filename or "this document", flags=re.I)
+
+
+def smalltalk_reply(kind: str, filename: str) -> str:
+    """A fixed reply that stays on topic: it acknowledges the message and offers help with the document."""
+    name = f"**{_title(filename)}**"
+    return {
+        "greeting": f"Hi! I can help you with {name}. Ask me anything about it: a summary, the key facts, "
+                    "or a specific section. Every answer cites the passages it comes from.",
+        "thanks": f"You're welcome! Is there anything else you'd like to know about {name}?",
+        "bye": "Goodbye! This conversation is saved in History, so you can pick it up later.",
+        "ack": f"Glad that helps. Want to go further with {name}? You could ask for a summary, "
+               "the key numbers, or what a particular section says.",
+        "help": f"I answer questions about {name} using only what it says, and I cite the exact passages "
+                "so you can check every answer. Try a summary, a specific fact, or a comparison. "
+                "For multi-part questions, switch to Agent mode: it splits the question, searches for each "
+                "part and checks every claim against the text.",
+    }[kind]
+
+
+# ── Opinion questions ────────────────────────────────────────────────────
+
+# Explicit requests for a judgement. Plain "why …" is NOT here: "Why might risk metrics differ…?" is a
+# document question, and benchmark questions must keep their prompt.
+_OPINION = re.compile(
+    r"\b(your (own )?(opinion|view|take|thoughts?|reasoning|judg(e)?ment|recommendation|pick|choice)"
+    r"|in your (opinion|view)|(do|would) you (think|recommend|suggest|choose|pick|prefer)"
+    r"|what do you (think|recommend|suggest)|according to you|you think"
+    r"|(which|what) (one |idea |option )?(is|are|would be|seems) (the )?(best|strongest|most promising|weakest|worst)"
+    r"|(the )?best (idea|option|choice|approach)|should (i|we) (choose|pick|go with|prioriti[sz]e|start with)"
+    r"|pros and cons|is it (a )?(good|bad|worth)|worth it|recommend)\b",
+    re.I,
+)
+
+
+def wants_reasoning(query: str) -> bool:
+    return bool(_OPINION.search(query))
+
+
+# How-to-answer phrases that only add noise to a search ("based on your reasoning, not the docs, …").
+_META = re.compile(
+    r"\b(based on|using|with|from) your (own )?(reasoning|opinion|judg(e)?ment|view|knowledge)\b"
+    r"|\b(and |but )?not (from |based on |using )?(the )?(docs?|documents?|pdf|file|text)\b"
+    r"|\bin your (own )?(opinion|view)\b|\baccording to you\b|\b(please|kindly|just|tell me)\b",
+    re.I,
+)
+
+
+def search_text(question: str) -> str:
+    """The question without how-to-answer phrases, for retrieval. Unchanged if little would be left."""
+    cleaned = _META.sub(" ", question)
+    cleaned = re.sub(r"(\s*[,;:]\s*)+", ", ", cleaned)          # collapse leftover ", , "
+    cleaned = re.sub(r"\s{2,}", " ", cleaned)
+    cleaned = re.sub(r"^[\s,;:.\-]+|[\s,;:\-]+(?=[?.!]?$)", "", cleaned).strip()
+    cleaned = re.sub(r"\s+([,?.!])", r"\1", cleaned)
+    if len(cleaned.split()) < 3:
+        return question
+    return cleaned[0].upper() + cleaned[1:]
+
+
+# ── Follow-ups ───────────────────────────────────────────────────────────
+
+CONDENSE_PROMPT = """Rewrite the user's latest message as one self-contained question about the document, using the
+conversation to resolve what it refers to ("why?", "the second one", "explain that"). Keep the user's
+intent; don't answer it. The question is used to search the document, so drop instructions about how to
+answer ("based on your reasoning", "not from the docs", "in your opinion") and keep only what is asked
+about. If it is already self-contained, return it unchanged.
+
+Conversation:
+{history}
+
+Latest message: {question}
+
+Return ONLY JSON: {{"question": "...", "asks_for_opinion": true or false}}
+asks_for_opinion is true when the user wants your judgement, reasoning or recommendation (for example
+"why do you say that", "which is best", "based on your reasoning"), false for a plain fact question."""
+
+_CITE = re.compile(r"\s?\[\d+\]")
+_MARKER = re.compile(r"⟦[^⟧]*⟧")
+HISTORY_TURNS = 6         # messages (3 exchanges)
+HISTORY_CHARS = 1200      # per message in the prompt
+
+
+def clean_history(history: list[dict]) -> list[dict]:
+    """Recent turns for a prompt: citation numbers removed (they pointed at old passages), length capped."""
+    out = []
+    for m in history[-HISTORY_TURNS:]:
+        if m.get("role") not in ("user", "assistant") or not m.get("content"):
+            continue
+        text = _MARKER.sub("", _CITE.sub("", m["content"])).strip()
+        if len(text) > HISTORY_CHARS:
+            text = text[:HISTORY_CHARS].rsplit(" ", 1)[0] + " …"
+        out.append({"role": m["role"], "content": text})
+    return out
+
+
+def _history_text(history: list[dict]) -> str:
+    return "\n".join(f"{m['role']}: {m['content'][:500]}" for m in history)
+
+
+@dataclass
+class Turn:
+    question: str            # what to search for and answer (self-contained)
+    original: str            # what the user typed
+    reasoning: bool          # the answer may add a labelled reasoning section
+    history: list[dict]      # cleaned recent turns for the answer prompt ([] on a first turn)
+    smalltalk: str | None = None
+
+
+def prepare_turn(query: str, history: list[dict] | None) -> Turn:
+    """Classify the turn; for follow-ups, make the question self-contained (one small LLM call)."""
+    kind = smalltalk_kind(query)
+    hist = clean_history(history or [])
+    if kind:
+        return Turn(query, query, False, hist, smalltalk=kind)
+    reasoning = wants_reasoning(query)
+    if not hist:
+        return Turn(search_text(query) if reasoning else query, query, reasoning, [])
+
+    from services.claim_check import parse_json_object
+    from services.llm_router import AllProvidersFailed, complete
+
+    question = query
+    try:
+        raw, _ = complete(
+            "rewrite",
+            [{"role": "user", "content": CONDENSE_PROMPT.format(history=_history_text(hist), question=query)}],
+            temperature=0.0,
+            max_tokens=400,
+        )
+        parsed = parse_json_object(raw) or {}
+        q = parsed.get("question")
+        if isinstance(q, str) and 3 <= len(q.strip()) <= 400:
+            question = q.strip()
+        reasoning = reasoning or parsed.get("asks_for_opinion") is True or wants_reasoning(question)
+    except AllProvidersFailed as e:
+        logger.warning("follow-up rewrite failed, using the message as-is: %s", e)
+    return Turn(search_text(question) if reasoning else question, query, reasoning, hist)
+
+
+# ── Prompt pieces ────────────────────────────────────────────────────────
+
+FOLLOWUP_RULE = """This continues a conversation (earlier turns are above). Use them to understand what the question
+refers to, but take every fact from the passages below, not from earlier answers."""
+
+REASONING_RULE = f"""The user is asking for your judgement. First state the relevant facts from the passages, with citations.
+Then add a short section that starts with the line **{REASONING_HEADING}** and answer the question
+directly there, weighing those facts. In that section, don't introduce facts, numbers or names that the
+passages don't contain. End the answer with that section. Use the "cannot find" reply only if the
+passages contain nothing relevant."""
+
+
+def extra_rules(turn: Turn | None) -> str:
+    """Rules added to the answer prompt for follow-ups and opinion questions; '' for a plain first-turn question."""
+    if turn is None:
+        return ""
+    parts = []
+    if turn.history:
+        parts.append(FOLLOWUP_RULE)
+    if turn.reasoning:
+        parts.append(REASONING_RULE)
+    return "\n".join(parts)
+
+
+def split_reasoning(answer: str) -> tuple[str, str]:
+    """(facts, reasoning): the self-check verifies only the facts part."""
+    i = answer.find(REASONING_HEADING)
+    if i < 0:
+        return answer, ""
+    start = answer.rfind("\n", 0, i)
+    start = 0 if start < 0 else start
+    return answer[:start].rstrip(), answer[start:].strip()

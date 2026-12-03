@@ -1,5 +1,10 @@
+from typing import TYPE_CHECKING
+
 from services.injection import REMINDER, Fence, fence_passages, system_message
 from services.llm_router import stream_text
+
+if TYPE_CHECKING:
+    from services.conversation import Turn
 
 PROMPT_TEMPLATES = {
     "detailed": "Answer comprehensively using only the context below. Include all relevant details.",
@@ -31,7 +36,9 @@ Question: {query}
 Answer:"""
 
 
-def build_messages(query: str, chunks: list, response_mode: str = "balanced", fence: Fence | None = None) -> tuple[list[dict], Fence]:
+def build_messages(
+    query: str, chunks: list, response_mode: str = "balanced", fence: Fence | None = None, turn: "Turn | None" = None,
+) -> tuple[list[dict], Fence]:
     """
     Injection-hardened prompt: rules in the system message, passages fenced with a
     per-request marker the document can't forge, flagged passages labelled, and a
@@ -39,8 +46,14 @@ def build_messages(query: str, chunks: list, response_mode: str = "balanced", fe
     """
     fence = fence or Fence()
     instruction = PROMPT_TEMPLATES.get(response_mode, PROMPT_TEMPLATES["balanced"])
+    # Follow-ups and opinion questions get extra rules and the recent turns (services/conversation.py).
+    # A plain first-turn question gets exactly the prompt the benchmark measured.
+    from services.conversation import extra_rules
+
+    extra = extra_rules(turn)
+    rules = f"{ANSWER_RULES}\n{extra}" if extra else ANSWER_RULES
     user = f"""{instruction}
-{ANSWER_RULES}
+{rules}
 
 Context:
 {fence_passages(chunks, fence)}
@@ -49,7 +62,8 @@ Context:
 
 Question: {query}
 Answer:"""
-    return [system_message(fence), {"role": "user", "content": user}], fence
+    history = turn.history if turn else []
+    return [system_message(fence), *history, {"role": "user", "content": user}], fence
 
 
 def stream_response(prompt: str | list[dict], temperature: float = 0.7):

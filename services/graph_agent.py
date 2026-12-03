@@ -38,6 +38,7 @@ from langgraph.config import get_stream_writer
 from langgraph.graph import END, StateGraph
 
 from services.claim_check import check_answer, parse_json_object
+from services.conversation import Turn, clean_history, extra_rules, split_reasoning
 from services.injection import (
     REMINDER,
     Fence,
@@ -89,6 +90,7 @@ class AgentState(TypedDict, total=False):
     question: str
     doc_id: str
     history: list[dict]
+    reasoning: bool                  # opinion question: a labelled reasoning section is allowed
     temperature: float
     sub_questions: list[str]
     queries: dict[str, str]          # sub-question -> current search query
@@ -190,8 +192,12 @@ def answer(state: AgentState) -> AgentState:
     # Injection-hardened: rules in the system message, passages fenced with a per-request id.
     fence = Fence()
     fenced = fence_passages(passages, fence) + "\n\n" + REMINDER if passages else "(no passages found)"
-    prompt = ANSWER_PROMPT.format(plan=plan_note, passages=fenced, question=state["question"])
-    messages = [system_message(fence), {"role": "user", "content": prompt}]
+    # Follow-ups and opinion questions add rules and recent turns; a plain first-turn question gets the
+    # exact prompt the benchmark measured (services/conversation.py).
+    turn = Turn(state["question"], state["question"], bool(state.get("reasoning")), clean_history(state.get("history") or []))
+    extra = extra_rules(turn)
+    prompt = ANSWER_PROMPT.format(plan=plan_note + (extra + "\n" if extra else ""), passages=fenced, question=state["question"])
+    messages = [system_message(fence), *turn.history, {"role": "user", "content": prompt}]
     _emit({"type": "step", "name": "answer", "passages": len(passages)})
     guarded = GuardedStream(
         stream_text("answer", messages, temperature=state.get("temperature", 0.2), max_tokens=2048), passages, fence,
@@ -210,7 +216,9 @@ def answer(state: AgentState) -> AgentState:
 
 def verify(state: AgentState) -> AgentState:
     _emit({"type": "step", "name": "verify"})
-    claims = check_answer(state.get("answer", ""), state.get("passages") or [])
+    # Only the factual part is checked; a labelled reasoning section is opinion, shown as such in the UI.
+    facts, _ = split_reasoning(state.get("answer", ""))
+    claims = check_answer(facts, state.get("passages") or [])
     _emit({"type": "claims", "claims": claims})
     return {"claims": claims}
 
@@ -296,12 +304,13 @@ def run_graph_agent(
     doc_id: str,
     history: list[dict[str, Any]] | None = None,
     temperature: float = 0.2,
+    reasoning: bool = False,
 ) -> Generator[dict, None, None]:
     """Run the graph, yielding UI events as nodes report them, then the sources."""
     final: AgentState = {}
     try:
         for mode, payload in get_graph().stream(
-            {"question": query, "doc_id": doc_id, "history": history or [], "temperature": temperature},
+            {"question": query, "doc_id": doc_id, "history": history or [], "reasoning": reasoning, "temperature": temperature},
             stream_mode=["custom", "values"],
         ):
             if mode == "custom":

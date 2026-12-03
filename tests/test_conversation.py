@@ -1,0 +1,212 @@
+"""
+Conversation handling (services/conversation.py): small talk, opinion questions, follow-ups.
+
+The most important tests here are the benchmark guards: none of the 54 benchmark questions may be treated
+as small talk or as an opinion question, and a first-turn question must get exactly the prompt the
+benchmark measured. That keeps every published score valid. No LLM calls are made.
+"""
+
+import json
+import uuid
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from main import app
+from models.database import Document, SessionLocal, init_db
+from services import conversation
+from services.conversation import (
+    REASONING_HEADING,
+    Turn,
+    clean_history,
+    prepare_turn,
+    smalltalk_kind,
+    split_reasoning,
+    wants_reasoning,
+)
+from services.injection import Fence
+from services.llm import build_messages
+
+QUESTIONS = [
+    json.loads(line)["question"]
+    for line in (Path(__file__).resolve().parents[1] / "evals/benchmark/questions.jsonl").read_text(encoding="utf-8").splitlines()
+    if line.strip()
+]
+CHUNKS = [{"chunk": "Passage one about GOVERN.", "page": 1}, {"chunk": "Passage two about risk.", "page": 2}]
+
+
+def test_benchmark_has_54_questions():
+    assert len(QUESTIONS) == 54
+
+
+@pytest.mark.parametrize("q", QUESTIONS)
+def test_benchmark_questions_are_plain_document_questions(q):
+    assert smalltalk_kind(q) is None
+    assert not wants_reasoning(q), q
+
+
+@pytest.mark.parametrize("q", QUESTIONS)
+def test_first_turn_prompt_is_unchanged_for_benchmark_questions(q):
+    fence = Fence(nonce="n0nce", canary="dm-canary")
+    before, _ = build_messages(q, CHUNKS, "balanced", fence=fence)
+    after, _ = build_messages(q, CHUNKS, "balanced", fence=fence, turn=prepare_turn(q, []))
+    assert after == before
+    assert len(after) == 2 and "earlier turns" not in after[1]["content"] and REASONING_HEADING not in after[1]["content"]
+
+
+@pytest.mark.parametrize(
+    "text,kind",
+    [("hi", "greeting"), ("Hii!!", "greeting"), ("hello there", "greeting"), ("good morning", "greeting"),
+     ("thanks", "thanks"), ("Thank you so much!", "thanks"), ("bye", "bye"), ("see you", "bye"),
+     ("ok", "ack"), ("got it 👍", "ack"), ("what can you do?", "help"), ("who are you", "help")],
+)
+def test_smalltalk_is_recognised(text, kind):
+    assert smalltalk_kind(text) == kind
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["hi, what is the revenue?", "thanks, and who is the CEO?", "ok so what does GOVERN cover",
+     "What is residual risk?", "help me find the SOC 2 deadline", "why?", ""],
+)
+def test_questions_are_not_smalltalk(text):
+    assert smalltalk_kind(text) is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["which is the best idea in your opinion", "based on your reasoning, not docs, tell me which is the best idea",
+     "What do you think about Atlas?", "Which option would you recommend?", "should we start with idea 4?"],
+)
+def test_opinion_questions_are_recognised(text):
+    assert wants_reasoning(text)
+
+
+def test_followup_and_opinion_prompts_add_rules_and_history():
+    hist = clean_history([
+        {"role": "user", "content": "Which idea is best?"},
+        {"role": "assistant", "content": "Idea 4 stands out [2]. It is cheap [1][3]."},
+    ])
+    assert hist[1]["content"] == "Idea 4 stands out. It is cheap."  # old citation numbers removed
+    turn = Turn("Why is Idea 4 the best?", "why?", True, hist)
+    msgs, _ = build_messages(turn.question, CHUNKS, "balanced", turn=turn)
+    assert [m["role"] for m in msgs] == ["system", "user", "assistant", "user"]
+    assert "continues a conversation" in msgs[-1]["content"]
+    assert REASONING_HEADING in msgs[-1]["content"]
+    assert "Question: Why is Idea 4 the best?" in msgs[-1]["content"]
+
+
+def test_followup_is_rewritten_with_one_llm_call(monkeypatch):
+    calls = []
+
+    def fake_complete(role, messages, **kw):
+        calls.append(role)
+        return json.dumps({"question": "Why is Progress Pulse the best idea?", "asks_for_opinion": True}), {}
+
+    monkeypatch.setattr("services.llm_router.complete", fake_complete)
+    turn = prepare_turn("why?", [{"role": "user", "content": "best idea?"}, {"role": "assistant", "content": "Progress Pulse [1]."}])
+    assert calls == ["rewrite"]
+    assert turn.question == "Why is Progress Pulse the best idea?" and turn.original == "why?"
+    assert turn.reasoning and len(turn.history) == 2
+
+
+def test_followup_falls_back_to_the_message_when_the_llm_is_down(monkeypatch):
+    from services.llm_router import AllProvidersFailed
+
+    def down(*a, **kw):
+        raise AllProvidersFailed("down")
+
+    monkeypatch.setattr("services.llm_router.complete", down)
+    turn = prepare_turn("and the second one?", [{"role": "user", "content": "x"}, {"role": "assistant", "content": "y"}])
+    assert turn.question == "and the second one?"
+
+
+def test_split_reasoning_separates_the_labelled_section():
+    answer = f"Idea 4 scores 25/35 [1].\n\n**{REASONING_HEADING}**\nIt has the widest impact."
+    facts, reasoning = split_reasoning(answer)
+    assert facts == "Idea 4 scores 25/35 [1]."
+    assert reasoning.startswith(f"**{REASONING_HEADING}**")
+    assert split_reasoning("Plain answer [1].") == ("Plain answer [1].", "")
+
+
+def test_agent_first_turn_prompt_is_unchanged(monkeypatch):
+    """The agent's answer prompt for a plain question matches the template the benchmark measured."""
+    from services import graph_agent
+
+    captured = {}
+
+    def fake_stream(role, messages, **kw):
+        captured["messages"] = messages
+        yield "Answer [1]."
+
+    monkeypatch.setattr(graph_agent, "stream_text", fake_stream)
+    monkeypatch.setattr(graph_agent, "_emit", lambda e: None)
+    passages = [{"chunk": "Passage one.", "page": 1, "chunk_id": 0, "rerank_score": 0.9}]
+    state = {"question": "What is residual risk?", "sub_questions": ["What is residual risk?"],
+             "evidence": {"What is residual risk?": passages}, "history": [], "temperature": 0.2}
+    graph_agent.answer(state)
+    user = captured["messages"][-1]["content"]
+    assert len(captured["messages"]) == 2
+    assert user.startswith(graph_agent.ANSWER_PROMPT.split("{plan}")[0] + "\nPassages:")
+
+
+# ── Endpoint ─────────────────────────────────────────────────────────────
+
+@pytest.fixture(scope="module")
+def client():
+    init_db()
+    return TestClient(app)  # no lifespan: the MCP session manager may only start once per process
+
+
+@pytest.fixture
+def doc():
+    db = SessionLocal()
+    doc_id = str(uuid.uuid4())
+    d = Document(id=doc_id, filename="Quarterly Review.pdf", file_type="pdf", status="ready", client_id="talker")
+    db.add(d)
+    db.commit()
+    db.close()
+    yield doc_id
+    db = SessionLocal()
+    db.query(Document).filter(Document.id == doc_id).delete()
+    db.commit()
+    db.close()
+
+
+def test_smalltalk_gets_an_on_topic_reply_without_retrieval_or_llm(client, doc, monkeypatch):
+    def boom(*a, **kw):
+        raise AssertionError("small talk must not search or call a model")
+
+    monkeypatch.setattr("routers.chat.retrieve_hybrid", boom)
+    monkeypatch.setattr("routers.chat.run_graph_agent", boom)
+    r = client.post("/api/chat/", json={"query": "hii", "document_id": doc}, headers={"X-Client-Id": "talker"})
+    assert r.status_code == 200
+    text = r.text
+    assert "**Quarterly Review**" in text and "Ask me anything" in text
+    assert text.rstrip().endswith("__SOURCES__[]")
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [("based on your reasoning, not docs, tell me which is the best idea", "Which is the best idea"),
+     ("Which option would you recommend, not from the document?", "Which option would you recommend?"),
+     ("in your opinion?", "in your opinion?")],  # too little left: keep the original
+)
+def test_search_text_drops_how_to_answer_phrases(text, expected):
+    assert conversation.search_text(text) == expected
+
+
+def test_chat_opened_with_smalltalk_is_retitled_by_the_first_question(client, doc, monkeypatch):
+    from models.database import ChatSession
+
+    monkeypatch.setattr("routers.chat.retrieve_hybrid", lambda *a, **kw: [])
+    monkeypatch.setattr("routers.chat.stream_response", lambda *a, **kw: iter(["I cannot find this information in the provided document."]))
+    monkeypatch.setattr("services.llm_router.complete", lambda *a, **kw: ('{"question": "What was Q3 revenue?", "asks_for_opinion": false}', {}))
+    h = {"X-Client-Id": "talker"}
+    first = client.post("/api/chat/", json={"query": "hello", "document_id": doc}, headers=h).text
+    sid = first.split("__SESSION_ID__")[1].split("__SOURCES__")[0]
+    client.post("/api/chat/", json={"query": "What was Q3 revenue?", "document_id": doc, "session_id": sid}, headers=h)
+    db = SessionLocal()
+    assert db.query(ChatSession).filter(ChatSession.id == sid).first().title == "What was Q3 revenue?"
+    db.close()
