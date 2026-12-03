@@ -40,18 +40,31 @@ _synced: dict[str, tuple] = {}       # path in repo -> (size, mtime_ns) or ("sha
 STATUS: dict = {"restored": None, "last_sync": None, "last_error": None}
 
 
+TOKEN_VARS = ("DOCUMIND_DATA_TOKEN", "HF_DATA_TOKEN")   # either name works
+
+
 def repo() -> str | None:
     return os.getenv("HF_DATA_REPO") or None
 
 
+def token() -> str | None:
+    for name in TOKEN_VARS:
+        if os.getenv(name, "").strip():
+            return os.environ[name].strip()
+    return None
+
+
 def enabled() -> bool:
-    return bool(repo() and os.getenv("HF_DATA_TOKEN") and DATABASE_URL.startswith("sqlite:///"))
+    return bool(repo() and token() and DATABASE_URL.startswith("sqlite:///"))
 
 
 def status() -> dict:
-    missing = [n for n, ok in (("HF_DATA_REPO", repo()), ("HF_DATA_TOKEN", os.getenv("HF_DATA_TOKEN")),
+    missing = [n for n, ok in (("HF_DATA_REPO", repo()), ("DOCUMIND_DATA_TOKEN", token()),
                                ("sqlite database", DATABASE_URL.startswith("sqlite:///"))) if not ok]
-    return {"enabled": enabled(), **({"missing": missing} if missing else {}), **STATUS}
+    # Which token names exist but are blank: tells "saved empty" apart from "not passed in".
+    blank = [n for n in TOKEN_VARS if n in os.environ and not os.environ[n].strip()]
+    return {"enabled": enabled(), **({"missing": missing} if missing else {}),
+            **({"present_but_empty": blank} if blank else {}), **STATUS}
 
 
 def _now() -> str:
@@ -61,7 +74,7 @@ def _now() -> str:
 def _api():
     from huggingface_hub import HfApi
 
-    return HfApi(token=os.environ["HF_DATA_TOKEN"])
+    return HfApi(token=token())
 
 
 def db_path() -> Path:
@@ -110,7 +123,7 @@ def restore() -> bool:
             STATUS["restored"] = f"empty dataset at {_now()}"
             return False
         with tempfile.TemporaryDirectory() as tmp:
-            snapshot_download(repo(), repo_type="dataset", local_dir=tmp, token=os.environ["HF_DATA_TOKEN"])
+            snapshot_download(repo(), repo_type="dataset", local_dir=tmp, token=token())
             db_path().parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(Path(tmp) / DB_IN_REPO, db_path())
             for prefix, folder in _DIRS.items():

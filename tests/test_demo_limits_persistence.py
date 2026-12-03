@@ -227,3 +227,4 @@ def test_demo_lfs_pointer_is_fetched_from_the_space(tmp_path, monkeypatch):
 def test_health_reports_persistence_status(client):
     p = client.get("/health").json()["persistence"]
     assert p["enabled"] is False and "HF_DATA_REPO" in p["missing"]
+    assert "token" not in str(p).lower() or "DOCUMIND_DATA_TOKEN" in str(p)
