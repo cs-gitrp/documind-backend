@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>DocuMind architecture</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b6760"/>
+    </marker>
+    <style>
+      .card { fill: #ffffff; stroke: #dcd7cc; stroke-width: 1.2; }
+      .zone { fill: #f3f0e8; stroke: #dcd7cc; stroke-width: 1; }
+      .h { font-size: 15px; font-weight: 650; fill: #1d1c1a; }
+      .t { font-size: 12.5px; fill: #4a4741; }
+      .s { font-size: 11px; fill: #6b6760; }
+      .k { font-size: 10.5px; font-weight: 600; fill: #6b6760; letter-spacing: 0.12em; }
+      .line { stroke: #6b6760; stroke-width: 1.4; fill: none; }
+      .dash { stroke: #9a958b; stroke-width: 1.2; fill: none; stroke-dasharray: 4 4; }
+      .pill { fill: #fbe9a6; }
+      .accent { fill: #e2552b; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="720" rx="18" fill="#f8f6f1"/>
+  <text x="40" y="52" font-size="22" font-weight="700" fill="#1d1c1a">DocuMind</text>
+  <text x="166" y="52" class="t">RAG + agent platform: grounded, cited, measured</text>
+
+  <!-- Clients -->
+  <text x="40" y="100" class="k">CLIENTS</text>
+  <rect x="40" y="112" width="220" height="92" rx="12" class="card"/>
+  <text x="58" y="140" class="h">Web app</text>
+  <text x="58" y="161" class="t">Next.js on Vercel</text>
+  <text x="58" y="180" class="s">chat · library · benchmarks</text>
+  <text x="58" y="195" class="s">live agent trace · evidence rail</text>
+
+  <rect x="40" y="222" width="220" height="92" rx="12" class="card"/>
+  <text x="58" y="250" class="h">AI assistants</text>
+  <text x="58" y="271" class="t">Claude · Cursor · VS Code</text>
+  <text x="58" y="290" class="s">MCP: search · ask · verify_answer</text>
+  <text x="58" y="305" class="s">stdio or Streamable HTTP /mcp</text>
+
+  <!-- Backend zone -->
+  <rect x="300" y="84" width="600" height="560" rx="16" class="zone"/>
+  <text x="320" y="110" class="k">API · FASTAPI ON A FREE HUGGING FACE SPACE (16 CPU QUOTA, ONNX)</text>
+
+  <path d="M260 158 H318" class="line" marker-end="url(#arrow)"/>
+  <path d="M260 268 H318" class="line" marker-end="url(#arrow)"/>
+
+  <!-- Injection defense -->
+  <rect x="320" y="124" width="560" height="58" rx="12" class="card"/>
+  <rect x="320" y="124" width="5" height="58" rx="2" class="accent"/>
+  <text x="340" y="148" class="h">Prompt-injection defense</text>
+  <text x="340" y="169" class="t">detect instruction-like text → sanitise → fence passages (per-request id) → guard output</text>
+
+  <!-- Retrieval -->
+  <rect x="320" y="198" width="270" height="200" rx="12" class="card"/>
+  <text x="340" y="224" class="h">Hybrid retrieval</text>
+  <rect x="340" y="238" width="104" height="26" rx="6" class="pill"/><text x="352" y="256" class="t">BM25 (sparse)</text>
+  <rect x="456" y="238" width="116" height="26" rx="6" class="pill"/><text x="466" y="256" class="t">FAISS (MiniLM)</text>
+  <path d="M392 266 L440 292 M514 266 L466 292" class="line"/>
+  <rect x="380" y="294" width="152" height="26" rx="6" class="pill"/><text x="392" y="312" class="t">RRF fusion (k=60)</text>
+  <path d="M456 322 V340" class="line" marker-end="url(#arrow)"/>
+  <rect x="356" y="344" width="200" height="26" rx="6" class="pill"/><text x="368" y="362" class="t">cross-encoder rerank</text>
+  <text x="340" y="389" class="s">Hit@1 0.88 · Hit@5 0.98 · MRR 0.92 · 0.9 s</text>
+
+  <!-- Agent -->
+  <rect x="610" y="198" width="270" height="200" rx="12" class="card"/>
+  <text x="630" y="224" class="h">LangGraph agent</text>
+  <text x="630" y="250" class="t">plan → retrieve → grade</text>
+  <text x="630" y="270" class="t">   ↺ rewrite weak searches (≤1)</text>
+  <text x="630" y="290" class="t">→ answer → verify claims</text>
+  <text x="630" y="318" class="s">every supported claim carries a quote</text>
+  <text x="630" y="334" class="s">found word for word in the passages</text>
+  <text x="630" y="362" class="s">multi-hop correctness 67% → 100%</text>
+  <text x="630" y="378" class="s">(+33 pts, 95% CI +8..+67)</text>
+  <path d="M610 300 H592" class="line" marker-end="url(#arrow)"/>
+
+  <!-- LLM router -->
+  <rect x="320" y="414" width="560" height="64" rx="12" class="card"/>
+  <text x="340" y="440" class="h">LLM router (OpenAI-compatible, free tiers only)</text>
+  <text x="340" y="462" class="t">Groq gpt-oss  →  Gemini 3.5 Flash-Lite  →  OpenRouter Nemotron · failover on 429/5xx, retry hints</text>
+
+  <!-- Storage + limits -->
+  <rect x="320" y="494" width="270" height="134" rx="12" class="card"/>
+  <text x="340" y="520" class="h">Storage</text>
+  <text x="340" y="542" class="t">SQLite · FAISS indexes · uploads</text>
+  <text x="340" y="562" class="s">per-browser client isolation</text>
+  <text x="340" y="580" class="s">shared read-only sample documents</text>
+  <text x="340" y="598" class="s">daily fair-use limits per client and IP</text>
+  <text x="340" y="616" class="s">7-day retention for visitor uploads</text>
+
+  <rect x="610" y="494" width="270" height="134" rx="12" class="card"/>
+  <text x="630" y="520" class="h">Startup &amp; maintenance</text>
+  <text x="630" y="542" class="t">restore → warm models → seed samples</text>
+  <text x="630" y="562" class="s">sync changes every minute (one commit)</text>
+  <text x="630" y="580" class="s">prune expired data, squash history</text>
+  <text x="630" y="598" class="s">thread pools sized to the cgroup quota</text>
+  <text x="630" y="616" class="s">MCP 2.x loaded beside Gradio's MCP 1.x</text>
+
+  <!-- External services -->
+  <text x="940" y="100" class="k">SERVICES</text>
+  <rect x="940" y="112" width="220" height="92" rx="12" class="card"/>
+  <text x="958" y="140" class="h">Langfuse</text>
+  <text x="958" y="161" class="t">traces · sessions</text>
+  <text x="958" y="180" class="s">scores: groundedness, top_relevance,</text>
+  <text x="958" y="193" class="s">injection_flagged, injection_blocked</text>
+
+  <rect x="940" y="214" width="220" height="86" rx="12" class="card"/>
+  <text x="958" y="242" class="h">LLM providers</text>
+  <text x="958" y="263" class="t">Groq · Gemini · OpenRouter</text>
+  <text x="958" y="282" class="s">no-card free tiers, per-role models</text>
+
+  <rect x="940" y="316" width="220" height="86" rx="12" class="card"/>
+  <text x="958" y="344" class="h">Private HF dataset</text>
+  <text x="958" y="365" class="t">mirror of the disk</text>
+  <text x="958" y="384" class="s">restored on every start</text>
+
+  <rect x="940" y="418" width="220" height="210" rx="12" class="card"/>
+  <text x="958" y="446" class="h">GitHub Actions</text>
+  <text x="958" y="470" class="t">ruff · 135 offline tests</text>
+  <text x="958" y="490" class="t">retrieval regression gate</text>
+  <text x="958" y="510" class="t">answer-quality eval (resumable)</text>
+  <text x="958" y="530" class="t">deploy to the Space on green</text>
+  <text x="958" y="558" class="s">benchmarks: 54 questions, paired</text>
+  <text x="958" y="572" class="s">bootstrap CIs, red-team eval with a</text>
+  <text x="958" y="586" class="s">separate detector dev set</text>
+  <text x="958" y="612" class="s">Vercel deploys the web app</text>
+
+  <path d="M880 151 H938" class="dash" marker-end="url(#arrow)"/>
+  <path d="M880 446 C910 446 910 257 938 257" class="dash" marker-end="url(#arrow)"/>
+  <path d="M880 560 C915 560 910 359 938 359" class="dash" marker-end="url(#arrow)"/>
+
+  <text x="40" y="684" class="s">Solid arrows: request path · dashed: calls to external services. Everything runs on free tiers with no payment method.</text>
+</svg>

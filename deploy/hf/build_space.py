@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 GRADIO_VERSION = "6.33.0"     # must stay < 7: the `spaces` ZeroGPU patches apply only to Gradio 6
-SKIP_PREFIXES = ("tests/", ".github/", "deploy/", "docker-compose", "Dockerfile", "requirements-dev", "requirements-eval")
+SKIP_PREFIXES = ("tests/", ".github/", "deploy/", "docs/", "docker-compose", "Dockerfile", "requirements-dev", "requirements-eval")
 PLATFORM_MANAGED = ("gradio", "spaces", "huggingface_hub", "huggingface-hub")
 # Spaces install gradio[mcp], which pins mcp<2. Our pinned MCP 2.x is left out of requirements and
 # installed by app.py at startup from .space-mcp-version (see app._ensure_mcp2).
