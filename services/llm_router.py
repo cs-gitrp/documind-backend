@@ -79,15 +79,21 @@ PROVIDERS: dict[str, Provider] = {
         name="gemini",
         base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
         key_env="GEMINI_API_KEY",
-        models={role: ["gemini-flash-latest"] for role in ROLES},
+        # Free tier (checked 3 Dec 2026): the lite models answer; full Flash models were returning
+        # 503s/timeouts, and the 2.5 family is closed to new users. Google points to 3.5-flash-lite.
+        models={role: ["gemini-3.5-flash-lite", "gemini-flash-lite-latest"] for role in ROLES},
         extra={},
     ),
     "openrouter": Provider(
         name="openrouter",
         base_url="https://openrouter.ai/api/v1",
         key_env="OPENROUTER_API_KEY",
-        models={role: [f"{_GPT_OSS_SMALL}:free"] for role in ROLES},
-        extra={},
+        # The ":free" catalogue changes often (gpt-oss-20b:free was withdrawn); each entry is tried in
+        # order, and OPENROUTER_MODEL / OPENROUTER_MODEL_<ROLE> override without a deploy.
+        models={role: ["nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3.5-lightning:free", "google/gemma-4-31b-it:free"]
+                for role in ROLES},
+        # Nemotron reasons before answering; keep that short so it can't eat the whole token budget.
+        extra={role: {"extra_body": {"reasoning": {"effort": "low"}}} for role in ROLES},
     ),
 }
 

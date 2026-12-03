@@ -49,7 +49,7 @@ def test_role_chains_and_overrides(env):
     env.setenv("GEMINI_API_KEY", "m")
     judge = [(c.provider, c.model) for c in router.candidates("judge")]
     assert judge[0] == ("groq", "openai/gpt-oss-120b")
-    assert judge[-1] == ("gemini", "gemini-flash-latest")
+    assert judge[-1] == ("gemini", "gemini-flash-lite-latest")
     env.setenv("GROQ_MODEL_JUDGE", "my-judge")
     assert router.candidates("judge")[0].model == "my-judge"
 
