@@ -14,15 +14,17 @@ import uuid
 from datetime import datetime, timezone
 
 import numpy as np
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from models.database import ChatSession, Message, RAGSettings, SessionLocal, get_db
+from models.database import ChatSession, Document, Message, RAGSettings, SessionLocal, get_db
 from services import tracing
+from services.demo import visible_to
 from services.graph_agent import run_graph_agent
 from services.injection import GuardedStream, passage_flags
+from services.limits import check_and_count
 from services.llm import build_messages, stream_response
 from services.query_rewriter import rewrite_and_expand
 from services.retrieval import retrieve_hybrid
@@ -44,9 +46,15 @@ class ChatRequest(BaseModel):
 @router.post("/")
 def chat(
     req: ChatRequest,
+    request: Request,
     x_client_id: str | None = Header(None),
     db: Session = Depends(get_db),
 ):
+    # The document must be the caller's own or a shared demo document.
+    if not db.query(Document).filter(Document.id == req.document_id, visible_to(x_client_id)).first():
+        raise HTTPException(404, "Document not found")
+    check_and_count("answer", x_client_id, request.client.host if request.client else None)
+
     settings      = db.query(RAGSettings).filter(RAGSettings.id == 1).first()
     top_k         = settings.top_k if settings else 5
     temperature   = settings.temperature if settings else 0.3

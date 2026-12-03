@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, Header
 from sqlalchemy.orm import Session
 
 from models.database import ChatSession, Document, Message, get_db
+from services.demo import visible_to
 
 router = APIRouter(
     prefix="/api/search",
@@ -24,7 +25,7 @@ def search(
 
     documents = (
         db.query(Document)
-        .filter(Document.client_id == x_client_id, Document.filename.ilike(f"%{q}%"))
+        .filter(visible_to(x_client_id), Document.filename.ilike(f"%{q}%"))
         .limit(5)
         .all()
     )

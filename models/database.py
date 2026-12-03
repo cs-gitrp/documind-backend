@@ -57,6 +57,13 @@ class Message(Base):
     sources = Column(Text)
     created_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc))
 
+class UsageCounter(Base):
+    """Per-day usage for the demo's fair-use limits (services/limits.py). key = 'chat:client:<id>' etc."""
+    __tablename__ = "usage_counters"
+    day = Column(String, primary_key=True)    # YYYY-MM-DD, UTC
+    key = Column(String, primary_key=True)
+    count = Column(Integer, default=0)
+
 class RAGSettings(Base):
     __tablename__ = "rag_settings"
     id = Column(Integer, primary_key=True, default=1)

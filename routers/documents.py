@@ -8,6 +8,7 @@ from fastapi import (
     File,
     Header,
     HTTPException,
+    Request,
     UploadFile,
 )
 from fastapi.responses import FileResponse
@@ -16,7 +17,9 @@ from sqlalchemy.orm import Session
 
 from config import INDEX_DIR, UPLOAD_DIR
 from models.database import Document, get_db
+from services.demo import is_demo, visible_to
 from services.ingestion import run_ingestion
+from services.limits import check_and_count
 
 router = APIRouter(prefix="/api/documents", tags=["documents"])
 
@@ -25,15 +28,25 @@ ALLOWED_TYPES = {"pdf": "pdf", "docx": "docx", "txt": "txt"}
 class RenameRequest(BaseModel):
     filename: str
 
+MAX_FILE_MB = 25            # per upload
+MAX_LIBRARY_MB = 100        # per visitor (the Settings storage meter shows the same cap)
+
+
+def _client_ip(request: Request) -> str | None:
+    return request.client.host if request.client else None
+
+
 @router.patch("/{doc_id}")
 def rename_document(
     doc_id: str,
     data: RenameRequest,
+    x_client_id: str | None = Header(None),
     db: Session = Depends(get_db)
 ):
+    # Only the owner may rename; shared demo documents can't be renamed by anyone.
     doc = db.query(Document).filter(
-        Document.id == doc_id
-    ).first()
+        Document.id == doc_id, Document.client_id == x_client_id
+    ).first() if x_client_id else None
 
     if not doc:
         raise HTTPException(404, "Document not found")
@@ -48,6 +61,7 @@ def rename_document(
     
 @router.post("/upload")
 async def upload_document(
+    request: Request,
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     x_client_id: str | None = Header(None),
@@ -57,11 +71,19 @@ async def upload_document(
     if ext not in ALLOWED_TYPES:
         raise HTTPException(400, f"Unsupported file type: {ext}")
 
+    data = await file.read(MAX_FILE_MB * 1024 * 1024 + 1)
+    if len(data) > MAX_FILE_MB * 1024 * 1024:
+        raise HTTPException(413, f"File is larger than {MAX_FILE_MB} MB.")
+    used = sum(d.file_size or 0 for d in db.query(Document).filter(Document.client_id == x_client_id).all()) if x_client_id else 0
+    if used + len(data) > MAX_LIBRARY_MB * 1024 * 1024:
+        raise HTTPException(413, f"Your library is limited to {MAX_LIBRARY_MB} MB. Delete a document to make room.")
+    check_and_count("upload", x_client_id, _client_ip(request))
+
     doc_id = str(uuid.uuid4())
     save_path = os.path.join(UPLOAD_DIR, f"{doc_id}.{ext}")
 
     with open(save_path, "wb") as f:
-        f.write(await file.read())
+        f.write(data)
 
     doc = Document(
         id=doc_id,
@@ -106,13 +128,15 @@ def process_document(doc_id: str, file_path: str, file_type: str):
 
 @router.get("/")
 def list_documents(x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
-    docs = db.query(Document).filter(Document.client_id == x_client_id).order_by(Document.upload_date.desc()).all()
+    # The caller's own documents, newest first, then the shared read-only demo documents.
+    docs = db.query(Document).filter(visible_to(x_client_id)).order_by(Document.upload_date.desc()).all()
+    docs.sort(key=is_demo)
     return [
         {
             "id": d.id, "filename": d.filename, "file_type": d.file_type,
             "file_size": d.file_size, "page_count": d.page_count,
             "chunk_count": d.chunk_count, "status": d.status,
-            "summary": d.summary,
+            "summary": d.summary, "demo": is_demo(d),
             "upload_date": d.upload_date.isoformat() + "Z" if d.upload_date else None
         } for d in docs
     ]
@@ -141,6 +165,8 @@ def delete_document(doc_id: str, x_client_id: str | None = Header(None), db: Ses
 
 @router.get("/{doc_id}/download")
 def download_document(doc_id: str, inline: bool = False, db: Session = Depends(get_db)):
+    # Opened as a plain link (preview tab / download), so no client header is sent: the
+    # random document id works as a capability URL, like a share link.
     doc = db.query(Document).filter(Document.id == doc_id).first()
     if not doc:
         raise HTTPException(404, "Document not found")

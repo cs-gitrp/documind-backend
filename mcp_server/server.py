@@ -116,12 +116,25 @@ def client_id(_ctx: Context | None = None) -> str:
     return cid
 
 
+def _count_answer(cid: str) -> None:
+    """Same daily fair-use limit as chat; shown to the client as a readable tool error."""
+    from fastapi import HTTPException
+
+    from services.limits import check_and_count
+
+    try:
+        check_and_count("answer", cid, None)
+    except HTTPException as e:
+        raise UserFacingError(str(e.detail)) from None
+
+
 def _documents(cid: str, ready_only: bool = False):
     from models.database import Document, SessionLocal
+    from services.demo import visible_to
 
     db = SessionLocal()
     try:
-        q = db.query(Document).filter(Document.client_id == cid)
+        q = db.query(Document).filter(visible_to(cid))     # own documents + shared demo documents
         if ready_only:
             q = q.filter(Document.status == "indexed")
         return q.order_by(Document.upload_date.desc()).all()
@@ -422,6 +435,7 @@ async def ask(
     from services import tracing
 
     cid = client_id(ctx)
+    _count_answer(cid)
     doc_id = _resolve_choice(cid, document_id, choice)
     trace = tracing.RequestTrace(f"mcp.ask.{mode}", user_id=tracing.anonymous_user(cid), input={"question": question, "document_id": doc_id})
 
@@ -491,6 +505,7 @@ async def verify_answer(
     from services.claim_check import check_answer
 
     cid = client_id(ctx)
+    _count_answer(cid)
     await ctx.report_progress(0, total=2, message="Finding the relevant passages")
     query = f"{question}\n{answer}" if question else answer
     passages, _ = await anyio.to_thread.run_sync(_search, cid, query[:1000], document_id, 8)
