@@ -1,0 +1,207 @@
+"""
+Keep the demo's data across restarts by mirroring it to a private Hugging Face dataset.
+
+The free Space's disk is wiped on every restart and redeploy. With HF_DATA_REPO and
+HF_DATA_TOKEN set, the app:
+
+* restore():  at startup, downloads the database, uploads and indexes from the dataset
+* sync():     about once a minute, commits only what changed (a consistent SQLite
+              snapshot plus new/removed files); nothing is sent when nothing changed
+* prune():    deletes visitors' documents and chats older than RETENTION_DAYS (7), then
+              squashes the dataset's git history so deleted files are really gone
+              (a deleted file otherwise stays reachable in history)
+
+The shared demo documents are never pruned. Without the env vars every function is a
+no-op, so local development and tests are unaffected.
+"""
+
+from __future__ import annotations
+
+import datetime
+import hashlib
+import logging
+import os
+import shutil
+import sqlite3
+import tempfile
+import threading
+from pathlib import Path
+
+from config import DATABASE_URL, INDEX_DIR, UPLOAD_DIR
+
+logger = logging.getLogger(__name__)
+
+RETENTION_DAYS = int(os.getenv("RETENTION_DAYS", "7"))
+DB_IN_REPO = "documind.db"
+_DIRS = {"uploads": UPLOAD_DIR, "indexes": INDEX_DIR}
+_lock = threading.Lock()
+_synced: dict[str, tuple] = {}       # path in repo -> (size, mtime_ns) or ("sha", digest) at the last sync
+
+
+def repo() -> str | None:
+    return os.getenv("HF_DATA_REPO") or None
+
+
+def enabled() -> bool:
+    return bool(repo() and os.getenv("HF_DATA_TOKEN") and DATABASE_URL.startswith("sqlite:///"))
+
+
+def _api():
+    from huggingface_hub import HfApi
+
+    return HfApi(token=os.environ["HF_DATA_TOKEN"])
+
+
+def db_path() -> Path:
+    return Path(DATABASE_URL.removeprefix("sqlite:///"))
+
+
+def _local_files() -> dict[str, tuple]:
+    files = {}
+    for prefix, folder in _DIRS.items():
+        root = Path(folder)
+        if not root.exists():
+            continue
+        for p in root.iterdir():
+            if p.is_file() and not p.name.startswith("."):
+                st = p.stat()
+                files[f"{prefix}/{p.name}"] = (st.st_size, st.st_mtime_ns)
+    return files
+
+
+def _db_snapshot(dst: Path) -> str | None:
+    """Consistent copy of the live SQLite database (backup API, safe while it's in use)."""
+    src = db_path()
+    if not src.exists():
+        return None
+    # Note: `with sqlite3.connect()` only commits; it doesn't close. Close explicitly, or every
+    # snapshot leaks two open handles.
+    s, d = sqlite3.connect(src), sqlite3.connect(dst)
+    try:
+        s.backup(d)
+    finally:
+        d.close()
+        s.close()
+    return hashlib.sha256(dst.read_bytes()).hexdigest()
+
+
+def restore() -> bool:
+    """Download the last saved state. Call before the database is first opened."""
+    if not enabled():
+        return False
+    from huggingface_hub import snapshot_download
+
+    try:
+        files = _api().list_repo_files(repo(), repo_type="dataset")
+        if DB_IN_REPO not in files:
+            logger.info("persistence: %s is empty, starting fresh", repo())
+            return False
+        with tempfile.TemporaryDirectory() as tmp:
+            snapshot_download(repo(), repo_type="dataset", local_dir=tmp, token=os.environ["HF_DATA_TOKEN"])
+            db_path().parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(Path(tmp) / DB_IN_REPO, db_path())
+            for prefix, folder in _DIRS.items():
+                Path(folder).mkdir(parents=True, exist_ok=True)
+                for p in (Path(tmp) / prefix).glob("*") if (Path(tmp) / prefix).exists() else []:
+                    shutil.copyfile(p, Path(folder) / p.name)
+        with _lock:
+            _synced.clear()
+            _synced.update(_local_files())
+            with tempfile.TemporaryDirectory() as tmp:
+                digest = _db_snapshot(Path(tmp) / "db")
+            _synced[DB_IN_REPO] = ("sha", digest)
+        logger.info("persistence: restored %d files from %s", len(files), repo())
+        return True
+    except Exception as e:  # noqa: BLE001 — never block startup on the mirror
+        logger.warning("persistence: restore failed (%s); starting with an empty disk", e)
+        return False
+
+
+def sync() -> int:
+    """Commit what changed since the last sync. Returns the number of file operations."""
+    if not enabled():
+        return 0
+    from huggingface_hub import CommitOperationAdd, CommitOperationDelete
+
+    with _lock, tempfile.TemporaryDirectory() as tmp:
+        snap = Path(tmp) / DB_IN_REPO
+        digest = _db_snapshot(snap)
+        current = _local_files()
+        ops = []
+        if digest and _synced.get(DB_IN_REPO) != ("sha", digest):
+            ops.append(CommitOperationAdd(DB_IN_REPO, str(snap)))
+        for path, stat in current.items():
+            if _synced.get(path) != stat:
+                prefix, name = path.split("/", 1)
+                ops.append(CommitOperationAdd(path, str(Path(_DIRS[prefix]) / name)))
+        for path in [p for p in _synced if p != DB_IN_REPO and p not in current]:
+            ops.append(CommitOperationDelete(path))
+        if not ops:
+            return 0
+        try:
+            _api().create_commit(repo(), operations=ops, repo_type="dataset",
+                                 commit_message=f"sync {len(ops)} change(s)")
+        except Exception as e:  # noqa: BLE001
+            logger.warning("persistence: sync failed (%s); will retry", e)
+            return 0
+        _synced.clear()
+        _synced.update(current)
+        if digest:
+            _synced[DB_IN_REPO] = ("sha", digest)
+        return len(ops)
+
+
+def prune(now: datetime.datetime | None = None) -> dict:
+    """Delete visitors' documents and chats older than RETENTION_DAYS (demo documents are kept)."""
+    from models.database import ChatSession, Document, Message, SessionLocal
+    from services.demo import DEMO_CLIENT
+
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    cutoff = (now - datetime.timedelta(days=RETENTION_DAYS)).replace(tzinfo=None)
+    db = SessionLocal()
+    try:
+        old_docs = db.query(Document).filter(Document.client_id != DEMO_CLIENT, Document.upload_date < cutoff).all()
+        for d in old_docs:
+            delete_files(d.id)
+            db.delete(d)
+        old_sessions = db.query(ChatSession).filter(ChatSession.updated_at < cutoff).all()
+        for s in old_sessions:
+            db.query(Message).filter(Message.session_id == s.id).delete()
+            db.delete(s)
+        db.commit()
+    finally:
+        db.close()
+    return {"documents": len(old_docs), "sessions": len(old_sessions)}
+
+
+def delete_files(doc_id: str) -> None:
+    for ext in ("pdf", "docx", "txt"):
+        Path(UPLOAD_DIR, f"{doc_id}.{ext}").unlink(missing_ok=True)
+    for suffix in (".index", "_meta.json"):
+        Path(INDEX_DIR, f"{doc_id}{suffix}").unlink(missing_ok=True)
+
+
+def squash_history() -> None:
+    """Collapse the dataset's history to one commit so pruned files aren't kept in old commits."""
+    if not enabled():
+        return
+    try:
+        _api().super_squash_history(repo(), repo_type="dataset", commit_message="retention: squash history")
+    except Exception as e:  # noqa: BLE001
+        logger.warning("persistence: squash failed (%s)", e)
+
+
+def recover_interrupted() -> int:
+    """Uploads that were mid-indexing when the old container stopped can't finish: mark them failed."""
+    from models.database import Document, SessionLocal
+    from services.demo import DEMO_CLIENT
+
+    db = SessionLocal()
+    try:
+        stuck = db.query(Document).filter(Document.status == "processing", Document.client_id != DEMO_CLIENT).all()
+        for d in stuck:
+            d.status = "failed"
+        db.commit()
+        return len(stuck)
+    finally:
+        db.close()

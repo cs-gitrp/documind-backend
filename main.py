@@ -1,7 +1,11 @@
 # pyrefly: ignore [missing-import]
+import asyncio
+import logging
 import os
+import time
 from contextlib import asynccontextmanager
 
+import anyio
 from fastapi import FastAPI
 
 # pyrefly: ignore [missing-import]
@@ -11,6 +15,8 @@ from config import INDEX_DIR, UPLOAD_DIR
 from models.database import init_db
 from routers import chat, documents, search, settings
 from routers import eval as eval_router
+
+logger = logging.getLogger("documind")
 
 WEB_ORIGINS = [
     "http://localhost:3000",
@@ -39,19 +45,70 @@ else:
     MCP_ERROR = "disabled by DOCUMIND_DISABLE_MCP"
 
 
+SYNC_SECONDS = int(os.getenv("SYNC_SECONDS", "60"))
+PRUNE_SECONDS = 6 * 3600
+
+
+def _startup_jobs() -> None:
+    """Warm the models (first question isn't slow), add demo documents, drop expired data."""
+    from services import demo, persistence
+    from services.embeddings import get_model
+    from services.retrieval import get_reranker
+
+    try:
+        get_model().encode(["warm up"])
+        get_reranker()
+        logger.info("models warm; demo documents built: %d", demo.seed())
+        if sum(persistence.prune().values()):
+            persistence.sync()
+            persistence.squash_history()
+    except Exception as e:  # noqa: BLE001 — background work must never take the API down
+        logger.warning("startup jobs: %s", e)
+
+
+async def _maintenance(stop: asyncio.Event) -> None:
+    from services import persistence
+
+    await anyio.to_thread.run_sync(_startup_jobs)
+    last_prune = time.monotonic()
+    while not stop.is_set():
+        try:
+            await asyncio.wait_for(stop.wait(), timeout=SYNC_SECONDS)
+        except asyncio.TimeoutError:
+            pass
+        if time.monotonic() - last_prune > PRUNE_SECONDS:
+            last_prune = time.monotonic()
+            if sum((await anyio.to_thread.run_sync(persistence.prune)).values()):
+                await anyio.to_thread.run_sync(persistence.sync)
+                await anyio.to_thread.run_sync(persistence.squash_history)
+        await anyio.to_thread.run_sync(persistence.sync)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    from services import persistence
+
     os.makedirs(UPLOAD_DIR, exist_ok=True)
     os.makedirs(INDEX_DIR, exist_ok=True)
+    await anyio.to_thread.run_sync(persistence.restore)   # before the database is first opened
     init_db()
-    if MCP_SESSIONS is not None:
-        async with MCP_SESSIONS.run():
+    persistence.recover_interrupted()
+    stop = asyncio.Event()
+    task = asyncio.create_task(_maintenance(stop)) if os.getenv("DOCUMIND_BACKGROUND", "1") != "0" else None
+    try:
+        if MCP_SESSIONS is not None:
+            async with MCP_SESSIONS.run():
+                yield
+        else:
             yield
-    else:
-        yield
-    from services import tracing
+    finally:
+        stop.set()
+        if task:
+            task.cancel()
+        await anyio.to_thread.run_sync(persistence.sync)      # last changes before the container stops
+        from services import tracing
 
-    tracing.shutdown()
+        tracing.shutdown()
 
 
 app = FastAPI(title="DocuMind AI API", version="1.0.0", lifespan=lifespan)

@@ -17,6 +17,10 @@ os.environ["LLM_MAX_RETRIES"] = "0"
 # which doesn't override variables that already exist).
 os.environ["LANGFUSE_PUBLIC_KEY"] = ""
 os.environ["LANGFUSE_SECRET_KEY"] = ""
+# No model warm-up, demo ingestion or data mirroring during tests; limits tested explicitly.
+os.environ["DOCUMIND_BACKGROUND"] = "0"
+os.environ["HF_DATA_REPO"] = ""
+os.environ["LIMITS_ENABLED"] = "0"
 os.makedirs(os.environ["INDEX_DIR"], exist_ok=True)
 os.makedirs(os.environ["UPLOAD_DIR"], exist_ok=True)
 
