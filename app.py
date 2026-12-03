@@ -16,10 +16,14 @@ middleware that reports startup to the ZeroGPU scheduler. Off Spaces it is a no-
 so `python app.py` also works locally.
 """
 
+import logging
 import os
 import subprocess
 import sys
 from pathlib import Path
+
+# Make our INFO logs (persistence, demo documents, warm-up) visible in the Space's log.
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 
 def _ensure_mcp2() -> None:

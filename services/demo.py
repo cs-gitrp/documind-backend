@@ -10,6 +10,7 @@ with them, and can't rename or delete them.
 from __future__ import annotations
 
 import logging
+import os
 import shutil
 import uuid
 from pathlib import Path
@@ -46,6 +47,24 @@ def visible_to(client_id: str | None):
     return or_(Document.client_id == client_id, Document.client_id == DEMO_CLIENT) if client_id else Document.client_id == DEMO_CLIENT
 
 
+def _real_file(src: Path) -> Path:
+    """
+    The corpus PDFs are stored with Git LFS, and a Hugging Face Space build can check out the
+    LFS *pointer* (a 130-byte text file) instead of the PDF. Fetch the real file from the
+    Space's own repository in that case (SPACE_ID is set by the Spaces runtime).
+    """
+    with open(src, "rb") as f:
+        if not f.read(40).startswith(b"version https://git-lfs"):
+            return src
+    space = os.getenv("SPACE_ID")
+    if not space:
+        raise FileNotFoundError(f"{src.name} is a Git LFS pointer; run `git lfs pull` to get the file")
+    from huggingface_hub import hf_hub_download
+
+    rel = src.relative_to(Path(__file__).resolve().parents[1]).as_posix()
+    return Path(hf_hub_download(space, rel, repo_type="space"))
+
+
 def seed() -> int:
     """Ingest any demo document that isn't indexed yet. Returns how many were (re)built."""
     from models.database import Document, SessionLocal
@@ -65,7 +84,11 @@ def seed() -> int:
                 continue
             target = Path(UPLOAD_DIR) / f"{doc_id}.{ext}"
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src, target)
+            try:
+                shutil.copyfile(_real_file(src), target)
+            except Exception as e:  # noqa: BLE001
+                logger.warning("demo document %s unavailable: %s", source, e)
+                continue
             if doc is None:
                 doc = Document(id=doc_id, filename=name, file_type=ext, client_id=DEMO_CLIENT)
                 db.add(doc)

@@ -137,4 +137,7 @@ def root():
 
 @app.get("/health")
 def health():
-    return {"healthy": True, "mcp": bool(MCP_ROUTES), **({"mcp_error": MCP_ERROR} if MCP_ERROR else {})}
+    from services import persistence
+
+    return {"healthy": True, "mcp": bool(MCP_ROUTES), **({"mcp_error": MCP_ERROR} if MCP_ERROR else {}),
+            "persistence": persistence.status()}

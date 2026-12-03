@@ -200,3 +200,30 @@ def test_interrupted_uploads_are_marked_failed_but_demo_rebuilds(mirror):
 def test_everything_is_a_no_op_without_the_mirror_settings(monkeypatch):
     monkeypatch.setenv("HF_DATA_REPO", "")
     assert persistence.restore() is False and persistence.sync() == 0
+
+
+def test_demo_lfs_pointer_is_fetched_from_the_space(tmp_path, monkeypatch):
+    from services import demo
+
+    real = demo.CORPUS / "northwind-q3-2026.txt"
+    assert demo._real_file(real) == real                      # a real file is used as-is
+    pointer = demo.CORPUS / "_pointer_test.pdf"
+    pointer.write_text("version https://git-lfs.github.com/spec/v1\noid sha256:abc\nsize 10\n")
+    try:
+        monkeypatch.delenv("SPACE_ID", raising=False)
+        with pytest.raises(FileNotFoundError):
+            demo._real_file(pointer)
+        fetched = tmp_path / "real.pdf"
+        fetched.write_bytes(b"%PDF-1.6")
+        calls = []
+        monkeypatch.setenv("SPACE_ID", "me/space")
+        monkeypatch.setattr("huggingface_hub.hf_hub_download", lambda *a, **k: calls.append((a, k)) or str(fetched))
+        assert demo._real_file(pointer) == fetched
+        assert calls[0][0] == ("me/space", "evals/benchmark/corpus/_pointer_test.pdf")
+    finally:
+        pointer.unlink()
+
+
+def test_health_reports_persistence_status(client):
+    p = client.get("/health").json()["persistence"]
+    assert p["enabled"] is False and "HF_DATA_REPO" in p["missing"]

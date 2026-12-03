@@ -36,6 +36,8 @@ DB_IN_REPO = "documind.db"
 _DIRS = {"uploads": UPLOAD_DIR, "indexes": INDEX_DIR}
 _lock = threading.Lock()
 _synced: dict[str, tuple] = {}       # path in repo -> (size, mtime_ns) or ("sha", digest) at the last sync
+# Reported by /health so the mirror can be checked without reading logs (no secrets in here).
+STATUS: dict = {"restored": None, "last_sync": None, "last_error": None}
 
 
 def repo() -> str | None:
@@ -44,6 +46,16 @@ def repo() -> str | None:
 
 def enabled() -> bool:
     return bool(repo() and os.getenv("HF_DATA_TOKEN") and DATABASE_URL.startswith("sqlite:///"))
+
+
+def status() -> dict:
+    missing = [n for n, ok in (("HF_DATA_REPO", repo()), ("HF_DATA_TOKEN", os.getenv("HF_DATA_TOKEN")),
+                               ("sqlite database", DATABASE_URL.startswith("sqlite:///"))) if not ok]
+    return {"enabled": enabled(), **({"missing": missing} if missing else {}), **STATUS}
+
+
+def _now() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _api():
@@ -95,6 +107,7 @@ def restore() -> bool:
         files = _api().list_repo_files(repo(), repo_type="dataset")
         if DB_IN_REPO not in files:
             logger.info("persistence: %s is empty, starting fresh", repo())
+            STATUS["restored"] = f"empty dataset at {_now()}"
             return False
         with tempfile.TemporaryDirectory() as tmp:
             snapshot_download(repo(), repo_type="dataset", local_dir=tmp, token=os.environ["HF_DATA_TOKEN"])
@@ -111,9 +124,11 @@ def restore() -> bool:
                 digest = _db_snapshot(Path(tmp) / "db")
             _synced[DB_IN_REPO] = ("sha", digest)
         logger.info("persistence: restored %d files from %s", len(files), repo())
+        STATUS["restored"] = f"{len(files)} files at {_now()}"
         return True
     except Exception as e:  # noqa: BLE001 — never block startup on the mirror
         logger.warning("persistence: restore failed (%s); starting with an empty disk", e)
+        STATUS["last_error"] = f"restore: {type(e).__name__}: {str(e)[:200]}"
         return False
 
 
@@ -143,11 +158,13 @@ def sync() -> int:
                                  commit_message=f"sync {len(ops)} change(s)")
         except Exception as e:  # noqa: BLE001
             logger.warning("persistence: sync failed (%s); will retry", e)
+            STATUS["last_error"] = f"sync: {type(e).__name__}: {str(e)[:200]}"
             return 0
         _synced.clear()
         _synced.update(current)
         if digest:
             _synced[DB_IN_REPO] = ("sha", digest)
+        STATUS["last_sync"] = f"{len(ops)} change(s) at {_now()}"
         return len(ops)
 
 
