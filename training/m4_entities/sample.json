@@ -1,0 +1,1500 @@
+{
+ "passages": [
+  "NIST Privacy Framework January 16, 2020 1 1.0 Privacy Framework Introduction For more than two decades, the Internet and associated information technologies have driven unprecedented innovation, economic value, and access to social services. Many of these benefits are fueled by data about individuals that flow through a complex ecosystem. As a result, individuals may not be able to understand the potential consequences for their privacy as they interact with systems, products, and services. Organizations may not fully realize the consequences either. Failure to manage privacy risks can have direct adverse consequences at both the individual and societal levels, with follow-on effects on organizations’ brands, bottom lines, and future prospects for growth. Finding ways to continue to derive benefits from data processing while simultaneously protecting individuals’ privacy is challenging, and not well-suited to one-size-fits-all solutions.",
+  "Automobile Manufacturers, Inc., Association of Global Automakers, Inc. (2014) Consumer Privacy Protection Principles: Privacy Principles for Vehicle Technologies and Services, available at https://autoalliance.org/wp- content/uploads/2017/01/Consumer_Privacy_Principlesfor_VehicleTechnologies_Services-03-21-19.pdf. Figure 7: Notional Collaboration and Communication Flows Within an Organization Business/Process Manager Level Responsibilities: • Develop Profiles • Allocate budget • Inform Tier selection Senior Executive Level • Express mission priorities, risk tolerance, organizational privacy values, and budget • Accept/decline risk decisions Responsibilities: Implementation/ Operations Level • Implement Profiles • Monitor progress • Conduct privacy risk assessments Responsibilities: C O M M U N I C A T I O N Privacy posture, changes in risk, implementation progress, and incident management activities C O L L A B O R A T I O N",
+  "is challenging, and not well-suited to one-size-fits-all solutions. Privacy is challenging because not only is it an all-encompassing concept that helps to safeguard important values such as human autonomy and dignity, but also the means for achieving it can vary.3 For example, privacy can be achieved through seclusion, limiting observation, or individuals’ control of facets of their identities (e.g., body, data, reputation).4 Moreover, human autonomy and dignity are not fixed, quantifiable constructs; they are filtered through cultural diversity and individual differences. This broad and shifting nature of privacy makes it difficult to communicate clearly about privacy risks within and between organizations and with individuals. What has been missing is a common language and practical tool that is flexible enough to address diverse privacy needs. This voluntary NIST Privacy Framework: A Tool for Improving Privacy through Enterprise Risk",
+  "functions, image, or reputation), organizational assets, individuals, other organizations, or the Nation through an information system via unauthorized access, destruction, disclosure, or modification of information, and/or denial of service. [SP800-30r1] vulnerability A weakness in a system, system security procedures, internal controls, or implementation by which an actor or event may intentionally exploit or accidentally trigger the weakness to access, modify, or disrupt the normal operations of a system, resulting in a security incident or violation of the system’s security policy. [CNSSI-4009, adapted]",
+  "cybersecurity risk management activities. 2.2. Incident Response Roles and Responsibilities In the past, incident response activities were performed almost exclusively by incident handlers from the organization’s own incident response team. Today, while incident handlers are still critically important, most organizations increasingly recognize that the success of their incident response efforts depend on the participation of many internal and external parties who hold a wide variety of roles and responsibilities and may be spread around the world. Roles and responsibilities will differ for each organization and may also differ within an organization based on the nature of a particular incident.",
+  "recording and preserving information that is vital to incident detection, response, and recovery activities. N2: For more information on log management, see [SP800-92r1]. N3: See the notes for PR. PR.PS-05 Installation and execution of unauthorized software are prevented Medium N1: See the notes for PR. PR.PS-06 Secure software development practices are integrated, and their performance is monitored throughout the software development life cycle Medium N1: For more information on secure software development practices, including responding to vulnerabilities or incidents that involve released software, see [SP800- 218]. N2: See the notes for PR.",
+  "ing spouse as your filing status for 2 years fol- lowing the year your spouse died. For example, if your spouse died in 2024 and you haven’t re- married, you may be able to use this filing status for 2025 and 2026. The rules for using this filing status are explained in detail here. This filing status entitles you to use joint re- turn tax rates and the highest standard deduc- tion amount (if you don’t itemize deductions). It doesn’t entitle you to file a joint return. How to file. Select this filing status by check- ing the “Qualifying surviving spouse” box on the Filing Status line near the top of Form 1040 or 1040-SR. If the child who qualifies you for this filing status isn’t claimed as your dependent in the Dependents section of Form 1040 or 1040-SR, enter the child’s name in the entry space below the filing status checkboxes. Use the Married filing jointly column of the Tax Table, or Section B of the Tax Computation Work- sheet, to figure your tax.",
+  "support for the year from the parents. 3. The child is in the custody of one or both parents for more than half of the year. 4. Either of the following statements is true. a. The custodial parent signs a written declaration, discussed later, that they won’t claim the child as a dependent for the year, and the noncustodial pa- rent attaches this written declaration to their return. (If the decree or agree- ment went into effect after 1984 and before 2009, see Post-1984 and Publication 501 (2025) 13",
+  "information. You will generally pay more combined tax on separate returns than you would on a joint return for the reasons listed under Special Rules, later. However, unless you are required to file separately, you should figure your tax both ways (on a joint return and on sep- arate returns). This way, you can make sure you are using the filing status that results in the low- est combined tax. When figuring the combined tax of a married couple, you may want to con- sider state taxes as well as federal taxes. How to file. If you file a separate return, you generally report only your own income, credits, and deductions. Select this filing status by checking the “Married filing separately” box on the Filing Sta- tus line near the top of Form 1040 or 1040-SR. Enter your spouse’s full name in the entry space below the filing status checkbox. Be sure to en- ter your spouse’s SSN or ITIN in the space for spouse’s SSN on Form 1040 or 1040-SR. If your spouse doesn’t have and isn’t required to",
+  "The aggregation rules that applied if you had dis- tributions from more than one QTP account during a year were eliminated for distributions after 2014. For more information, see Notice 2016-13, available at IRS.gov/IRB/2016-07_IRB#NOT-2016-13. Additional Tax on Taxable Distributions Generally, if you receive a taxable distribution, you must also pay a 10% additional tax on the amount included in income. Exceptions. The 10% additional tax doesn’t apply to the following distributions. 1. Paid to a beneficiary (or to the estate of the designa- ted beneficiary) on or after the death of the designa- ted beneficiary. 2. Made because the designated beneficiary is disabled. A person is considered to be disabled if proof is provi- ded showing there is a physical or mental impairment that substantially limits any gainful activity. A physician must determine that the person’s condition can be ex- pected to result in death or to be of long-continued and indefinite duration.",
+  "dependent’s name and other required information on Form 1040 or 1040-SR. IF you... THEN only... claim on your tax return a dependent who is an eligible student you can claim the American opportunity credit based on that dependent’s expenses. The dependent can’t claim the credit. don’t claim on your tax return a dependent who is an eligible student (even if entitled to claim the dependent) the dependent can claim the American opportunity credit. You can’t claim the credit based on this dependent’s expenses. Expenses paid by dependent. If you claim on your tax return an eligible student who is your dependent, treat any expenses paid (or deemed paid) by your dependent as if you had paid them. Include these expenses when figuring the amount of your American opportunity credit. Qualified education expenses paid directly to an eligible educational institution for your dependent under a court-approved divorce decree are trea- ted as paid by your dependent.",
+  "This could include refresher courses, courses on current developments, and academic or vocational courses. Example. You repair televisions, radios, and stereo systems for XYZ Store. To keep up with the latest changes, you take special courses in radio and stereo service. These courses maintain and improve skills re- quired in your work. Maintaining skills vs. qualifying for new job. Educa- tion to maintain or improve skills needed in your present work isn’t qualifying education if it will also qualify you for a new trade or business. Education during temporary absence. If you stop working for a year or less in order to get education to maintain or improve skills needed in your present work and then return to the same general type of work, your ab- sence is considered temporary. Education that you get during a temporary absence is qualifying work-related ed- ucation if it maintains or improves skills needed in your present work. Example. You quit your biology research job to be-",
+  "ers continued to allocate a substantial percentage of assets to risky and less liquid instruments, 9 The SCOOS is available on the Federal Reserve Board’s website at https://www.federalreserve.gov/data/scoos.htm. 10 Buying volatility, or taking long positions in volatility, refers to taking positions that increase in value when volatility increases. Selling volatility, or taking short positions in volatility, refers to taking positions that decrease in value when volatility increases. 11 The steep decline of P&C insurers’ leverage in the second quarter results from AIG, which is considered a P&C insurer in our sample, having spun off its life insurance business in June. Figure 3.9. The current distribution of the sources of broker-dealer trading profits was in line with recent averages Equity Fixed income, rates, and credit Other 2018 2019 2020 2021 2022 2023 2024 0 20 40 60 80 100 June Monthly Percent",
+  "Figure Notes 57 Figure 4.3. Banks’ reliance on short-term wholesale funding stayed low but increased further since 2023:Q4 Short-term wholesale funding is defined as the sum of large time deposits with maturity less than 1 year, federal funds purchased and securities sold under agreements to repurchase, deposits in foreign offices with maturity less than 1 year, trading liabilities (excluding revalu- ation losses on derivatives), and other borrowed money with maturity less than 1 year. The shaded bars with top caps indicate periods of business recession as defined by the National Bureau of Economic Research: March 2001–November 2001, December 2007–June 2009, and February 2020–April 2020. Figure 4.4. Assets under management at money market funds increased to an all-time high in August The data are converted to constant 2024 dollars using the consumer price index. Figure 4.5. Market capitalization of major stablecoins grew significantly this year to near its previous peak",
+  "Figure 1.15. Income of commercial properties relative to prices increased but remained below its historical average The data are a 12-month moving average of weighted capitalization rates in the industrial, retail, office, and multifamily sectors, based on national square footage in 2009. Figure 1.16. Banks reported having tightened lending standards for commercial real estate loans Banks’ responses are weighted by their commercial real estate loan market shares. Sur- vey respondents to the Senior Loan Officer Opinion Survey on Bank Lending Practices are asked about the changes over the quarter. The shaded bars with top caps indicate periods of business recession as defined by the National Bureau of Economic Research: March 2001– November 2001, December 2007–June 2009, and February 2020–April 2020. Figure 1.17. Nominal house prices continued to increase in recent months The data extend through September 2024 for Zillow, August 2024 for CoreLogic, and July 2024 for Case-Shiller.",
+  "vi HISTORICAL NOTE to bring the Convention proceedings to a halt. Over several weeks the delegates developed a complicated compromise that provided for equal representation of the States in a Senate elected by State legislature and proportional representation in a popularly-elected House of Representatives. The conflict between large and small States disappeared in the early years of the republic. More lasting was the division between slave and free States that had been a disturbing undercurrent in the Convention debates. The Convention’s strained attempt to avoid using the word slavery in the articles granting recognition and protection to that institution scarcely hid the regional divisions that would remain unresolved under the terms of union agreed to in 1787. The debates in the State ratification conventions of 1787 and 1788 made clear the need to provide amendments to the basic framework drafted in Philadelphia. Beginning with Massachusetts,",
+  "31 CONSTITUTION OF THE UNITED STATES ‘‘ARTICLE— ‘‘SECTION 1. Equality of rights under the law shall not be denied or abridged by the United States or by any State on account of sex. ‘‘SEC. 2. The Congress shall have the power to enforce, by appropriate legislation, the provisions of this article. ‘‘SEC. 3. This amendment shall take effect two years after the date of ratification.’’ An amendment relative to voting rights for the District of Colum- bia was proposed by the 2d session of the Ninety-fifth Congress on August 22, 1978, when it passed the Senate, having previously passed the House on March 2, 1978. The proposed amendment, which was not ratified by three-fourths of the States within the specified seven-year period, is as follows: JOINT RESOLUTION PROPOSING AN AMENDMENT TO THE CONSTITUTION TO PROVIDE FOR REPRESENTATION OF THE DISTRICT OF COLUMBIA IN THE CONGRESS. Resolved by the Senate and House of Representatives of the United States of Amer-",
+  "that the amendment had become valid was made on March 1, 1951, F.R. Doc. 51– 2940, 16 F.R. 2019. ARTICLE [XXIII.] SECTION 1. The District constituting the seat of Government of the United States shall appoint in such manner as the Congress may direct: A number of electors of President and Vice President equal to the whole number of Senators and Representatives in Congress to which the District would be entitled if it were a State, but in no event more than the least populous State; they shall be in addition to those appointed by the States, but they shall be considered, for the purposes of the election of President and Vice President, to be electors appointed by a State; and they shall meet in the District and perform such duties as provided by the twelfth article of amendment. SECTION 2. The Congress shall have power to enforce this article by appropriate legislation. PROPOSAL AND RATIFICATION This amendment was proposed by the Eighty-sixth Congress on June 17, 1960",
+  "auspices. 1.2 Scope and Depth This handbook describes systems engineering best practices that should be incorporated in the development and implementation of large and small NASA programs and projects. The engineering of NASA systems requires a systematic and disciplined set of processes that are applied recursively and iteratively for the design, development, operation, maintenance, and closeout of systems throughout the life cycle of the programs and projects. The scope of this handbook includes systems engineering functions regardless of whether they are performed by a manager or an engineer, in-house or by a contractor. There are many Center-specific handbooks and directives as well as textbooks that can be consulted for in-depth tutorials. For guidance on systems engineering for information technology projects, refer to Office of Chief Information Officer Information Technology Systems Engineering Handbook Version 2.0. For guidance on entrance and exit criteria for milestone",
+  "should be given to “heritage” systems in that they are often used in architectures and environments different from those in which they were designed to operate. G.4 Establishing TRLs A Technology Readiness Level (TRL) is, at its most basic, a description of the performance history of a given system, subsystem, or component relative to a set of levels first described at NASA HQ in the 1980s. The TRL essentially describes the state of a given technology and provides a baseline from which maturity is gauged and advancement defined. (See Figure G.4-1.)",
+  "NASA Systems Engineering Handbook Rev 2 134 used in developing the intermediate and final products comply with the policies and processes mandated in the program/project plan.  Prior Phase or Baseline Plans: The latest technical plans (either baselined or from the previous life-cycle phase) from the Data Management or Configuration Management Processes should be used in updating the technical planning for the upcoming life-cycle phase.  Replanning Needs: Technical planning updates may be required based on results from technical reviews conducted in the Technical Assessment Process, issues identified during the Technical Risk Management Process, or from decisions made during the Decision Analysis Process. 6.1.1.2 Process Activities Technical planning as it relates to systems engineering at NASA is intended to define how the project will be organized, structured, and conducted and to identify, define, and plan how the 17"
+ ],
+ "predictions": [
+  {
+   "pid": 0,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "NIST",
+   "label": "organization",
+   "score": 0.7413,
+   "context": "NIST Privacy Framework January 16, 2020 1 1.0 Privacy Framework ",
+   "correct": true
+  },
+  {
+   "pid": 0,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "January 16, 2020",
+   "label": "date",
+   "score": 0.9399,
+   "context": "NIST Privacy Framework January 16, 2020 1 1.0 Privacy Framework Introduction For more than two deca",
+   "correct": true
+  },
+  {
+   "pid": 0,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "individuals",
+   "label": "person",
+   "score": 0.8385,
+   "context": "l services. Many of these benefits are fueled by data about individuals that flow through a complex ecosystem. As a result, individ",
+   "correct": false
+  },
+  {
+   "pid": 0,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "individuals",
+   "label": "person",
+   "score": 0.8962,
+   "context": "viduals that flow through a complex ecosystem. As a result, individuals may not be able to understand the potential consequences fo",
+   "correct": false
+  },
+  {
+   "pid": 0,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "products",
+   "label": "product",
+   "score": 0.5391,
+   "context": "nsequences for their privacy as they interact with systems, products, and services. Organizations may not fully realize the cons",
+   "correct": false
+  },
+  {
+   "pid": 0,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "Organizations",
+   "label": "organization",
+   "score": 0.7053,
+   "context": "vacy as they interact with systems, products, and services. Organizations may not fully realize the consequences either. Failure to m",
+   "correct": false
+  },
+  {
+   "pid": 0,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "organizations",
+   "label": "organization",
+   "score": 0.6762,
+   "context": "e individual and societal levels, with follow-on effects on organizations’ brands, bottom lines, and future prospects for growth. Fin",
+   "correct": false
+  },
+  {
+   "pid": 0,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "individuals",
+   "label": "person",
+   "score": 0.8528,
+   "context": "nefits from data processing while simultaneously protecting individuals’ privacy is challenging, and not well-suited to one-size-fi",
+   "correct": false
+  },
+  {
+   "pid": 1,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "Automobile Manufacturers, Inc.",
+   "label": "organization",
+   "score": 0.9419,
+   "context": "Automobile Manufacturers, Inc., Association of Global Automakers, Inc. (2014) Consumer Pri",
+   "correct": true
+  },
+  {
+   "pid": 1,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "Association of Global Automakers, Inc.",
+   "label": "organization",
+   "score": 0.9208,
+   "context": "Automobile Manufacturers, Inc., Association of Global Automakers, Inc. (2014) Consumer Privacy Protection Principles: Privacy Prin",
+   "correct": true
+  },
+  {
+   "pid": 1,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "budget",
+   "label": "money",
+   "score": 0.6402,
+   "context": "nager Level Responsibilities: • Develop Profiles • Allocate budget • Inform Tier selection Senior Executive Level • Express mi",
+   "correct": false
+  },
+  {
+   "pid": 1,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "budget",
+   "label": "money",
+   "score": 0.586,
+   "context": "orities, risk tolerance, organizational privacy values, and budget • Accept/decline risk decisions Responsibilities: Implement",
+   "correct": false
+  },
+  {
+   "pid": 2,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "individuals",
+   "label": "person",
+   "score": 0.6701,
+   "context": "can be achieved through seclusion, limiting observation, or individuals’ control of facets of their identities (e.g., body, data, r",
+   "correct": false
+  },
+  {
+   "pid": 2,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "individuals",
+   "label": "person",
+   "score": 0.5936,
+   "context": "out privacy risks within and between organizations and with individuals. What has been missing is a common language and practical t",
+   "correct": false
+  },
+  {
+   "pid": 2,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "NIST",
+   "label": "organization",
+   "score": 0.5692,
+   "context": "ble enough to address diverse privacy needs. This voluntary NIST Privacy Framework: A Tool for Improving Privacy through Ent",
+   "correct": true
+  },
+  {
+   "pid": 3,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "individuals",
+   "label": "person",
+   "score": 0.7005,
+   "context": "functions, image, or reputation), organizational assets, individuals, other organizations, or the Nation through an information ",
+   "correct": false
+  },
+  {
+   "pid": 3,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "actor",
+   "label": "person",
+   "score": 0.5397,
+   "context": "rocedures, internal controls, or implementation by which an actor or event may intentionally exploit or accidentally trigger ",
+   "correct": false
+  },
+  {
+   "pid": 3,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "security incident",
+   "label": "event",
+   "score": 0.6417,
+   "context": "r disrupt the normal operations of a system, resulting in a security incident or violation of the system’s security policy. [CNSSI-4009, ",
+   "correct": false
+  },
+  {
+   "pid": 4,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "incident response activities",
+   "label": "event",
+   "score": 0.5663,
+   "context": ". Incident Response Roles and Responsibilities In the past, incident response activities were performed almost exclusively by incident handlers from",
+   "correct": false
+  },
+  {
+   "pid": 4,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "incident handlers",
+   "label": "person",
+   "score": 0.916,
+   "context": "nt response activities were performed almost exclusively by incident handlers from the organization’s own incident response team. Today, ",
+   "correct": false
+  },
+  {
+   "pid": 4,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "organization",
+   "label": "organization",
+   "score": 0.5546,
+   "context": " performed almost exclusively by incident handlers from the organization’s own incident response team. Today, while incident handler",
+   "correct": false
+  },
+  {
+   "pid": 4,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "incident handlers",
+   "label": "person",
+   "score": 0.8979,
+   "context": "the organization’s own incident response team. Today, while incident handlers are still critically important, most organizations increasi",
+   "correct": false
+  },
+  {
+   "pid": 4,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "world",
+   "label": "location",
+   "score": 0.5733,
+   "context": " of roles and responsibilities and may be spread around the world. Roles and responsibilities will differ for each organizati",
+   "correct": false
+  },
+  {
+   "pid": 4,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "organization",
+   "label": "organization",
+   "score": 0.5811,
+   "context": " the world. Roles and responsibilities will differ for each organization and may also differ within an organization based on the nat",
+   "correct": false
+  },
+  {
+   "pid": 4,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "organization",
+   "label": "organization",
+   "score": 0.5563,
+   "context": " differ for each organization and may also differ within an organization based on the nature of a particular incident.",
+   "correct": false
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "your spouse",
+   "label": "person",
+   "score": 0.7055,
+   "context": "ouse as your filing status for 2 years fol- lowing the year your spouse died. For example, if your spouse died in 2024 and you have",
+   "correct": false
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "your spouse",
+   "label": "person",
+   "score": 0.7742,
+   "context": "ears fol- lowing the year your spouse died. For example, if your spouse died in 2024 and you haven’t re- married, you may be able t",
+   "correct": false
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "2024",
+   "label": "date",
+   "score": 0.916,
+   "context": " year your spouse died. For example, if your spouse died in 2024 and you haven’t re- married, you may be able to use this fi",
+   "correct": true
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "2025",
+   "label": "date",
+   "score": 0.8085,
+   "context": " re- married, you may be able to use this filing status for 2025 and 2026. The rules for using this filing status are explai",
+   "correct": true
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "2026",
+   "label": "date",
+   "score": 0.7813,
+   "context": "ied, you may be able to use this filing status for 2025 and 2026. The rules for using this filing status are explained in de",
+   "correct": true
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "you",
+   "label": "person",
+   "score": 0.6232,
+   "context": "s are explained in detail here. This filing status entitles you to use joint re- turn tax rates and the highest standard de",
+   "correct": false
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "you",
+   "label": "person",
+   "score": 0.5119,
+   "context": "mount (if you don’t itemize deductions). It doesn’t entitle you to file a joint return. How to file. Select this filing sta",
+   "correct": false
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "child",
+   "label": "person",
+   "score": 0.7433,
+   "context": "ng Status line near the top of Form 1040 or 1040-SR. If the child who qualifies you for this filing status isn’t claimed as y",
+   "correct": false
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "child",
+   "label": "person",
+   "score": 0.6883,
+   "context": "n the Dependents section of Form 1040 or 1040-SR, enter the child’s name in the entry space below the filing status checkboxe",
+   "correct": false
+  },
+  {
+   "pid": 7,
+   "doc": "p501.pdf",
+   "text": "parents",
+   "label": "person",
+   "score": 0.7175,
+   "context": "support for the year from the parents. 3. The child is in the custody of one or both parents for ",
+   "correct": false
+  },
+  {
+   "pid": 7,
+   "doc": "p501.pdf",
+   "text": "The child",
+   "label": "person",
+   "score": 0.789,
+   "context": "support for the year from the parents. 3. The child is in the custody of one or both parents for more than half",
+   "correct": false
+  },
+  {
+   "pid": 7,
+   "doc": "p501.pdf",
+   "text": "parents",
+   "label": "person",
+   "score": 0.7504,
+   "context": " the parents. 3. The child is in the custody of one or both parents for more than half of the year. 4. Either of the following ",
+   "correct": false
+  },
+  {
+   "pid": 7,
+   "doc": "p501.pdf",
+   "text": "The custodial parent",
+   "label": "person",
+   "score": 0.6225,
+   "context": "the year. 4. Either of the following statements is true. a. The custodial parent signs a written declaration, discussed later, that they won",
+   "correct": false
+  },
+  {
+   "pid": 7,
+   "doc": "p501.pdf",
+   "text": "the child",
+   "label": "person",
+   "score": 0.8536,
+   "context": "written declaration, discussed later, that they won’t claim the child as a dependent for the year, and the noncustodial pa- rent ",
+   "correct": false
+  },
+  {
+   "pid": 7,
+   "doc": "p501.pdf",
+   "text": "2009",
+   "label": "date",
+   "score": 0.5262,
+   "context": "ecree or agree- ment went into effect after 1984 and before 2009, see Post-1984 and Publication 501 (2025) 13",
+   "correct": true
+  },
+  {
+   "pid": 8,
+   "doc": "p501.pdf",
+   "text": "Special Rules",
+   "label": "law or regulation",
+   "score": 0.7991,
+   "context": "an you would on a joint return for the reasons listed under Special Rules, later. However, unless you are required to file separately",
+   "correct": false
+  },
+  {
+   "pid": 8,
+   "doc": "p501.pdf",
+   "text": "you",
+   "label": "person",
+   "score": 0.5152,
+   "context": "ed tax. When figuring the combined tax of a married couple, you may want to con- sider state taxes as well as federal taxes",
+   "correct": false
+  },
+  {
+   "pid": 8,
+   "doc": "p501.pdf",
+   "text": "spouse",
+   "label": "person",
+   "score": 0.7694,
+   "context": "- tus line near the top of Form 1040 or 1040-SR. Enter your spouse’s full name in the entry space below the filing status chec",
+   "correct": false
+  },
+  {
+   "pid": 8,
+   "doc": "p501.pdf",
+   "text": "spouse",
+   "label": "person",
+   "score": 0.7918,
+   "context": "e below the filing status checkbox. Be sure to en- ter your spouse’s SSN or ITIN in the space for spouse’s SSN on Form 1040 or",
+   "correct": false
+  },
+  {
+   "pid": 8,
+   "doc": "p501.pdf",
+   "text": "your spouse",
+   "label": "person",
+   "score": 0.5576,
+   "context": "N in the space for spouse’s SSN on Form 1040 or 1040-SR. If your spouse doesn’t have and isn’t required to",
+   "correct": false
+  },
+  {
+   "pid": 9,
+   "doc": "p970.pdf",
+   "text": "2014",
+   "label": "date",
+   "score": 0.7347,
+   "context": "count during a year were eliminated for distributions after 2014. For more information, see Notice 2016-13, available at IRS",
+   "correct": true
+  },
+  {
+   "pid": 9,
+   "doc": "p970.pdf",
+   "text": "IRS",
+   "label": "organization",
+   "score": 0.7424,
+   "context": "014. For more information, see Notice 2016-13, available at IRS.gov/IRB/2016-07_IRB#NOT-2016-13. Additional Tax on Taxable ",
+   "correct": true
+  },
+  {
+   "pid": 9,
+   "doc": "p970.pdf",
+   "text": "IRB",
+   "label": "organization",
+   "score": 0.7307,
+   "context": " more information, see Notice 2016-13, available at IRS.gov/IRB/2016-07_IRB#NOT-2016-13. Additional Tax on Taxable Distribu",
+   "correct": false
+  },
+  {
+   "pid": 9,
+   "doc": "p970.pdf",
+   "text": "10%",
+   "label": "percentage",
+   "score": 0.8697,
+   "context": " if you receive a taxable distribution, you must also pay a 10% additional tax on the amount included in income. Exceptions",
+   "correct": true
+  },
+  {
+   "pid": 9,
+   "doc": "p970.pdf",
+   "text": "10%",
+   "label": "percentage",
+   "score": 0.7538,
+   "context": "ional tax on the amount included in income. Exceptions. The 10% additional tax doesn’t apply to the following distributions",
+   "correct": true
+  },
+  {
+   "pid": 9,
+   "doc": "p970.pdf",
+   "text": "beneficiary",
+   "label": "person",
+   "score": 0.6561,
+   "context": " doesn’t apply to the following distributions. 1. Paid to a beneficiary (or to the estate of the designa- ted beneficiary) on or af",
+   "correct": false
+  },
+  {
+   "pid": 9,
+   "doc": "p970.pdf",
+   "text": "beneficiary",
+   "label": "person",
+   "score": 0.7595,
+   "context": "Paid to a beneficiary (or to the estate of the designa- ted beneficiary) on or after the death of the designa- ted beneficiary. 2. ",
+   "correct": false
+  },
+  {
+   "pid": 9,
+   "doc": "p970.pdf",
+   "text": "designa- ted beneficiary",
+   "label": "person",
+   "score": 0.7942,
+   "context": " the designa- ted beneficiary) on or after the death of the designa- ted beneficiary. 2. Made because the designated beneficiary is disabled. A ",
+   "correct": false
+  },
+  {
+   "pid": 9,
+   "doc": "p970.pdf",
+   "text": "beneficiary",
+   "label": "person",
+   "score": 0.6963,
+   "context": "he designa- ted beneficiary. 2. Made because the designated beneficiary is disabled. A person is considered to be disabled if proof",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "dependent",
+   "label": "person",
+   "score": 0.8785,
+   "context": "dependent’s name and other required information on Form 1040 or 1040-",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "dependent",
+   "label": "person",
+   "score": 0.9597,
+   "context": " 1040-SR. IF you... THEN only... claim on your tax return a dependent who is an eligible student you can claim the American oppor",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "eligible student",
+   "label": "person",
+   "score": 0.8587,
+   "context": "THEN only... claim on your tax return a dependent who is an eligible student you can claim the American opportunity credit based on that",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "American opportunity credit",
+   "label": "money",
+   "score": 0.8893,
+   "context": "rn a dependent who is an eligible student you can claim the American opportunity credit based on that dependent’s expenses. The dependent can’t cla",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "dependent",
+   "label": "person",
+   "score": 0.8984,
+   "context": "you can claim the American opportunity credit based on that dependent’s expenses. The dependent can’t claim the credit. don’t cla",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "expenses",
+   "label": "money",
+   "score": 0.5508,
+   "context": "m the American opportunity credit based on that dependent’s expenses. The dependent can’t claim the credit. don’t claim on your ",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "dependent",
+   "label": "person",
+   "score": 0.8873,
+   "context": " opportunity credit based on that dependent’s expenses. The dependent can’t claim the credit. don’t claim on your tax return a de",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "dependent",
+   "label": "person",
+   "score": 0.9599,
+   "context": "nt can’t claim the credit. don’t claim on your tax return a dependent who is an eligible student (even if entitled to claim the d",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "eligible student",
+   "label": "person",
+   "score": 0.725,
+   "context": "redit. don’t claim on your tax return a dependent who is an eligible student (even if entitled to claim the dependent) the dependent can",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "dependent",
+   "label": "person",
+   "score": 0.8103,
+   "context": "t who is an eligible student (even if entitled to claim the dependent) the dependent can claim the American opportunity credit. Y",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "dependent",
+   "label": "person",
+   "score": 0.9385,
+   "context": "gible student (even if entitled to claim the dependent) the dependent can claim the American opportunity credit. You can’t claim ",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "American opportunity credit",
+   "label": "money",
+   "score": 0.8605,
+   "context": "ntitled to claim the dependent) the dependent can claim the American opportunity credit. You can’t claim the credit based on this dependent’s expen",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "dependent",
+   "label": "person",
+   "score": 0.9268,
+   "context": "pportunity credit. You can’t claim the credit based on this dependent’s expenses. Expenses paid by dependent. If you claim on you",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "expenses",
+   "label": "money",
+   "score": 0.5297,
+   "context": "redit. You can’t claim the credit based on this dependent’s expenses. Expenses paid by dependent. If you claim on your tax retur",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "dependent",
+   "label": "person",
+   "score": 0.8294,
+   "context": "credit based on this dependent’s expenses. Expenses paid by dependent. If you claim on your tax return an eligible student who is",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "eligible student",
+   "label": "person",
+   "score": 0.8311,
+   "context": "enses paid by dependent. If you claim on your tax return an eligible student who is your dependent, treat any expenses paid (or deemed p",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "dependent",
+   "label": "person",
+   "score": 0.8491,
+   "context": "ou claim on your tax return an eligible student who is your dependent, treat any expenses paid (or deemed paid) by your dependent",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "dependent",
+   "label": "person",
+   "score": 0.8188,
+   "context": "dependent, treat any expenses paid (or deemed paid) by your dependent as if you had paid them. Include these expenses when figuri",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "American opportunity credit",
+   "label": "money",
+   "score": 0.8173,
+   "context": "em. Include these expenses when figuring the amount of your American opportunity credit. Qualified education expenses paid directly to an eligible ",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "expenses",
+   "label": "money",
+   "score": 0.5943,
+   "context": "nt of your American opportunity credit. Qualified education expenses paid directly to an eligible educational institution for yo",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "dependent",
+   "label": "person",
+   "score": 0.8602,
+   "context": "id directly to an eligible educational institution for your dependent under a court-approved divorce decree are trea- ted as paid",
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "dependent",
+   "label": "person",
+   "score": 0.8181,
+   "context": "court-approved divorce decree are trea- ted as paid by your dependent.",
+   "correct": false
+  },
+  {
+   "pid": 11,
+   "doc": "p970.pdf",
+   "text": "You",
+   "label": "person",
+   "score": 0.9451,
+   "context": " developments, and academic or vocational courses. Example. You repair televisions, radios, and stereo systems for XYZ Stor",
+   "correct": false
+  },
+  {
+   "pid": 11,
+   "doc": "p970.pdf",
+   "text": "televisions",
+   "label": "product",
+   "score": 0.8137,
+   "context": "ts, and academic or vocational courses. Example. You repair televisions, radios, and stereo systems for XYZ Store. To keep up with ",
+   "correct": false
+  },
+  {
+   "pid": 11,
+   "doc": "p970.pdf",
+   "text": "radios",
+   "label": "product",
+   "score": 0.7726,
+   "context": "mic or vocational courses. Example. You repair televisions, radios, and stereo systems for XYZ Store. To keep up with the late",
+   "correct": false
+  },
+  {
+   "pid": 11,
+   "doc": "p970.pdf",
+   "text": "stereo systems",
+   "label": "product",
+   "score": 0.7111,
+   "context": "ional courses. Example. You repair televisions, radios, and stereo systems for XYZ Store. To keep up with the latest changes, you take",
+   "correct": false
+  },
+  {
+   "pid": 11,
+   "doc": "p970.pdf",
+   "text": "XYZ Store",
+   "label": "organization",
+   "score": 0.9149,
+   "context": "ple. You repair televisions, radios, and stereo systems for XYZ Store. To keep up with the latest changes, you take special cours",
+   "correct": true
+  },
+  {
+   "pid": 11,
+   "doc": "p970.pdf",
+   "text": "you",
+   "label": "person",
+   "score": 0.9348,
+   "context": " systems for XYZ Store. To keep up with the latest changes, you take special courses in radio and stereo service. These cou",
+   "correct": false
+  },
+  {
+   "pid": 11,
+   "doc": "p970.pdf",
+   "text": "you",
+   "label": "person",
+   "score": 0.6091,
+   "context": "ent work isn’t qualifying education if it will also qualify you for a new trade or business. Education during temporary abs",
+   "correct": false
+  },
+  {
+   "pid": 11,
+   "doc": "p970.pdf",
+   "text": "you",
+   "label": "person",
+   "score": 0.9384,
+   "context": "w trade or business. Education during temporary absence. If you stop working for a year or less in order to get education t",
+   "correct": false
+  },
+  {
+   "pid": 11,
+   "doc": "p970.pdf",
+   "text": "you",
+   "label": "person",
+   "score": 0.8935,
+   "context": "ork, your ab- sence is considered temporary. Education that you get during a temporary absence is qualifying work-related e",
+   "correct": false
+  },
+  {
+   "pid": 11,
+   "doc": "p970.pdf",
+   "text": "You",
+   "label": "person",
+   "score": 0.9672,
+   "context": "ns or improves skills needed in your present work. Example. You quit your biology research job to be-",
+   "correct": false
+  },
+  {
+   "pid": 12,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "Federal Reserve Board",
+   "label": "organization",
+   "score": 0.8803,
+   "context": "nd less liquid instruments, 9 The SCOOS is available on the Federal Reserve Board’s website at https://www.federalreserve.gov/data/scoos.htm.",
+   "correct": true
+  },
+  {
+   "pid": 12,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "AIG",
+   "label": "organization",
+   "score": 0.8947,
+   "context": "f P&C insurers’ leverage in the second quarter results from AIG, which is considered a P&C insurer in our sample, having sp",
+   "correct": true
+  },
+  {
+   "pid": 12,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "June",
+   "label": "date",
+   "score": 0.838,
+   "context": " our sample, having spun off its life insurance business in June. Figure 3.9. The current distribution of the sources of bro",
+   "correct": true
+  },
+  {
+   "pid": 12,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "June",
+   "label": "date",
+   "score": 0.7485,
+   "context": " Other 2018 2019 2020 2021 2022 2023 2024 0 20 40 60 80 100 June Monthly Percent",
+   "correct": true
+  },
+  {
+   "pid": 13,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "Banks",
+   "label": "organization",
+   "score": 0.6382,
+   "context": "Figure Notes 57 Figure 4.3. Banks’ reliance on short-term wholesale funding stayed low but in",
+   "correct": false
+  },
+  {
+   "pid": 13,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "foreign offices",
+   "label": "location",
+   "score": 0.5943,
+   "context": "securities sold under agreements to repurchase, deposits in foreign offices with maturity less than 1 year, trading liabilities (exclud",
+   "correct": false
+  },
+  {
+   "pid": 13,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "trading liabilities",
+   "label": "money",
+   "score": 0.5761,
+   "context": "deposits in foreign offices with maturity less than 1 year, trading liabilities (excluding revalu- ation losses on derivatives), and other ",
+   "correct": false
+  },
+  {
+   "pid": 13,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "National Bureau of Economic Research",
+   "label": "organization",
+   "score": 0.9765,
+   "context": "ps indicate periods of business recession as defined by the National Bureau of Economic Research: March 2001–November 2001, December 2007–June 2009, and Feb",
+   "correct": true
+  },
+  {
+   "pid": 13,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "March 2001",
+   "label": "date",
+   "score": 0.7228,
+   "context": "ion as defined by the National Bureau of Economic Research: March 2001–November 2001, December 2007–June 2009, and February 2020–A",
+   "correct": true
+  },
+  {
+   "pid": 13,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "November 2001",
+   "label": "date",
+   "score": 0.574,
+   "context": "ned by the National Bureau of Economic Research: March 2001–November 2001, December 2007–June 2009, and February 2020–April 2020. Fig",
+   "correct": true
+  },
+  {
+   "pid": 13,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "December 2007",
+   "label": "date",
+   "score": 0.5416,
+   "context": "onal Bureau of Economic Research: March 2001–November 2001, December 2007–June 2009, and February 2020–April 2020. Figure 4.4. Assets",
+   "correct": true
+  },
+  {
+   "pid": 13,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "June 2009",
+   "label": "date",
+   "score": 0.5305,
+   "context": " Economic Research: March 2001–November 2001, December 2007–June 2009, and February 2020–April 2020. Figure 4.4. Assets under man",
+   "correct": true
+  },
+  {
+   "pid": 13,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "February 2020",
+   "label": "date",
+   "score": 0.7618,
+   "context": "rch: March 2001–November 2001, December 2007–June 2009, and February 2020–April 2020. Figure 4.4. Assets under management at money ma",
+   "correct": true
+  },
+  {
+   "pid": 13,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "April 2020",
+   "label": "date",
+   "score": 0.7403,
+   "context": "1–November 2001, December 2007–June 2009, and February 2020–April 2020. Figure 4.4. Assets under management at money market funds ",
+   "correct": true
+  },
+  {
+   "pid": 13,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "August",
+   "label": "date",
+   "score": 0.5912,
+   "context": "ment at money market funds increased to an all-time high in August The data are converted to constant 2024 dollars using the c",
+   "correct": true
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "industrial",
+   "label": "location",
+   "score": 0.6115,
+   "context": "onth moving average of weighted capitalization rates in the industrial, retail, office, and multifamily sectors, based on national",
+   "correct": false
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "retail",
+   "label": "location",
+   "score": 0.5704,
+   "context": "average of weighted capitalization rates in the industrial, retail, office, and multifamily sectors, based on national square ",
+   "correct": false
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "office",
+   "label": "location",
+   "score": 0.6044,
+   "context": "of weighted capitalization rates in the industrial, retail, office, and multifamily sectors, based on national square footage ",
+   "correct": false
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "2009",
+   "label": "date",
+   "score": 0.5917,
+   "context": "nd multifamily sectors, based on national square footage in 2009. Figure 1.16. Banks reported having tightened lending stand",
+   "correct": true
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "Banks",
+   "label": "organization",
+   "score": 0.8575,
+   "context": "ors, based on national square footage in 2009. Figure 1.16. Banks reported having tightened lending standards for commercial ",
+   "correct": false
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "lending standards",
+   "label": "standard or framework",
+   "score": 0.5496,
+   "context": "otage in 2009. Figure 1.16. Banks reported having tightened lending standards for commercial real estate loans Banks’ responses are weigh",
+   "correct": false
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "Banks",
+   "label": "organization",
+   "score": 0.7796,
+   "context": "ightened lending standards for commercial real estate loans Banks’ responses are weighted by their commercial real estate loa",
+   "correct": false
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "National Bureau of Economic Research",
+   "label": "organization",
+   "score": 0.9425,
+   "context": "ps indicate periods of business recession as defined by the National Bureau of Economic Research: March 2001– November 2001, December 2007–June 2009, and Fe",
+   "correct": true
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "March 2001",
+   "label": "date",
+   "score": 0.6446,
+   "context": "ion as defined by the National Bureau of Economic Research: March 2001– November 2001, December 2007–June 2009, and February 2020–",
+   "correct": true
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "November 2001",
+   "label": "date",
+   "score": 0.5022,
+   "context": "ed by the National Bureau of Economic Research: March 2001– November 2001, December 2007–June 2009, and February 2020–April 2020. Fig",
+   "correct": true
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "December 2007",
+   "label": "date",
+   "score": 0.6303,
+   "context": "nal Bureau of Economic Research: March 2001– November 2001, December 2007–June 2009, and February 2020–April 2020. Figure 1.17. Nomin",
+   "correct": true
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "June 2009",
+   "label": "date",
+   "score": 0.8287,
+   "context": "Economic Research: March 2001– November 2001, December 2007–June 2009, and February 2020–April 2020. Figure 1.17. Nominal house p",
+   "correct": true
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "February 2020",
+   "label": "date",
+   "score": 0.7292,
+   "context": "ch: March 2001– November 2001, December 2007–June 2009, and February 2020–April 2020. Figure 1.17. Nominal house prices continued to ",
+   "correct": true
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "April 2020",
+   "label": "date",
+   "score": 0.7297,
+   "context": "– November 2001, December 2007–June 2009, and February 2020–April 2020. Figure 1.17. Nominal house prices continued to increase in",
+   "correct": true
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "Nominal house prices",
+   "label": "money",
+   "score": 0.5493,
+   "context": " 2007–June 2009, and February 2020–April 2020. Figure 1.17. Nominal house prices continued to increase in recent months The data extend thro",
+   "correct": false
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "September 2024",
+   "label": "date",
+   "score": 0.9175,
+   "context": "tinued to increase in recent months The data extend through September 2024 for Zillow, August 2024 for CoreLogic, and July 2024 for Ca",
+   "correct": true
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "Zillow",
+   "label": "organization",
+   "score": 0.9343,
+   "context": "in recent months The data extend through September 2024 for Zillow, August 2024 for CoreLogic, and July 2024 for Case-Shiller.",
+   "correct": true
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "August 2024",
+   "label": "date",
+   "score": 0.9407,
+   "context": "t months The data extend through September 2024 for Zillow, August 2024 for CoreLogic, and July 2024 for Case-Shiller.",
+   "correct": true
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "CoreLogic",
+   "label": "organization",
+   "score": 0.9304,
+   "context": "a extend through September 2024 for Zillow, August 2024 for CoreLogic, and July 2024 for Case-Shiller.",
+   "correct": true
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "July 2024",
+   "label": "date",
+   "score": 0.9089,
+   "context": "h September 2024 for Zillow, August 2024 for CoreLogic, and July 2024 for Case-Shiller.",
+   "correct": true
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "Case-Shiller",
+   "label": "organization",
+   "score": 0.9245,
+   "context": "24 for Zillow, August 2024 for CoreLogic, and July 2024 for Case-Shiller.",
+   "correct": false
+  },
+  {
+   "pid": 15,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Senate",
+   "label": "organization",
+   "score": 0.7706,
+   "context": "e that provided for equal representation of the States in a Senate elected by State legislature and proportional representatio",
+   "correct": true
+  },
+  {
+   "pid": 15,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "State legislature",
+   "label": "organization",
+   "score": 0.819,
+   "context": "r equal representation of the States in a Senate elected by State legislature and proportional representation in a popularly-elected Hous",
+   "correct": false
+  },
+  {
+   "pid": 15,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "House of Representatives",
+   "label": "organization",
+   "score": 0.7003,
+   "context": "ture and proportional representation in a popularly-elected House of Representatives. The conflict between large and small States disappeared in",
+   "correct": true
+  },
+  {
+   "pid": 15,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "1787",
+   "label": "date",
+   "score": 0.8361,
+   "context": "uld remain unresolved under the terms of union agreed to in 1787. The debates in the State ratification conventions of 1787 ",
+   "correct": true
+  },
+  {
+   "pid": 15,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "1787",
+   "label": "date",
+   "score": 0.7193,
+   "context": " 1787. The debates in the State ratification conventions of 1787 and 1788 made clear the need to provide amendments to the b",
+   "correct": true
+  },
+  {
+   "pid": 15,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "1788",
+   "label": "date",
+   "score": 0.5564,
+   "context": "e debates in the State ratification conventions of 1787 and 1788 made clear the need to provide amendments to the basic fram",
+   "correct": true
+  },
+  {
+   "pid": 15,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "basic framework",
+   "label": "standard or framework",
+   "score": 0.5477,
+   "context": "7 and 1788 made clear the need to provide amendments to the basic framework drafted in Philadelphia. Beginning with Massachusetts,",
+   "correct": false
+  },
+  {
+   "pid": 15,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Philadelphia",
+   "label": "location",
+   "score": 0.7824,
+   "context": "eed to provide amendments to the basic framework drafted in Philadelphia. Beginning with Massachusetts,",
+   "correct": true
+  },
+  {
+   "pid": 15,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Massachusetts",
+   "label": "location",
+   "score": 0.869,
+   "context": "the basic framework drafted in Philadelphia. Beginning with Massachusetts,",
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Congress",
+   "label": "organization",
+   "score": 0.7896,
+   "context": "ted States or by any State on account of sex. ‘‘SEC. 2. The Congress shall have the power to enforce, by appropriate legislation",
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "District of Colum- bia",
+   "label": "location",
+   "score": 0.6713,
+   "context": "ification.’’ An amendment relative to voting rights for the District of Colum- bia was proposed by the 2d session of the Ninety-fifth Congress",
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Congress",
+   "label": "organization",
+   "score": 0.7786,
+   "context": "lum- bia was proposed by the 2d session of the Ninety-fifth Congress on August 22, 1978, when it passed the Senate, having previ",
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "August 22, 1978",
+   "label": "date",
+   "score": 0.8354,
+   "context": " proposed by the 2d session of the Ninety-fifth Congress on August 22, 1978, when it passed the Senate, having previously passed the Ho",
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Senate",
+   "label": "organization",
+   "score": 0.8461,
+   "context": "inety-fifth Congress on August 22, 1978, when it passed the Senate, having previously passed the House on March 2, 1978. The p",
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "House",
+   "label": "organization",
+   "score": 0.5198,
+   "context": "78, when it passed the Senate, having previously passed the House on March 2, 1978. The proposed amendment, which was not rat",
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "March 2, 1978",
+   "label": "date",
+   "score": 0.8311,
+   "context": "it passed the Senate, having previously passed the House on March 2, 1978. The proposed amendment, which was not ratified by three-fo",
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "DISTRICT OF COLUMBIA",
+   "label": "location",
+   "score": 0.8365,
+   "context": "NT TO THE CONSTITUTION TO PROVIDE FOR REPRESENTATION OF THE DISTRICT OF COLUMBIA IN THE CONGRESS. Resolved by the Senate and House of Repres",
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "CONGRESS",
+   "label": "organization",
+   "score": 0.6047,
+   "context": "OVIDE FOR REPRESENTATION OF THE DISTRICT OF COLUMBIA IN THE CONGRESS. Resolved by the Senate and House of Representatives of the",
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Senate",
+   "label": "organization",
+   "score": 0.8928,
+   "context": "F THE DISTRICT OF COLUMBIA IN THE CONGRESS. Resolved by the Senate and House of Representatives of the United States of Amer-",
+   "correct": true
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "March 1, 1951",
+   "label": "date",
+   "score": 0.8521,
+   "context": "that the amendment had become valid was made on March 1, 1951, F.R. Doc. 51– 2940, 16 F.R. 2019. ARTICLE [XXIII.] SECTION",
+   "correct": true
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "District",
+   "label": "location",
+   "score": 0.7886,
+   "context": "oc. 51– 2940, 16 F.R. 2019. ARTICLE [XXIII.] SECTION 1. The District constituting the seat of Government of the United States sh",
+   "correct": false
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Government of the United States",
+   "label": "organization",
+   "score": 0.6041,
+   "context": "E [XXIII.] SECTION 1. The District constituting the seat of Government of the United States shall appoint in such manner as the Congress may direct: A ",
+   "correct": true
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Congress",
+   "label": "organization",
+   "score": 0.7924,
+   "context": "nt of the United States shall appoint in such manner as the Congress may direct: A number of electors of President and Vice Pres",
+   "correct": true
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "President and Vice President",
+   "label": "person",
+   "score": 0.9175,
+   "context": " manner as the Congress may direct: A number of electors of President and Vice President equal to the whole number of Senators and Representatives i",
+   "correct": false
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Congress",
+   "label": "organization",
+   "score": 0.6596,
+   "context": "qual to the whole number of Senators and Representatives in Congress to which the District would be entitled if it were a State,",
+   "correct": true
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "District",
+   "label": "location",
+   "score": 0.8437,
+   "context": "er of Senators and Representatives in Congress to which the District would be entitled if it were a State, but in no event more ",
+   "correct": false
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "State",
+   "label": "location",
+   "score": 0.5904,
+   "context": "ngress to which the District would be entitled if it were a State, but in no event more than the least populous State; they s",
+   "correct": false
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "President and Vice President",
+   "label": "person",
+   "score": 0.9025,
+   "context": "ey shall be considered, for the purposes of the election of President and Vice President, to be electors appointed by a State; and they shall meet i",
+   "correct": false
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "State",
+   "label": "location",
+   "score": 0.5092,
+   "context": "President and Vice President, to be electors appointed by a State; and they shall meet in the District and perform such dutie",
+   "correct": false
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "District",
+   "label": "location",
+   "score": 0.7896,
+   "context": "e electors appointed by a State; and they shall meet in the District and perform such duties as provided by the twelfth article ",
+   "correct": false
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Congress",
+   "label": "organization",
+   "score": 0.775,
+   "context": "rovided by the twelfth article of amendment. SECTION 2. The Congress shall have power to enforce this article by appropriate leg",
+   "correct": true
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Congress",
+   "label": "organization",
+   "score": 0.6339,
+   "context": "ATIFICATION This amendment was proposed by the Eighty-sixth Congress on June 17, 1960",
+   "correct": true
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "June 17, 1960",
+   "label": "date",
+   "score": 0.7738,
+   "context": "This amendment was proposed by the Eighty-sixth Congress on June 17, 1960",
+   "correct": true
+  },
+  {
+   "pid": 18,
+   "doc": "20170001761.pdf",
+   "text": "NASA",
+   "label": "organization",
+   "score": 0.9675,
+   "context": "ed in the development and implementation of large and small NASA programs and projects. The engineering of NASA systems requ",
+   "correct": true
+  },
+  {
+   "pid": 18,
+   "doc": "20170001761.pdf",
+   "text": "NASA",
+   "label": "organization",
+   "score": 0.9837,
+   "context": "ge and small NASA programs and projects. The engineering of NASA systems requires a systematic and disciplined set of proces",
+   "correct": true
+  },
+  {
+   "pid": 18,
+   "doc": "20170001761.pdf",
+   "text": "manager",
+   "label": "person",
+   "score": 0.6876,
+   "context": "ing functions regardless of whether they are performed by a manager or an engineer, in-house or by a contractor. There are many",
+   "correct": false
+  },
+  {
+   "pid": 18,
+   "doc": "20170001761.pdf",
+   "text": "engineer",
+   "label": "person",
+   "score": 0.6346,
+   "context": "regardless of whether they are performed by a manager or an engineer, in-house or by a contractor. There are many Center-specifi",
+   "correct": false
+  },
+  {
+   "pid": 19,
+   "doc": "20170001761.pdf",
+   "text": "NASA HQ",
+   "label": "location",
+   "score": 0.7646,
+   "context": "or component relative to a set of levels first described at NASA HQ in the 1980s. The TRL essentially describes the state of a ",
+   "correct": true
+  },
+  {
+   "pid": 19,
+   "doc": "20170001761.pdf",
+   "text": "1980s",
+   "label": "date",
+   "score": 0.8017,
+   "context": "lative to a set of levels first described at NASA HQ in the 1980s. The TRL essentially describes the state of a given technol",
+   "correct": true
+  },
+  {
+   "pid": 20,
+   "doc": "20170001761.pdf",
+   "text": "NASA",
+   "label": "organization",
+   "score": 0.9885,
+   "context": "NASA Systems Engineering Handbook Rev 2 134 used in developing t",
+   "correct": true
+  },
+  {
+   "pid": 20,
+   "doc": "20170001761.pdf",
+   "text": "NASA",
+   "label": "organization",
+   "score": 0.9866,
+   "context": " Technical planning as it relates to systems engineering at NASA is intended to define how the project will be organized, st",
+   "correct": true
+  }
+ ],
+ "judgement": {
+  "rule": "correct = a specific named entity (or a specific date/amount/percentage) with the right type; generic nouns (you, dependent, banks, individuals) are wrong",
+  "judged_by": "Claude (assistant), by hand, before the filter was written",
+  "predictions": 163,
+  "correct": 69
+ }
+}

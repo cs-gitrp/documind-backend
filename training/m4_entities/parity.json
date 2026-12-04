@@ -1,0 +1,16 @@
+{
+ "model-fp32.onnx": {
+  "texts": 21,
+  "identical": 21,
+  "entities_torch": 147,
+  "entities_onnx": 147,
+  "overlap": 147
+ },
+ "model.onnx": {
+  "texts": 21,
+  "identical": 1,
+  "entities_torch": 147,
+  "entities_onnx": 0,
+  "overlap": 0
+ }
+}
