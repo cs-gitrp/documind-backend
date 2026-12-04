@@ -28,6 +28,10 @@ os.environ["DATA_ENCRYPTION_KEY"] = ""
 # Uploads parse in-process here (a child process per upload would only slow the suite); test_safe_parse.py
 # covers the isolated path.
 os.environ["PARSE_ISOLATED"] = "0"
+# Trained models (M1 intent, M2 verifier, M4 entities) are off: tests use rules or fakes, never a Hub download.
+os.environ["INTENT_MODEL"] = "0"
+os.environ["VERIFIER_MODEL"] = "0"
+os.environ["ENTITY_MODEL"] = "0"
 os.makedirs(os.environ["INDEX_DIR"], exist_ok=True)
 os.makedirs(os.environ["UPLOAD_DIR"], exist_ok=True)
 
