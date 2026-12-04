@@ -1,0 +1,6 @@
+# LLM reply caches, exported models and trainer checkpoints stay local (models go to the Hub).
+.cache/
+.checkpoints/
+model/
+*.onnx
+base/
