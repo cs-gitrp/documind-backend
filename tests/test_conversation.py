@@ -183,6 +183,47 @@ def test_agent_answer_step_sees_the_users_opinion_wording(monkeypatch):
     assert conversation.REASONING_HEADING in user and "not a reason to refuse" in user
 
 
+def _run_answer(monkeypatch, outputs, reasoning=True):
+    """Run the agent's answer node with scripted model outputs; return (emitted text, temperatures used)."""
+    from services import graph_agent
+
+    temps, emitted = [], []
+
+    def fake_stream(role, messages, temperature=None, **kw):
+        temps.append(temperature)
+        yield from outputs[len(temps) - 1]
+
+    monkeypatch.setattr(graph_agent, "stream_text", fake_stream)
+    monkeypatch.setattr(graph_agent, "_emit", lambda e: emitted.append(e.get("text", "")) if e["type"] == "token" else None)
+    passages = [{"chunk": "Three risks were flagged.", "page": 1, "chunk_id": 0, "rerank_score": 0.1}]
+    q = "Which risk is the most serious?"
+    state = {"question": q, "reasoning": reasoning, "sub_questions": [q], "evidence": {q: passages},
+             "history": [], "temperature": 0.7}
+    out = graph_agent.answer(state)
+    return "".join(emitted), temps, out["answer"]
+
+
+def test_opinion_bare_refusal_is_retried_once_and_never_shown(monkeypatch):
+    refusal = ["I cannot find this ", "information in the provided document."]
+    good = ["Facts [1].\n\n**My reasoning (not stated in the document)**\nThe first one."]
+    shown, temps, answer = _run_answer(monkeypatch, [refusal, good])
+    assert temps == [0.7, 0.0]
+    assert "cannot find" not in shown and shown.startswith("Facts [1].")
+    assert answer.startswith("Facts [1].")
+
+
+def test_opinion_answer_streams_normally_without_retry(monkeypatch):
+    good = ["Facts [1]. ", "More facts that make this longer than the refusal sentence ", "and the rest."]
+    shown, temps, _ = _run_answer(monkeypatch, [good])
+    assert temps == [0.7] and shown == "".join(good)
+
+
+def test_plain_question_refusal_is_not_retried(monkeypatch):
+    refusal = ["I cannot find this information in the provided document."]
+    shown, temps, _ = _run_answer(monkeypatch, [refusal], reasoning=False)
+    assert temps == [0.7] and "cannot find" in shown
+
+
 # ── Endpoint ─────────────────────────────────────────────────────────────
 
 @pytest.fixture(scope="module")

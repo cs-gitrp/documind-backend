@@ -31,6 +31,7 @@ show each step live. Events (dicts with "type"):
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Generator
 from typing import Any, TypedDict
 
@@ -84,6 +85,10 @@ Passages:
 
 Question: {question}
 Answer:"""
+
+
+REFUSAL_SENTENCE = "I cannot find this information in the provided document."
+_BARE_REFUSAL = re.compile(r"^\**I cannot find this information in the provided document\.?\**$", re.I)
 
 
 class AgentState(TypedDict, total=False):
@@ -201,11 +206,30 @@ def answer(state: AgentState) -> AgentState:
     prompt = ANSWER_PROMPT.format(plan=plan_note + (extra + "\n" if extra else ""), passages=fenced, question=asked)
     messages = [system_message(fence), *turn.history, {"role": "user", "content": prompt}]
     _emit({"type": "step", "name": "answer", "passages": len(passages)})
-    guarded = GuardedStream(
-        stream_text("answer", messages, temperature=state.get("temperature", 0.2), max_tokens=2048), passages, fence,
-    )
+
+    def generate(temperature: float) -> GuardedStream:
+        return GuardedStream(stream_text("answer", messages, temperature=temperature, max_tokens=2048), passages, fence)
+
+    guarded = generate(state.get("temperature", 0.2))
     try:
-        for tok in guarded:
+        tokens = iter(guarded)
+        head: list[str] = []
+        if turn.reasoning and passages:
+            # Opinion questions: about 1 answer in 10 was the bare refusal even though the passages cover the
+            # topic (the document just doesn't rank or recommend). Hold back the first words; if the whole
+            # answer is that refusal, retry once deterministically before anything reaches the user.
+            for tok in tokens:
+                head.append(tok)
+                if len("".join(head)) > len(REFUSAL_SENTENCE) + 10:
+                    break
+            else:
+                if _BARE_REFUSAL.match("".join(head).strip()):
+                    logger.info("opinion answer was a bare refusal; retrying once at temperature 0")
+                    guarded = generate(0.0)
+                    tokens, head = iter(guarded), []
+        for tok in head:
+            _emit({"type": "token", "text": tok})
+        for tok in tokens:
             _emit({"type": "token", "text": tok})
     except AllProvidersFailed as e:
         logger.error("answer failed: %s", e)
