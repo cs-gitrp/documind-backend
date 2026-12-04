@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import re
 
+from services import verifier  # noqa: F401  (registers the fast_verifier flag at startup)
 from services.text_match import contains_evidence
 
 CHECK_PROMPT = """Check an answer against the passages it was written from. Be skeptical: answers often
@@ -82,6 +83,9 @@ def check_answer(answer: str, passages: list[dict], role: str = "verify") -> lis
 
     if not answer.strip() or not passages:
         return []
+    fast = check_with_model(answer, passages)
+    if fast is not None:
+        return fast
     from services.injection import Fence, fence_passages, sanitize, system_message
 
     # Passages are fenced like in the answer prompt, so a document can't instruct the checker
@@ -101,3 +105,46 @@ def check_answer(answer: str, passages: list[dict], role: str = "verify") -> lis
     if not parsed or not isinstance(parsed.get("claims"), list):
         return None
     return verify_claims(parsed["claims"], "\n".join(sanitize(p["chunk"]) for p in passages))
+
+
+def check_with_model(answer: str, passages: list[dict]) -> list[dict] | None:
+    """
+    M2 first: sentence-level claims judged by the trained verifier; only the claims it is unsure about go to
+    the LLM verifier (one batched call). None when the model isn't available (the LLM check then runs).
+    """
+    from services.injection import sanitize
+
+    if verifier.get_model() is None:
+        return None
+    texts = [sanitize(p.get("chunk", p.get("text", ""))) for p in passages]
+    claims = verifier.split_claims(answer)
+    factual = [c for c in claims if not c["negative"]]
+    verdicts = verifier.verify_items([(c["text"], c["cited"]) for c in factual], texts)
+    unsure = [c for c, v in zip(factual, verdicts) if v is None]
+    llm_labels: list[str] | None = []
+    if unsure:
+        from services.structured import llm_verify_statements
+
+        llm_labels = llm_verify_statements([(c["text"], c["cited"]) for c in unsure], passages)
+    by_llm = dict(zip((id(c) for c in unsure), llm_labels or [], strict=False))
+    out = []
+    vi = iter(verdicts)
+    for c in claims:
+        base = {"text": c["text"], "cited": c["cited"]}
+        if c["negative"]:
+            out.append({**base, "supported": "n/a", "evidence": "", "checker": "rules"})
+            continue
+        v = next(vi)
+        if v is not None:
+            out.append({**base, "supported": v.label, "evidence": v.evidence, "checker": "model",
+                        "confidence": round(v.confidence, 3)})
+        elif id(c) in by_llm:
+            label = by_llm[id(c)]
+            ctx = [texts[i - 1] for i in c["cited"] if 1 <= i <= len(texts)] or texts
+            ev = max((verifier.best_sentence(c["text"], t) for t in ctx), key=len) if label in ("yes", "partial") else ""
+            out.append({**base, "supported": label, "evidence": ev, "checker": "llm"})
+        else:
+            out.append({**base, "supported": "unverified", "evidence": "", "checker": "none"})
+    checked = verify_claims([c for c in out if c["supported"] != "unverified"], "\n".join(texts))
+    it = iter(checked)
+    return [next(it) if c["supported"] != "unverified" else c for c in out]
