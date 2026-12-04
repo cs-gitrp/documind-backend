@@ -207,8 +207,8 @@ REASONING_RULE = f"""The user is asking for your judgement. First state the rele
 Then add a short section that starts with the line **{REASONING_HEADING}** and answer the question
 directly there, weighing those facts. In that section, don't introduce facts, numbers or names that the
 passages don't contain. End the answer with that section. The document usually won't state an opinion,
-ranking or recommendation itself; that is expected and is not a reason to refuse. Use the "cannot find"
-reply only if the passages contain nothing relevant to the topic."""
+ranking or recommendation itself; that is expected and is not a reason to refuse. This overrides the
+"cannot find" rule: use that reply only if the passages say nothing at all about the topic asked about."""
 
 
 def extra_rules(turn: Turn | None) -> str:
