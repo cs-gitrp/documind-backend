@@ -153,11 +153,16 @@ def _history_text(history: list[dict]) -> str:
 
 @dataclass
 class Turn:
-    question: str            # what to search for and answer (self-contained)
+    question: str            # the self-contained question the answer step sees (user's wording kept)
     original: str            # what the user typed
     reasoning: bool          # the answer may add a labelled reasoning section
     history: list[dict]      # cleaned recent turns for the answer prompt ([] on a first turn)
     smalltalk: str | None = None
+    search: str = ""         # what to retrieve with: the question minus how-to-answer phrases
+
+    def __post_init__(self) -> None:
+        if not self.search:
+            self.search = search_text(self.question) if self.reasoning else self.question
 
 
 def prepare_turn(query: str, history: list[dict] | None) -> Turn:
@@ -168,7 +173,9 @@ def prepare_turn(query: str, history: list[dict] | None) -> Turn:
         return Turn(query, query, False, hist, smalltalk=kind)
     reasoning = wants_reasoning(query)
     if not hist:
-        return Turn(search_text(query) if reasoning else query, query, reasoning, [])
+        # The answer step keeps "in your opinion": without it, "Which risk is the most serious?" reads as a
+        # fact question the document doesn't answer, and the model refuses. Only retrieval drops it.
+        return Turn(query, query, reasoning, [])
 
     from services.claim_check import parse_json_object
     from services.llm_router import AllProvidersFailed, complete
@@ -188,7 +195,7 @@ def prepare_turn(query: str, history: list[dict] | None) -> Turn:
         reasoning = reasoning or parsed.get("asks_for_opinion") is True or wants_reasoning(question)
     except AllProvidersFailed as e:
         logger.warning("follow-up rewrite failed, using the message as-is: %s", e)
-    return Turn(search_text(question) if reasoning else question, query, reasoning, hist)
+    return Turn(question, query, reasoning, hist)
 
 
 # ── Prompt pieces ────────────────────────────────────────────────────────
@@ -199,8 +206,9 @@ refers to, but take every fact from the passages below, not from earlier answers
 REASONING_RULE = f"""The user is asking for your judgement. First state the relevant facts from the passages, with citations.
 Then add a short section that starts with the line **{REASONING_HEADING}** and answer the question
 directly there, weighing those facts. In that section, don't introduce facts, numbers or names that the
-passages don't contain. End the answer with that section. Use the "cannot find" reply only if the
-passages contain nothing relevant."""
+passages don't contain. End the answer with that section. The document usually won't state an opinion,
+ranking or recommendation itself; that is expected and is not a reason to refuse. Use the "cannot find"
+reply only if the passages contain nothing relevant to the topic."""
 
 
 def extra_rules(turn: Turn | None) -> str:

@@ -112,7 +112,8 @@ def chat(
             yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
 
         return StreamingResponse(tracing.iterate_with_trace(trace, smalltalk_generate()), media_type="text/plain")
-    question = turn.question
+    question = turn.question     # what the answer step sees
+    search = turn.search         # what retrieval uses (opinion phrasing removed)
     # A chat that opened with "hi" is titled by its first real question instead.
     session_row = db.query(ChatSession).filter(ChatSession.id == session_id).first()
     if session_row and smalltalk_kind(session_row.title or ""):
@@ -131,11 +132,12 @@ def chat(
             agent_sources: list[dict] = []
             guard_notice: dict = {}
             for event in run_graph_agent(
-                query=question,
+                query=search,
                 doc_id=req.document_id,
                 history=history,
                 temperature=temperature,
                 reasoning=turn.reasoning,
+                answer_question=question,
             ):
                 kind = event["type"]
                 if kind == "token":
@@ -172,7 +174,7 @@ def chat(
 
     # Query rewriting — use HyDE embedding for retrieval, original for prompt
     rewritten = rewrite_and_expand(
-        question,
+        search,
         use_hyde=req.use_hyde,
         use_multi=req.use_multi_query,
     )
@@ -182,7 +184,7 @@ def chat(
     if req.use_multi_query:
         all_chunks: dict[int, dict] = {}
         for sub_q in rewritten["sub_queries"]:
-            for chunk in retrieve_hybrid(req.document_id, sub_q, top_k=top_k, rerank_query=question):
+            for chunk in retrieve_hybrid(req.document_id, sub_q, top_k=top_k, rerank_query=search):
                 cid = chunk["chunk_id"]
                 if cid not in all_chunks or chunk.get("rerank_score", 0) > all_chunks[cid].get("rerank_score", 0):
                     all_chunks[cid] = chunk
@@ -191,7 +193,7 @@ def chat(
         try:
             # Always rerank against the user's real question, never the HyDE draft:
             # reranking on the draft cut Hit@1 from 0.90 to 0.69 in the benchmark.
-            chunks = retrieve_hybrid(req.document_id, retrieval_query, top_k=top_k, rerank_query=question)
+            chunks = retrieve_hybrid(req.document_id, retrieval_query, top_k=top_k, rerank_query=search)
         except FileNotFoundError:
             raise HTTPException(404, "Document index not found. Please re-upload.")
 

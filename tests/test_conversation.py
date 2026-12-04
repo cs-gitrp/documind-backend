@@ -151,6 +151,38 @@ def test_agent_first_turn_prompt_is_unchanged(monkeypatch):
     assert user.startswith(graph_agent.ANSWER_PROMPT.split("{plan}")[0] + "\nPassages:")
 
 
+def test_opinion_question_keeps_its_wording_for_the_answer_and_drops_it_for_search():
+    """Regression (live, 4 Dec 2026): with "in your opinion" stripped from the answer prompt too, the agent
+    read a fact question the document doesn't answer and refused 3 times out of 4."""
+    turn = conversation.prepare_turn("which risk is the most serious in your opinion?", [])
+    assert turn.reasoning
+    assert turn.question == "which risk is the most serious in your opinion?"
+    assert turn.search == "Which risk is the most serious?"
+    plain = conversation.prepare_turn("What is residual risk?", [])
+    assert plain.search == plain.question == "What is residual risk?"
+
+
+def test_agent_answer_step_sees_the_users_opinion_wording(monkeypatch):
+    from services import graph_agent
+
+    captured = {}
+
+    def fake_stream(role, messages, **kw):
+        captured["messages"] = messages
+        yield "Facts [1]."
+
+    monkeypatch.setattr(graph_agent, "stream_text", fake_stream)
+    monkeypatch.setattr(graph_agent, "_emit", lambda e: None)
+    passages = [{"chunk": "Three risks were flagged.", "page": 1, "chunk_id": 0, "rerank_score": 0.1}]
+    q = "Which risk is the most serious?"
+    state = {"question": q, "answer_question": "which risk is the most serious in your opinion?",
+             "reasoning": True, "sub_questions": [q], "evidence": {q: passages}, "history": [], "temperature": 0.2}
+    graph_agent.answer(state)
+    user = captured["messages"][-1]["content"]
+    assert user.rstrip().endswith("Question: which risk is the most serious in your opinion?\nAnswer:")
+    assert conversation.REASONING_HEADING in user and "not a reason to refuse" in user
+
+
 # ── Endpoint ─────────────────────────────────────────────────────────────
 
 @pytest.fixture(scope="module")
