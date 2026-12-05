@@ -109,6 +109,7 @@ class Message(Base):
     route = Column(Text)           # C2 auto mode: JSON {route, intent, reason, confidence, source} for the chip
     visual = Column(Text)          # S4: JSON flow / timeline / table the web app renders (content keeps the text)
     coverage = Column(Text)        # R2: JSON parts covered / not covered (and confidence once calibrated)
+    web = Column(Text)             # C4: JSON web lookup (status, sources, providers); content keeps the labelled text
 
 class Feedback(Base):
     """A thumbs up/down on one answer, one per client per message (changeable). See routers/feedback.py."""
