@@ -119,8 +119,8 @@ def _doc_passages(doc: str, question: str, k: int = 2) -> list[dict]:
         meta = idx / f"{stem}_meta.json"
         if meta.exists():
             m = json.loads(meta.read_text(encoding="utf-8"))
-            words = set(re.findall(r"\\w{4,}", question.lower()))
-            scored = sorted(range(len(m["chunks"])), key=lambda i: -len(words & set(re.findall(r"\\w{4,}", m["chunks"][i].lower()))))
+            words = set(re.findall(r"\w{4,}", question.lower()))
+            scored = sorted(range(len(m["chunks"])), key=lambda i: -len(words & set(re.findall(r"\w{4,}", m["chunks"][i].lower()))))
             return [{"chunk": m["chunks"][i], "page": (m.get("pages") or [1] * len(m["chunks"]))[i]} for i in scored[:k]]
     return []
 
