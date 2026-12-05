@@ -199,3 +199,65 @@ def test_second_identical_question_is_answered_from_the_cache(monkeypatch, tmp_p
     third = c.post("/api/chat/", json={"query": "When must the tenant pay rent?", "document_id": doc_id, "session_id": sid},
                    headers=H).text
     assert "⟦cached" not in third
+
+
+# ── R3 contradiction and gap finder ──
+
+from services import consistency  # noqa: E402
+
+
+def _chunks(texts):
+    return [{"chunk": t, "page": i + 1, "chunk_id": i} for i, t in enumerate(texts)]
+
+
+def test_numbers_and_gaps_are_found_without_a_model():
+    ch = _chunks(["Intro text here. Three risks were flagged. First, cloud. Second, hiring. Third, rules. Fourth, costs.",
+                  "Of total revenue, 61% came from Atlas and 52% came from services. More text follows here.",
+                  "The appeal process is described in Appendix Q. Section 2 covers fees.",
+                  "2 Fees\nFees are due monthly. See Section 2, Fees for details. Under section 2005(d) of title 10 nothing applies."])
+    found = consistency.number_findings(ch) + consistency.gap_findings(ch, [])
+    kinds = sorted((f["kind"], f["summary"]) for f in found)
+    assert ("numbers", "Says Three risks, then lists 4") in kinds
+    assert ("numbers", "Shares in one statement add up to 113%") in kinds
+    assert ("gap", "Refers to appendix Q, which the document doesn't contain") in kinds
+    assert not any("section 2" in s.lower() for _, s in kinds)                     # heading exists / external law
+
+
+def test_numbers_ignore_labels():
+    assert consistency._numbers("Revenue grew 18 percent to 48.2 million; see Table 3, MEASURE 2.11 and page 12.") == ["18%", "48.2"]
+
+
+def test_statement_rules():
+    assert consistency.why_suspicious("Revenue grew 18 percent in the third quarter of the year.",
+                                      "Revenue grew 25 percent in the third quarter of the year.") == "different numbers for the same thing"
+    assert consistency.why_suspicious("The policy is not available to new customers this year.",
+                                      "The policy is available to new customers this year.") == "one says the opposite (negation)"
+    assert consistency.why_suspicious("Revenue grew in the third quarter.", "Headcount grew in the third quarter.") is None
+
+
+def test_running_headers_and_overlap_fragments_are_not_sentences():
+    header = "ACME Report 2026 Confidential Draft"
+    bodies = ["carried over text. Cloud costs fell sharply after the July migration to reserved compute. Then a cut",
+              "half a line. Hiring slowed across the data engineering team for most of the quarter. Leftover bit",
+              "tail of a line. Customer churn concentrated in the legacy starter plan this quarter. Partial words",
+              "continued text. The audit found two minor control gaps in vendor onboarding. Trailing piece",
+              "ending words. Regional sales grew faster than expected in northern markets. Another stub",
+              "more spill. The board approved a larger research budget for the next year. Final fragment"]
+    ch = _chunks([f"{header} {i} {b}" for i, b in enumerate(bodies)])
+    texts = [s["text"] for s in consistency.sentences(ch)]
+    assert not any("Confidential" in t for t in texts) and not any("fragment" in t.lower() for t in texts)
+    assert any("churn concentrated in the legacy starter plan" in t for t in texts)
+
+
+def test_confirmation_keeps_only_confirmed_pairs(monkeypatch):
+    import services.llm_router as router
+
+    cands = [{"a": {"text": "A grew 18%.", "chunk_id": 0, "page": 1}, "b": {"text": "A grew 25%.", "chunk_id": 5, "page": 4},
+              "similarity": 0.95, "rule": "different numbers for the same thing"},
+             {"a": {"text": "Tier 1 is unaware.", "chunk_id": 1, "page": 2}, "b": {"text": "Tier 3 is aware.", "chunk_id": 6, "page": 5},
+              "similarity": 0.9, "rule": "one says the opposite (negation)"}]
+    reply = json.dumps({"results": [{"id": 1, "contradiction": True, "explanation": "Two growth rates for the same quarter."},
+                                    {"id": 2, "contradiction": False, "explanation": "Different tiers."}]})
+    monkeypatch.setattr(router, "complete", lambda *a, **k: (reply, None))
+    out = consistency.confirm(cands)
+    assert len(out) == 1 and out[0]["summary"] == "Two growth rates for the same quarter." and len(out[0]["cites"]) == 2
