@@ -137,5 +137,2041 @@
     }
    ]
   }
+ },
+ "providers": {
+  "questions": 30,
+  "search_seconds_median": {
+   "wikipedia": 1.86,
+   "tavily": 2.42,
+   "exa": 1.96
+  },
+  "configs": {
+   "wikipedia": {
+    "fact_recall": 0.75,
+    "top1_rerank_mean": 0.788,
+    "top5_rerank_mean": 0.647,
+    "no_results": 0,
+    "fabricated_max_rerank": [
+     0.0,
+     0.002
+    ],
+    "rows": [
+     {
+      "id": "w01",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 0.997,
+      "top5_mean": 0.454,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w02",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.977,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w03",
+      "kind": "concept",
+      "facts_found": false,
+      "pages": 3,
+      "top1": 0.869,
+      "top5_mean": 0.598,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w04",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.607,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w05",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.994,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w06",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.996,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w07",
+      "kind": "term",
+      "facts_found": false,
+      "pages": 3,
+      "top1": 0.644,
+      "top5_mean": 0.129,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w08",
+      "kind": "term",
+      "facts_found": false,
+      "pages": 3,
+      "top1": 0.0,
+      "top5_mean": 0.0,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w09",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w10",
+      "kind": "term",
+      "facts_found": false,
+      "pages": 3,
+      "top1": 0.014,
+      "top5_mean": 0.003,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w11",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 0.992,
+      "top5_mean": 0.697,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w12",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.604,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w13",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 0.311,
+      "top5_mean": 0.063,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w14",
+      "kind": "term",
+      "facts_found": false,
+      "pages": 3,
+      "top1": 0.293,
+      "top5_mean": 0.191,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w15",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 0.997,
+      "top5_mean": 0.758,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w16",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 0.952,
+      "top5_mean": 0.195,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w17",
+      "kind": "concept",
+      "facts_found": false,
+      "pages": 3,
+      "top1": 0.0,
+      "top5_mean": 0.0,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w18",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w19",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.998,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w20",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.992,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w21",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.997,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w22",
+      "kind": "term",
+      "facts_found": false,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w23",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.992,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w24",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.998,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w25",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.998,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w26",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.998,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w27",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 0.995,
+      "top5_mean": 0.882,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w28",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 0.008,
+      "top5_mean": 0.002,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w29",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 0,
+      "top1": 0.0,
+      "top5_mean": 0.0,
+      "sites": []
+     },
+     {
+      "id": "w30",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 1,
+      "top1": 0.002,
+      "top5_mean": 0.0,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     }
+    ]
+   },
+   "tavily": {
+    "fact_recall": 1.0,
+    "top1_rerank_mean": 1.0,
+    "top5_rerank_mean": 1.0,
+    "no_results": 0,
+    "fabricated_max_rerank": [
+     0.301,
+     0.942
+    ],
+    "rows": [
+     {
+      "id": "w01",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 0.999,
+      "top5_mean": 0.996,
+      "sites": [
+       "arxiv.org",
+       "psantanna.com",
+       "researchgate.net"
+      ]
+     },
+     {
+      "id": "w02",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "ebsco.com",
+       "en.wikipedia.org",
+       "encyclopedia.com",
+       "statisticseasily.com"
+      ]
+     },
+     {
+      "id": "w03",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "cnn.com",
+       "iowapublicradio.org",
+       "npr.org",
+       "sciline.org"
+      ]
+     },
+     {
+      "id": "w04",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "apartmentlist.com",
+       "insurance.com",
+       "moneygeek.com"
+      ]
+     },
+     {
+      "id": "w05",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "benofflaw.com",
+       "lawbhoomi.com",
+       "lawleaders.com",
+       "lawpath.com.au"
+      ]
+     },
+     {
+      "id": "w06",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "ca4.uscourts.gov",
+       "findlaw.com",
+       "mondaq.com",
+       "vdm.law"
+      ]
+     },
+     {
+      "id": "w07",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "azibo.com",
+       "homeriver.com",
+       "legal-resources.uslegalforms.com"
+      ]
+     },
+     {
+      "id": "w08",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "geeksforgeeks.org",
+       "testdevlab.com",
+       "trunk.io"
+      ]
+     },
+     {
+      "id": "w09",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "citruslabs.com",
+       "clrn.org",
+       "medium.com",
+       "study.com"
+      ]
+     },
+     {
+      "id": "w10",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "deprecated-api.io",
+       "docs.oracle.com",
+       "document360.com",
+       "sportmonks.com"
+      ]
+     },
+     {
+      "id": "w11",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "goodaccess.com",
+       "h-o-m-e.org",
+       "tailscale.com"
+      ]
+     },
+     {
+      "id": "w12",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "atsresume.ai",
+       "keka.com",
+       "linkedin.com",
+       "naukri.com",
+       "plumhq.com"
+      ]
+     },
+     {
+      "id": "w13",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "legalclarity.org",
+       "legalnature.com",
+       "motaword.com"
+      ]
+     },
+     {
+      "id": "w14",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "churnzero.com",
+       "personizely.net",
+       "remuner.com",
+       "rox.com"
+      ]
+     },
+     {
+      "id": "w15",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "insiderfinance.io",
+       "klipfolio.com",
+       "thesocialcat.com"
+      ]
+     },
+     {
+      "id": "w16",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "logicgate.ai",
+       "threatdown.com",
+       "zenarmor.com"
+      ]
+     },
+     {
+      "id": "w17",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "churnkey.co",
+       "gocardless.com",
+       "pecan.ai",
+       "profitwell.com"
+      ]
+     },
+     {
+      "id": "w18",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "ai21.com",
+       "belfercenter.org",
+       "oblivious.com",
+       "safegraph.com",
+       "truefoundry.com"
+      ]
+     },
+     {
+      "id": "w19",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "akamai.com",
+       "britannica.com",
+       "genesys.com",
+       "learn.microsoft.com"
+      ]
+     },
+     {
+      "id": "w20",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "medium.com",
+       "walturn.com",
+       "xcally.com"
+      ]
+     },
+     {
+      "id": "w21",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "datacamp.com",
+       "deloitte.com",
+       "euai-act.com",
+       "thoropass.com"
+      ]
+     },
+     {
+      "id": "w22",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "medium.com",
+       "startupdefense.io",
+       "zscaler.com"
+      ]
+     },
+     {
+      "id": "w23",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "humanize.security",
+       "simple.wikipedia.org",
+       "startupdefense.io",
+       "trendmicro.com"
+      ]
+     },
+     {
+      "id": "w24",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "crowdstrike.com",
+       "sanctionscanner.com",
+       "secureframe.com",
+       "unit21.ai"
+      ]
+     },
+     {
+      "id": "w25",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "orca.security",
+       "sangfor.com",
+       "trainingcamp.com"
+      ]
+     },
+     {
+      "id": "w26",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "janeausten.co.uk",
+       "study.com"
+      ]
+     },
+     {
+      "id": "w27",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "arhfoundation.org",
+       "askfilo.com",
+       "ebsco.com"
+      ]
+     },
+     {
+      "id": "w28",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "facebook.com",
+       "scribd.com",
+       "spaceplace.nasa.gov",
+       "starwalk.space"
+      ]
+     },
+     {
+      "id": "w29",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 5,
+      "top1": 0.301,
+      "top5_mean": 0.151,
+      "sites": [
+       "opexengine.com",
+       "softwareequity.com",
+       "withorb.com"
+      ]
+     },
+     {
+      "id": "w30",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 5,
+      "top1": 0.942,
+      "top5_mean": 0.922,
+      "sites": [
+       "kiteworks.com",
+       "kiteworks.com?p=38138",
+       "osto.one",
+       "rizzqo.com"
+      ]
+     }
+    ]
+   },
+   "exa": {
+    "fact_recall": 0.9643,
+    "top1_rerank_mean": 1.0,
+    "top5_rerank_mean": 0.992,
+    "no_results": 0,
+    "fabricated_max_rerank": [
+     0.153,
+     0.873
+    ],
+    "rows": [
+     {
+      "id": "w01",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 0.999,
+      "top5_mean": 0.991,
+      "sites": [
+       "dimewiki.worldbank.org",
+       "jamanetwork.com",
+       "publichealth.columbia.edu"
+      ]
+     },
+     {
+      "id": "w02",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.997,
+      "sites": [
+       "dictionary.apa.org",
+       "ncbi.nlm.nih.gov",
+       "openstax.org"
+      ]
+     },
+     {
+      "id": "w03",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "aasa.org",
+       "files.eric.ed.gov",
+       "k12dive.com",
+       "rand.org"
+      ]
+     },
+     {
+      "id": "w04",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "allstate.com",
+       "nerdwallet.com",
+       "progressive.com"
+      ]
+     },
+     {
+      "id": "w05",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "lawpath.com.au",
+       "nolo.com",
+       "pro.bloomberglaw.com"
+      ]
+     },
+     {
+      "id": "w06",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "adr.org",
+       "clinics.law.harvard.edu",
+       "findlaw.com",
+       "law.cornell.edu"
+      ]
+     },
+     {
+      "id": "w07",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "amfam.com",
+       "apartments.com",
+       "avail.com",
+       "zillow.com"
+      ]
+     },
+     {
+      "id": "w08",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.996,
+      "sites": [
+       "codewithjason.com",
+       "datadoghq.com",
+       "jetbrains.com",
+       "testing.googleblog.com"
+      ]
+     },
+     {
+      "id": "w09",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 0.999,
+      "top5_mean": 0.998,
+      "sites": [
+       "dhs.gov",
+       "nngroup.com",
+       "ucl.ac.uk"
+      ]
+     },
+     {
+      "id": "w10",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "abstractapi.com",
+       "docs.oracle.com",
+       "releasepad.io",
+       "zuplo.com"
+      ]
+     },
+     {
+      "id": "w11",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 0.999,
+      "top5_mean": 0.999,
+      "sites": [
+       "aws.amazon.com",
+       "cloudflare.com",
+       "rapid7.com"
+      ]
+     },
+     {
+      "id": "w12",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "adp.com",
+       "indeed.com"
+      ]
+     },
+     {
+      "id": "w13",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 0.999,
+      "top5_mean": 0.992,
+      "sites": [
+       "edmonton.ca",
+       "orcities.org",
+       "santa-ana.gov",
+       "saskatoon.ca",
+       "whitehorse.ca"
+      ]
+     },
+     {
+      "id": "w14",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "chartmogul.com",
+       "hbs.edu",
+       "salesforce.com",
+       "stripe.com",
+       "wallstreetprep.com"
+      ]
+     },
+     {
+      "id": "w15",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "accountingcoach.com",
+       "bdc.ca",
+       "ig.com",
+       "investopedia.com"
+      ]
+     },
+     {
+      "id": "w16",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "cpl.thalesgroup.com",
+       "paloaltonetworks.com",
+       "rapid7.com",
+       "wolterskluwer.com"
+      ]
+     },
+     {
+      "id": "w17",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "caci.co.uk",
+       "ibm.com",
+       "stripe.com",
+       "zuora.com"
+      ]
+     },
+     {
+      "id": "w18",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "cyber.harvard.edu",
+       "digitalprivacy.ieee.org",
+       "en.wikipedia.org",
+       "nist.gov",
+       "opendp.org"
+      ]
+     },
+     {
+      "id": "w19",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "hai.stanford.edu",
+       "ibm.com",
+       "learn.microsoft.com",
+       "sebastianraschka.com"
+      ]
+     },
+     {
+      "id": "w20",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "christophm.github.io",
+       "ibm.com",
+       "techtarget.com"
+      ]
+     },
+     {
+      "id": "w21",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "consilium.europa.eu",
+       "digital-strategy.ec.europa.eu",
+       "europarl.europa.eu"
+      ]
+     },
+     {
+      "id": "w22",
+      "kind": "term",
+      "facts_found": false,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "crowdstrike.com",
+       "microsoft.com",
+       "ncsc.gov.uk"
+      ]
+     },
+     {
+      "id": "w23",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "cisa.gov",
+       "cloudflare.com",
+       "fbi.gov",
+       "microsoft.com",
+       "nist.gov"
+      ]
+     },
+     {
+      "id": "w24",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "csrc.nist.gov",
+       "nist.gov"
+      ]
+     },
+     {
+      "id": "w25",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "cisa.gov",
+       "csrc.nist.gov",
+       "paloaltonetworks.com"
+      ]
+     },
+     {
+      "id": "w26",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "bbc.co.uk",
+       "en.wikipedia.org",
+       "id.loc.gov",
+       "janeaustens.house",
+       "library.tc.columbia.edu"
+      ]
+     },
+     {
+      "id": "w27",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 0.999,
+      "top5_mean": 0.81,
+      "sites": [
+       "kids.britannica.com",
+       "nist.gov",
+       "nsta.org",
+       "pubs.usgs.gov",
+       "terpconnect.umd.edu"
+      ]
+     },
+     {
+      "id": "w28",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.998,
+      "sites": [
+       "nesdis.noaa.gov",
+       "supernova.eso.org",
+       "weather.gov",
+       "weather.metoffice.gov.uk"
+      ]
+     },
+     {
+      "id": "w29",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 5,
+      "top1": 0.153,
+      "top5_mean": 0.1,
+      "sites": [
+       "gainsight.com",
+       "ordwaylabs.com"
+      ]
+     },
+     {
+      "id": "w30",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 5,
+      "top1": 0.873,
+      "top5_mean": 0.561,
+      "sites": [
+       "nvlpubs.nist.gov"
+      ]
+     }
+    ]
+   },
+   "wikipedia+tavily": {
+    "fact_recall": 1.0,
+    "top1_rerank_mean": 1.0,
+    "top5_rerank_mean": 1.0,
+    "no_results": 0,
+    "fabricated_max_rerank": [
+     0.301,
+     0.942
+    ],
+    "rows": [
+     {
+      "id": "w01",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 0.999,
+      "top5_mean": 0.997,
+      "sites": [
+       "arxiv.org",
+       "en.wikipedia.org",
+       "psantanna.com",
+       "researchgate.net"
+      ]
+     },
+     {
+      "id": "w02",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "ebsco.com",
+       "en.wikipedia.org",
+       "encyclopedia.com",
+       "statisticseasily.com"
+      ]
+     },
+     {
+      "id": "w03",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "cnn.com",
+       "iowapublicradio.org",
+       "npr.org",
+       "sciline.org"
+      ]
+     },
+     {
+      "id": "w04",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "apartmentlist.com",
+       "insurance.com",
+       "moneygeek.com"
+      ]
+     },
+     {
+      "id": "w05",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "benofflaw.com",
+       "lawbhoomi.com",
+       "lawleaders.com",
+       "lawpath.com.au"
+      ]
+     },
+     {
+      "id": "w06",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "ca4.uscourts.gov",
+       "en.wikipedia.org",
+       "mondaq.com"
+      ]
+     },
+     {
+      "id": "w07",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "azibo.com",
+       "homeriver.com",
+       "legal-resources.uslegalforms.com"
+      ]
+     },
+     {
+      "id": "w08",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "geeksforgeeks.org",
+       "testdevlab.com",
+       "trunk.io"
+      ]
+     },
+     {
+      "id": "w09",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "citruslabs.com",
+       "clrn.org",
+       "en.wikipedia.org",
+       "medium.com",
+       "study.com"
+      ]
+     },
+     {
+      "id": "w10",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "deprecated-api.io",
+       "docs.oracle.com",
+       "document360.com",
+       "sportmonks.com"
+      ]
+     },
+     {
+      "id": "w11",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "goodaccess.com",
+       "h-o-m-e.org",
+       "tailscale.com"
+      ]
+     },
+     {
+      "id": "w12",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "atsresume.ai",
+       "en.wikipedia.org",
+       "keka.com",
+       "linkedin.com",
+       "plumhq.com"
+      ]
+     },
+     {
+      "id": "w13",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "legalclarity.org",
+       "legalnature.com",
+       "motaword.com"
+      ]
+     },
+     {
+      "id": "w14",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "churnzero.com",
+       "personizely.net",
+       "remuner.com",
+       "rox.com"
+      ]
+     },
+     {
+      "id": "w15",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "insiderfinance.io",
+       "klipfolio.com",
+       "thesocialcat.com"
+      ]
+     },
+     {
+      "id": "w16",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "logicgate.ai",
+       "threatdown.com",
+       "zenarmor.com"
+      ]
+     },
+     {
+      "id": "w17",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "churnkey.co",
+       "gocardless.com",
+       "pecan.ai",
+       "profitwell.com"
+      ]
+     },
+     {
+      "id": "w18",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "oblivious.com",
+       "safegraph.com",
+       "truefoundry.com"
+      ]
+     },
+     {
+      "id": "w19",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "akamai.com",
+       "britannica.com",
+       "en.wikipedia.org",
+       "genesys.com",
+       "learn.microsoft.com"
+      ]
+     },
+     {
+      "id": "w20",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "medium.com",
+       "walturn.com",
+       "xcally.com"
+      ]
+     },
+     {
+      "id": "w21",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "datacamp.com",
+       "en.wikipedia.org",
+       "euai-act.com",
+       "thoropass.com"
+      ]
+     },
+     {
+      "id": "w22",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "medium.com",
+       "startupdefense.io",
+       "zscaler.com"
+      ]
+     },
+     {
+      "id": "w23",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "humanize.security",
+       "startupdefense.io",
+       "trendmicro.com"
+      ]
+     },
+     {
+      "id": "w24",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "crowdstrike.com",
+       "en.wikipedia.org",
+       "sanctionscanner.com",
+       "secureframe.com",
+       "unit21.ai"
+      ]
+     },
+     {
+      "id": "w25",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "orca.security",
+       "rapidfort.com",
+       "sangfor.com",
+       "trainingcamp.com"
+      ]
+     },
+     {
+      "id": "w26",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "janeausten.co.uk",
+       "study.com"
+      ]
+     },
+     {
+      "id": "w27",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "arhfoundation.org",
+       "askfilo.com",
+       "ebsco.com"
+      ]
+     },
+     {
+      "id": "w28",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "facebook.com",
+       "scribd.com",
+       "spaceplace.nasa.gov",
+       "starwalk.space"
+      ]
+     },
+     {
+      "id": "w29",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 5,
+      "top1": 0.301,
+      "top5_mean": 0.151,
+      "sites": [
+       "opexengine.com",
+       "softwareequity.com",
+       "withorb.com"
+      ]
+     },
+     {
+      "id": "w30",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 6,
+      "top1": 0.942,
+      "top5_mean": 0.922,
+      "sites": [
+       "kiteworks.com",
+       "kiteworks.com?p=38138",
+       "osto.one",
+       "rizzqo.com"
+      ]
+     }
+    ]
+   },
+   "wikipedia+exa": {
+    "fact_recall": 0.9643,
+    "top1_rerank_mean": 1.0,
+    "top5_rerank_mean": 0.999,
+    "no_results": 0,
+    "fabricated_max_rerank": [
+     0.153,
+     0.873
+    ],
+    "rows": [
+     {
+      "id": "w01",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 0.999,
+      "top5_mean": 0.995,
+      "sites": [
+       "dimewiki.worldbank.org",
+       "en.wikipedia.org",
+       "jamanetwork.com"
+      ]
+     },
+     {
+      "id": "w02",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "dictionary.apa.org",
+       "en.wikipedia.org",
+       "openstax.org"
+      ]
+     },
+     {
+      "id": "w03",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "aasa.org",
+       "files.eric.ed.gov",
+       "k12dive.com",
+       "rand.org"
+      ]
+     },
+     {
+      "id": "w04",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "allstate.com",
+       "nerdwallet.com",
+       "progressive.com"
+      ]
+     },
+     {
+      "id": "w05",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "lawpath.com.au",
+       "pro.bloomberglaw.com"
+      ]
+     },
+     {
+      "id": "w06",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "adr.org",
+       "en.wikipedia.org",
+       "law.cornell.edu"
+      ]
+     },
+     {
+      "id": "w07",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "amfam.com",
+       "apartments.com",
+       "avail.com",
+       "zillow.com"
+      ]
+     },
+     {
+      "id": "w08",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.996,
+      "sites": [
+       "codewithjason.com",
+       "datadoghq.com",
+       "jetbrains.com",
+       "testing.googleblog.com"
+      ]
+     },
+     {
+      "id": "w09",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "en.wikipedia.org",
+       "nngroup.com",
+       "ucl.ac.uk"
+      ]
+     },
+     {
+      "id": "w10",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "abstractapi.com",
+       "docs.oracle.com",
+       "releasepad.io",
+       "zuplo.com"
+      ]
+     },
+     {
+      "id": "w11",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 0.999,
+      "top5_mean": 0.999,
+      "sites": [
+       "aws.amazon.com",
+       "cloudflare.com",
+       "rapid7.com"
+      ]
+     },
+     {
+      "id": "w12",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "adp.com",
+       "en.wikipedia.org",
+       "indeed.com"
+      ]
+     },
+     {
+      "id": "w13",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 0.999,
+      "top5_mean": 0.992,
+      "sites": [
+       "edmonton.ca",
+       "orcities.org",
+       "santa-ana.gov",
+       "saskatoon.ca",
+       "whitehorse.ca"
+      ]
+     },
+     {
+      "id": "w14",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "chartmogul.com",
+       "hbs.edu",
+       "salesforce.com",
+       "stripe.com",
+       "wallstreetprep.com"
+      ]
+     },
+     {
+      "id": "w15",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "accountingcoach.com",
+       "bdc.ca",
+       "ig.com",
+       "investopedia.com"
+      ]
+     },
+     {
+      "id": "w16",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "cpl.thalesgroup.com",
+       "paloaltonetworks.com",
+       "rapid7.com",
+       "wolterskluwer.com"
+      ]
+     },
+     {
+      "id": "w17",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "caci.co.uk",
+       "ibm.com",
+       "stripe.com",
+       "zuora.com"
+      ]
+     },
+     {
+      "id": "w18",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "digitalprivacy.ieee.org",
+       "en.wikipedia.org",
+       "nist.gov",
+       "opendp.org"
+      ]
+     },
+     {
+      "id": "w19",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "hai.stanford.edu",
+       "ibm.com",
+       "sebastianraschka.com"
+      ]
+     },
+     {
+      "id": "w20",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "christophm.github.io",
+       "en.wikipedia.org",
+       "ibm.com",
+       "techtarget.com"
+      ]
+     },
+     {
+      "id": "w21",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "consilium.europa.eu",
+       "digital-strategy.ec.europa.eu",
+       "en.wikipedia.org",
+       "europarl.europa.eu"
+      ]
+     },
+     {
+      "id": "w22",
+      "kind": "term",
+      "facts_found": false,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "crowdstrike.com",
+       "en.wikipedia.org",
+       "microsoft.com"
+      ]
+     },
+     {
+      "id": "w23",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "cisa.gov",
+       "cloudflare.com",
+       "en.wikipedia.org",
+       "fbi.gov",
+       "nist.gov"
+      ]
+     },
+     {
+      "id": "w24",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "nist.gov"
+      ]
+     },
+     {
+      "id": "w25",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "cisa.gov",
+       "en.wikipedia.org",
+       "paloaltonetworks.com"
+      ]
+     },
+     {
+      "id": "w26",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "bbc.co.uk",
+       "en.wikipedia.org",
+       "id.loc.gov",
+       "janeaustens.house"
+      ]
+     },
+     {
+      "id": "w27",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 0.999,
+      "top5_mean": 0.993,
+      "sites": [
+       "en.wikipedia.org",
+       "kids.britannica.com",
+       "nsta.org",
+       "terpconnect.umd.edu"
+      ]
+     },
+     {
+      "id": "w28",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.998,
+      "sites": [
+       "nesdis.noaa.gov",
+       "supernova.eso.org",
+       "weather.gov",
+       "weather.metoffice.gov.uk"
+      ]
+     },
+     {
+      "id": "w29",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 5,
+      "top1": 0.153,
+      "top5_mean": 0.1,
+      "sites": [
+       "gainsight.com",
+       "ordwaylabs.com"
+      ]
+     },
+     {
+      "id": "w30",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 6,
+      "top1": 0.873,
+      "top5_mean": 0.561,
+      "sites": [
+       "nvlpubs.nist.gov"
+      ]
+     }
+    ]
+   }
+  }
  }
 }
