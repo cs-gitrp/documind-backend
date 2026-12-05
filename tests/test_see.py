@@ -297,3 +297,35 @@ def test_chat_passes_the_reading_level_to_the_answer(monkeypatch):
         TestClient(app).post("/api/chat/", json={"query": "What is the deadline?", "document_id": doc_id, "level": "simple"},
                              headers={"X-Client-Id": "see"})
     assert seen["level"] == "simple"
+
+
+# ── U3 study mode ──
+
+def test_study_set_keeps_valid_verified_questions_and_cards(monkeypatch, tmp_path):
+    import config
+    from services import jobs, study
+
+    doc_id = str(uuid.uuid4())
+    (tmp_path / f"{doc_id}_meta.json").write_text(json.dumps({"chunks": [p["chunk"] for p in P], "pages": [1, 2]}))
+    monkeypatch.setattr(config, "INDEX_DIR", tmp_path)
+    data = study.StudySet(
+        questions=[study.QuizQuestion(question="When is the claim deadline?", options=["15 June 2026", "1 July 2026", "30 days", "Never"],
+                                      answer=0, explanation="Claims must be filed by 15 June 2026.", cites=[1], support="yes"),
+                   study.QuizQuestion(question="Bad options", options=["A", "A", "B", "C"], answer=1, explanation="x", cites=[1])],
+        cards=[study.Flashcard(front="Claim deadline", back="15 June 2026", cites=[1], support="yes")])
+    monkeypatch.setattr(structured, "generate", lambda *a, **k: structured.Result(data=data, verified=True, dropped_unsupported=1))
+    out = study.build(doc_id, lambda *a, **k: None).payload
+    assert len(out["questions"]) == 1 and out["questions"][0]["cites"] == [{"chunk_id": 0, "page": 1}]
+    assert out["stats"]["dropped_malformed"] == 1 and out["stats"]["dropped_unsupported"] == 1 and len(out["cards"]) == 1
+    # Unchecked material is never shown.
+    monkeypatch.setattr(structured, "generate", lambda *a, **k: structured.Result(data=data, verified=False))
+    with pytest.raises(jobs.UserFacingError):
+        study.build(doc_id, lambda *a, **k: None)
+
+
+def test_the_checked_claim_includes_the_correct_answer():
+    from services import study
+
+    q = study.QuizQuestion(question="When is the deadline?", options=["May", "June", "July", "Never"], answer=1,
+                           explanation="It is in June.", cites=[1])
+    assert q.claim() == "When is the deadline? Answer: June. It is in June."
