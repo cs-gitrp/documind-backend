@@ -33,7 +33,11 @@ _CUE = re.compile(
     r"\b(must|shall|is required to|are required to|required|obligat\w+|no later than|deadline|due (on|by|date)?|"
     r"by (the end of )?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*|within \d+ (calendar |business )?"
     r"(days?|weeks?|months?)|on or before|expires?|renew\w*|submit|file (the|a|your)|pay\w* (by|within)|"
-    r"notify|action item|to-?do|follow up|will (send|share|review|prepare|deliver))\b",
+    r"notify|action item|to-?do|follow up|will (send|share|review|prepare|deliver)|"
+    # "by 4 December", "by Friday", "by the next meeting"; "<someone> will <do something> ... by <when>"
+    r"by \d{1,2}(st|nd|rd|th)? (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*|"
+    r"by (monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next \w+|the next \w+)|"
+    r"will \w+\b[^.]{0,80}\bby (the )?(next|end|\d|monday|tuesday|wednesday|thursday|friday))\b",
     re.I,
 )
 
