@@ -1,0 +1,225 @@
+{
+ "all": {
+  "sites": 18,
+  "clean": 16,
+  "clean_rate": 0.8889
+ },
+ "tuning_set": {
+  "sites": 14,
+  "clean": 13,
+  "clean_rate": 0.9286
+ },
+ "held_out": {
+  "sites": 4,
+  "clean": 3,
+  "clean_rate": 0.75
+ },
+ "target": 0.9,
+ "note": "The .gov banner filter was added after the tuning set showed the leak; held-out sites check it generalises.",
+ "rows": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Hysteresis",
+   "kind": "encyclopedia",
+   "set": "tuning",
+   "type": "html",
+   "title": "Hysteresis",
+   "words": 8671,
+   "missing": [],
+   "leaked": [],
+   "clean": true,
+   "seconds": 1.2
+  },
+  {
+   "url": "https://simple.wikipedia.org/wiki/Photosynthesis",
+   "kind": "encyclopedia",
+   "set": "tuning",
+   "type": "html",
+   "title": "Photosynthesis",
+   "words": 1268,
+   "missing": [],
+   "leaked": [],
+   "clean": true,
+   "seconds": 0.8
+  },
+  {
+   "url": "https://docs.python.org/3/tutorial/introduction.html",
+   "kind": "documentation",
+   "set": "tuning",
+   "type": "html",
+   "title": "3. An Informal Introduction to Python",
+   "words": 2889,
+   "missing": [],
+   "leaked": [],
+   "clean": true,
+   "seconds": 0.6
+  },
+  {
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404",
+   "kind": "documentation",
+   "set": "tuning",
+   "type": "html",
+   "title": "404 Not Found",
+   "words": 322,
+   "missing": [],
+   "leaked": [],
+   "clean": true,
+   "seconds": 0.6
+  },
+  {
+   "url": "https://martinfowler.com/articles/microservices.html",
+   "kind": "blog",
+   "set": "tuning",
+   "type": "html",
+   "title": "Microservices",
+   "words": 6282,
+   "missing": [],
+   "leaked": [],
+   "clean": true,
+   "seconds": 1.2
+  },
+  {
+   "url": "https://www.nist.gov/cyberframework",
+   "kind": "government",
+   "set": "tuning",
+   "type": "html",
+   "title": "Cybersecurity Framework",
+   "words": 54,
+   "missing": [],
+   "leaked": [],
+   "clean": true,
+   "seconds": 1.4
+  },
+  {
+   "url": "https://www.who.int/news-room/fact-sheets/detail/malaria",
+   "kind": "fact sheet",
+   "set": "tuning",
+   "type": "html",
+   "title": "Fact sheet about malaria",
+   "words": 1954,
+   "missing": [],
+   "leaked": [],
+   "clean": true,
+   "seconds": 0.3
+  },
+  {
+   "url": "https://www.gov.uk/income-tax",
+   "kind": "government",
+   "set": "tuning",
+   "type": "html",
+   "title": "Income Tax: introduction",
+   "words": 293,
+   "missing": [],
+   "leaked": [],
+   "clean": true,
+   "seconds": 0.2
+  },
+  {
+   "url": "https://arxiv.org/abs/1706.03762",
+   "kind": "paper abstract",
+   "set": "tuning",
+   "type": "html",
+   "title": "Attention Is All You Need",
+   "words": 346,
+   "missing": [],
+   "leaked": [],
+   "clean": true,
+   "seconds": 0.2
+  },
+  {
+   "url": "https://github.com/fastapi/fastapi",
+   "kind": "readme",
+   "set": "tuning",
+   "type": "html",
+   "title": "GitHub - fastapi/fastapi: FastAPI framework, high performance, easy to learn, fast to code, ready for production",
+   "words": 1910,
+   "missing": [],
+   "leaked": [],
+   "clean": true,
+   "seconds": 1.1
+  },
+  {
+   "url": "https://www.cloudflare.com/learning/ddos/what-is-a-ddos-attack/",
+   "kind": "learning",
+   "set": "tuning",
+   "clean": false,
+   "error": "The site answered with an error (403).",
+   "seconds": 0.2
+  },
+  {
+   "url": "https://plato.stanford.edu/entries/epistemology/",
+   "kind": "long article",
+   "set": "tuning",
+   "type": "html",
+   "title": "Epistemology",
+   "words": 24929,
+   "missing": [],
+   "leaked": [],
+   "clean": true,
+   "seconds": 2.0
+  },
+  {
+   "url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
+   "kind": "plain text",
+   "set": "tuning",
+   "type": "text",
+   "title": "The Project Gutenberg eBook of Pride and Prejudice",
+   "words": 130416,
+   "missing": [],
+   "leaked": [],
+   "clean": true,
+   "seconds": 2.1
+  },
+  {
+   "url": "https://www.irs.gov/pub/irs-pdf/p970.pdf",
+   "kind": "pdf",
+   "set": "tuning",
+   "type": "pdf",
+   "clean": true,
+   "seconds": 3.3
+  },
+  {
+   "url": "https://www.usa.gov/about-the-us",
+   "kind": "government",
+   "set": "held-out",
+   "type": "html",
+   "title": "The U.S. and its government",
+   "words": 227,
+   "missing": [],
+   "leaked": [],
+   "clean": true,
+   "seconds": 0.9
+  },
+  {
+   "url": "https://www.cdc.gov/flu/about/index.html",
+   "kind": "government",
+   "set": "held-out",
+   "type": "html",
+   "title": "About Influenza",
+   "words": 1295,
+   "missing": [],
+   "leaked": [],
+   "clean": true,
+   "seconds": 0.7
+  },
+  {
+   "url": "https://www.nasa.gov/humans-in-space/",
+   "kind": "government",
+   "set": "held-out",
+   "type": "html",
+   "title": "Humans In Space",
+   "words": 340,
+   "missing": [],
+   "leaked": [],
+   "clean": true,
+   "seconds": 0.4
+  },
+  {
+   "url": "https://www.ftc.gov/business-guidance/privacy-security",
+   "kind": "government",
+   "set": "held-out",
+   "clean": false,
+   "error": "The site answered with an error (403).",
+   "seconds": 1.3
+  }
+ ]
+}

@@ -1,0 +1,215 @@
+[
+ {
+  "url": "https://en.wikipedia.org/wiki/Hysteresis",
+  "kind": "encyclopedia",
+  "must": [
+   "dependence of the state of a system on its history"
+  ],
+  "must_not": [
+   "Jump to navigation",
+   "Privacy policy",
+   "Edit links"
+  ],
+  "set": "tuning"
+ },
+ {
+  "url": "https://simple.wikipedia.org/wiki/Photosynthesis",
+  "kind": "encyclopedia",
+  "must": [
+   "photosynthesis"
+  ],
+  "must_not": [
+   "Jump to navigation",
+   "Privacy policy"
+  ],
+  "set": "tuning"
+ },
+ {
+  "url": "https://docs.python.org/3/tutorial/introduction.html",
+  "kind": "documentation",
+  "must": [
+   "Using Python as a Calculator"
+  ],
+  "must_not": [
+   "Theme",
+   "Table of Contents",
+   "Previous topic"
+  ],
+  "set": "tuning"
+ },
+ {
+  "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404",
+  "kind": "documentation",
+  "must": [
+   "404 Not Found"
+  ],
+  "must_not": [
+   "Skip to main content",
+   "Sign up for free",
+   "Your blueprint for a better internet"
+  ],
+  "set": "tuning"
+ },
+ {
+  "url": "https://martinfowler.com/articles/microservices.html",
+  "kind": "blog",
+  "must": [
+   "microservice architectural style"
+  ],
+  "must_not": [
+   "Subscribe",
+   "Martin Fowler's site",
+   "Find similar articles"
+  ],
+  "note": "'Popular' was dropped as a marker on 5 Dec: it matched the article's own 'popularised by Amazon' (a test error)",
+  "set": "tuning"
+ },
+ {
+  "url": "https://www.nist.gov/cyberframework",
+  "kind": "government",
+  "must": [
+   "Cybersecurity Framework"
+  ],
+  "must_not": [
+   "An official website of the United States government",
+   "Here's how you know"
+  ],
+  "set": "tuning"
+ },
+ {
+  "url": "https://www.who.int/news-room/fact-sheets/detail/malaria",
+  "kind": "fact sheet",
+  "must": [
+   "Malaria is a life-threatening disease"
+  ],
+  "must_not": [
+   "Cookies",
+   "Select language"
+  ],
+  "set": "tuning"
+ },
+ {
+  "url": "https://www.gov.uk/income-tax",
+  "kind": "government",
+  "must": [
+   "Income Tax"
+  ],
+  "must_not": [
+   "Cookies on GOV.UK",
+   "Skip to main content"
+  ],
+  "set": "tuning"
+ },
+ {
+  "url": "https://arxiv.org/abs/1706.03762",
+  "kind": "paper abstract",
+  "must": [
+   "dominant sequence transduction models"
+  ],
+  "must_not": [
+   "Skip to main content",
+   "We gratefully acknowledge"
+  ],
+  "set": "tuning"
+ },
+ {
+  "url": "https://github.com/fastapi/fastapi",
+  "kind": "readme",
+  "must": [
+   "FastAPI framework, high performance"
+  ],
+  "must_not": [
+   "Sign in",
+   "Notifications"
+  ],
+  "set": "tuning"
+ },
+ {
+  "url": "https://www.cloudflare.com/learning/ddos/what-is-a-ddos-attack/",
+  "kind": "learning",
+  "must": [
+   "distributed denial-of-service"
+  ],
+  "must_not": [
+   "Sign up",
+   "Under attack?"
+  ],
+  "set": "tuning"
+ },
+ {
+  "url": "https://plato.stanford.edu/entries/epistemology/",
+  "kind": "long article",
+  "must": [
+   "epistemology"
+  ],
+  "must_not": [
+   "Browse",
+   "Support SEP"
+  ],
+  "set": "tuning"
+ },
+ {
+  "url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
+  "kind": "plain text",
+  "must": [
+   "It is a truth universally acknowledged"
+  ],
+  "must_not": [],
+  "set": "tuning"
+ },
+ {
+  "url": "https://www.irs.gov/pub/irs-pdf/p970.pdf",
+  "kind": "pdf",
+  "must": [],
+  "must_not": [],
+  "set": "tuning"
+ },
+ {
+  "url": "https://www.usa.gov/about-the-us",
+  "kind": "government",
+  "must": [
+   "United States"
+  ],
+  "must_not": [
+   "An official website of the United States government",
+   "Here's how you know"
+  ],
+  "set": "held-out"
+ },
+ {
+  "url": "https://www.cdc.gov/flu/about/index.html",
+  "kind": "government",
+  "must": [
+   "flu"
+  ],
+  "must_not": [
+   "An official website of the United States government",
+   "Here's how you know"
+  ],
+  "set": "held-out"
+ },
+ {
+  "url": "https://www.nasa.gov/humans-in-space/",
+  "kind": "government",
+  "must": [
+   "space"
+  ],
+  "must_not": [
+   "An official website of the United States government",
+   "Here's how you know"
+  ],
+  "set": "held-out"
+ },
+ {
+  "url": "https://www.ftc.gov/business-guidance/privacy-security",
+  "kind": "government",
+  "must": [
+   "privacy"
+  ],
+  "must_not": [
+   "An official website of the United States government",
+   "Here's how you know"
+  ],
+  "set": "held-out"
+ }
+]
