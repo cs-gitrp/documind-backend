@@ -3,6 +3,7 @@ import logging
 import os
 import uuid
 
+import httpx
 from fastapi import (
     APIRouter,
     Depends,
@@ -68,6 +69,51 @@ def rename_document(
         "success": True
     }
     
+class ImportUrl(BaseModel):
+    url: str
+
+
+@router.post("/import-url")
+def import_url(body: ImportUrl, request: Request, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    """
+    D5: a web page or PDF link becomes a document. Fetched with the SSRF guard (services/url_import.py); a page
+    is reduced to its main text and stored as .txt, a PDF link is stored as a PDF (so scans get OCR). Then the
+    same queue as an upload. Counts as an upload for the limits.
+    """
+    from services import url_import
+
+    url = body.url.strip()
+    if not url or len(url) > 2000:
+        raise HTTPException(400, "Paste a full web address (https://...).")
+    check_and_count("upload", x_client_id, _client_ip(request))
+    try:
+        fetched = url_import.fetch(url)
+        if fetched.content_type == "pdf":
+            ext, data = "pdf", fetched.body
+            name = url_import.filename_for(fetched.url.rstrip("/").rsplit("/", 1)[-1].removesuffix(".pdf") or "Imported PDF", "pdf")
+        else:
+            title, text = url_import.extract(fetched)
+            ext, data, name = "txt", f"{title}\n\n{text}".encode("utf-8"), url_import.filename_for(title, "txt")
+    except url_import.ImportRefused as e:
+        raise HTTPException(400, str(e)) from e
+    except httpx.HTTPError as e:
+        raise HTTPException(400, "That site couldn't be reached right now.") from e
+    if len(data) > MAX_FILE_MB * 1024 * 1024:
+        raise HTTPException(413, f"That page is larger than {MAX_FILE_MB} MB.")
+    used = sum(d.file_size or 0 for d in db.query(Document).filter(Document.client_id == x_client_id).all()) if x_client_id else 0
+    if used + len(data) > MAX_LIBRARY_MB * 1024 * 1024:
+        raise HTTPException(413, f"Your library is limited to {MAX_LIBRARY_MB} MB. Delete a document to make room.")
+    doc_id = str(uuid.uuid4())
+    save_path = os.path.join(UPLOAD_DIR, f"{doc_id}.{ext}")
+    with open(save_path, "wb") as f:
+        f.write(data)
+    db.add(Document(id=doc_id, filename=name, file_type=ext, file_size=len(data), status="processing",
+                    client_id=x_client_id, source_url=fetched.url))
+    db.commit()
+    queue.enqueue("ingest", doc_id, client_id=x_client_id, priority=queue.PRIORITY_UPLOAD, payload={"path": save_path, "ext": ext})
+    return {"id": doc_id, "filename": name, "status": "processing", "source_url": fetched.url}
+
+
 @router.post("/upload")
 async def upload_document(
     request: Request,
@@ -204,6 +250,7 @@ def list_documents(x_client_id: str | None = Header(None), db: Session = Depends
             "summary": d.summary, "demo": is_demo(d), "progress": d.progress,
             # R5: place in line for indexing (0 = running, 1 = next, n = n-1 start first); only while processing
             "queue_position": queue.position(d.id) if d.status == "processing" else None,
+            "source_url": d.source_url,
             **_report_fields(d),
             "upload_date": utc_iso(d.upload_date),
             "download_token": links.sign(d.id),       # the original file opens with this, for 24 h (services/links.py)
