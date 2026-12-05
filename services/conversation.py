@@ -23,6 +23,8 @@ import logging
 import re
 from dataclasses import dataclass
 
+from services import features
+
 logger = logging.getLogger(__name__)
 
 REASONING_HEADING = "My reasoning (not stated in the document)"
@@ -191,6 +193,7 @@ class Turn:
     spoken: bool = False     # asked by voice: the answer is read aloud (T1), so it's short and plain
     language: str = "en"     # T4: 'en' | 'hi' | 'hinglish'; non-English answers in that language, search in English
     visual: bool = False     # C2 auto mode routed a visual request: lay the answer out as a table or steps
+    level: str = "standard"  # U2 reading level: simple | standard | expert (standard adds no rule)
 
     def __post_init__(self) -> None:
         if not self.search:
@@ -260,6 +263,18 @@ ranking or recommendation itself; that is expected and is not a reason to refuse
 "cannot find" rule: use that reply only if the passages say nothing at all about the topic asked about."""
 
 
+# U2 reading levels. "standard" has no rule, so the benchmark's prompts are unchanged.
+features.register("reading_level", default=True)
+LEVEL_RULES = {
+    "simple": """Write for a reader new to this topic: short sentences, everyday words, one idea per sentence. When
+you must use a technical term from the passages, explain it in plain words the first time. Simpler wording
+never means fewer facts or citations: keep every [n] citation and don't add anything the passages don't say.""",
+    "expert": """Write for an expert reader: precise and compact. Use the document's own technical terms without
+explaining them, and give exact figures, conditions and section or table references where the passages
+have them. Keep every [n] citation.""",
+}
+
+
 SPOKEN_RULE = """The user asked by voice and will hear the answer read aloud. Answer in 2-4 short, plain sentences
 (about 60 words), the way you would say it out loud: no tables, headings, bullet lists or bold, and write
 symbols as words ("percent", not "%"). Keep the [n] citations right after the sentences they support; they
@@ -281,6 +296,8 @@ def extra_rules(turn: Turn | None) -> str:
         from services.routing import VISUAL_RULE
 
         parts.append(VISUAL_RULE)
+    if turn.level in LEVEL_RULES:
+        parts.append(LEVEL_RULES[turn.level])
     if turn.language != "en":
         from services.language import rule
 

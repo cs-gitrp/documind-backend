@@ -249,3 +249,51 @@ def test_chart_refuses_mixed_scales(monkeypatch):
         visual.Point(label="A", value="41.0 million", cites=[1]), visual.Point(label="B", value="48.2 billion", cites=[2])])
     monkeypatch.setattr(structured, "generate", _gen(data))
     assert visual.build("chart revenue by segment", [R[0], {"chunk": "B made 48.2 billion.", "page": 2, "chunk_id": 1}]) is None
+
+
+# ── U2 reading level ──
+
+def test_reading_level_rules_only_for_simple_and_expert():
+    from services.conversation import LEVEL_RULES, Turn, extra_rules
+    from services.llm import build_messages
+
+    chunks = [{"chunk": "Revenue was 48.2 million dollars.", "page": 1, "chunk_id": 0}]
+    prompts = {}
+    for level in ("simple", "standard", "expert"):
+        t = Turn("What was revenue?", "What was revenue?", False, [], level=level)
+        prompts[level] = build_messages(t.question, chunks, "balanced", turn=t)[0][-1]["content"]
+    plain = build_messages("What was revenue?", chunks, "balanced")[0][-1]["content"]
+    assert extra_rules(Turn("q", "q", False, [])) == ""                        # standard: no rule at all
+    assert LEVEL_RULES["simple"][:40] in prompts["simple"] and LEVEL_RULES["expert"][:40] in prompts["expert"]
+    assert "everyday words" not in prompts["standard"] and "expert reader" not in prompts["standard"]
+    # A standard first turn builds exactly the prompt a request without the feature builds (frozen benchmark).
+    import re
+
+    fence = re.compile(r"<<[^>]*>>|[0-9a-f]{12,}")
+    assert fence.sub("", prompts["standard"]) == fence.sub("", plain)
+
+
+def test_chat_passes_the_reading_level_to_the_answer(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    import routers.chat as chat
+    from main import app
+
+    seen = {}
+
+    def fake_build(question, chunks, response_mode="balanced", fence=None, turn=None):
+        seen["level"] = turn.level
+        raise RuntimeError("stop")
+
+    monkeypatch.setattr(chat, "build_messages", fake_build)
+    monkeypatch.setattr(chat, "retrieve_hybrid", lambda *a, **k: [{**P[0], "rerank_score": 0.9, "rrf_score": 0.02}])
+    db = SessionLocal()
+    d = Document(id=str(uuid.uuid4()), filename="p.txt", file_type="txt", status="indexed", client_id="see")
+    db.add(d)
+    db.commit()
+    doc_id = d.id
+    db.close()
+    with pytest.raises(RuntimeError):
+        TestClient(app).post("/api/chat/", json={"query": "What is the deadline?", "document_id": doc_id, "level": "simple"},
+                             headers={"X-Client-Id": "see"})
+    assert seen["level"] == "simple"
