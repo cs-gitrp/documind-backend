@@ -172,7 +172,8 @@ def test_chat_sends_the_visual_and_saves_it_and_falls_back_to_text(monkeypatch):
     assert v["kind"] == "flow" and "1. File the claim [1]" in body and "Text answer" not in body
     sid = body.split("__SESSION_ID__", 1)[1].split("__SOURCES__", 1)[0]
     assert c.get(f"/api/chat/sessions/{sid}", headers={"X-Client-Id": "see"}).json()[-1]["visual"]["kind"] == "flow"
-    # Nothing usable (e.g. all steps uncited): the ordinary text answer.
+    # Nothing usable (e.g. all steps uncited): the ordinary text answer (cache off: the same question would hit it).
+    monkeypatch.setenv("FEATURE_ANSWER_CACHE", "0")
     monkeypatch.setattr(structured, "generate", _gen(visual.Flow(title="x", steps=[], arrows=[])))
     body = c.post("/api/chat/", json={"query": "Draw a flowchart of the claim process", "document_id": doc_id, "mode": "auto"},
                   headers={"X-Client-Id": "see"}).text

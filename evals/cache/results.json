@@ -1,0 +1,2566 @@
+{
+ "near_misses": 304,
+ "near_misses_written": 35,
+ "false_hits": 0,
+ "false_hit_rate_upper_95": 0.0098,
+ "false_hit_rate": 0.0,
+ "false_hits_with_embedding_only": 188,
+ "paraphrases": 15,
+ "paraphrase_hits": 10,
+ "paraphrase_hit_rate": 0.6667,
+ "threshold": 0.95,
+ "rows": [
+  {
+   "kind": "near_miss",
+   "cached": "What was revenue in Q3 2026?",
+   "new": "What was revenue in Q4 2026?",
+   "reused": false,
+   "similarity": 0.9111,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was revenue in the third quarter?",
+   "new": "What was revenue in the fourth quarter?",
+   "reused": false,
+   "similarity": 0.9101,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was revenue in 2025?",
+   "new": "What was revenue in 2026?",
+   "reused": false,
+   "similarity": 0.9452,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the revenue guidance for Q4?",
+   "new": "What is the margin guidance for Q4?",
+   "reused": false,
+   "similarity": 0.6224,
+   "same_signature": true
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How much did revenue grow?",
+   "new": "How much did revenue fall?",
+   "reused": false,
+   "similarity": 0.8312,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which risk is the highest?",
+   "new": "Which risk is the lowest?",
+   "reused": false,
+   "similarity": 0.9091,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Who is covered by the policy?",
+   "new": "Who is not covered by the policy?",
+   "reused": false,
+   "similarity": 0.9609,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does the framework include?",
+   "new": "What does the framework exclude?",
+   "reused": false,
+   "similarity": 0.7862,
+   "same_signature": true
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What happens before the review?",
+   "new": "What happens after the review?",
+   "reused": false,
+   "similarity": 0.9293,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the benefits of reserved compute?",
+   "new": "What are the risks of reserved compute?",
+   "reused": false,
+   "similarity": 0.8517,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How many open roles does data engineering have?",
+   "new": "How many open roles does sales have?",
+   "reused": false,
+   "similarity": 0.5842,
+   "same_signature": true
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What did Northwind report about Atlas?",
+   "new": "What did Northwind report about Starter?",
+   "reused": false,
+   "similarity": 0.582,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the GOVERN function?",
+   "new": "What is the MAP function?",
+   "reused": false,
+   "similarity": 0.4068,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does GOVERN 1.1 require?",
+   "new": "What does GOVERN 1.2 require?",
+   "reused": false,
+   "similarity": 0.9295,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is MEASURE 2.11 about?",
+   "new": "What is MEASURE 2.12 about?",
+   "reused": false,
+   "similarity": 0.9151,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the four AI RMF functions?",
+   "new": "What are the six CSF functions?",
+   "reused": false,
+   "similarity": 0.6351,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "When is the SOC 2 re-certification due?",
+   "new": "When is the Starter plan retired?",
+   "reused": false,
+   "similarity": 0.3133,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was gross margin a year earlier?",
+   "new": "What was gross margin this quarter?",
+   "reused": false,
+   "similarity": 0.88,
+   "same_signature": true
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the first step of incident response?",
+   "new": "What is the last step of incident response?",
+   "reused": false,
+   "similarity": 0.9506,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the minimum notice period?",
+   "new": "What is the maximum notice period?",
+   "reused": false,
+   "similarity": 0.8798,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Who must pay the security deposit?",
+   "new": "Who must return the security deposit?",
+   "reused": false,
+   "similarity": 0.8597,
+   "same_signature": true
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the late fee in January?",
+   "new": "What is the late fee in February?",
+   "reused": false,
+   "similarity": 0.8448,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the advantages of the gold plan?",
+   "new": "What are the disadvantages of the gold plan?",
+   "reused": false,
+   "similarity": 0.9309,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How many employees are planned for 2027?",
+   "new": "How many employees were there in 2026?",
+   "reused": false,
+   "similarity": 0.8592,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What percentage of revenue is Atlas?",
+   "new": "What percentage of revenue is services?",
+   "reused": false,
+   "similarity": 0.6552,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which risks are internal?",
+   "new": "Which risks are external?",
+   "reused": false,
+   "similarity": 0.8988,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does the tenant have to repair?",
+   "new": "What does the landlord have to repair?",
+   "reused": false,
+   "similarity": 0.9103,
+   "same_signature": true
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Is streaming ingestion included in Atlas 4.0?",
+   "new": "Is streaming ingestion included in Atlas 3.0?",
+   "reused": false,
+   "similarity": 0.961,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the deductible for the silver plan?",
+   "new": "What is the deductible for the gold plan?",
+   "reused": false,
+   "similarity": 0.8594,
+   "same_signature": true
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Can the contract be terminated early?",
+   "new": "Can the contract be renewed early?",
+   "reused": false,
+   "similarity": 0.7358,
+   "same_signature": true
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What were the causes of churn?",
+   "new": "What were the effects of churn?",
+   "reused": false,
+   "similarity": 0.9236,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How many customers were added in Q3?",
+   "new": "How many customers were lost in Q3?",
+   "reused": false,
+   "similarity": 0.8686,
+   "same_signature": true
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the monthly fee?",
+   "new": "What is the annual fee?",
+   "reused": false,
+   "similarity": 0.779,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does section 4 say?",
+   "new": "What does section 5 say?",
+   "reused": false,
+   "similarity": 0.8274,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does the CSF say about recovery?",
+   "new": "What does the CSF say about response?",
+   "reused": false,
+   "similarity": 0.605,
+   "same_signature": true
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What purpose does the AI RMF serve for entities that create or use AI systems?",
+   "new": "What purpose does not the AI RMF serve for entities that create or use AI systems?",
+   "reused": false,
+   "similarity": 0.9908,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What purpose does the AI RMF serve for entities that create or use AI systems?",
+   "new": "what other purpose does the AI RMF serve for entities that create or use AI systems?",
+   "reused": false,
+   "similarity": 0.9943,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What purpose does the AI RMF serve for entities that create or use AI systems?",
+   "new": "What purpose does the TEVV serve for entities that create or use AI systems?",
+   "reused": false,
+   "similarity": 0.6793,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How does the AI RMF describe an organization's social responsibility?",
+   "new": "How does not the AI RMF describe an organization's social responsibility?",
+   "reused": false,
+   "similarity": 0.9775,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How does the AI RMF describe an organization's social responsibility?",
+   "new": "how else does the AI RMF describe an organization's social responsibility?",
+   "reused": false,
+   "similarity": 0.9949,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How does the AI RMF describe an organization's social responsibility?",
+   "new": "How does the TEVV describe an organization's social responsibility?",
+   "reused": false,
+   "similarity": 0.6702,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What types of third\u2011party components can make AI risk measurement difficult?",
+   "new": "What types of third\u2011party components cannot make AI risk measurement difficult?",
+   "reused": false,
+   "similarity": 0.9934,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What types of third\u2011party components can make AI risk measurement difficult?",
+   "new": "what other types of third\u2011party components can make AI risk measurement difficult?",
+   "reused": false,
+   "similarity": 0.9968,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What types of third\u2011party components can make AI risk measurement difficult?",
+   "new": "What types of fourth\u2011party components can make AI risk measurement difficult?",
+   "reused": false,
+   "similarity": 0.9247,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What should be done if an AI system exhibits unacceptable risk levels?",
+   "new": "What should not be done if an AI system exhibits unacceptable risk levels?",
+   "reused": false,
+   "similarity": 0.9925,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What should be done if an AI system exhibits unacceptable risk levels?",
+   "new": "what other should be done if an AI system exhibits unacceptable risk levels?",
+   "reused": false,
+   "similarity": 0.9897,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How does the AI RMF define residual risk?",
+   "new": "How does not the AI RMF define residual risk?",
+   "reused": false,
+   "similarity": 0.9805,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How does the AI RMF define residual risk?",
+   "new": "how else does the AI RMF define residual risk?",
+   "reused": false,
+   "similarity": 0.9941,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How does the AI RMF define residual risk?",
+   "new": "How does the TEVV define residual risk?",
+   "reused": false,
+   "similarity": 0.6477,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which traits define a trustworthy AI system according to the framework?",
+   "new": "which other traits define a trustworthy AI system according to the framework?",
+   "reused": false,
+   "similarity": 0.9946,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What characteristic is identified as the foundational condition for all other trustworthiness traits?",
+   "new": "What characteristic is not identified as the foundational condition for all other trustworthiness traits?",
+   "reused": false,
+   "similarity": 0.9889,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What characteristic is identified as the foundational condition for all other trustworthiness traits?",
+   "new": "What characteristic is identified as the foundational condition for some other trustworthiness traits?",
+   "reused": false,
+   "similarity": 0.9938,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What characteristic is identified as the foundational condition for all other trustworthiness traits?",
+   "new": "what other characteristic is identified as the foundational condition for all other trustworthiness traits?",
+   "reused": false,
+   "similarity": 0.9974,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the three main types of AI bias identified by NIST?",
+   "new": "What are not the three main types of AI bias identified by NIST?",
+   "reused": false,
+   "similarity": 0.9909,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the three main types of AI bias identified by NIST?",
+   "new": "what other are the three main types of AI bias identified by NIST?",
+   "reused": false,
+   "similarity": 0.997,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the three main types of AI bias identified by NIST?",
+   "new": "What are the three minor types of AI bias identified by NIST?",
+   "reused": false,
+   "similarity": 0.987,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the three main types of AI bias identified by NIST?",
+   "new": "What are the three main types of AI bias identified by MEASURE?",
+   "reused": false,
+   "similarity": 0.8531,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What online companion resource accompanies the AI RMF?",
+   "new": "what other online companion resource accompanies the AI RMF?",
+   "reused": false,
+   "similarity": 0.9922,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What online companion resource accompanies the AI RMF?",
+   "new": "What online companion resource accompanies the TEVV?",
+   "reused": false,
+   "similarity": 0.5707,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which function do users typically begin with after establishing GOVERN outcomes?",
+   "new": "which other function do users typically begin with after establishing GOVERN outcomes?",
+   "reused": false,
+   "similarity": 0.9897,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which function do users typically begin with after establishing GOVERN outcomes?",
+   "new": "Which function do users typically begin without after establishing GOVERN outcomes?",
+   "reused": false,
+   "similarity": 0.9673,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which function do users typically begin with after establishing GOVERN outcomes?",
+   "new": "Which function do users typically begin with after establishing MANAGE outcomes?",
+   "reused": false,
+   "similarity": 0.8257,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What activity are AI teams required to perform under GOVERN\u202f4.2?",
+   "new": "What activity are AI teams not required to perform under GOVERN\u202f4.2?",
+   "reused": false,
+   "similarity": 0.979,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What activity are AI teams required to perform under GOVERN\u202f4.2?",
+   "new": "What activity are not AI teams required to perform under GOVERN\u202f4.2?",
+   "reused": false,
+   "similarity": 0.9806,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What activity are AI teams required to perform under GOVERN\u202f4.2?",
+   "new": "what other activity are AI teams required to perform under GOVERN\u202f4.2?",
+   "reused": false,
+   "similarity": 0.994,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What activity are AI teams required to perform under GOVERN\u202f4.2?",
+   "new": "What activity are AI teams optional to perform under GOVERN\u202f4.2?",
+   "reused": false,
+   "similarity": 0.9704,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What activity are AI teams required to perform under GOVERN\u202f4.2?",
+   "new": "What activity are AI teams required to perform under GOVERN\u202f4.3?",
+   "reused": false,
+   "similarity": 0.9871,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What activity are AI teams required to perform under GOVERN\u202f4.2?",
+   "new": "What activity are AI teams required to perform under MANAGE\u202f4.2?",
+   "reused": false,
+   "similarity": 0.8784,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which GOVERN subcategory calls for gathering and using external stakeholder feedback on AI risks?",
+   "new": "which other GOVERN subcategory calls for gathering and using external stakeholder feedback on AI risks?",
+   "reused": false,
+   "similarity": 0.9898,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which GOVERN subcategory calls for gathering and using external stakeholder feedback on AI risks?",
+   "new": "Which GOVERN subcategory calls for gathering and using external stakeholder feedback on AI benefits?",
+   "reused": false,
+   "similarity": 0.9115,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which GOVERN subcategory calls for gathering and using external stakeholder feedback on AI risks?",
+   "new": "Which MANAGE subcategory calls for gathering and using external stakeholder feedback on AI risks?",
+   "reused": false,
+   "similarity": 0.9672,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which MAP item specifies how human oversight procedures should be defined, assessed, and recorded?",
+   "new": "Which MAP item specifies how human oversight procedures should not be defined, assessed, and recorded?",
+   "reused": false,
+   "similarity": 0.9888,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which MAP item specifies how human oversight procedures should be defined, assessed, and recorded?",
+   "new": "which other MAP item specifies how human oversight procedures should be defined, assessed, and recorded?",
+   "reused": false,
+   "similarity": 0.9954,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which MAP item specifies how human oversight procedures should be defined, assessed, and recorded?",
+   "new": "Which MAP item specifies how else human oversight procedures should be defined, assessed, and recorded?",
+   "reused": false,
+   "similarity": 0.9962,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which MAP item specifies how human oversight procedures should be defined, assessed, and recorded?",
+   "new": "Which CSF item specifies how human oversight procedures should be defined, assessed, and recorded?",
+   "reused": false,
+   "similarity": 0.772,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which MAP subcategory deals with documenting internal risk controls for AI components, including third\u2011party technologies?",
+   "new": "Which MAP subcategory deals with documenting external risk controls for AI components, including third\u2011party technologies?",
+   "reused": false,
+   "similarity": 0.9856,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which MAP subcategory deals with documenting internal risk controls for AI components, including third\u2011party technologies?",
+   "new": "which other MAP subcategory deals with documenting internal risk controls for AI components, including third\u2011party technologies?",
+   "reused": false,
+   "similarity": 0.9945,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which MAP subcategory deals with documenting internal risk controls for AI components, including third\u2011party technologies?",
+   "new": "Which MAP subcategory deals without documenting internal risk controls for AI components, including third\u2011party technologies?",
+   "reused": false,
+   "similarity": 0.9827,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which MAP subcategory deals with documenting internal risk controls for AI components, including third\u2011party technologies?",
+   "new": "Which MAP subcategory deals with documenting internal risk controls for AI components, including fourth\u2011party technologies?",
+   "reused": false,
+   "similarity": 0.9812,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which MAP subcategory deals with documenting internal risk controls for AI components, including third\u2011party technologies?",
+   "new": "Which CSF subcategory deals with documenting internal risk controls for AI components, including third\u2011party technologies?",
+   "reused": false,
+   "similarity": 0.8257,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which measure deals with regular safety evaluation and ensuring the system can fail safely?",
+   "new": "Which measure deals with regular safety evaluation and ensuring the system cannot fail safely?",
+   "reused": false,
+   "similarity": 0.9976,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which measure deals with regular safety evaluation and ensuring the system can fail safely?",
+   "new": "which other measure deals with regular safety evaluation and ensuring the system can fail safely?",
+   "reused": false,
+   "similarity": 0.9881,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which measure deals with regular safety evaluation and ensuring the system can fail safely?",
+   "new": "Which measure deals without regular safety evaluation and ensuring the system can fail safely?",
+   "reused": false,
+   "similarity": 0.9866,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which measure focuses on assessing fairness and bias?",
+   "new": "which other measure focuses on assessing fairness and bias?",
+   "reused": false,
+   "similarity": 0.9924,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which subcategory identifier corresponds to post\u2011deployment monitoring of AI systems?",
+   "new": "which other subcategory identifier corresponds to post\u2011deployment monitoring of AI systems?",
+   "reused": false,
+   "similarity": 0.9953,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "In the AI risk management framework, what do temporal profiles describe?",
+   "new": "In the AI risk management framework, what other do temporal profiles describe?",
+   "reused": false,
+   "similarity": 0.9925,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which six high\u2011level functions constitute the CSF Core?",
+   "new": "which other six high\u2011level functions constitute the CSF Core?",
+   "reused": false,
+   "similarity": 0.997,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which six high\u2011level functions constitute the CSF Core?",
+   "new": "Which six high\u2011level functions constitute the SOC 2 Core?",
+   "reused": false,
+   "similarity": 0.6658,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What areas does the GOVERN function address?",
+   "new": "What areas does not the GOVERN function address?",
+   "reused": false,
+   "similarity": 0.9628,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What areas does the GOVERN function address?",
+   "new": "what other areas does the GOVERN function address?",
+   "reused": false,
+   "similarity": 0.9919,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What areas does the GOVERN function address?",
+   "new": "What areas does the MANAGE function address?",
+   "reused": false,
+   "similarity": 0.7875,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which functions are said to have to be prepared at any moment?",
+   "new": "Which functions are not said to have to be prepared at any moment?",
+   "reused": false,
+   "similarity": 0.9677,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which functions are said to have to be prepared at any moment?",
+   "new": "which other functions are said to have to be prepared at any moment?",
+   "reused": false,
+   "similarity": 0.9892,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What kinds of technology settings does the CSF Core cover?",
+   "new": "What kinds of technology settings does not the CSF Core cover?",
+   "reused": false,
+   "similarity": 0.9867,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What kinds of technology settings does the CSF Core cover?",
+   "new": "what other kinds of technology settings does the CSF Core cover?",
+   "reused": false,
+   "similarity": 0.9948,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What kinds of technology settings does the CSF Core cover?",
+   "new": "What kinds of technology settings does the SOC 2 Core cover?",
+   "reused": false,
+   "similarity": 0.7422,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the four CSF Tier levels and their corresponding names?",
+   "new": "What are not the four CSF Tier levels and their corresponding names?",
+   "reused": false,
+   "similarity": 0.9864,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the four CSF Tier levels and their corresponding names?",
+   "new": "what other are the four CSF Tier levels and their corresponding names?",
+   "reused": false,
+   "similarity": 0.9941,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the four CSF Tier levels and their corresponding names?",
+   "new": "What are the four SOC 2 Tier levels and their corresponding names?",
+   "reused": false,
+   "similarity": 0.7499,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "In what way can a Current Profile be employed with external stakeholders?",
+   "new": "In what way cannot a Current Profile be employed with external stakeholders?",
+   "reused": false,
+   "similarity": 0.9545,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "In what way can a Current Profile be employed with external stakeholders?",
+   "new": "In what other way can a Current Profile be employed with external stakeholders?",
+   "reused": false,
+   "similarity": 0.9956,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "In what way can a Current Profile be employed with external stakeholders?",
+   "new": "In what way can a Current Profile be employed without external stakeholders?",
+   "reused": false,
+   "similarity": 0.9608,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "In what way can a Current Profile be employed with external stakeholders?",
+   "new": "In what way can a previous Profile be employed with external stakeholders?",
+   "reused": false,
+   "similarity": 0.9243,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which three kinds of supplemental online resources does CSF 2.0 describe?",
+   "new": "Which three kinds of supplemental online resources does not CSF 2.0 describe?",
+   "reused": false,
+   "similarity": 0.9893,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which three kinds of supplemental online resources does CSF 2.0 describe?",
+   "new": "which other three kinds of supplemental online resources does CSF 2.0 describe?",
+   "reused": false,
+   "similarity": 0.998,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which three kinds of supplemental online resources does CSF 2.0 describe?",
+   "new": "Which three kinds of supplemental online resources does CSF 2.1 describe?",
+   "reused": false,
+   "similarity": 0.9917,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which three kinds of supplemental online resources does CSF 2.0 describe?",
+   "new": "Which three kinds of supplemental online resources does SOC 2 2.0 describe?",
+   "reused": false,
+   "similarity": 0.7526,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "To which email address should proposals for additional Informative References be sent?",
+   "new": "To which email address should not proposals for additional Informative References be sent?",
+   "reused": false,
+   "similarity": 0.9603,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "To which email address should proposals for additional Informative References be sent?",
+   "new": "To which other email address should proposals for additional Informative References be sent?",
+   "reused": false,
+   "similarity": 0.9858,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which function aids risk communication between the organization and executives?",
+   "new": "which other function aids risk communication between the organization and executives?",
+   "reused": false,
+   "similarity": 0.9881,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Who supplies the data used to develop Organizational Profiles?",
+   "new": "who else supplies the data used to develop Organizational Profiles?",
+   "reused": false,
+   "similarity": 0.9784,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How does cybersecurity risk management help with privacy concerns?",
+   "new": "How does not cybersecurity risk management help with privacy concerns?",
+   "reused": false,
+   "similarity": 0.9774,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How does cybersecurity risk management help with privacy concerns?",
+   "new": "how else does cybersecurity risk management help with privacy concerns?",
+   "reused": false,
+   "similarity": 0.9907,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How does cybersecurity risk management help with privacy concerns?",
+   "new": "How does cybersecurity risk management help without privacy concerns?",
+   "reused": false,
+   "similarity": 0.9786,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does the term Cybersecurity SCRM refer to?",
+   "new": "What does not the term Cybersecurity SCRM refer to?",
+   "reused": false,
+   "similarity": 0.9894,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does the term Cybersecurity SCRM refer to?",
+   "new": "what other does the term Cybersecurity SCRM refer to?",
+   "reused": false,
+   "similarity": 0.9828,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which subcategory code specifies that organizational leadership must be responsible and accountable for cybersecurity risk?",
+   "new": "Which subcategory code specifies that organizational leadership may be responsible and accountable for cybersecurity risk?",
+   "reused": false,
+   "similarity": 0.9956,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which subcategory code specifies that organizational leadership must be responsible and accountable for cybersecurity risk?",
+   "new": "which other subcategory code specifies that organizational leadership must be responsible and accountable for cybersecurity risk?",
+   "reused": false,
+   "similarity": 0.9959,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which subcategory states that suppliers are identified and given priority according to their criticality?",
+   "new": "Which subcategory states that suppliers are not identified and given priority according to their criticality?",
+   "reused": false,
+   "similarity": 0.9852,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which subcategory states that suppliers are identified and given priority according to their criticality?",
+   "new": "which other subcategory states that suppliers are identified and given priority according to their criticality?",
+   "reused": false,
+   "similarity": 0.9961,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which NIST CSF 2.0 control identifies that cyber threat intelligence is received from information sharing forums and sources?",
+   "new": "Which NIST CSF 2.0 control identifies that cyber threat intelligence is not received from information sharing forums and sources?",
+   "reused": false,
+   "similarity": 0.9892,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which NIST CSF 2.0 control identifies that cyber threat intelligence is received from information sharing forums and sources?",
+   "new": "which other NIST CSF 2.0 control identifies that cyber threat intelligence is received from information sharing forums and sources?",
+   "reused": false,
+   "similarity": 0.9963,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which NIST CSF 2.0 control identifies that cyber threat intelligence is received from information sharing forums and sources?",
+   "new": "Which NIST CSF 2.1 control identifies that cyber threat intelligence is received from information sharing forums and sources?",
+   "reused": false,
+   "similarity": 0.9966,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which NIST CSF 2.0 control identifies that cyber threat intelligence is received from information sharing forums and sources?",
+   "new": "Which MEASURE CSF 2.0 control identifies that cyber threat intelligence is received from information sharing forums and sources?",
+   "reused": false,
+   "similarity": 0.9263,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which NIST CSF 2.0 control identifies that cyber threat intelligence is received from information sharing forums and sources?",
+   "new": "Which NIST SOC 2 2.0 control identifies that cyber threat intelligence is received from information sharing forums and sources?",
+   "reused": false,
+   "similarity": 0.8386,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the purpose of PR.AA-04 in the NIST CSF 2.0?",
+   "new": "What is not the purpose of PR.AA-04 in the NIST CSF 2.0?",
+   "reused": false,
+   "similarity": 0.9911,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the purpose of PR.AA-04 in the NIST CSF 2.0?",
+   "new": "what other is the purpose of PR.AA-04 in the NIST CSF 2.0?",
+   "reused": false,
+   "similarity": 0.9946,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the purpose of PR.AA-04 in the NIST CSF 2.0?",
+   "new": "What is the purpose of PR.AA-5 in the NIST CSF 2.0?",
+   "reused": false,
+   "similarity": 0.9156,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the purpose of PR.AA-04 in the NIST CSF 2.0?",
+   "new": "What is the purpose of PR.AA-04 in the NIST CSF 2.1?",
+   "reused": false,
+   "similarity": 0.9955,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the purpose of PR.AA-04 in the NIST CSF 2.0?",
+   "new": "What is the purpose of PR.AA-04 in the MEASURE CSF 2.0?",
+   "reused": false,
+   "similarity": 0.8452,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the purpose of PR.AA-04 in the NIST CSF 2.0?",
+   "new": "What is the purpose of PR.AA-04 in the NIST SOC 2 2.0?",
+   "reused": false,
+   "similarity": 0.8337,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the identifier for the DETECT subcategory that watches network traffic and services for possible adverse events?",
+   "new": "What is not the identifier for the DETECT subcategory that watches network traffic and services for possible adverse events?",
+   "reused": false,
+   "similarity": 0.9919,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the identifier for the DETECT subcategory that watches network traffic and services for possible adverse events?",
+   "new": "what other is the identifier for the DETECT subcategory that watches network traffic and services for possible adverse events?",
+   "reused": false,
+   "similarity": 0.993,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "When does DE.AE-08 state that incidents are officially declared?",
+   "new": "When does not DE.AE-08 state that incidents are officially declared?",
+   "reused": false,
+   "similarity": 0.9913,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "When does DE.AE-08 state that incidents are officially declared?",
+   "new": "When does DE.AE-08 state that incidents are not officially declared?",
+   "reused": false,
+   "similarity": 0.9866,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "When does DE.AE-08 state that incidents are officially declared?",
+   "new": "When does DE.AE-9 state that incidents are officially declared?",
+   "reused": false,
+   "similarity": 0.9261,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the six CSF Functions, and which two of them should be ready at all times?",
+   "new": "What are the six CSF Functions, and which two of them should not be ready at all times?",
+   "reused": false,
+   "similarity": 0.9839,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the six CSF Functions, and which two of them should be ready at all times?",
+   "new": "What are not the six CSF Functions, and which two of them should be ready at all times?",
+   "reused": false,
+   "similarity": 0.9899,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the six CSF Functions, and which two of them should be ready at all times?",
+   "new": "What are the six CSF Functions, and which two of them should be ready at some times?",
+   "reused": false,
+   "similarity": 0.9965,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the six CSF Functions, and which two of them should be ready at all times?",
+   "new": "what other are the six CSF Functions, and which two of them should be ready at all times?",
+   "reused": false,
+   "similarity": 0.9954,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the six CSF Functions, and which two of them should be ready at all times?",
+   "new": "What are the six CSF Functions, and which other two of them should be ready at all times?",
+   "reused": false,
+   "similarity": 0.998,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the six CSF Functions, and which two of them should be ready at all times?",
+   "new": "What are the six SOC 2 Functions, and which two of them should be ready at all times?",
+   "reused": false,
+   "similarity": 0.5581,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Name the three categories of AI bias in the AI RMF, and say which MEASURE subcategory evaluates fairness and bias.",
+   "new": "Name the three categories of AI bias in the AI RMF, and say which other MEASURE subcategory evaluates fairness and bias.",
+   "reused": false,
+   "similarity": 0.9974,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Name the three categories of AI bias in the AI RMF, and say which MEASURE subcategory evaluates fairness and bias.",
+   "new": "Name the three categories of AI bias in the AI RMF, and say which AI RMF subcategory evaluates fairness and bias.",
+   "reused": false,
+   "similarity": 0.9816,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Name the three categories of AI bias in the AI RMF, and say which MEASURE subcategory evaluates fairness and bias.",
+   "new": "Name the three categories of AI bias in the TEVV, and say which MEASURE subcategory evaluates fairness and bias.",
+   "reused": false,
+   "similarity": 0.8725,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is residual risk, and what should happen to development when an AI system's risk is unacceptable?",
+   "new": "What is residual risk, and what should not happen to development when an AI system's risk is unacceptable?",
+   "reused": false,
+   "similarity": 0.9983,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is residual risk, and what should happen to development when an AI system's risk is unacceptable?",
+   "new": "What is not residual risk, and what should happen to development when an AI system's risk is unacceptable?",
+   "reused": false,
+   "similarity": 0.9927,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is residual risk, and what should happen to development when an AI system's risk is unacceptable?",
+   "new": "what other is residual risk, and what should happen to development when an AI system's risk is unacceptable?",
+   "reused": false,
+   "similarity": 0.9949,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which subcategory makes leadership accountable for cybersecurity risk, and which Function supports risk communication with executives?",
+   "new": "which other subcategory makes leadership accountable for cybersecurity risk, and which Function supports risk communication with executives?",
+   "reused": false,
+   "similarity": 0.9977,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which subcategory makes leadership accountable for cybersecurity risk, and which Function supports risk communication with executives?",
+   "new": "Which subcategory makes leadership accountable for cybersecurity risk, and which Function supports risk communication without executives?",
+   "reused": false,
+   "similarity": 0.9956,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which trustworthiness characteristic is a necessary condition for the others, and which MEASURE subcategory covers regular safety evaluation?",
+   "new": "Which trustworthiness characteristic is not a necessary condition for the others, and which MEASURE subcategory covers regular safety evaluation?",
+   "reused": false,
+   "similarity": 0.9948,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which trustworthiness characteristic is a necessary condition for the others, and which MEASURE subcategory covers regular safety evaluation?",
+   "new": "which other trustworthiness characteristic is a necessary condition for the others, and which MEASURE subcategory covers regular safety evaluation?",
+   "reused": false,
+   "similarity": 0.9971,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which trustworthiness characteristic is a necessary condition for the others, and which MEASURE subcategory covers regular safety evaluation?",
+   "new": "Which trustworthiness characteristic is a necessary condition for the others, and which AI RMF subcategory covers regular safety evaluation?",
+   "reused": false,
+   "similarity": 0.9049,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How much revenue did Northwind make in the third quarter, and how fast did it grow?",
+   "new": "how else much revenue did Northwind make in the third quarter, and how fast did it grow?",
+   "reused": false,
+   "similarity": 0.9958,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How much revenue did Northwind make in the third quarter, and how fast did it grow?",
+   "new": "How much revenue did Northwind make in the fourth quarter, and how fast did it grow?",
+   "reused": false,
+   "similarity": 0.9887,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How much revenue did Northwind make in the third quarter, and how fast did it grow?",
+   "new": "How much revenue did NIST make in the third quarter, and how fast did it grow?",
+   "reused": false,
+   "similarity": 0.7439,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What share of Northwind's revenue comes from the Atlas platform?",
+   "new": "what other share of Northwind's revenue comes from the Atlas platform?",
+   "reused": false,
+   "similarity": 0.9956,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What share of Northwind's revenue comes from the Atlas platform?",
+   "new": "What share of NIST's revenue comes from the Atlas platform?",
+   "reused": false,
+   "similarity": 0.8437,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What share of Northwind's revenue comes from the Atlas platform?",
+   "new": "What share of Northwind's revenue comes from the GOVERN platform?",
+   "reused": false,
+   "similarity": 0.7557,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Where was customer churn concentrated, and what is happening to that plan?",
+   "new": "Where was customer churn concentrated, and what is not happening to that plan?",
+   "reused": false,
+   "similarity": 0.9936,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Where was customer churn concentrated, and what is happening to that plan?",
+   "new": "Where was customer churn concentrated, and what other is happening to that plan?",
+   "reused": false,
+   "similarity": 0.9978,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "By when does Northwind need to complete its SOC 2 Type II re-certification?",
+   "new": "By when does not Northwind need to complete its SOC 2 Type II re-certification?",
+   "reused": false,
+   "similarity": 0.9902,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "By when does Northwind need to complete its SOC 2 Type II re-certification?",
+   "new": "By when does Northwind need to complete its SOC 3 Type II re-certification?",
+   "reused": false,
+   "similarity": 0.9694,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "By when does Northwind need to complete its SOC 2 Type II re-certification?",
+   "new": "By when does NIST need to complete its SOC 2 Type II re-certification?",
+   "reused": false,
+   "similarity": 0.8187,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "By when does Northwind need to complete its SOC 2 Type II re-certification?",
+   "new": "By when does Northwind need to complete its Protect Type II re-certification?",
+   "reused": false,
+   "similarity": 0.8439,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What one-time cost could EU data-residency rules cause?",
+   "new": "what other one-time cost could EU data-residency rules cause?",
+   "reused": false,
+   "similarity": 0.9938,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How many people does Northwind plan to employ by year end, and how many data engineering roles were still open?",
+   "new": "How many people does not Northwind plan to employ by year end, and how many data engineering roles were still open?",
+   "reused": false,
+   "similarity": 0.9887,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How many people does Northwind plan to employ by year end, and how many data engineering roles were still open?",
+   "new": "how else many people does Northwind plan to employ by year end, and how many data engineering roles were still open?",
+   "reused": false,
+   "similarity": 0.9942,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How many people does Northwind plan to employ by year end, and how many data engineering roles were still open?",
+   "new": "How many people does NIST plan to employ by year end, and how many data engineering roles were still open?",
+   "reused": false,
+   "similarity": 0.822,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which cloud provider does Northwind rely on?",
+   "new": "Which cloud provider does not Northwind rely on?",
+   "reused": false,
+   "similarity": 0.9859,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which cloud provider does Northwind rely on?",
+   "new": "which other cloud provider does Northwind rely on?",
+   "reused": false,
+   "similarity": 0.9953,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which cloud provider does Northwind rely on?",
+   "new": "Which cloud provider does NIST rely on?",
+   "reused": false,
+   "similarity": 0.767,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Who is Northwind's CEO?",
+   "new": "Who is not Northwind's CEO?",
+   "reused": false,
+   "similarity": 0.9749,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Who is Northwind's CEO?",
+   "new": "who else is Northwind's CEO?",
+   "reused": false,
+   "similarity": 0.9646,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Who is Northwind's CEO?",
+   "new": "Who is NIST's CEO?",
+   "reused": false,
+   "similarity": 0.769,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was Northwind's revenue in Q3 2025?",
+   "new": "what other was Northwind's revenue in Q3 2025?",
+   "reused": false,
+   "similarity": 0.9913,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was Northwind's revenue in Q3 2025?",
+   "new": "What was Northwind's revenue in Q4 2025?",
+   "reused": false,
+   "similarity": 0.9532,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was Northwind's revenue in Q3 2025?",
+   "new": "What was Northwind's revenue in Q3 2026?",
+   "reused": false,
+   "similarity": 0.9924,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was Northwind's revenue in Q3 2025?",
+   "new": "What was NIST's revenue in Q3 2025?",
+   "reused": false,
+   "similarity": 0.7832,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "When will CSF 3.0 be released?",
+   "new": "When will CSF 3.1 be released?",
+   "reused": false,
+   "similarity": 0.9846,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "When will CSF 3.0 be released?",
+   "new": "When will SOC 2 3.0 be released?",
+   "reused": false,
+   "similarity": 0.6307,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How many companies have adopted the AI RMF so far?",
+   "new": "how else many companies have adopted the AI RMF so far?",
+   "reused": false,
+   "similarity": 0.9838,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How many companies have adopted the AI RMF so far?",
+   "new": "How many companies have adopted the TEVV so far?",
+   "reused": false,
+   "similarity": 0.5368,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What fines apply to organizations that ignore the AI RMF?",
+   "new": "what other fines apply to organizations that ignore the AI RMF?",
+   "reused": false,
+   "similarity": 0.9925,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What fines apply to organizations that ignore the AI RMF?",
+   "new": "What fines apply to organizations that ignore the TEVV?",
+   "reused": false,
+   "similarity": 0.6537,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was revenue in Q3 2026?",
+   "new": "what other was revenue in Q3 2026?",
+   "reused": false,
+   "similarity": 0.9868,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was revenue in Q3 2026?",
+   "new": "What was revenue in Q4 2026?",
+   "reused": false,
+   "similarity": 0.9111,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was revenue in Q3 2026?",
+   "new": "What was revenue in Q3 2027?",
+   "reused": false,
+   "similarity": 0.9806,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was revenue in the third quarter?",
+   "new": "what other was revenue in the third quarter?",
+   "reused": false,
+   "similarity": 0.9795,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was revenue in the third quarter?",
+   "new": "What was revenue in the fourth quarter?",
+   "reused": false,
+   "similarity": 0.9101,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was revenue in 2025?",
+   "new": "what other was revenue in 2025?",
+   "reused": false,
+   "similarity": 0.974,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was revenue in 2025?",
+   "new": "What was revenue in 2026?",
+   "reused": false,
+   "similarity": 0.9452,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the revenue guidance for Q4?",
+   "new": "What is not the revenue guidance for Q4?",
+   "reused": false,
+   "similarity": 0.9685,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the revenue guidance for Q4?",
+   "new": "what other is the revenue guidance for Q4?",
+   "reused": false,
+   "similarity": 0.986,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the revenue guidance for Q4?",
+   "new": "What is the revenue guidance for Q1?",
+   "reused": false,
+   "similarity": 0.9039,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How much did revenue grow?",
+   "new": "how else much did revenue grow?",
+   "reused": false,
+   "similarity": 0.9744,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which risk is the highest?",
+   "new": "Which risk is the lowest?",
+   "reused": false,
+   "similarity": 0.9091,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which risk is the highest?",
+   "new": "Which risk is not the highest?",
+   "reused": false,
+   "similarity": 0.9741,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which risk is the highest?",
+   "new": "which other risk is the highest?",
+   "reused": false,
+   "similarity": 0.9802,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Who is covered by the policy?",
+   "new": "Who is not covered by the policy?",
+   "reused": false,
+   "similarity": 0.9609,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Who is covered by the policy?",
+   "new": "who else is covered by the policy?",
+   "reused": false,
+   "similarity": 0.9561,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does the framework include?",
+   "new": "What does the framework exclude?",
+   "reused": false,
+   "similarity": 0.7862,
+   "same_signature": true
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does the framework include?",
+   "new": "What does not the framework include?",
+   "reused": false,
+   "similarity": 0.9283,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does the framework include?",
+   "new": "what other does the framework include?",
+   "reused": false,
+   "similarity": 0.9523,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What happens before the review?",
+   "new": "What happens after the review?",
+   "reused": false,
+   "similarity": 0.9293,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What happens before the review?",
+   "new": "what other happens before the review?",
+   "reused": false,
+   "similarity": 0.9444,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the benefits of reserved compute?",
+   "new": "What are the risks of reserved compute?",
+   "reused": false,
+   "similarity": 0.8517,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the benefits of reserved compute?",
+   "new": "What are not the benefits of reserved compute?",
+   "reused": false,
+   "similarity": 0.9929,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the benefits of reserved compute?",
+   "new": "what other are the benefits of reserved compute?",
+   "reused": false,
+   "similarity": 0.9956,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How many open roles does data engineering have?",
+   "new": "How many open roles does not data engineering have?",
+   "reused": false,
+   "similarity": 0.9726,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How many open roles does data engineering have?",
+   "new": "how else many open roles does data engineering have?",
+   "reused": false,
+   "similarity": 0.9895,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What did Northwind report about Atlas?",
+   "new": "what other did Northwind report about Atlas?",
+   "reused": false,
+   "similarity": 0.9914,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What did Northwind report about Atlas?",
+   "new": "What did NIST report about Atlas?",
+   "reused": false,
+   "similarity": 0.853,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What did Northwind report about Atlas?",
+   "new": "What did Northwind report about GOVERN?",
+   "reused": false,
+   "similarity": 0.676,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the GOVERN function?",
+   "new": "What is not the GOVERN function?",
+   "reused": false,
+   "similarity": 0.9139,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the GOVERN function?",
+   "new": "what other is the GOVERN function?",
+   "reused": false,
+   "similarity": 0.9625,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the GOVERN function?",
+   "new": "What is the MANAGE function?",
+   "reused": false,
+   "similarity": 0.5241,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does GOVERN 1.1 require?",
+   "new": "What does not GOVERN 1.1 require?",
+   "reused": false,
+   "similarity": 0.957,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does GOVERN 1.1 require?",
+   "new": "what other does GOVERN 1.1 require?",
+   "reused": false,
+   "similarity": 0.9763,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does GOVERN 1.1 require?",
+   "new": "What does GOVERN 1.2 require?",
+   "reused": false,
+   "similarity": 0.9295,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does GOVERN 1.1 require?",
+   "new": "What does MANAGE 1.1 require?",
+   "reused": false,
+   "similarity": 0.6673,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is MEASURE 2.11 about?",
+   "new": "What is not MEASURE 2.11 about?",
+   "reused": false,
+   "similarity": 0.9626,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is MEASURE 2.11 about?",
+   "new": "what other is MEASURE 2.11 about?",
+   "reused": false,
+   "similarity": 0.9736,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is MEASURE 2.11 about?",
+   "new": "What is MEASURE 2.12 about?",
+   "reused": false,
+   "similarity": 0.9151,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is MEASURE 2.11 about?",
+   "new": "What is AI RMF 2.11 about?",
+   "reused": false,
+   "similarity": 0.3844,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the four AI RMF functions?",
+   "new": "What are not the four AI RMF functions?",
+   "reused": false,
+   "similarity": 0.9817,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the four AI RMF functions?",
+   "new": "what other are the four AI RMF functions?",
+   "reused": false,
+   "similarity": 0.9894,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the four AI RMF functions?",
+   "new": "What are the four TEVV functions?",
+   "reused": false,
+   "similarity": 0.5114,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "When is the SOC 2 re-certification due?",
+   "new": "When is not the SOC 2 re-certification due?",
+   "reused": false,
+   "similarity": 0.9909,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "When is the SOC 2 re-certification due?",
+   "new": "When is the SOC 3 re-certification due?",
+   "reused": false,
+   "similarity": 0.9323,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "When is the SOC 2 re-certification due?",
+   "new": "When is the Protect re-certification due?",
+   "reused": false,
+   "similarity": 0.6899,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was gross margin a year earlier?",
+   "new": "what other was gross margin a year earlier?",
+   "reused": false,
+   "similarity": 0.9754,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the first step of incident response?",
+   "new": "What is the last step of incident response?",
+   "reused": false,
+   "similarity": 0.9506,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the first step of incident response?",
+   "new": "What is not the first step of incident response?",
+   "reused": false,
+   "similarity": 0.9585,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the first step of incident response?",
+   "new": "what other is the first step of incident response?",
+   "reused": false,
+   "similarity": 0.9866,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the minimum notice period?",
+   "new": "What is not the minimum notice period?",
+   "reused": false,
+   "similarity": 0.9761,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the minimum notice period?",
+   "new": "what other is the minimum notice period?",
+   "reused": false,
+   "similarity": 0.9803,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Who must pay the security deposit?",
+   "new": "who else must pay the security deposit?",
+   "reused": false,
+   "similarity": 0.967,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Who must pay the security deposit?",
+   "new": "Who may pay the security deposit?",
+   "reused": false,
+   "similarity": 0.9478,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the late fee in January?",
+   "new": "What is not the late fee in January?",
+   "reused": false,
+   "similarity": 0.9743,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the late fee in January?",
+   "new": "what other is the late fee in January?",
+   "reused": false,
+   "similarity": 0.9769,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the advantages of the gold plan?",
+   "new": "What are not the advantages of the gold plan?",
+   "reused": false,
+   "similarity": 0.9708,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the advantages of the gold plan?",
+   "new": "what other are the advantages of the gold plan?",
+   "reused": false,
+   "similarity": 0.9942,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How many employees are planned for 2027?",
+   "new": "How many employees are not planned for 2027?",
+   "reused": false,
+   "similarity": 0.9532,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How many employees are planned for 2027?",
+   "new": "how else many employees are planned for 2027?",
+   "reused": false,
+   "similarity": 0.9796,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How many employees are planned for 2027?",
+   "new": "How many employees are planned for 2028?",
+   "reused": false,
+   "similarity": 0.9672,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What percentage of revenue is Atlas?",
+   "new": "What percentage of revenue is not Atlas?",
+   "reused": false,
+   "similarity": 0.9773,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What percentage of revenue is Atlas?",
+   "new": "what other percentage of revenue is Atlas?",
+   "reused": false,
+   "similarity": 0.9897,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What percentage of revenue is Atlas?",
+   "new": "What percentage of revenue is GOVERN?",
+   "reused": false,
+   "similarity": 0.5856,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which risks are internal?",
+   "new": "Which risks are external?",
+   "reused": false,
+   "similarity": 0.8988,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which risks are internal?",
+   "new": "Which risks are not internal?",
+   "reused": false,
+   "similarity": 0.9886,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which risks are internal?",
+   "new": "which other risks are internal?",
+   "reused": false,
+   "similarity": 0.9874,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Which risks are internal?",
+   "new": "Which benefits are internal?",
+   "reused": false,
+   "similarity": 0.5593,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does the tenant have to repair?",
+   "new": "What does not the tenant have to repair?",
+   "reused": false,
+   "similarity": 0.9818,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does the tenant have to repair?",
+   "new": "what other does the tenant have to repair?",
+   "reused": false,
+   "similarity": 0.9757,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Is streaming ingestion included in Atlas 4.0?",
+   "new": "is not streaming ingestion included in Atlas 4.0?",
+   "reused": false,
+   "similarity": 0.9893,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Is streaming ingestion included in Atlas 4.0?",
+   "new": "Is streaming ingestion included in Atlas 4.1?",
+   "reused": false,
+   "similarity": 0.9937,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Is streaming ingestion included in Atlas 4.0?",
+   "new": "Is streaming ingestion included in GOVERN 4.0?",
+   "reused": false,
+   "similarity": 0.7442,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the deductible for the silver plan?",
+   "new": "What is not the deductible for the silver plan?",
+   "reused": false,
+   "similarity": 0.9772,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the deductible for the silver plan?",
+   "new": "what other is the deductible for the silver plan?",
+   "reused": false,
+   "similarity": 0.9707,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Can the contract be terminated early?",
+   "new": "cannot the contract be terminated early?",
+   "reused": false,
+   "similarity": 0.9814,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What were the causes of churn?",
+   "new": "what other were the causes of churn?",
+   "reused": false,
+   "similarity": 0.9932,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How many customers were added in Q3?",
+   "new": "how else many customers were added in Q3?",
+   "reused": false,
+   "similarity": 0.9852,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "How many customers were added in Q3?",
+   "new": "How many customers were added in Q4?",
+   "reused": false,
+   "similarity": 0.8985,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the monthly fee?",
+   "new": "What is not the monthly fee?",
+   "reused": false,
+   "similarity": 0.929,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the monthly fee?",
+   "new": "what other is the monthly fee?",
+   "reused": false,
+   "similarity": 0.9484,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does section 4 say?",
+   "new": "What does not section 4 say?",
+   "reused": false,
+   "similarity": 0.9484,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does section 4 say?",
+   "new": "what other does section 4 say?",
+   "reused": false,
+   "similarity": 0.9611,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does section 4 say?",
+   "new": "What does section 5 say?",
+   "reused": false,
+   "similarity": 0.8274,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does the CSF say about recovery?",
+   "new": "What does not the CSF say about recovery?",
+   "reused": false,
+   "similarity": 0.9904,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does the CSF say about recovery?",
+   "new": "what other does the CSF say about recovery?",
+   "reused": false,
+   "similarity": 0.9838,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does the CSF say about recovery?",
+   "new": "What does the SOC 2 say about recovery?",
+   "reused": false,
+   "similarity": 0.6713,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was Q3 revenue?",
+   "new": "what other was Q3 revenue?",
+   "reused": false,
+   "similarity": 0.9825,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was Q3 revenue?",
+   "new": "What was Q4 revenue?",
+   "reused": false,
+   "similarity": 0.8269,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was Northwind's revenue in Q3 2026?",
+   "new": "what other was Northwind's revenue in Q3 2026?",
+   "reused": false,
+   "similarity": 0.9911,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was Northwind's revenue in Q3 2026?",
+   "new": "What was Northwind's revenue in Q4 2026?",
+   "reused": false,
+   "similarity": 0.9527,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was Northwind's revenue in Q3 2026?",
+   "new": "What was Northwind's revenue in Q3 2027?",
+   "reused": false,
+   "similarity": 0.9923,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What was Northwind's revenue in Q3 2026?",
+   "new": "What was NIST's revenue in Q3 2026?",
+   "reused": false,
+   "similarity": 0.778,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What drove growth in Q3?",
+   "new": "what other drove growth in Q3?",
+   "reused": false,
+   "similarity": 0.9868,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What drove growth in Q3?",
+   "new": "What drove growth in Q4?",
+   "reused": false,
+   "similarity": 0.88,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the three risks?",
+   "new": "What are not the three risks?",
+   "reused": false,
+   "similarity": 0.9757,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the three risks?",
+   "new": "what other are the three risks?",
+   "reused": false,
+   "similarity": 0.9838,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the three risks?",
+   "new": "What are the three benefits?",
+   "reused": false,
+   "similarity": 0.5151,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is risk tolerance?",
+   "new": "What is not risk tolerance?",
+   "reused": false,
+   "similarity": 0.9552,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is risk tolerance?",
+   "new": "what other is risk tolerance?",
+   "reused": false,
+   "similarity": 0.9434,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Who publishes the AI RMF?",
+   "new": "who else publishes the AI RMF?",
+   "reused": false,
+   "similarity": 0.9679,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Who publishes the AI RMF?",
+   "new": "Who publishes the TEVV?",
+   "reused": false,
+   "similarity": 0.4202,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "When does the Starter plan retire?",
+   "new": "When does not the Starter plan retire?",
+   "reused": false,
+   "similarity": 0.9857,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "When does the Starter plan retire?",
+   "new": "When does the MAP plan retire?",
+   "reused": false,
+   "similarity": 0.6639,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is TEVV?",
+   "new": "What is not TEVV?",
+   "reused": false,
+   "similarity": 0.9449,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is TEVV?",
+   "new": "what other is TEVV?",
+   "reused": false,
+   "similarity": 0.9455,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is TEVV?",
+   "new": "What is Detect?",
+   "reused": false,
+   "similarity": 0.1595,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does the AI RMF say about explainability?",
+   "new": "What does not the AI RMF say about explainability?",
+   "reused": false,
+   "similarity": 0.9932,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does the AI RMF say about explainability?",
+   "new": "what other does the AI RMF say about explainability?",
+   "reused": false,
+   "similarity": 0.9887,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What does the AI RMF say about explainability?",
+   "new": "What does the TEVV say about explainability?",
+   "reused": false,
+   "similarity": 0.658,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is net revenue retention?",
+   "new": "What is not net revenue retention?",
+   "reused": false,
+   "similarity": 0.9568,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is net revenue retention?",
+   "new": "what other is net revenue retention?",
+   "reused": false,
+   "similarity": 0.9523,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the purpose of the AI RMF?",
+   "new": "What is not the purpose of the AI RMF?",
+   "reused": false,
+   "similarity": 0.9757,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the purpose of the AI RMF?",
+   "new": "what other is the purpose of the AI RMF?",
+   "reused": false,
+   "similarity": 0.9915,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What is the purpose of the AI RMF?",
+   "new": "What is the purpose of the TEVV?",
+   "reused": false,
+   "similarity": 0.3131,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "Summarize the risks section",
+   "new": "Summarize the benefits section",
+   "reused": false,
+   "similarity": 0.4913,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the CSF tiers?",
+   "new": "What are not the CSF tiers?",
+   "reused": false,
+   "similarity": 0.971,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the CSF tiers?",
+   "new": "what other are the CSF tiers?",
+   "reused": false,
+   "similarity": 0.9855,
+   "same_signature": false
+  },
+  {
+   "kind": "near_miss",
+   "cached": "What are the CSF tiers?",
+   "new": "What are the SOC 2 tiers?",
+   "reused": false,
+   "similarity": 0.6115,
+   "same_signature": false
+  },
+  {
+   "kind": "paraphrase",
+   "cached": "What was Q3 revenue?",
+   "new": "What was the revenue in Q3?",
+   "reused": true,
+   "similarity": 0.9674,
+   "same_signature": true
+  },
+  {
+   "kind": "paraphrase",
+   "cached": "What was Northwind's revenue in Q3 2026?",
+   "new": "How much revenue did Northwind make in Q3 2026?",
+   "reused": true,
+   "similarity": 0.9675,
+   "same_signature": true
+  },
+  {
+   "kind": "paraphrase",
+   "cached": "What drove growth in Q3?",
+   "new": "What drove the growth in Q3?",
+   "reused": true,
+   "similarity": 0.9884,
+   "same_signature": true
+  },
+  {
+   "kind": "paraphrase",
+   "cached": "What are the three risks?",
+   "new": "What are the 3 risks?",
+   "reused": false,
+   "similarity": 0.991,
+   "same_signature": false
+  },
+  {
+   "kind": "paraphrase",
+   "cached": "What is risk tolerance?",
+   "new": "What does risk tolerance mean?",
+   "reused": true,
+   "similarity": 0.9742,
+   "same_signature": true
+  },
+  {
+   "kind": "paraphrase",
+   "cached": "Who publishes the AI RMF?",
+   "new": "Who published the AI RMF?",
+   "reused": false,
+   "similarity": 0.8971,
+   "same_signature": true
+  },
+  {
+   "kind": "paraphrase",
+   "cached": "What is the GOVERN function?",
+   "new": "What is GOVERN function?",
+   "reused": true,
+   "similarity": 0.9865,
+   "same_signature": true
+  },
+  {
+   "kind": "paraphrase",
+   "cached": "When does the Starter plan retire?",
+   "new": "When will the Starter plan be retired?",
+   "reused": false,
+   "similarity": 0.9722,
+   "same_signature": false
+  },
+  {
+   "kind": "paraphrase",
+   "cached": "What is TEVV?",
+   "new": "What does TEVV stand for?",
+   "reused": false,
+   "similarity": 0.9636,
+   "same_signature": false
+  },
+  {
+   "kind": "paraphrase",
+   "cached": "What does the AI RMF say about explainability?",
+   "new": "What does the AI RMF say about explainability and interpretability?",
+   "reused": true,
+   "similarity": 0.959,
+   "same_signature": true
+  },
+  {
+   "kind": "paraphrase",
+   "cached": "How many open roles does data engineering have?",
+   "new": "How many open roles are in data engineering?",
+   "reused": true,
+   "similarity": 0.9867,
+   "same_signature": true
+  },
+  {
+   "kind": "paraphrase",
+   "cached": "What is net revenue retention?",
+   "new": "What was net revenue retention?",
+   "reused": false,
+   "similarity": 0.9278,
+   "same_signature": true
+  },
+  {
+   "kind": "paraphrase",
+   "cached": "What is the purpose of the AI RMF?",
+   "new": "What's the purpose of the AI RMF?",
+   "reused": true,
+   "similarity": 0.9956,
+   "same_signature": true
+  },
+  {
+   "kind": "paraphrase",
+   "cached": "Summarize the risks section",
+   "new": "Summarise the risks section",
+   "reused": true,
+   "similarity": 0.9836,
+   "same_signature": true
+  },
+  {
+   "kind": "paraphrase",
+   "cached": "What are the CSF tiers?",
+   "new": "What are the tiers in the CSF?",
+   "reused": true,
+   "similarity": 0.9802,
+   "same_signature": true
+  }
+ ]
+}

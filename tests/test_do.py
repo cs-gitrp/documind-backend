@@ -145,3 +145,57 @@ def test_chat_sends_and_saves_coverage(monkeypatch, tmp_path):
     assert [p["status"] for p in cov["parts"]] == ["covered", "not_covered"] and cov["confidence"] is None
     sid = body.split("__SESSION_ID__", 1)[1].split("__SOURCES__", 1)[0]
     assert c.get(f"/api/chat/sessions/{sid}", headers=H).json()[-1]["coverage"]["parts"][1]["status"] == "not_covered"
+
+
+# ── C3 answer cache ──
+
+from services import answer_cache  # noqa: E402
+
+
+@pytest.mark.parametrize("a,b", [
+    ("What was revenue in Q3?", "What was revenue in Q4?"),
+    ("What was revenue in the third quarter?", "What was revenue in the fourth quarter?"),
+    ("Who is covered by the policy?", "Who is not covered by the policy?"),
+    ("Which risk is the highest?", "Which risk is the lowest?"),
+    ("What can make measurement difficult?", "What cannot make measurement difficult?"),
+    ("Who supplies the data?", "Who else supplies the data?"),
+    ("What is the trait behind all other traits?", "What other trait is behind all other traits?"),
+])
+def test_signature_separates_near_misses(a, b):
+    assert answer_cache.signature(a) != answer_cache.signature(b)
+
+
+def test_store_lookup_and_forget():
+    doc = str(uuid.uuid4())
+    key = answer_cache.settings_key("rag", "balanced", "en", "standard", False, False)
+    answer_cache.store(doc, "What was Northwind's revenue in Q3 2026?", key, "48.2 million dollars [1].", [{"chunk_id": 0}])
+    hit = answer_cache.lookup(doc, "What was the revenue of Northwind in Q3 2026?", key)
+    assert hit and hit["answer"] == "48.2 million dollars [1]." and hit["similarity"] >= answer_cache.SIMILARITY
+    assert answer_cache.lookup(doc, "What was Northwind's revenue in Q4 2026?", key) is None        # different quarter
+    other = answer_cache.settings_key("rag", "balanced", "en", "simple", False, False)
+    assert answer_cache.lookup(doc, "What was Northwind's revenue in Q3 2026?", other) is None       # other reading level
+    assert answer_cache.forget(doc) == 1 and answer_cache.lookup(doc, "What was Northwind's revenue in Q3 2026?", key) is None
+
+
+def test_second_identical_question_is_answered_from_the_cache(monkeypatch, tmp_path):
+    import routers.chat as chat
+
+    doc_id = _doc(tmp_path, monkeypatch)
+    calls = []
+    monkeypatch.setattr(chat, "retrieve_hybrid", lambda *a, **k: [{"chunk": CHUNKS[0], "page": 1, "chunk_id": 0, "rerank_score": 0.9, "rrf_score": 0.02}])
+
+    def llm(messages, temperature):
+        calls.append(1)
+        return iter(["The tenant must pay rent by 1 July 2026 [1]."])
+
+    monkeypatch.setattr(chat, "stream_response", llm)
+    c = TestClient(app)
+    first = c.post("/api/chat/", json={"query": "When must the tenant pay rent?", "document_id": doc_id}, headers=H).text
+    second = c.post("/api/chat/", json={"query": "When must the tenant pay the rent?", "document_id": doc_id}, headers=H).text
+    assert "⟦cached" not in first and "⟦cached" in second and len(calls) == 1
+    assert "1 July 2026 [1]" in second and '"cached": true' in second
+    # A follow-up in the same conversation is never served from the cache.
+    sid = second.split("__SESSION_ID__", 1)[1].split("__SOURCES__", 1)[0]
+    third = c.post("/api/chat/", json={"query": "When must the tenant pay rent?", "document_id": doc_id, "session_id": sid},
+                   headers=H).text
+    assert "⟦cached" not in third
