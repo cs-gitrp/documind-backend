@@ -28,6 +28,8 @@ os.environ["DATA_ENCRYPTION_KEY"] = ""
 # Uploads parse in-process here (a child process per upload would only slow the suite); test_safe_parse.py
 # covers the isolated path.
 os.environ["PARSE_ISOLATED"] = "0"
+# Jobs (indexing, generated views) run inside enqueue(): tests see results without worker threads.
+os.environ["JOBS_INLINE"] = "1"
 # Trained models (M1 intent, M2 verifier, M4 entities) are off: tests use rules or fakes, never a Hub download.
 os.environ["INTENT_MODEL"] = "0"
 os.environ["VERIFIER_MODEL"] = "0"

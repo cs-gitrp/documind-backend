@@ -112,6 +112,12 @@ def request(db: Session, doc: Document, name: str, params: dict | None = None,
     return row
 
 
+def _position(artifact_id: str) -> int | None:
+    from services import queue
+
+    return queue.position(artifact_id)
+
+
 def to_dict(row: DocArtifact) -> dict:
     return {
         "id": row.id, "doc_id": row.doc_id, "kind": row.kind, "status": row.status,
@@ -121,6 +127,8 @@ def to_dict(row: DocArtifact) -> dict:
         # Latest progress line, for clients that poll (browsers' EventSource can't send the client-id header).
         "progress": next((e for e in reversed(jobs.events(row.id)) if e.get("type") == "progress"), None)
         if row.status in ("queued", "running") else None,
+        # R5: jobs that start before this one (only while it waits)
+        "queue_position": _position(row.id) if row.status == "queued" else None,
         "created_at": utc_iso(row.created_at),
         "updated_at": utc_iso(row.updated_at),
     }

@@ -1,28 +1,26 @@
 """
-A small in-process job runner for slow, per-document work (briefs, maps, audio …).
-
-No queue service: a bounded thread pool, job state in the DocArtifact row, and progress
-events kept in memory for the SSE endpoint. A restart loses running jobs; startup marks
-them failed (persistence.recover_interrupted) and the user can ask again. That trade-off
-fits a single free Space; the TRD lists a real queue as unnecessary at this scale.
+Generated views (briefs, maps, audio …) as jobs: state in the DocArtifact row, progress events in memory for the
+SSE endpoint, execution through the persistent queue (services/queue.py: bounded workers, priorities, per-client
+fairness, restarts resume instead of failing).
 """
 
 from __future__ import annotations
 
+import contextvars
 import json
 import logging
-import os
 import threading
 import time
-from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 from models.database import DocArtifact, SessionLocal
 
 logger = logging.getLogger(__name__)
 
-_pool = ThreadPoolExecutor(max_workers=int(os.getenv("JOB_WORKERS", "2")), thread_name_prefix="artifact-job")
+_builders: dict[str, Callable] = {}           # this process's build closures; after a restart, rebuilt from the row
+_background: contextvars.ContextVar[bool] = contextvars.ContextVar("job_background", default=False)
 _events: dict[str, list[dict]] = {}
 _lock = threading.Lock()
 MAX_EVENTS = 200
@@ -84,9 +82,65 @@ def run(artifact_id: str, build: Builder) -> None:
         _push(artifact_id, {"type": "status", "status": "failed", "error": message[:500]})
 
 
+@contextmanager
+def background() -> Iterator[None]:
+    """Jobs submitted inside run at background priority (automatic work nobody is waiting for)."""
+    token = _background.set(True)
+    try:
+        yield
+    finally:
+        _background.reset(token)
+
+
 def submit(artifact_id: str, build: Builder) -> None:
+    from services import queue
+
     _push(artifact_id, {"type": "status", "status": "queued"})
-    _pool.submit(run, artifact_id, build)
+    _builders[artifact_id] = build
+    db = SessionLocal()
+    try:
+        row = db.query(DocArtifact).filter(DocArtifact.id == artifact_id).first()
+        client_id = row.client_id if row else None
+    finally:
+        db.close()
+    queue.enqueue("artifact", artifact_id, client_id=client_id,
+                  priority=queue.PRIORITY_BACKGROUND if _background.get() else queue.PRIORITY_REQUESTED)
+
+
+def _rebuild(artifact_id: str) -> Builder | None:
+    """After a restart the closure is gone: rebuild it from the artifact's kind, params and document."""
+    from models.database import Document
+    from services import artifacts
+
+    db = SessionLocal()
+    try:
+        row = db.query(DocArtifact).filter(DocArtifact.id == artifact_id).first()
+        doc = db.query(Document).filter(Document.id == row.doc_id).first() if row else None
+        if row is None or doc is None or row.kind not in artifacts.KINDS:
+            return None
+        kind, params = artifacts.KINDS[row.kind], json.loads(row.params or "{}")
+        snap = Document(id=doc.id, filename=doc.filename, file_type=doc.file_type, page_count=doc.page_count,
+                        chunk_count=doc.chunk_count, status=doc.status)
+    finally:
+        db.close()
+    return lambda report: kind.build(snap, params, report)
+
+
+def _artifact_job(job) -> None:
+    build = _builders.pop(job.ref, None) or _rebuild(job.ref)
+    if build is None:
+        _set(job.ref, status="failed", error="its document is gone")
+        return
+    run(job.ref, build)
+
+
+def _register() -> None:
+    from services import queue
+
+    queue.handler("artifact")(_artifact_job)
+
+
+_register()
 
 
 class UserFacingError(Exception):

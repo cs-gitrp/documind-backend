@@ -308,20 +308,31 @@ def squash_history() -> None:
 
 
 def recover_interrupted() -> int:
-    """Uploads that were mid-indexing when the old container stopped can't finish: mark them failed."""
+    """
+    After a restart: work that was running died with the old process. Jobs in the queue (R5) are queued again
+    and resume; documents and artifacts without a job (started by older code) can't finish and are marked
+    failed. Returns how many documents were marked failed.
+    """
     from models.database import DocArtifact, Document, SessionLocal
+    from services import queue
     from services.demo import DEMO_CLIENT
 
+    counts = queue.recover()
+    live = queue.active_refs()
     db = SessionLocal()
     try:
         stuck = db.query(Document).filter(Document.status == "processing", Document.client_id != DEMO_CLIENT).all()
-        for d in stuck:
+        failed = [d for d in stuck if d.id not in live]
+        for d in failed:
             d.status = "failed"
-        # Artifact jobs run in this process's threads; any left queued/running died with the old container.
         jobs = db.query(DocArtifact).filter(DocArtifact.status.in_(("queued", "running"))).all()
         for a in jobs:
-            a.status, a.error = "failed", "interrupted by a restart; request it again"
+            if a.id in live:
+                a.status = "queued"                      # it runs again from the start
+            else:
+                a.status, a.error = "failed", "interrupted by a restart; request it again"
         db.commit()
-        return len(stuck)
+        logger.info("restart recovery: %s; %d documents failed", counts, len(failed))
+        return len(failed)
     finally:
         db.close()

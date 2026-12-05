@@ -93,7 +93,10 @@ async def lifespan(_app: FastAPI):
     os.makedirs(ARTIFACT_DIR, exist_ok=True)
     await anyio.to_thread.run_sync(persistence.restore)   # before the database is first opened
     init_db()
-    persistence.recover_interrupted()
+    persistence.recover_interrupted()          # requeues interrupted jobs before the workers start
+    from services import queue
+
+    queue.start()
     stop = asyncio.Event()
     task = asyncio.create_task(_maintenance(stop)) if os.getenv("DOCUMIND_BACKGROUND", "1") != "0" else None
     try:
@@ -104,6 +107,7 @@ async def lifespan(_app: FastAPI):
             yield
     finally:
         stop.set()
+        queue.stop()
         if task:
             task.cancel()
         await anyio.to_thread.run_sync(persistence.sync)      # last changes before the container stops
