@@ -600,3 +600,49 @@ Pending on free-tier quota: `evals/templates`, `evals/actions` (precision of ite
 | U1 text layer | | OCR lines written into the stored PDF as invisible text (render mode 3), each line stretched over its box, via `TextWriter` + the built-in Helvetica as a Unicode font | The source viewer's existing pdf.js highlighting works on scans unchanged ("exact cited passage" on a scanned page), downloads are searchable, page text and spans come from one layer. `insert_text`'s 8-bit encoding turned "–" into "·"; rotated pages needed the inverse of the derotation's linear part on a displayed-rect writer (checked by rendering at 0/90/180/270) |
 | U1 failures | | A file with no readable text fails with that reason (was: an exception while building an empty index); `progress` and `ingest_report` columns on `documents`; the library shows OCR progress, an OCR marker and the reason | |
 | U1 tables (born digital) | detect tables, table chunks | **Not shipped on the CPU path.** PyMuPDF `find_tables()` measured on 8 documents (2,700 pages): clean on simple grids (Medicare plan comparison), but empty padding columns (CSF categories), merged cells repeated across up to 8 columns (NIST SP 800-61 tables: one phrase 8 times per row), and dotted-leader index pages taken for tables (Constitution index); 0.1-0.35 s per page (FAR, 2,026 pages: 6 min) | Raw output would add duplicated text to chunks. Tables come from the document-conversion model on the GPU path instead, which reads tables from the page image for scanned and born-digital pages alike |
+
+| U1 reading order (fix) | | Columns found from boxes side by side on one visual row (never true in single-column text, whatever its indentation) plus running wrapped text on one side (so a form's "Name: John Smith" rows aren't split); table cells may overhang the split by 6 pt | The AI RMF subcategory tables have cells edge to edge (left ends at x=206, right starts at 204): a "find an empty gutter" rule missed them and interleaved the cells, losing 2 benchmark questions |
+
+| Measured (U1) | Result | Target |
+|---|---|---|
+| Scanned benchmark corpus, clean scans (200 dpi), 54 questions | Hit@5 0.979 and MRR 0.924, **identical to born digital** (100%) | >= 90% of born digital |
+| Degraded office scans (150 dpi gray, 0.4-0.8 deg skew, noise, blur, JPEG 60) | Hit@5 100%, MRR 97% of born digital (0.897 vs 0.924, CI includes 0); no question lost, only rank swaps | >= 90% |
+| Live upload through the UI (6-page scan, one page upside down) | indexed in 46 s with live progress; the source viewer highlights the exact cited passage on the scan | |
+
+### C4 Learn beyond the document (built 5 Dec 2026, after the ZeroGPU measurement)
+
+| Area | Built | Why |
+|---|---|---|
+| Trigger | Only the answer's own admission of a gap: a refusal, or a sentence saying the document is silent ("the notes don't define it", "no information on"). Missing citations and weak similarity never trigger; "it does not include dental cover" is a fact, not a gap | Coverage-based triggering fired on 17% of answerable benchmark questions (8/48) |
+| Partial answers | The whole standalone question is searched; the model receives the document's answer as a fenced [ANSWER] passage and explains only what it says is missing | Guessing which question part an admission is about by similarity failed ("no quarter-over-quarter growth figure" sat closer to the revenue part) |
+| Sources | Wikipedia (contact User-Agent required by Wikimedia) + the first general provider with budget (Tavily, then Exa), searched in parallel; a 7-day cache and monthly caps below the free tiers | |
+| Guardrails | Web passages fenced like documents; each sentence must cite [Wn] or [n] and is verified against what it cites; uncited / unsupported sentences dropped; nothing shown when the verifier is down; "nothing reliable found" said plainly; label "not from your document" (true even when retrieval missed a passage that was there) | |
+
+| Measured (C4) | Result |
+|---|---|
+| Trigger on the benchmark's saved answers (no LLM) | answerable: RAG 3/48, agent 2/48, every one an answer that itself said the information was missing (retrieval or answer misses); unanswerable: 6/6 continue on the web |
+| Sources on 30 beyond-the-notes questions (top-5 passages after reranking contain every gold fact group) | Tavily 100%, Wikipedia+Tavily 100%, Exa 96%, Wikipedia alone 75%; median search 2.4 / 2.0 / 1.9 s. On made-up terms Tavily and Exa still return confident-looking pages, so honesty there rests on the answer step (answer-level eval pending quota) |
+
+### Phase 7: R5 scale and resilience (built 5 Dec 2026, before M3/M5/R4)
+
+| Area | Built | Why |
+|---|---|---|
+| Job queue | Persistent `jobs` table, JOB_WORKERS bounded workers, priority (upload 0, requested view 1, background 2) then per-client fairness then age, conditional-UPDATE claims, idempotency keys, restart recovery (running jobs re-queued up to 2 attempts; documents / views without a job fail as before), place in line in the API and UI | Uploads ran as unbounded BackgroundTasks; a restart failed everything in flight |
+| Burst limits | Per-minute token buckets per client and per IP (answers 6/20, uploads 5/15, voice 10/30), in memory; every 429 (burst or daily) carries Retry-After; the web app shows "Limit reached" with the wait | A script could spend a visitor's daily allowance in seconds and push the free LLMs into per-minute limits for everyone |
+| Circuit breakers | LLM router: a rate-limited model is skipped for the time the provider asks (cap 1 h), 3 consecutive 5xx/timeouts skip it for 30 s, auth/config errors never trip it, and when every model is cooling the soonest is still tried. Web providers: skipped 60 s after a failure (300 s after a 429), cached results still served | Groq's daily cap lasted all afternoon on 5 Dec: every question paid a round trip and a retry to a model that would refuse |
+| Load test | `evals/load` with a load-test LLM (`FAKE_LLM=1`, canned answer streamed at a realistic pace) so it measures DocuMind, not a provider | |
+| Redis / docker-compose scaled profile | **Not built yet**: Docker isn't available on the dev machine, and the scaled setup must be tested end to end before it's claimed | |
+
+| Measured (R5, 20 questions, 2 users, one run each) | First answer text p50 / p95 | Full answer p50 / p95 | 10 scanned uploads indexed |
+|---|---|---|---|
+| Idle | 0.98 / 1.28 s | 1.77 / 2.05 s | |
+| **Queue, 2 workers, 10 concurrent scanned uploads** | **1.35 / 1.63 s** | **2.32 / 2.45 s** | **156 s** |
+| Unbounded (10 workers, like one thread per upload) | 1.40 / 2.39 s | 2.34 / 3.22 s | 168 s |
+| Restart mid-indexing (5 uploads, server killed) | all 5 indexed after restart; 2 interrupted jobs re-ran (attempt 2), 0 failed | | |
+
+### Learned models, second round (5 Dec 2026)
+
+| Model | Result | Decision |
+|---|---|---|
+| M1 intent (2,227 examples, was 908) | macro-F1 0.845 vs rules 0.659 (+0.19, CI +0.13 to +0.25; was 0.809); Hindi 0.84 vs 0.52, Hinglish 0.78 vs 0.57; 0/240 answerable messages left unanswered; 5.6 ms | ships (replaces the first M1) |
+| M2 verifier (1,478 teacher-labelled pairs, 70/10/20 by passage) | alone: 83% agreement with the LLM verifier (target 90% **not met**; "partial" has 8 test examples and is the weak class). As used, model when confidence >= 0.96 (set on validation) else LLM: decides 52% of claims at 94% agreement; on 72 hand-labelled pairs the hybrid agrees with the human 90.3% vs the LLM alone 88.9%, with 49% fewer verifier LLM calls | hybrid only, threshold 0.96 (was 0.85); more human labels (target 200) before the claim is made in public |
