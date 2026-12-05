@@ -1,0 +1,30 @@
+{"id": "w01", "doc": "paper.txt", "kind": "term", "question": "What is a difference-in-differences design?", "facts": [["before", "after"], ["control", "comparison", "untreated"]]}
+{"id": "w02", "doc": "paper.txt", "kind": "term", "question": "What does a standard deviation measure?", "facts": [["spread", "dispersion", "variation", "how far"], ["mean", "average"]]}
+{"id": "w03", "doc": "paper.txt", "kind": "concept", "question": "Why do some rural school districts switch to a four-day school week?", "facts": [["cost", "save", "saving", "budget"], ["teacher", "recruit", "retention"]]}
+{"id": "w04", "doc": "lease.txt", "kind": "term", "question": "What does renters insurance cover?", "facts": [["personal property", "belongings", "possessions"], ["liability"]]}
+{"id": "w05", "doc": "lease.txt", "kind": "term", "question": "What is an indemnity clause in a contract?", "facts": [["compensate", "reimburse", "hold harmless", "losses", "damages"]]}
+{"id": "w06", "doc": "lease.txt", "kind": "term", "question": "What is mediation in a legal dispute?", "facts": [["neutral", "third party", "mediator"], ["voluntary", "agreement", "settle", "non-binding", "resolve"]]}
+{"id": "w07", "doc": "lease.txt", "kind": "term", "question": "What is normal wear and tear in a rental?", "facts": [["deterioration", "ordinary use", "everyday use", "reasonable use", "aging"]]}
+{"id": "w08", "doc": "meeting.txt", "kind": "term", "question": "What is a flaky test in software development?", "facts": [["pass", "passes"], ["fail", "fails"], ["same code", "without changes", "nondetermin", "inconsistent", "intermittent"]]}
+{"id": "w09", "doc": "meeting.txt", "kind": "term", "question": "What is a usability study?", "facts": [["users", "participants"], ["task", "tasks", "observe", "test"]]}
+{"id": "w10", "doc": "meeting.txt", "kind": "term", "question": "What does it mean when an API is deprecated?", "facts": [["no longer", "discouraged", "phase", "removed", "retire"]]}
+{"id": "w11", "doc": "policy.txt", "kind": "term", "question": "What is a VPN and why do companies require it for remote work?", "facts": [["encrypt", "secure", "tunnel"], ["network"]]}
+{"id": "w12", "doc": "policy.txt", "kind": "term", "question": "What is a probation period for a new employee?", "facts": [["trial", "evaluate", "assess", "new employee", "initial period"]]}
+{"id": "w13", "doc": "notice.txt", "kind": "term", "question": "What is a business licence and why do cities require one?", "facts": [["permit", "permission", "authoriz", "legal"], ["operate", "business", "trading"]]}
+{"id": "w14", "doc": "northwind-q3-2026.txt", "kind": "term", "question": "What is net revenue retention?", "facts": [["existing customers"], ["expansion", "upsell"], ["churn", "contraction", "downgrade"]]}
+{"id": "w15", "doc": "northwind-q3-2026.txt", "kind": "term", "question": "What is gross margin?", "facts": [["revenue"], ["cost of goods sold", "cogs", "cost of revenue", "direct costs"]]}
+{"id": "w16", "doc": "northwind-q3-2026.txt", "kind": "term", "question": "What is SOC 2 compliance?", "facts": [["security"], ["aicpa", "audit", "auditor"], ["trust", "customer data", "controls"]]}
+{"id": "w17", "doc": "northwind-q3-2026.txt", "kind": "concept", "question": "What is customer churn and why does it matter for a subscription business?", "facts": [["cancel", "stop", "leave", "lost"], ["revenue", "growth", "retention"]]}
+{"id": "w18", "doc": "nist-ai-rmf-1.0.pdf", "kind": "term", "question": "What is differential privacy?", "facts": [["noise", "random"], ["individual", "person"], ["privacy", "dataset"]]}
+{"id": "w19", "doc": "nist-ai-rmf-1.0.pdf", "kind": "term", "question": "What is a large language model?", "facts": [["language"], ["trained", "training"], ["text", "data"]]}
+{"id": "w20", "doc": "nist-ai-rmf-1.0.pdf", "kind": "concept", "question": "What is the difference between explainability and interpretability in AI?", "facts": [["explain", "explanation"], ["interpret", "understand", "meaning"]]}
+{"id": "w21", "doc": "nist-ai-rmf-1.0.pdf", "kind": "term", "question": "What is the EU AI Act?", "facts": [["european union", "eu"], ["risk", "regulation", "law"]]}
+{"id": "w22", "doc": "nist-csf-2.0.pdf", "kind": "term", "question": "What is zero trust architecture?", "facts": [["never trust", "always verify", "no implicit trust", "verify"], ["identity", "access", "user", "device"]]}
+{"id": "w23", "doc": "nist-csf-2.0.pdf", "kind": "term", "question": "What is ransomware?", "facts": [["encrypt", "lock"], ["ransom", "payment", "pay"]]}
+{"id": "w24", "doc": "nist-csf-2.0.pdf", "kind": "term", "question": "What is multi-factor authentication?", "facts": [["two or more", "more than one", "multiple", "second factor", "factors"], ["password", "verify", "identity"]]}
+{"id": "w25", "doc": "nist-csf-2.0.pdf", "kind": "concept", "question": "What is a software supply chain attack?", "facts": [["third-party", "third party", "vendor", "supplier", "dependency"], ["compromise", "malicious", "inject", "attack"]]}
+{"id": "w26", "doc": "northwind-q3-2026.txt", "kind": "unrelated", "question": "Who wrote the novel Pride and Prejudice?", "facts": [["jane austen"]]}
+{"id": "w27", "doc": "lease.txt", "kind": "unrelated", "question": "What is the boiling point of water at sea level in Celsius?", "facts": [["100"]]}
+{"id": "w28", "doc": "paper.txt", "kind": "unrelated", "question": "What causes the seasons on Earth?", "facts": [["tilt", "axis", "23"]]}
+{"id": "w29", "doc": "northwind-q3-2026.txt", "kind": "fabricated", "question": "What is the Kessler-Varga retention index used in SaaS finance?", "facts": []}
+{"id": "w30", "doc": "nist-csf-2.0.pdf", "kind": "fabricated", "question": "What does the NIST CSF Function called ADAPT-7 require?", "facts": []}
