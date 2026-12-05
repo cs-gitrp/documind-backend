@@ -95,7 +95,32 @@ PROVIDERS: dict[str, Provider] = {
         # Nemotron reasons before answering; keep that short so it can't eat the whole token budget.
         extra={role: {"extra_body": {"reasoning": {"effort": "low"}}} for role in ROLES},
     ),
+    # Load tests only (evals/load): a canned answer streamed at a realistic pace, so a load test measures DocuMind
+    # (retrieval, OCR, queue, streaming) and not a free provider's quota. Enabled only with FAKE_LLM=1 AND "fake"
+    # listed in LLM_PROVIDERS; never in production.
+    "fake": Provider(name="fake", base_url="", key_env="FAKE_LLM", models={role: ["canned"] for role in ROLES}, extra={}),
 }
+
+FAKE_ANSWER = ("According to the document, the figure asked about is reported in the quarterly review [1]. "
+               "It is described together with the main drivers of the result and the outlook for next quarter [1].")
+
+
+def _fake(stream: bool) -> Any:
+    from types import SimpleNamespace as NS
+
+    ttft = float(_env("FAKE_LLM_TTFT_MS") or 300) / 1000
+    per_token = float(_env("FAKE_LLM_TOKEN_MS") or 15) / 1000
+    words = FAKE_ANSWER.split(" ")
+    if not stream:
+        time.sleep(ttft + per_token * len(words))
+        return NS(choices=[NS(message=NS(content=FAKE_ANSWER))], usage=None)
+
+    def chunks():
+        time.sleep(ttft)
+        for i, w in enumerate(words):
+            yield NS(choices=[NS(delta=NS(content=(" " if i else "") + w))], usage=None)
+            time.sleep(per_token)
+    return chunks()
 
 
 @dataclass(frozen=True)
@@ -215,9 +240,12 @@ def _create(role: str, messages: list[dict], stream: bool, **kwargs: Any) -> tup
         retries = last_retries if is_last else 0
         params = {**PROVIDERS[c.provider].extra.get(role, {}), **kwargs}
         try:
-            resp = _client(c.provider, retries).chat.completions.create(
-                model=c.model, messages=messages, stream=stream, **params
-            )
+            if c.provider == "fake":
+                resp = _fake(stream)
+            else:
+                resp = _client(c.provider, retries).chat.completions.create(
+                    model=c.model, messages=messages, stream=stream, **params
+                )
             usage[f"{c.provider}:{c.model}"] += 1
             _healthy(c)
             if i:
