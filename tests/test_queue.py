@@ -165,7 +165,8 @@ def test_queue_position_counts_the_jobs_ahead():
     _queued("t-p", "up", "c1", queue.PRIORITY_UPLOAD, t0 + dt.timedelta(seconds=5))
     _queued("t-p", "asked-early", "c2", queue.PRIORITY_REQUESTED, t0)
     mine = _queued("t-p", "mine", "c3", queue.PRIORITY_REQUESTED, t0 + dt.timedelta(seconds=1))
-    assert queue.position("mine") == 2                  # the upload (higher priority) and the earlier request
+    assert queue.position("mine") == 3                  # 2 start first: the upload and the earlier request
+    assert queue.position("up") == 1                    # next to start, but not running: never 0
     assert queue.position("nothing-here") is None
     db = SessionLocal()
     db.get(Job, mine).status = "running"

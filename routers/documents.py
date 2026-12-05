@@ -202,7 +202,7 @@ def list_documents(x_client_id: str | None = Header(None), db: Session = Depends
             "file_size": d.file_size, "page_count": d.page_count,
             "chunk_count": d.chunk_count, "status": d.status,
             "summary": d.summary, "demo": is_demo(d), "progress": d.progress,
-            # R5: jobs that start before this one's indexing (0 = running now); only while processing
+            # R5: place in line for indexing (0 = running, 1 = next, n = n-1 start first); only while processing
             "queue_position": queue.position(d.id) if d.status == "processing" else None,
             **_report_fields(d),
             "upload_date": utc_iso(d.upload_date),

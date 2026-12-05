@@ -12,7 +12,7 @@ persistent queue instead of a thread per request.
     existing job.
   * Survives restarts: jobs live in the database. On startup, jobs that were running are queued again (up to
     MAX_ATTEMPTS); jobs that were waiting simply wait. Before this, a restart marked them all failed.
-  * Visible: queue position for the library and generated views ("2 ahead of yours").
+  * Visible: place in line for the library and generated views (0 running, 1 next, "2 ahead of yours").
 
 Claiming is a conditional UPDATE (status queued -> running), so two workers never take the same job. Storage is
 the app's database (SQLite on the Space); the same interface can sit on Redis when several API replicas share
@@ -229,7 +229,10 @@ def active_refs() -> set[str]:
 
 
 def position(ref: str) -> int | None:
-    """Jobs that will start before this one (0 = next or running); None when it has no waiting job."""
+    """
+    Place in line: 0 = running now, 1 = next to start, n = n-1 waiting jobs start first. None when it has no job.
+    (A waiting job is never 0: the UI would show it as running.)
+    """
     db = SessionLocal()
     try:
         job = db.query(Job).filter(Job.ref == ref, Job.status.in_(("queued", "running"))).order_by(Job.created_at.desc()).first()
@@ -237,8 +240,9 @@ def position(ref: str) -> int | None:
             return None
         if job.status == "running":
             return 0
-        return db.query(Job).filter(Job.status == "queued").filter(
+        ahead = db.query(Job).filter(Job.status == "queued").filter(
             (Job.priority < job.priority) | ((Job.priority == job.priority) & (Job.created_at < job.created_at))).count()
+        return ahead + 1
     finally:
         db.close()
 
