@@ -50,15 +50,16 @@ def available() -> bool:
 STATUS: dict[str, Any] = {"calls": 0, "fallbacks": 0, "last_error": None}
 
 
-def gpu_task(duration: int) -> Callable:
-    """Declare a GPU function. Call it with fallback=<cpu function> to stay usable without a GPU."""
+def gpu_task(duration: int, background: bool = False) -> Callable:
+    """Declare a GPU function. Call it with fallback=<cpu function> to stay usable without a GPU.
+    background=True: work nobody is waiting for, held to the background share of the daily budget."""
 
     def deco(fn: Callable) -> Callable:
         wrapped = _spaces.GPU(duration=duration)(fn) if on_zerogpu() else None
 
         @functools.wraps(fn)
         def call(*args, fallback: Callable | None = None, **kwargs):
-            if wrapped is not None and features.enabled("gpu") and quota.allow("gpu_seconds", duration, background=False):
+            if wrapped is not None and features.enabled("gpu") and quota.allow("gpu_seconds", duration, background=background):
                 t0 = time.monotonic()
                 try:
                     STATUS["calls"] += 1

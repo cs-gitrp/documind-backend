@@ -23,5 +23,7 @@ evals/results.json
 evals/benchmark/.index/
 evals/templates/.index/
 evals/scanned/.scans/
+evals/tables/.index/
+evals/tables/.scans/
 evals/benchmark/.cache/
 evals/redteam/.cache/
