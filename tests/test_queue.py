@@ -269,3 +269,19 @@ def test_the_auto_brief_runs_at_background_priority(monkeypatch):
         db.close()
         jobs._builders.pop(art_id, None)
         jobs._builders.pop(art_id + "-x", None)
+
+
+def test_background_work_never_takes_the_last_worker(monkeypatch):
+    monkeypatch.setenv("JOB_WORKERS", "2")
+    a = _queued("t-b", "brief-1", "c1", queue.PRIORITY_BACKGROUND)
+    _queued("t-b", "brief-2", "c2", queue.PRIORITY_BACKGROUND)
+    assert queue._claim() == a                         # one worker may write a brief
+    assert queue._claim() is None                      # the second brief waits: the last worker stays free
+    up = _queued("t-b", "upload", "c3", queue.PRIORITY_UPLOAD)
+    assert queue._claim() == up                        # an upload starts at once
+
+
+def test_with_one_worker_background_work_still_runs(monkeypatch):
+    monkeypatch.setenv("JOB_WORKERS", "1")
+    a = _queued("t-b1", "brief", "c1", queue.PRIORITY_BACKGROUND)
+    assert queue._claim() == a
