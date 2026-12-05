@@ -33,7 +33,7 @@ def _norm(s: str) -> str:
 
 def main() -> None:
     import config  # noqa: F401  (loads .env; INDEX_DIR above wins)
-    from services import templates
+    from services import jobs, templates
     from services.ingestion import run_ingestion
 
     ap = argparse.ArgumentParser()
@@ -49,7 +49,12 @@ def main() -> None:
     models: set[str] = set()
     for run in gold:
         doc_id = Path(run["doc"]).stem
-        built = templates.build(doc_id, run["doc"], run["template"], lambda *a, **k: None)
+        try:
+            built = templates.build(doc_id, run["doc"], run["template"], lambda *a, **k: None)
+        except jobs.UserFacingError as e:
+            # Every model is out of quota: stop without writing a misleading result (rerun later).
+            print(f"stopping at {run['doc']} / {run['template']}: {e}", flush=True)
+            return
         out = built.payload
         models.update(built.models)
         meta = json.loads((HERE / ".index" / f"{doc_id}_meta.json").read_text(encoding="utf-8"))
