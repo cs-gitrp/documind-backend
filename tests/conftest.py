@@ -11,6 +11,7 @@ _TMP = tempfile.mkdtemp(prefix="documind-tests-")
 os.environ["DATABASE_URL"] = f"sqlite:///{os.path.join(_TMP, 'test.db')}"
 os.environ["INDEX_DIR"] = os.path.join(_TMP, "indexes")
 os.environ["UPLOAD_DIR"] = os.path.join(_TMP, "uploads")
+os.environ["ARTIFACT_DIR"] = os.path.join(_TMP, "artifacts")
 os.environ.setdefault("GROQ_API_KEY", "test-key-not-used")
 os.environ["LLM_MAX_RETRIES"] = "0"
 # Never send test traffic to a real Langfuse project (set before config loads .env,

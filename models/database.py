@@ -1,7 +1,7 @@
 import datetime
 import uuid
 
-from sqlalchemy import Column, DateTime, Float, Integer, String, Text, create_engine
+from sqlalchemy import Column, DateTime, Float, Index, Integer, String, Text, create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
@@ -63,6 +63,29 @@ class UsageCounter(Base):
     day = Column(String, primary_key=True)    # YYYY-MM-DD, UTC
     key = Column(String, primary_key=True)
     count = Column(Integer, default=0)
+
+class DocArtifact(Base):
+    """
+    Something generated from one document (brief, map, quiz, audio …), cached by what produced it.
+    payload is JSON validated by the kind's schema; file_path holds binary output (audio, images).
+    See services/artifacts.py and docs/product/TRD.md §5.1.
+    """
+    __tablename__ = "doc_artifacts"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    doc_id = Column(String, nullable=False)
+    kind = Column(String, nullable=False)
+    params_hash = Column(String, nullable=False)
+    params = Column(Text)                       # JSON of the request parameters
+    status = Column(String, default="queued")   # queued | running | ready | failed
+    payload = Column(Text)                      # JSON
+    file_path = Column(String)
+    models = Column(Text)                       # JSON list of "provider:model" that produced it
+    error = Column(Text)
+    client_id = Column(String, nullable=True)   # who asked first (artifacts of shared documents are shared)
+    created_at = Column(DateTime, default=get_utc_now)
+    updated_at = Column(DateTime, default=get_utc_now, onupdate=get_utc_now)
+
+    __table_args__ = (Index("ix_artifact_lookup", "doc_id", "kind", "params_hash"),)
 
 class RAGSettings(Base):
     __tablename__ = "rag_settings"

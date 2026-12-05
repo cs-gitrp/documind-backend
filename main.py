@@ -11,9 +11,9 @@ from fastapi import FastAPI
 # pyrefly: ignore [missing-import]
 from fastapi.middleware.cors import CORSMiddleware
 
-from config import INDEX_DIR, UPLOAD_DIR
+from config import ARTIFACT_DIR, INDEX_DIR, UPLOAD_DIR
 from models.database import init_db
-from routers import chat, documents, search, settings
+from routers import artifacts, chat, documents, features, search, settings
 from routers import eval as eval_router
 
 logger = logging.getLogger("documind")
@@ -90,6 +90,7 @@ async def lifespan(_app: FastAPI):
 
     os.makedirs(UPLOAD_DIR, exist_ok=True)
     os.makedirs(INDEX_DIR, exist_ok=True)
+    os.makedirs(ARTIFACT_DIR, exist_ok=True)
     await anyio.to_thread.run_sync(persistence.restore)   # before the database is first opened
     init_db()
     persistence.recover_interrupted()
@@ -127,6 +128,8 @@ app.include_router(documents.router)
 app.include_router(chat.router)
 app.include_router(settings.router)
 app.include_router(eval_router.router)
+app.include_router(artifacts.router)
+app.include_router(features.router)
 app.router.routes.extend(MCP_ROUTES)   # Streamable HTTP MCP endpoint at /mcp
 
 
