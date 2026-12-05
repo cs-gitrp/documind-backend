@@ -16,6 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from config import ARTIFACT_DIR, INDEX_DIR, UPLOAD_DIR
 from models.database import init_db
 from routers import (
+    account,
     artifacts,
     chat,
     documents,
@@ -154,6 +155,11 @@ app = FastAPI(title="DocuMind AI API", version="1.0.0", lifespan=lifespan)
 if hasattr(signal, "SIGUSR1"):
     faulthandler.register(signal.SIGUSR1, all_threads=True)
 
+# A1: sign-in tokens and device links become the owner every route filters by. Added before CORS, so CORS is the
+# outer layer and a refused sign-in's 401 still reaches the browser readably.
+from services.account_middleware import AccountMiddleware  # noqa: E402
+
+app.add_middleware(AccountMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=WEB_ORIGINS,
@@ -174,6 +180,7 @@ app.include_router(feedback.router)
 app.include_router(share.router)
 app.include_router(voice.router)
 app.include_router(pairing.router)
+app.include_router(account.router)
 app.router.routes.extend(MCP_ROUTES)   # Streamable HTTP MCP endpoint at /mcp
 
 

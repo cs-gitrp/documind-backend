@@ -4,6 +4,7 @@
 
 # API
 fastapi==0.137.0
+PyJWT==2.15.1               # A1: verifies the web app's sign-in tokens
 uvicorn==0.49.0
 python-multipart==0.0.32
 pydantic==2.13.4
