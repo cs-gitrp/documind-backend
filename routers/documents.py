@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 import uuid
@@ -20,7 +21,7 @@ from config import INDEX_DIR, UPLOAD_DIR
 from models.database import Document, get_db, utc_iso
 from services import features, links
 from services.demo import is_demo, visible_to
-from services.ingestion import run_ingestion
+from services.ingestion import NoTextError, run_ingestion
 from services.limits import check_and_count
 
 logger = logging.getLogger(__name__)
@@ -126,7 +127,14 @@ def process_document(doc_id: str, file_path: str, file_type: str):
         db.commit()                                          # end the read: indexing takes a while
         chunk_size, chunk_overlap = settings["chunk_size"], settings["chunk_overlap"]
 
-        result = run_ingestion(file_path, file_type, doc_id, chunk_size, chunk_overlap)
+        def progress(message: str) -> None:
+            # U1: OCR takes seconds per page; the library shows where it is.
+            d = db.query(Document).filter(Document.id == doc_id).first()
+            if d:
+                d.progress = message
+                db.commit()
+
+        result = run_ingestion(file_path, file_type, doc_id, chunk_size, chunk_overlap, progress=progress)
 
         doc = db.query(Document).filter(Document.id == doc_id).first()
         doc.status = "indexed"
@@ -134,15 +142,40 @@ def process_document(doc_id: str, file_path: str, file_type: str):
         doc.chunk_count = result["chunk_count"]
         doc.faiss_index_path = result["index_path"]
         doc.summary = result["summary"]
+        doc.progress = None
+        if result.get("report"):
+            doc.ingest_report = json.dumps(result["report"])
+            doc.file_size = os.path.getsize(file_path)     # the OCR text layer changes the stored file
         db.commit()
         _start_brief(db, doc)
-    except Exception:
+    except Exception as e:
+        logger.exception("indexing failed for %s", doc_id)
+        db.rollback()
         doc = db.query(Document).filter(Document.id == doc_id).first()
         if doc:
             doc.status = "failed"
+            doc.progress = None
+            reason = str(e) if isinstance(e, NoTextError) else "This document could not be read."
+            doc.ingest_report = json.dumps({"error": reason})
             db.commit()
     finally:
         db.close()
+
+def _report_fields(d: Document) -> dict:
+    """U1: how many pages were read by OCR, or why indexing failed."""
+    try:
+        r = json.loads(d.ingest_report) if d.ingest_report else {}
+    except ValueError:
+        r = {}
+    out = {}
+    if r.get("ocr_pages"):
+        out["ocr_pages"] = r["ocr_pages"]
+    if r.get("skipped_pages"):
+        out["ocr_skipped_pages"] = r["skipped_pages"]
+    if r.get("error"):
+        out["error"] = r["error"]
+    return out
+
 
 @router.get("/")
 def list_documents(x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
@@ -154,7 +187,8 @@ def list_documents(x_client_id: str | None = Header(None), db: Session = Depends
             "id": d.id, "filename": d.filename, "file_type": d.file_type,
             "file_size": d.file_size, "page_count": d.page_count,
             "chunk_count": d.chunk_count, "status": d.status,
-            "summary": d.summary, "demo": is_demo(d),
+            "summary": d.summary, "demo": is_demo(d), "progress": d.progress,
+            **_report_fields(d),
             "upload_date": utc_iso(d.upload_date),
             "download_token": links.sign(d.id),       # the original file opens with this, for 24 h (services/links.py)
         } for d in docs

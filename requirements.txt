@@ -24,6 +24,7 @@ langfuse==5.2.0
 
 # Ingestion
 PyMuPDF==1.27.2.3
+rapidocr==3.10.0           # U1 scanned pages: ONNX OCR on CPU, models bundled (pulls opencv-python-headless)
 python-docx==1.2.0
 langchain-text-splitters==1.1.2
 PyYAML==6.0.3             # D2 templates (services/data/templates/*.yaml)
