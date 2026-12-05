@@ -430,6 +430,7 @@ baseline, limits, licence). The backend downloads pinned revisions at startup (s
 | POST | `/api/documents/import-url` | Import a web page or PDF link (D5) |
 | POST | `/api/documents/import-drive` | Import a picked Google Drive file (D6) |
 | POST/DELETE | `/api/account/claim` · `/api/account` | Claim device data; delete account and data (A1) |
+| GET/POST/DELETE | `/api/account` · `/api/account/links` · `/api/account/links/{id}` | Who is signed in; device keys for the extension and assistants; unlink (A1) |
 | GET | `/api/models` | Models page data (M5) |
 | — | `/api/chat` | gains `response_mode="spoken"`, `language`, `mode="auto"`; streams `⟦route⟧`, `⟦followups⟧`, `⟦coverage⟧` markers |
 
@@ -743,3 +744,23 @@ builds and their ZIPs). Server side: `POST /api/pair/start` and `/api/pair/claim
 **Distribution at ₹0:** Microsoft Edge Add-ons and Firefox Add-ons are free; both need the owner's account to
 submit. The Chrome Web Store charges a one-time US$5 fee, so Chrome and Brave users load the Chromium ZIP
 unpacked (Developer mode → Load unpacked) from GitHub Releases; no signing is needed for that.
+
+### Phase 8 (early): A1 optional sign-in and D6 import from Google Drive (built 5 Dec 2026)
+
+| Area | Built | Why / change from the design |
+|---|---|---|
+| Owner model | **Changed:** no `user_id` column. A signed-in person owns an account key, `acct_` + SHA-256(`documind-account:` + provider + `:` + provider id)[:32]. `services/account_middleware.py` puts that key in `X-Client-Id` for every `/api/*` request that carries a valid sign-in token, and moves the browser's own id to `X-Documind-Device` | Every route already filters by `client_id`, so accounts needed no query changes and no filter can be missed. A second owner column would have touched about 60 query sites |
+| Sign-in token | Auth.js v5 (Google, GitHub; JWT sessions, no database in the web app). `GET /api/account/token` (Next.js) mints a 10-minute HS256 JWT with `API_AUTH_SECRET`: iss `documind-web`, aud `documind-api`, sub `provider:id`, `eh` = SHA-256 of the lower-cased email. The API refuses expired tokens, `alg: none`, a wrong audience, lifetimes over 1 h and unknown providers | Raw emails and provider tokens never reach the API |
+| Spoofing | An `acct_` key, or any reserved id (`__demo__`), sent as `X-Client-Id` without a token gets 401 | **Fixes an older gap:** `X-Client-Id: __demo__` could delete the shared sample documents |
+| Claim | On sign-in, each browser tab calls `POST /api/account/claim` once before the library loads (5 s cap, so a sleeping server doesn't hold the app). One transaction moves documents, chats, votes, share links, artifacts and queued jobs; a vote the account already has on the same answer wins | |
+| Device links | **Added:** the extension (pairing while signed in) and AI assistants (Settings → Connect an AI assistant → Create key) get a revocable `dvl_` key; only its hash is stored, at most 20 per account. The middleware and the MCP server resolve it to the account | Keeps the extension's `X-Client-Id` contract and MCP's bearer key unchanged; a key is shown once and can be unlinked from Settings → Account |
+| Delete | `DELETE /api/account` removes documents, files, indexes, artifacts, cached answers, chats, votes, share links, links and the user row; views of shared sample documents keep their content and lose only the "who asked first" note | Files and cached answers are removed after the database commit: inside it, SQLite made the cache's own connection wait on the delete's write lock (found by the browser check with two documents) |
+| Off switch | Sign-in shows only when the web app has a provider's keys, `AUTH_SECRET` and `API_AUTH_SECRET`, and the API has `API_AUTH_SECRET` (the `accounts` flag reports false without it) | Anonymous use is unchanged |
+| Drive (D6) | **Changed:** the browser gets its `drive.file` token from Google Identity Services directly, not from the Auth.js sign-in, so Drive import works without a DocuMind account. The Picker shows PDF, Word, text, Google Docs and Google Slides (up to 5 at once); the API downloads each with the token once (`services/drive_import.py`) and exports Docs and Slides as PDF. Sheets, folders and other types are refused with what to pick instead | The token is never stored or logged; only googleapis.com is contacted and the file id is checked against Drive's alphabet, so no SSRF guard is needed. The 25 MB cap is checked from the metadata and again while streaming (exports have no size up front) |
+
+| Checked (5 Dec 2026) | Result |
+|---|---|
+| Backend | `tests/test_accounts.py` (16) and `tests/test_drive_import.py` (13); full suite: 616 pass, these included |
+| Browser (Edge, local servers, locally minted Auth.js sessions for two test users) | 22/23: sign-in offered; the GitHub button sends the right callback; sign-in claims the browser's document; a second device sees both devices' documents; another account sees none; pairing while signed in gives the extension a `dvl_` key that reads the account's library; assistant key shown once; both listed and unlinkable; sign-out returns to an empty anonymous library; delete removes everything and the extension key stops working; Google scripts preload; no page errors |
+| Not yet checked | The real Google and GitHub round trip, and the Drive Picker's consent: Google refused the test origin `localhost:3101` (only `localhost:3100` and the Vercel site are registered), so these need a real sign-in on one of those |
+
