@@ -108,14 +108,26 @@ def enqueue(kind: str, ref: str, *, client_id: str | None = None, priority: int 
     return job_id
 
 
+def _workers() -> int:
+    return len(_threads) or int(os.getenv("JOB_WORKERS", "2"))
+
+
 def _claim() -> str | None:
-    """The next job by priority, then fairness (fewest running jobs for its client), then age; None if empty."""
+    """
+    The next job by priority, then fairness (fewest running jobs for its client), then age; None if empty.
+    Background work never takes the last free worker (with 2+ workers): an upload arriving while briefs are
+    being written starts at once instead of waiting behind them.
+    """
     db = SessionLocal()
     try:
         running = dict(db.query(Job.client_id, func.count(Job.id)).filter(Job.status == "running")
                        .group_by(Job.client_id).all())
+        background_running = db.query(Job).filter(Job.status == "running", Job.priority >= PRIORITY_BACKGROUND).count()
+        reserve = _workers() >= 2 and background_running >= _workers() - 1
         queued = db.query(Job).filter(Job.status == "queued").order_by(Job.priority, Job.created_at).limit(200).all()
         for job in sorted(queued, key=lambda j: (j.priority, running.get(j.client_id, 0), j.created_at)):
+            if reserve and job.priority >= PRIORITY_BACKGROUND:
+                continue
             n = (db.query(Job).filter(Job.id == job.id, Job.status == "queued")
                  .update({"status": "running", "started_at": dt.datetime.now(dt.timezone.utc),
                           "attempts": Job.attempts + 1}, synchronize_session=False))
