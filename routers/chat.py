@@ -10,6 +10,7 @@ New vs v1:
 """
 
 import json
+import logging
 import uuid
 from datetime import datetime, timezone
 
@@ -27,10 +28,13 @@ from services.graph_agent import run_graph_agent
 from services.injection import GuardedStream, passage_flags
 from services.limits import check_and_count
 from services.llm import build_messages, stream_response
+from services.llm_router import AllProvidersFailed
 from services.query_rewriter import rewrite_and_expand
 from services.retrieval import retrieve_hybrid
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
+logger = logging.getLogger(__name__)
+UNAVAILABLE = "[The language model is unavailable right now. Please try again.]"
 
 
 class ChatRequest(BaseModel):
@@ -215,12 +219,20 @@ def chat(
 
     def rag_generate():
         guarded = GuardedStream(stream_response(messages, temperature), chunks, fence)
-        yield from guarded
-        # Saved history keeps the guarded text (images removed, unknown links disabled).
-        final = guarded.report["text"]
-        if guarded.needs_notice:
+        try:
+            yield from guarded
+            # Saved history keeps the guarded text (images removed, unknown links disabled).
+            final = guarded.report["text"]
+        except AllProvidersFailed as e:
+            # Every free model is rate-limited: end the answer with a clear notice instead of dropping the
+            # connection. Text streamed before the failure never passed the output guard, so it isn't saved.
+            logger.error("answer failed: %s", e)
+            final = UNAVAILABLE
+            yield f"\n{UNAVAILABLE}"
+        if guarded.report and guarded.needs_notice:
             yield f"\n⟦guard {_dumps(guarded.notice())}⟧\n"
-        trace.score_guard(guarded.notice())
+        if guarded.report:
+            trace.score_guard(guarded.notice())
         if chunks:
             trace.score("top_relevance", max(c.get("rerank_score", 0) for c in chunks))
         _save_assistant_message(session_id, final, sources, session_db=None)

@@ -207,8 +207,10 @@ def _usage(obj: Any) -> dict | None:
 
 def _record(role: str, served: Candidate, messages: list[dict], output: str, usage: dict | None,
             t0: float, ttft: float | None, params: dict) -> None:
-    from services import tracing
+    from services import quota, tracing
 
+    if usage:  # daily free-tier budget (services/quota.py); metering never breaks a call
+        quota.add(f"tokens:{served.provider}", usage.get("input", 0) + usage.get("output", 0))
     trace = tracing.current()
     if trace is not None:
         trace.generation(role=role, provider=served.provider, model=served.model, messages=messages, output=output,

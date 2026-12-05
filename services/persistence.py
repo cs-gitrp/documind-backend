@@ -27,13 +27,13 @@ import tempfile
 import threading
 from pathlib import Path
 
-from config import DATABASE_URL, INDEX_DIR, UPLOAD_DIR
+from config import ARTIFACT_DIR, DATABASE_URL, INDEX_DIR, UPLOAD_DIR
 
 logger = logging.getLogger(__name__)
 
 RETENTION_DAYS = int(os.getenv("RETENTION_DAYS", "7"))
 DB_IN_REPO = "documind.db"
-_DIRS = {"uploads": UPLOAD_DIR, "indexes": INDEX_DIR}
+_DIRS = {"uploads": UPLOAD_DIR, "indexes": INDEX_DIR, "artifacts": ARTIFACT_DIR}
 _lock = threading.Lock()
 _synced: dict[str, tuple] = {}       # path in repo -> (size, mtime_ns) or ("sha", digest) at the last sync
 # Reported by /health so the mirror can be checked without reading logs (no secrets in here).
@@ -183,7 +183,7 @@ def sync() -> int:
 
 def prune(now: datetime.datetime | None = None) -> dict:
     """Delete visitors' documents and chats older than RETENTION_DAYS (demo documents are kept)."""
-    from models.database import ChatSession, Document, Message, SessionLocal
+    from models.database import ChatSession, DocArtifact, Document, Message, SessionLocal
     from services.demo import DEMO_CLIENT
 
     now = now or datetime.datetime.now(datetime.timezone.utc)
@@ -193,6 +193,7 @@ def prune(now: datetime.datetime | None = None) -> dict:
         old_docs = db.query(Document).filter(Document.client_id != DEMO_CLIENT, Document.upload_date < cutoff).all()
         for d in old_docs:
             delete_files(d.id)
+            db.query(DocArtifact).filter(DocArtifact.doc_id == d.id).delete()
             db.delete(d)
         old_sessions = db.query(ChatSession).filter(ChatSession.updated_at < cutoff).all()
         for s in old_sessions:
@@ -209,6 +210,9 @@ def delete_files(doc_id: str) -> None:
         Path(UPLOAD_DIR, f"{doc_id}.{ext}").unlink(missing_ok=True)
     for suffix in (".index", "_meta.json"):
         Path(INDEX_DIR, f"{doc_id}{suffix}").unlink(missing_ok=True)
+    # Artifact files are named "<doc_id>__<kind>__<artifact_id>.<ext>" (services/artifacts.py).
+    for p in Path(ARTIFACT_DIR).glob(f"{doc_id}__*") if Path(ARTIFACT_DIR).exists() else []:
+        p.unlink(missing_ok=True)
 
 
 def squash_history() -> None:
@@ -223,7 +227,7 @@ def squash_history() -> None:
 
 def recover_interrupted() -> int:
     """Uploads that were mid-indexing when the old container stopped can't finish: mark them failed."""
-    from models.database import Document, SessionLocal
+    from models.database import DocArtifact, Document, SessionLocal
     from services.demo import DEMO_CLIENT
 
     db = SessionLocal()
@@ -231,6 +235,10 @@ def recover_interrupted() -> int:
         stuck = db.query(Document).filter(Document.status == "processing", Document.client_id != DEMO_CLIENT).all()
         for d in stuck:
             d.status = "failed"
+        # Artifact jobs run in this process's threads; any left queued/running died with the old container.
+        jobs = db.query(DocArtifact).filter(DocArtifact.status.in_(("queued", "running"))).all()
+        for a in jobs:
+            a.status, a.error = "failed", "interrupted by a restart; request it again"
         db.commit()
         return len(stuck)
     finally:

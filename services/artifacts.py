@@ -1,0 +1,124 @@
+"""
+Artifacts: everything DocuMind generates from one document, cached and shareable
+(docs/product/TRD.md §5.1).
+
+A feature registers a builder for its `kind`:
+
+    @register("brief", version="1", feature="brief", est_tokens=6000)
+    def build_brief(doc, params, report) -> BuildOutput: ...
+
+`request()` returns the cached artifact when one with the same (kind, params, version)
+exists, otherwise queues a job. Bumping `version` (new prompt, new model) regenerates.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+from sqlalchemy.orm import Session
+
+from config import ARTIFACT_DIR
+from models.database import DocArtifact, Document
+from services import features, jobs, quota
+
+
+@dataclass
+class Kind:
+    name: str
+    version: str
+    build: Callable[[Document, dict, jobs.Report], jobs.BuildOutput]
+    feature: str | None
+    est_tokens: int
+
+
+KINDS: dict[str, Kind] = {}
+
+
+class ArtifactError(Exception):
+    def __init__(self, status: int, message: str) -> None:
+        super().__init__(message)
+        self.status = status
+
+
+def register(name: str, version: str, feature: str | None = None, est_tokens: int = 0):
+    def deco(fn):
+        KINDS[name] = Kind(name, version, fn, feature, est_tokens)
+        if feature:
+            features.register(feature)
+        return fn
+    return deco
+
+
+def params_hash(kind: Kind, params: dict) -> str:
+    blob = json.dumps({"kind": kind.name, "version": kind.version, "params": params}, sort_keys=True)
+    return hashlib.sha256(blob.encode()).hexdigest()[:32]
+
+
+def file_path(doc_id: str, kind: str, artifact_id: str, ext: str) -> str:
+    """Where a builder writes binary output; persistence and deletion find it by the doc_id prefix."""
+    Path(ARTIFACT_DIR).mkdir(parents=True, exist_ok=True)
+    return str(Path(ARTIFACT_DIR) / f"{doc_id}__{kind}__{artifact_id}.{ext}")
+
+
+def _kind(name: str) -> Kind:
+    kind = KINDS.get(name)
+    if not kind or (kind.feature and not features.enabled(kind.feature)) or not features.enabled("artifacts"):
+        raise ArtifactError(404, f"Unknown or disabled artifact kind: {name}")
+    return kind
+
+
+def find(db: Session, doc_id: str, name: str, params: dict | None = None) -> DocArtifact | None:
+    kind = _kind(name)
+    h = params_hash(kind, params or {})
+    return (db.query(DocArtifact)
+            .filter(DocArtifact.doc_id == doc_id, DocArtifact.kind == name, DocArtifact.params_hash == h)
+            .order_by(DocArtifact.created_at.desc()).first())
+
+
+def request(db: Session, doc: Document, name: str, params: dict | None = None,
+            client_id: str | None = None, force: bool = False) -> DocArtifact:
+    """Return the cached artifact, or create one and queue its job."""
+    params = params or {}
+    kind = _kind(name)
+    existing = find(db, doc.id, name, params)
+    if existing and not force and existing.status in ("queued", "running", "ready"):
+        return existing
+    if doc.status != "indexed":
+        raise ArtifactError(409, "The document is still being indexed.")
+    if kind.est_tokens and not quota.allow_tokens(kind.est_tokens, background=True):
+        raise ArtifactError(429, "Today's free AI capacity for generated views is used up. It resets at 00:00 UTC; "
+                                 "questions in chat still work.")
+    row = DocArtifact(doc_id=doc.id, kind=name, params_hash=params_hash(kind, params),
+                      params=json.dumps(params, sort_keys=True), status="queued", client_id=client_id)
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    doc_snapshot = Document(id=doc.id, filename=doc.filename, file_type=doc.file_type,
+                            page_count=doc.page_count, chunk_count=doc.chunk_count, status=doc.status)
+    jobs.submit(row.id, lambda report: kind.build(doc_snapshot, params, report))
+    db.refresh(row)          # the job may already have finished (fast builders, inline runs in tests)
+    return row
+
+
+def to_dict(row: DocArtifact) -> dict:
+    return {
+        "id": row.id, "doc_id": row.doc_id, "kind": row.kind, "status": row.status,
+        "params": json.loads(row.params or "{}"),
+        "payload": json.loads(row.payload) if row.payload else None,
+        "has_file": bool(row.file_path), "models": json.loads(row.models or "[]"), "error": row.error,
+        "created_at": row.created_at.isoformat() + "Z" if row.created_at else None,
+        "updated_at": row.updated_at.isoformat() + "Z" if row.updated_at else None,
+    }
+
+
+def delete_for_doc(db: Session, doc_id: str) -> int:
+    rows = db.query(DocArtifact).filter(DocArtifact.doc_id == doc_id).all()
+    for r in rows:
+        if r.file_path:
+            Path(r.file_path).unlink(missing_ok=True)
+        db.delete(r)
+    return len(rows)

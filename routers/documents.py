@@ -159,6 +159,9 @@ def delete_document(doc_id: str, x_client_id: str | None = Header(None), db: Ses
         if os.path.exists(path):
             os.remove(path)
 
+    from services.artifacts import delete_for_doc
+
+    delete_for_doc(db, doc_id)
     db.delete(doc)
     db.commit()
     return {"success": True}
