@@ -241,9 +241,10 @@ def resolve_client(client_id: str | None) -> str | None:
 def _owned_tables():
     """(model, column) for every row that belongs to an owner."""
     from models.database import ChatSession, DocArtifact, Document, Feedback, ShareLink
+    from services.connectors.store import OWNED
     from services.queue import Job
 
-    return [Document, ChatSession, Feedback, ShareLink, DocArtifact, Job]
+    return [Document, ChatSession, Feedback, ShareLink, DocArtifact, Job, *OWNED]
 
 
 def claim_device(user_id: str, device_id: str) -> dict:
@@ -260,6 +261,16 @@ def claim_device(user_id: str, device_id: str) -> dict:
         return {}
     db = SessionLocal()
     try:
+        # A connection or rule the account already has wins over this browser's (one per app, one per tool).
+        from services.connectors.store import ConnectorLink, ConnectorRule
+
+        have = {c for (c,) in db.query(ConnectorLink.connector).filter(ConnectorLink.client_id == user_id)}
+        if have:
+            db.query(ConnectorLink).filter(ConnectorLink.client_id == device_id, ConnectorLink.connector.in_(have)).delete(
+                synchronize_session=False)
+        for connector, tool in db.query(ConnectorRule.connector, ConnectorRule.tool).filter(ConnectorRule.client_id == user_id).all():
+            db.query(ConnectorRule).filter(ConnectorRule.client_id == device_id, ConnectorRule.connector == connector,
+                                           ConnectorRule.tool == tool).delete(synchronize_session=False)
         # One vote per (message, owner): a vote the account already has on the same answer wins.
         mine = {m for (m,) in db.query(Feedback.message_id).filter(Feedback.client_id == user_id)}
         if mine:
@@ -322,6 +333,10 @@ def delete_account(user_id: str) -> dict:
         db.query(Job).filter(Job.client_id == user_id).update({Job.client_id: None}, synchronize_session=False)
         db.query(UsageCounter).filter(UsageCounter.key.contains(user_id)).delete(synchronize_session=False)
         db.query(PairCode).filter(PairCode.client_id == user_id).delete(synchronize_session=False)
+        from services.connectors.store import OWNED
+
+        for model in OWNED:                    # app sign-ins, rules, activity: the tokens go with the account
+            db.query(model).filter(model.client_id == user_id).delete(synchronize_session=False)
         links = db.query(DeviceLink).filter(DeviceLink.user_id == user_id).delete(synchronize_session=False)
         db.query(User).filter(User.id == user_id).delete(synchronize_session=False)
         db.commit()

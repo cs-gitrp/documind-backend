@@ -275,7 +275,7 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
             cov = _coverage(req.query, final, agent_sources)
             if cov:
                 yield f"\n⟦coverage {cov}⟧\n"
-            added, web_payload = yield from _web_part(req, turn, question, final, cov, _doc_passages(agent_sources))
+            added, web_payload = yield from _web_part(req, turn, question, final, cov, _doc_passages(agent_sources), owner=x_client_id)
             mid = _save_assistant_message(session_id, final + added, agent_sources, mode="agent", trace_id=trace.trace_id,
                                           route=route_json, coverage_json=cov, web_json=_dumps(web_payload) if web_payload else None)
             yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
@@ -409,7 +409,7 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
         cov = _coverage(req.query, final, sources) if final != UNAVAILABLE else None
         if cov:
             yield f"\n⟦coverage {cov}⟧\n"
-        added, web_payload = yield from _web_part(req, turn, question, final, cov, chunks)
+        added, web_payload = yield from _web_part(req, turn, question, final, cov, chunks, owner=x_client_id)
         mid = _save_assistant_message(session_id, final + added, sources, mode="rag", trace_id=trace.trace_id, route=route_json,
                                       coverage_json=cov, web_json=_dumps(web_payload) if web_payload else None)
         # Only clean answers are remembered: not a failure, not one the output guard had to change, and not one
@@ -471,6 +471,7 @@ def _coverage(question: str, answer: str, sources: list[dict]) -> str | None:
 
 
 WEB_LABEL = "**From the web** · not from your document"
+NOTION_LABEL = "**From your Notion** · not from your document"     # connectors: the Notion pilot
 WEB_NOTHING = "I also searched the web but found nothing reliable about this."
 WEB_DOWN = "I tried to look this up on the web, but web search isn't available right now."
 
@@ -489,23 +490,46 @@ def _doc_passages(srcs: list[dict]) -> list[dict]:
     return out
 
 
-def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks: list[dict]):
+def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks: list[dict], owner: str | None = None):
     """
     C4: after the document's answer, look up what it doesn't cover. Yields stream pieces (a "searching" marker,
     the result marker, the labelled text); returns (text appended to the answer, ⟦web⟧ payload) or ("", None).
+
+    Connectors: when this owner's Notion is connected (and its read tools are Allowed), Notion is asked first, when
+    the document has a gap or the question mentions Notion; the web is searched only if Notion didn't answer. The
+    same ⟦web⟧ marker carries it, with origin "notion".
     """
-    if not (req.web and final and final != UNAVAILABLE and web_lookup.enabled()):
+    if not (final and final != UNAVAILABLE):
         return "", None
     found = web_lookup.gap(question, final, cov)
-    if not found:
-        return "", None
-    _, partial = found
-    yield f"\n⟦web {_dumps({'status': 'searching'})}⟧\n"
     rules = [LEVEL_RULES[turn.level]] if turn.level in LEVEL_RULES else []
     if turn.language != "en":
         from services.language import rule as language_rule
 
         rules.append(language_rule(turn.language))
+    from services.connectors import notion
+
+    if (found or "notion" in question.lower()) and notion.ready(owner):
+        yield f"\n⟦web {_dumps({'status': 'searching', 'origin': 'notion'})}⟧\n"
+        try:
+            res = notion.lookup(owner, question, turn.search, doc_chunks, partial=found[1] if found else True,
+                                extra_rules="\n".join(rules), doc_answer=final)
+        except Exception:  # noqa: BLE001  (Notion is extra; never break an answer for it)
+            logger.exception("notion lookup failed")
+            res = {"status": "unavailable"}
+        if res.get("status") == "answered":
+            payload = {k: v for k, v in res.items() if k != "text"}
+            text = f"\n\n{NOTION_LABEL}\n\n{res['text']}"
+            yield f"\n⟦web {_dumps(payload)}⟧\n"
+            yield text
+            return text, payload
+        if not (found and req.web and web_lookup.enabled()):
+            yield f"\n⟦web {_dumps({'status': 'nothing_found', 'origin': 'notion', 'sources': []})}⟧\n"
+            return "", None
+    if not (req.web and web_lookup.enabled() and found):
+        return "", None
+    _, partial = found
+    yield f"\n⟦web {_dumps({'status': 'searching'})}⟧\n"
     try:
         # Only the question leaves the server: the standalone search text (follow-ups resolved, Hindi translated).
         # A partial answer goes to the model (not to the search provider) so it explains only what's missing.
