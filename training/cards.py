@@ -61,6 +61,24 @@ def intent_card() -> tuple[Path, list[str]]:
     return out, ["model.onnx", "tokenizer.json", "head.json"]
 
 
+def _speed_row(r: dict) -> str:
+    """Never print placeholders: the LLM comparison appears only once it has been timed."""
+    p50 = r.get("model_ms_per_claim", {}).get("p50")
+    if p50 is None:
+        return "| Speed per claim on CPU | not measured |"
+    if r.get("llm_ms_per_claim") and r.get("speedup"):
+        return f"| Speed per claim on CPU vs the LLM | {p50:.0f} ms vs {r['llm_ms_per_claim']:.0f} ms ({r['speedup']}x faster) |"
+    return f"| Speed per claim on CPU | {p50:.0f} ms (the LLM verifier hasn't been timed yet) |"
+
+
+def _target_note(a: dict) -> str:
+    acc = a.get("accuracy", 0)
+    if acc >= 0.90:
+        return f"Meets the project's target of 90% agreement with the LLM verifier ({acc:.1%})."
+    return (f"**Below the project's target** of 90% agreement with the LLM verifier on its own ({acc:.1%}). DocuMind "
+            "therefore trusts it only above the confidence threshold and sends every other claim to the LLM.")
+
+
 def verifier_card() -> tuple[Path, list[str]]:
     out = HERE / "m2_verifier" / "model"
     r = _json(HERE / "m2_verifier" / "results.json")
@@ -81,8 +99,7 @@ def verifier_card() -> tuple[Path, list[str]]:
                 f"| Claims decided without an LLM call (confidence >= {r.get('threshold', {}).get('value', '?')}) | "
                 f"{a.get('confident_share', 0):.0%}, agreeing {a.get('confident_accuracy', 0):.1%} |\n"
                 f"| Hand-labelled set: LLM / model / model+LLM | {h.get('llm_vs_human', 0):.1%} / {h.get('model_vs_human', 0):.1%} / "
-                f"{h.get('hybrid_vs_human', 0):.1%} |\n| Speed per claim on CPU vs the LLM | {r.get('model_ms_per_claim', {}).get('p50', '?')} ms vs "
-                f"{r.get('llm_ms_per_claim', '?')} ms ({r.get('speedup', '?')}x) |",
+                f"{h.get('hybrid_vs_human', 0):.1%} |\n" + _speed_row(r) + "\n\n" + _target_note(a),
         usage="`model.onnx` + `tokenizer.json` + `verifier.json` (output index -> label). Input pair is (passage, claim), "
               f"passage truncated to 384 tokens. See `services/verifier.py` in [{REPO}]({REPO}).",
         limits="English passages. Sentence-level claims; long multi-fact sentences are harder. 'partial' is the least "
