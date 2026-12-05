@@ -1,0 +1,448 @@
+{
+ "test_size": 296,
+ "by_language": {
+  "en": {
+   "n": 116,
+   "model_macro_f1": 0.892,
+   "rules_macro_f1": 0.7712,
+   "model_per_label": {
+    "smalltalk": 0.947,
+    "fact": 0.845,
+    "opinion": 0.944,
+    "multi_part": 0.759,
+    "visual": 1.0,
+    "summary": 0.857
+   },
+   "rules_per_label": {
+    "smalltalk": 0.519,
+    "fact": 0.667,
+    "opinion": 0.71,
+    "multi_part": 0.909,
+    "visual": 0.933,
+    "summary": 0.889
+   }
+  },
+  "hi": {
+   "n": 90,
+   "model_macro_f1": 0.8448,
+   "rules_macro_f1": 0.5223,
+   "model_per_label": {
+    "smalltalk": 0.944,
+    "fact": 0.793,
+    "opinion": 0.8,
+    "multi_part": 0.632,
+    "visual": 1.0,
+    "summary": 0.9
+   },
+   "rules_per_label": {
+    "smalltalk": 0.714,
+    "fact": 0.535,
+    "opinion": 0.133,
+    "multi_part": 0.267,
+    "visual": 0.952,
+    "summary": 0.533
+   }
+  },
+  "hinglish": {
+   "n": 90,
+   "model_macro_f1": 0.7793,
+   "rules_macro_f1": 0.5743,
+   "model_per_label": {
+    "smalltalk": 0.839,
+    "fact": 0.676,
+    "opinion": 0.783,
+    "multi_part": 0.7,
+    "visual": 0.9,
+    "summary": 0.778
+   },
+   "rules_per_label": {
+    "smalltalk": 0.5,
+    "fact": 0.53,
+    "opinion": 0.235,
+    "multi_part": 0.556,
+    "visual": 1.0,
+    "summary": 0.625
+   }
+  },
+  "all": {
+   "n": 296,
+   "model_macro_f1": 0.8448,
+   "rules_macro_f1": 0.6588,
+   "model_per_label": {
+    "smalltalk": 0.914,
+    "fact": 0.772,
+    "opinion": 0.857,
+    "multi_part": 0.706,
+    "visual": 0.972,
+    "summary": 0.848
+   },
+   "rules_per_label": {
+    "smalltalk": 0.582,
+    "fact": 0.577,
+    "opinion": 0.444,
+    "multi_part": 0.667,
+    "visual": 0.959,
+    "summary": 0.724
+   }
+  }
+ },
+ "macro_f1_difference": {
+  "mean": 0.1889,
+  "lo": 0.1305,
+  "hi": 0.2492,
+  "significant": true
+ },
+ "routing": {
+  "answerable": 240,
+  "no_answer_model_alone": 1,
+  "no_answer_routed": 0,
+  "no_answer_rules": 0,
+  "smalltalk_replied": 21,
+  "smalltalk_total": 56
+ },
+ "confusions": [
+  {
+   "text": "who made you?",
+   "gold": "smalltalk",
+   "model": "fact",
+   "confidence": 0.96
+  },
+  {
+   "text": "how do I upload another file?",
+   "gold": "smalltalk",
+   "model": "fact",
+   "confidence": 0.9
+  },
+  {
+   "text": "Rate this research paper out of 10",
+   "gold": "opinion",
+   "model": "summary",
+   "confidence": 0.49
+  },
+  {
+   "text": "What is the rent and when is it due?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.97
+  },
+  {
+   "text": "Who are the main characters and how do they meet?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.7
+  },
+  {
+   "text": "What did the study find, and what are its limitations?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.64
+  },
+  {
+   "text": "How does the 2025 revenue compare with 2024?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.97
+  },
+  {
+   "text": "old plan vs new plan, what changed?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.82
+  },
+  {
+   "text": "How do chapters 2 and 5 differ in tone?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.97
+  },
+  {
+   "text": "What is the notice period? And can it be waived?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.67
+  },
+  {
+   "text": "What is this document about?",
+   "gold": "summary",
+   "model": "fact",
+   "confidence": 0.95
+  },
+  {
+   "text": "I don't have time to read it, what's in it?",
+   "gold": "summary",
+   "model": "opinion",
+   "confidence": 0.48
+  },
+  {
+   "text": "main ideas of section 3?",
+   "gold": "summary",
+   "model": "fact",
+   "confidence": 0.89
+  },
+  {
+   "text": "हाहा",
+   "gold": "smalltalk",
+   "model": "fact",
+   "confidence": 0.5
+  },
+  {
+   "text": "क्या आप यह contract sign करेंगे?",
+   "gold": "opinion",
+   "model": "smalltalk",
+   "confidence": 0.72
+  },
+  {
+   "text": "क्या extended warranty लेना फ़ायदेमंद है?",
+   "gold": "opinion",
+   "model": "fact",
+   "confidence": 0.63
+  },
+  {
+   "text": "क्या penalty clause ज़्यादा सख़्त है?",
+   "gold": "opinion",
+   "model": "fact",
+   "confidence": 0.94
+  },
+  {
+   "text": "इस research paper को 10 में से कितने नंबर देंगे?",
+   "gold": "opinion",
+   "model": "fact",
+   "confidence": 0.98
+  },
+  {
+   "text": "किराया कितना है और कब देना होता है?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.97
+  },
+  {
+   "text": "इस policy में deductible और co-pay में क्या अंतर है?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.51
+  },
+  {
+   "text": "मुख्य पात्र कौन हैं और वे कैसे मिलते हैं?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.85
+  },
+  {
+   "text": "study में क्या पाया गया और उसकी सीमाएँ क्या हैं?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.68
+  },
+  {
+   "text": "2025 का revenue 2024 से कैसे अलग है?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.98
+  },
+  {
+   "text": "net profit कितना था और वह क्यों घटा?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.98
+  },
+  {
+   "text": "पुराना plan बनाम नया plan, क्या बदला?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.87
+  },
+  {
+   "text": "यह document किस बारे में है?",
+   "gold": "summary",
+   "model": "fact",
+   "confidence": 0.97
+  },
+  {
+   "text": "मेरे पास पढ़ने का समय नहीं है, इसमें क्या है?",
+   "gold": "summary",
+   "model": "opinion",
+   "confidence": 0.63
+  },
+  {
+   "text": "namaste ji",
+   "gold": "smalltalk",
+   "model": "fact",
+   "confidence": 0.9
+  },
+  {
+   "text": "samajh gaya",
+   "gold": "smalltalk",
+   "model": "fact",
+   "confidence": 0.54
+  },
+  {
+   "text": "accha",
+   "gold": "smalltalk",
+   "model": "fact",
+   "confidence": 0.95
+  },
+  {
+   "text": "phir milte hain",
+   "gold": "smalltalk",
+   "model": "fact",
+   "confidence": 0.94
+  },
+  {
+   "text": "dusri file kaise upload karu?",
+   "gold": "smalltalk",
+   "model": "fact",
+   "confidence": 0.98
+  },
+  {
+   "text": "authors ke conclusions ke baare mein aap kya sochte ho?",
+   "gold": "opinion",
+   "model": "fact",
+   "confidence": 0.94
+  },
+  {
+   "text": "extended warranty lena worth it hai kya?",
+   "gold": "opinion",
+   "model": "fact",
+   "confidence": 0.63
+  },
+  {
+   "text": "novel ke ending pe tumhara kya take hai?",
+   "gold": "opinion",
+   "model": "fact",
+   "confidence": 0.98
+  },
+  {
+   "text": "penalty clause zyada strict hai kya?",
+   "gold": "opinion",
+   "model": "fact",
+   "confidence": 0.99
+  },
+  {
+   "text": "is research paper ko 10 mein se kitne doge?",
+   "gold": "opinion",
+   "model": "fact",
+   "confidence": 0.98
+  },
+  {
+   "text": "rent kitna hai aur kab dena hota hai?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.78
+  },
+  {
+   "text": "is policy mein deductible aur co-pay mein kya farak hai?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.98
+  },
+  {
+   "text": "main characters kaun hain aur wo kaise milte hain?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.67
+  },
+  {
+   "text": "2025 ka revenue 2024 se kaise compare karta hai?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.63
+  },
+  {
+   "text": "side effects batao aur unme se serious kaun se hain",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.95
+  },
+  {
+   "text": "net profit kitna tha aur wo kyun gira?",
+   "gold": "multi_part",
+   "model": "fact",
+   "confidence": 0.99
+  },
+  {
+   "text": "machine ke parts kaise jude hain uska diagram dikhao",
+   "gold": "visual",
+   "model": "fact",
+   "confidence": 0.63
+  },
+  {
+   "text": "handbook se org chart bana do",
+   "gold": "visual",
+   "model": "fact",
+   "confidence": 0.61
+  },
+  {
+   "text": "ye document kis baare mein hai?",
+   "gold": "summary",
+   "model": "fact",
+   "confidence": 0.98
+  },
+  {
+   "text": "report ki main baatein batao",
+   "gold": "summary",
+   "model": "fact",
+   "confidence": 0.96
+  },
+  {
+   "text": "mere paas padhne ka time nahi hai, isme kya hai?",
+   "gold": "summary",
+   "model": "fact",
+   "confidence": 0.92
+  },
+  {
+   "text": "section 3 ke main ideas?",
+   "gold": "summary",
+   "model": "fact",
+   "confidence": 0.93
+  }
+ ],
+ "benchmark": {
+  "questions": 54,
+  "model_misroutes": 4,
+  "rules_misroutes": 2,
+  "model_misrouted": [
+   {
+    "id": "q004",
+    "type": "definition",
+    "question": "Why might risk metrics differ between the developer and the deployer of an AI system?",
+    "routed": "multi_part"
+   },
+   {
+    "id": "q016",
+    "type": "purpose",
+    "question": "Which measure deals with regular safety evaluation and ensuring the system can fail safely?",
+    "routed": "multi_part"
+   },
+   {
+    "id": "q043",
+    "type": "numeric",
+    "question": "How much revenue did Northwind make in the third quarter, and how fast did it grow?",
+    "routed": "multi_part"
+   },
+   {
+    "id": "q045",
+    "type": "factual",
+    "question": "Where was customer churn concentrated, and what is happening to that plan?",
+    "routed": "multi_part"
+   }
+  ],
+  "rules_misrouted": [
+   {
+    "id": "q043",
+    "question": "How much revenue did Northwind make in the third quarter, and how fast did it grow?",
+    "routed": "multi_part"
+   },
+   {
+    "id": "q045",
+    "question": "Where was customer churn concentrated, and what is happening to that plan?",
+    "routed": "multi_part"
+   }
+  ],
+  "multi_hop_to_agent": 6
+ },
+ "latency_ms": {
+  "p50": 5.6,
+  "p95": 7.5
+ },
+ "model_mb": 182.3
+}
