@@ -261,3 +261,75 @@ def test_confirmation_keeps_only_confirmed_pairs(monkeypatch):
     monkeypatch.setattr(router, "complete", lambda *a, **k: (reply, None))
     out = consistency.confirm(cands)
     assert len(out) == 1 and out[0]["summary"] == "Two growth rates for the same quarter." and len(out[0]["cites"]) == 2
+
+
+# ── D2 templates ──
+
+from services import templates  # noqa: E402
+
+
+def test_every_template_file_is_valid():
+    cat = templates.catalogue()
+    assert {t["id"] for t in cat} == {"contract_review", "paper_digest", "meeting_actions", "policy_summary"}
+    assert all(t["sections"] for t in cat)
+    assert templates.check_params({"template": "contract_review"}) is None
+    assert templates.check_params({"template": "nope"}) and templates.check_params({}) and \
+        templates.check_params({"template": "contract_review", "x": "1"})
+
+
+def test_template_sections_are_found_not_found_or_unavailable(monkeypatch, tmp_path):
+    from services import retrieval
+
+    doc_id = _doc(tmp_path, monkeypatch)
+    monkeypatch.setattr(jobs, "submit", lambda artifact_id, build: jobs.run(artifact_id, build))
+    hit = [{"chunk": CHUNKS[1], "page": 2, "chunk_id": 1, "rerank_score": 0.05},
+           {"chunk": CHUNKS[0], "page": 1, "chunk_id": 0, "rerank_score": 0.9}]      # score order
+
+    def search(doc, q, **k):
+        return [] if "parties" in q.lower() else hit
+    monkeypatch.setattr(retrieval, "retrieve_hybrid", search)
+    read = []
+
+    def gen(schema, task, passages, **k):
+        read.append([p["chunk_id"] for p in passages])
+        if "Section: Payment" in task:
+            pts = [templates.Point(text="The tenant must pay rent by 1 July 2026.", cites=[1], support="yes"),
+                   templates.Point(text="the tenant must pay rent by 1 July 2026.", cites=[1], support="yes")]   # duplicate
+            return structured.Result(data=templates.SectionItems(items=pts), verified=True)
+        if "Section: Termination" in task:
+            raise structured.StructuredError("the language model is unavailable right now")
+        if "Section: Risks" in task:   # items came back but none could be checked: never shown
+            return structured.Result(data=templates.SectionItems(items=[templates.Point(text="x", cites=[1])]), verified=False)
+        return structured.Result(data=templates.SectionItems(items=[]), verified=True, dropped_unsupported=1)
+    monkeypatch.setattr(structured, "generate", gen)
+
+    c = TestClient(app)
+    assert c.post(f"/api/documents/{doc_id}/artifacts/template", json={"template": "nope"}, headers=H).status_code == 400
+    r = c.post(f"/api/documents/{doc_id}/artifacts/template", json={"template": "contract_review"}, headers=H)
+    assert r.status_code == 200, r.text
+    out = r.json()["payload"]
+    by = {s["id"]: s for s in out["sections"]}
+    assert by["parties"]["status"] == "not_found" and by["parties"]["reason"] == "no passage matches this section"
+    assert by["payment"]["status"] == "found" and len(by["payment"]["items"]) == 1
+    assert by["payment"]["items"][0]["cites"] == [{"chunk_id": 0, "page": 1}]
+    assert by["term"]["status"] == "not_found" and "checked" in by["term"]["reason"]
+    assert by["termination"]["status"] == "unavailable" and by["risks"]["status"] == "unavailable"
+    assert all(ids == [0, 1] for ids in read)                                    # document order
+    assert out["stats"] == {"found": 1, "not_found": 3, "unavailable": 2}
+    md = out["markdown"]
+    assert md.startswith("# Contract review: lease, final.pdf") and "- The tenant must pay rent by 1 July 2026. (p. 1)" in md
+    assert "_Not found in this document._" in md and "_Could not be checked right now._" in md
+    # Fetched by params; the catalogue lists the templates.
+    got = c.get(f"/api/documents/{doc_id}/artifacts/template", params={"template": "contract_review"}, headers=H).json()
+    assert got["status"] == "ready"
+    assert any(t["id"] == "paper_digest" for t in c.get("/api/templates").json())
+
+
+def test_template_fails_cleanly_when_no_section_can_be_checked(monkeypatch, tmp_path):
+    from services import retrieval
+
+    doc_id = _doc(tmp_path, monkeypatch)
+    monkeypatch.setattr(retrieval, "retrieve_hybrid", lambda *a, **k: [{"chunk": CHUNKS[0], "page": 1, "chunk_id": 0, "rerank_score": 0.9}])
+    monkeypatch.setattr(structured, "generate", lambda *a, **k: (_ for _ in ()).throw(structured.StructuredError("busy")))
+    with pytest.raises(jobs.UserFacingError):
+        templates.build(doc_id, "x.pdf", "meeting_actions", lambda *a, **k: None)

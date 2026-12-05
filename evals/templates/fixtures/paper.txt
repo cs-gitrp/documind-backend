@@ -1,0 +1,19 @@
+Effects of a Four-Day School Week on Attendance and Test Scores: Evidence from 42 Rural Districts
+
+Abstract
+Many rural school districts have moved to a four-day week to save money and attract teachers, but its effect on students is unclear. We ask whether switching to a four-day week changes attendance and mathematics test scores.
+
+1. Introduction
+Between 2010 and 2022, the number of districts using a four-day week grew sharply, mostly in rural areas. Supporters argue the change saves transport costs and helps recruit teachers; critics worry that less instructional time harms learning. Prior studies used small samples or single states. This paper studies the question across several states with a larger sample.
+
+2. Data and method
+We use administrative records from 42 rural districts in three states that switched to a four-day week between 2015 and 2019, and 118 similar districts that kept a five-day week. The sample covers 61,400 students in grades 3 to 8. We compare changes before and after the switch in switching districts with changes in comparison districts over the same years, a difference-in-differences design. Outcomes are the attendance rate and standardised mathematics scores.
+
+3. Results
+Attendance rose by 1.2 percentage points in switching districts relative to comparison districts. Mathematics scores fell by 0.07 standard deviations on average three years after the switch. The decline was larger, 0.11 standard deviations, in districts that cut total instructional hours by more than 10 percent. Districts that kept total hours roughly unchanged by lengthening the remaining days showed no significant decline.
+
+4. Limitations
+Districts chose whether to switch, so unobserved differences between switching and comparison districts may bias the estimates. Our data include only mathematics scores, not reading. We cannot observe what students did on the fifth day. The results may not generalise to urban districts.
+
+5. Conclusion
+A four-day week modestly improves attendance but lowers mathematics achievement when it reduces instructional time. We recommend that districts considering the change keep total instructional hours constant, and that states track outcomes for districts that switch.

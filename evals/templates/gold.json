@@ -1,0 +1,35 @@
+{
+ "_note": "Hand-written fictional fixtures. 'facts': short strings the section must contain (any item). 'found': false means the document doesn't cover the section and it must come back not_found. Pairs with a mismatched template are the negatives.",
+ "runs": [
+  {"doc": "lease.txt", "template": "contract_review", "sections": {
+   "parties": {"found": true, "facts": ["Harbor Lane Properties", "Mira Okafor"]},
+   "term": {"found": true, "facts": ["1 April 2026", "31 March 2027", "60 days"]},
+   "payment": {"found": true, "facts": ["2,150", "75", "3,225"]},
+   "obligations": {"found": true, "facts": ["7 days", "24 hours"]},
+   "termination": {"found": true, "facts": ["60 days", "one month's rent", "14 days"]},
+   "risks": {"found": true, "facts": ["100,000", "indemnif"]}}},
+  {"doc": "meeting.txt", "template": "meeting_actions", "sections": {
+   "decisions": {"found": true, "facts": ["20 November", "two-step"]},
+   "actions": {"found": true, "facts": ["27 November", "4 December", "18 November"]},
+   "open": {"found": true, "facts": ["annual price"]},
+   "risks": {"found": true, "facts": ["31 December", "one person short"]}}},
+  {"doc": "paper.txt", "template": "paper_digest", "sections": {
+   "question": {"found": true, "facts": ["attendance", "mathematics"]},
+   "method": {"found": true, "facts": ["42", "118", "61,400", "difference-in-differences"]},
+   "results": {"found": true, "facts": ["1.2 percentage points", "0.07", "0.11"]},
+   "limits": {"found": true, "facts": ["reading", "urban"]},
+   "implications": {"found": true, "facts": ["instructional hours"]}}},
+  {"doc": "policy.txt", "template": "policy_summary", "sections": {
+   "scope": {"found": true, "facts": ["contractors", "interns"]},
+   "requirements": {"found": true, "facts": ["90-day", "VPN", "10:00", "30 days"]},
+   "allowed": {"found": true, "facts": ["500", "40", "four days"]},
+   "exceptions": {"found": true, "facts": ["five working days", "medical"]},
+   "consequences": {"found": true, "facts": ["two weeks", "60 days", "disciplinary"]}}},
+  {"doc": "lease.txt", "template": "paper_digest", "sections": {
+   "question": {"found": false}, "method": {"found": false}, "results": {"found": false},
+   "limits": {"found": false}, "implications": {"found": false}}},
+  {"doc": "paper.txt", "template": "contract_review", "sections": {
+   "parties": {"found": false}, "term": {"found": false}, "payment": {"found": false},
+   "obligations": {"found": false}, "termination": {"found": false}, "risks": {"found": false}}}
+ ]
+}

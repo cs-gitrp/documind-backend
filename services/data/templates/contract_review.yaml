@@ -1,0 +1,29 @@
+id: contract_review
+title: Contract review
+description: Parties, term, money, termination and the risks to watch, each cited.
+for: contracts, leases, agreements, terms of service
+sections:
+  - id: parties
+    title: Parties
+    question: Who are the parties to this agreement and what roles do they have?
+    instructions: Each party's name and role (for example landlord, tenant, supplier, customer).
+  - id: term
+    title: Term and renewal
+    question: When does the agreement start, how long does it last, and how is it renewed?
+    instructions: Start date, length, end date and renewal terms, with dates exactly as written.
+  - id: payment
+    title: Payment
+    question: What must be paid, how much, and when?
+    instructions: Amounts, schedules, deposits, late fees and price changes, with amounts exactly as written.
+  - id: obligations
+    title: Key obligations
+    question: What must each party do under the agreement?
+    instructions: The main duties of each party, one per item, naming who must do it.
+  - id: termination
+    title: Termination
+    question: How and when can the agreement be ended, and what notice is required?
+    instructions: Termination rights, notice periods and what happens on termination.
+  - id: risks
+    title: Risks to watch
+    question: What penalties, liabilities, indemnities, limits or unusual clauses does the agreement contain?
+    instructions: Clauses that create risk or cost for a party, stated as the document states them; no legal advice.

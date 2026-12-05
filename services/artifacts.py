@@ -33,6 +33,7 @@ class Kind:
     build: Callable[[Document, dict, jobs.Report], jobs.BuildOutput]
     feature: str | None
     est_tokens: int
+    check_params: Callable[[dict], str | None] | None = None    # returns an error message for bad params
 
 
 KINDS: dict[str, Kind] = {}
@@ -44,9 +45,10 @@ class ArtifactError(Exception):
         self.status = status
 
 
-def register(name: str, version: str, feature: str | None = None, est_tokens: int = 0):
+def register(name: str, version: str, feature: str | None = None, est_tokens: int = 0,
+             check_params: Callable[[dict], str | None] | None = None):
     def deco(fn):
-        KINDS[name] = Kind(name, version, fn, feature, est_tokens)
+        KINDS[name] = Kind(name, version, fn, feature, est_tokens, check_params)
         if feature:
             features.register(feature)
         return fn
@@ -71,8 +73,14 @@ def _kind(name: str) -> Kind:
     return kind
 
 
+def _check(kind: Kind, params: dict) -> None:
+    if kind.check_params and (msg := kind.check_params(params)):
+        raise ArtifactError(400, msg)
+
+
 def find(db: Session, doc_id: str, name: str, params: dict | None = None) -> DocArtifact | None:
     kind = _kind(name)
+    _check(kind, params or {})
     h = params_hash(kind, params or {})
     return (db.query(DocArtifact)
             .filter(DocArtifact.doc_id == doc_id, DocArtifact.kind == name, DocArtifact.params_hash == h)

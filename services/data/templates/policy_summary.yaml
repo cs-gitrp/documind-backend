@@ -1,0 +1,25 @@
+id: policy_summary
+title: Policy summary
+description: Who a policy applies to, what it requires and allows, exceptions and consequences.
+for: policies, handbooks, regulations, guidelines
+sections:
+  - id: scope
+    title: Who it applies to
+    question: Who or what does the policy apply to, and who is excluded?
+    instructions: The people, organisations or situations covered, and any stated exclusions.
+  - id: requirements
+    title: What it requires
+    question: What does the policy require or prohibit?
+    instructions: Each requirement or prohibition as one item, as stated.
+  - id: allowed
+    title: What it allows
+    question: What does the policy permit, offer or provide?
+    instructions: Permissions, benefits or options the policy gives.
+  - id: exceptions
+    title: Exceptions
+    question: What exceptions, special cases or conditions does the policy describe?
+    instructions: Exceptions and their conditions.
+  - id: consequences
+    title: Deadlines and consequences
+    question: What deadlines apply and what happens if the policy is not followed?
+    instructions: Deadlines exactly as written, and stated penalties or consequences.
