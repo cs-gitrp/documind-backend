@@ -141,6 +141,14 @@ def test_verifier_down_keeps_items_unverified(monkeypatch):
     assert len(r.data.facts) == 1 and r.verified is False and r.data.facts[0].support is None
 
 
+def test_unreadable_verifier_reply_keeps_items_unverified(monkeypatch):
+    """A cut-off verifier reply is "no verdict", not "all unsupported" (found while labelling M2 data)."""
+    out = {"title": "Q3", "facts": [{"text": "Revenue was 48.2 million dollars", "cites": [1]}]}
+    _script(monkeypatch, [out, '{"results": [{"id": 1, "supported": "yes", "evidence": "revenue of 48'])
+    r = structured.generate(Facts, "List the facts.", PASSAGES)
+    assert len(r.data.facts) == 1 and r.verified is False
+
+
 def test_links_not_in_the_document_are_removed(monkeypatch):
     out = {"title": "See https://evil.example/x?d=secret", "facts": []}
     _script(monkeypatch, [out])

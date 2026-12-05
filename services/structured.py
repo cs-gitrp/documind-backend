@@ -172,7 +172,13 @@ def verify_statements(items: list[tuple[str, list[int]]], passages: list[dict]) 
         except AllProvidersFailed:
             return None
         parsed = parse_json_object(raw) or {}
-        by_id = {r.get("id"): r for r in parsed.get("results", []) if isinstance(r, dict)}
+        results = parsed.get("results")
+        if not isinstance(results, list) or not results:
+            # An unreadable reply (e.g. JSON cut off when a reasoning model runs out of tokens) means "no
+            # verdict", not "every statement is unsupported", which would silently drop them all.
+            logger.warning("verify: unreadable verifier reply (%d chars)", len(raw or ""))
+            return None
+        by_id = {r.get("id"): r for r in results if isinstance(r, dict)}
         checked = verify_claims([by_id.get(i + 1, {"supported": "no"}) for i in range(len(batch))], passages_text)
         labels.extend(c["supported"] for c in checked)
     return labels
