@@ -21,6 +21,8 @@ from starlette.responses import JSONResponse
 from services import accounts
 
 _DROP = (b"x-client-id", b"x-documind-device", b"authorization")
+# Endpoints that don't act for a caller. Claiming a pairing code is how an unlinked extension recovers.
+ANONYMOUS_PATHS = {"/api/pair/claim"}
 
 
 class AccountMiddleware:
@@ -30,6 +32,9 @@ class AccountMiddleware:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or not scope["path"].startswith("/api/"):
             return await self.app(scope, receive, send)
+        if scope["path"] in ANONYMOUS_PATHS:      # never acts for anyone: a stale or revoked key mustn't block it
+            headers = [(k, v) for k, v in scope.get("headers") or [] if k not in _DROP]
+            return await self.app({**scope, "headers": headers}, receive, send)
         headers = scope.get("headers") or []
 
         def get(name: bytes) -> str:

@@ -218,6 +218,15 @@ def test_pairing_while_signed_in_gives_the_extension_a_revocable_device_key():
     assert r.status_code == 401 and "Pair it again" in r.json()["detail"]
 
 
+def test_an_unlinked_extension_can_pair_again_whatever_id_it_still_sends():
+    device = str(uuid.uuid4())
+    code = client.post("/api/pair/start", headers={"X-Client-Id": device}).json()["code"]
+    r = client.post("/api/pair/claim", json={"code": code}, headers={"X-Client-Id": "dvl_revoked-long-ago"})
+    assert r.status_code == 200 and r.json() == {"client_id": device}
+    fresh = client.post("/api/pair/claim", json={"code": "ABCD-EFGH"}, headers={"X-Client-Id": str(uuid.uuid4())})
+    assert fresh.status_code == 404                                         # an unknown fresh id is fine too
+
+
 def test_anonymous_pairing_still_hands_over_the_browser_id():
     device = str(uuid.uuid4())
     code = client.post("/api/pair/start", headers={"X-Client-Id": device}).json()["code"]
