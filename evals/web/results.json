@@ -1,0 +1,141 @@
+{
+ "triggers": {
+  "rag": {
+   "answerable": 48,
+   "false_triggers": 3,
+   "false_trigger_rate": 0.0625,
+   "unanswerable": 6,
+   "continued_on_web": 6,
+   "fired_rows": [
+    {
+     "id": "q035",
+     "answerable": true,
+     "fired": true,
+     "partial": false,
+     "lookup": "What is the purpose of PR.AA-04 in the NIST CSF 2.0?"
+    },
+    {
+     "id": "q039",
+     "answerable": true,
+     "fired": true,
+     "partial": true,
+     "lookup": "Name the three categories of AI bias in the AI RMF, and say which MEASURE subcategory evaluates fairness and bias."
+    },
+    {
+     "id": "q042",
+     "answerable": true,
+     "fired": true,
+     "partial": true,
+     "lookup": "Which trustworthiness characteristic is a necessary condition for the others, and which MEASURE subcategory covers regular safety evaluation?"
+    },
+    {
+     "id": "q049",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "Which cloud provider does Northwind rely on?"
+    },
+    {
+     "id": "q050",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "Who is Northwind's CEO?"
+    },
+    {
+     "id": "q051",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "What was Northwind's revenue in Q3 2025?"
+    },
+    {
+     "id": "q052",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "When will CSF 3.0 be released?"
+    },
+    {
+     "id": "q053",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "How many companies have adopted the AI RMF so far?"
+    },
+    {
+     "id": "q054",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "What fines apply to organizations that ignore the AI RMF?"
+    }
+   ]
+  },
+  "agent": {
+   "answerable": 48,
+   "false_triggers": 2,
+   "false_trigger_rate": 0.0417,
+   "unanswerable": 6,
+   "continued_on_web": 6,
+   "fired_rows": [
+    {
+     "id": "q035",
+     "answerable": true,
+     "fired": true,
+     "partial": false,
+     "lookup": "What is the purpose of PR.AA-04 in the NIST CSF 2.0?"
+    },
+    {
+     "id": "q043",
+     "answerable": true,
+     "fired": true,
+     "partial": true,
+     "lookup": "How much revenue did Northwind make in the third quarter, and how fast did it grow?"
+    },
+    {
+     "id": "q049",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "Which cloud provider does Northwind rely on?"
+    },
+    {
+     "id": "q050",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "Who is Northwind's CEO?"
+    },
+    {
+     "id": "q051",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "What was Northwind's revenue in Q3 2025?"
+    },
+    {
+     "id": "q052",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "When will CSF 3.0 be released?"
+    },
+    {
+     "id": "q053",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "How many companies have adopted the AI RMF so far?"
+    },
+    {
+     "id": "q054",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "What fines apply to organizations that ignore the AI RMF?"
+    }
+   ]
+  }
+ }
+}

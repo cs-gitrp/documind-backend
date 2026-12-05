@@ -251,17 +251,21 @@ _SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])|\n+")
 _CITE = re.compile(r"\[(W?)(\d+)\]")
 
 
-def _fence(doc: list[dict], web: list[dict], fence) -> str:
+def _fence(doc: list[dict], web: list[dict], fence, doc_answer: str = "") -> str:
     from services.injection import sanitize
 
     blocks = [f"<<<PASSAGE [{i + 1}] document page {p.get('page', '?')} {fence.nonce}>>>\n{sanitize(p['chunk'][:1200])}\n<<<END {fence.nonce}>>>"
               for i, p in enumerate(doc)]
     blocks += [f"<<<PASSAGE [W{i + 1}] web: {p['site']} · {sanitize(p['title'])[:80]} {fence.nonce}>>>\n{sanitize(p['chunk'])}\n<<<END {fence.nonce}>>>"
                for i, p in enumerate(web)]
+    if doc_answer:              # the document's answer so far: data too (it was written from document text)
+        blocks.append(f"<<<PASSAGE [ANSWER] DocuMind's answer from the document {fence.nonce}>>>\n"
+                      f"{sanitize(_CITE.sub('', doc_answer)[:1500])}\n<<<END {fence.nonce}>>>")
     return "\n\n".join(blocks)
 
 
-def answer(question: str, web: list[dict], doc: list[dict], *, partial: bool = False, extra_rules: str = "") -> dict:
+def answer(question: str, web: list[dict], doc: list[dict], *, partial: bool = False, extra_rules: str = "",
+           doc_answer: str = "") -> dict:
     """
     {"status": "answered" | "nothing_found" | "unavailable", "text", "used": [web passage numbers cited],
     "dropped_unsupported", "dropped_uncited"}. Text keeps [Wn] / [n] citations.
@@ -274,11 +278,13 @@ def answer(question: str, web: list[dict], doc: list[dict], *, partial: bool = F
         return {"status": "nothing_found", "text": "", "used": []}
     doc = doc[:2]
     fence = Fence()
-    gap = "covers only part of this question" if partial else "doesn't answer this question"
+    gap = ("covers only part of this question; DocuMind's answer from it is in the [ANSWER] passage. Explain only what "
+           "that answer says the document doesn't cover, and don't repeat what it already said") if partial \
+        else "doesn't answer this question"
     task = TASK.format(gap=gap, n=len(web), d=len(doc), nothing=NOTHING, question=question,
                        extra=("\n" + extra_rules) if extra_rules else "")
     messages = [system_message(fence, "You explain topics a student asked about, using web pages and their own document."),
-                {"role": "user", "content": f"{_fence(doc, web, fence)}\n\n{REMINDER}\n\n{task}"}]
+                {"role": "user", "content": f"{_fence(doc, web, fence, doc_answer if partial else '')}\n\n{REMINDER}\n\n{task}"}]
     try:
         raw, _ = complete("answer", messages, temperature=0.2, max_tokens=900)
     except AllProvidersFailed:
@@ -321,33 +327,54 @@ def answer(question: str, web: list[dict], doc: list[dict], *, partial: bool = F
 
 # ── When to look ─────────────────────────────────────────────────────────
 
-def gap(question: str, doc_answer: str, coverage_json: str | None) -> tuple[str, bool] | None:
+# The answer itself says the document is silent ("the document doesn't mention X", "no information on Y"). Narrower
+# than coverage's negation check on purpose: "the policy does not apply to contractors" is a fact, not a gap.
+_SILENT = re.compile(
+    r"\b(document|passages?|text|report|notes?|file|source)\b[^.!?]{0,60}?\b(does not|doesn't|do not|don't|did not|"
+    r"didn't)\s+(say|mention|state|specify|cover|include|provide|give|contain|describe|discuss|explain|define|list)\b|"
+    # "it/they don't define ..." only with verbs about saying: "it does not include dental cover" is a fact
+    r"\b(it|they)\s+(does not|doesn't|do not|don't|did not|didn't)\s+(say|mention|state|specify|describe|discuss|"
+    r"explain|define)\b|"
+    r"\bnot (stated|mentioned|specified|covered|provided|given|described|defined|discussed|explained) in the\b|"
+    r"\bno (information|mention|details?|data)\b[^.!?]{0,40}\b(about|on|regarding|for|of)\b|"
+    r"\b(cannot|can't|could not|couldn't) find\b",
+    re.I,
+)
+_ANSWER_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9*\"'(])|\n+")
+
+
+def gap(question: str, doc_answer: str, coverage_json: str | None = None) -> tuple[str, bool] | None:
     """
     What to look up after the document's answer: (query, partial) or None.
-    A refusal looks up the whole question; a partly covered answer looks up the parts marked not covered.
+
+    Only the answer's own admission of a gap triggers a lookup, never a missing citation or a weak similarity:
+      * a refusal ("the document doesn't say ...") looks up the whole question;
+      * an answer that admits a gap in one of its sentences ("the notes mention X but don't define it") looks the
+        question up as a partial answer: the web step is given that answer and explains only what it says is missing.
+        (Guessing *which* question part an admission is about by similarity proved fragile: "no quarter-over-quarter
+        growth figure" sat closer to the revenue part than to the growth part.)
+    (coverage_json is accepted for callers that have it; the decision doesn't depend on the coverage feature.)
     """
     from services.followups import _is_refusal
+    from services.language import REFUSALS as LOCAL_REFUSALS
 
     if _is_refusal(doc_answer):
         return question, False
-    if coverage_json:
-        try:
-            parts = json.loads(coverage_json).get("parts") or []
-        except ValueError:
-            parts = []
-        missing = [p["part"] for p in parts if p.get("status") == "not_covered" and p.get("part")]
-        if missing:
-            return "; ".join(missing), True
-    return None
+    sents = [s.strip() for s in _ANSWER_SENT.split(doc_answer) if len(s.split()) >= 3]
+    silent = [s for s in sents if _SILENT.search(s) or any(r in s.lower() for r in LOCAL_REFUSALS)]
+    if not silent:
+        return None
+    return question, len(silent) < len(sents)               # only admissions: nothing was answered
 
 
-def lookup(question: str, search_text: str, doc_chunks: list[dict], *, partial: bool, extra_rules: str = "") -> dict:
+def lookup(question: str, search_text: str, doc_chunks: list[dict], *, partial: bool, extra_rules: str = "",
+           doc_answer: str = "") -> dict:
     """The whole web step. Returns the ⟦web⟧ payload (status, sources, providers) plus the text to append."""
     pages, used = search(search_text)
     if not used:
         return {"status": "unavailable", "sources": [], "providers": [], "text": ""}
     web = passages(search_text, pages)
-    out = answer(question, web, doc_chunks, partial=partial, extra_rules=extra_rules)
+    out = answer(question, web, doc_chunks, partial=partial, extra_rules=extra_rules, doc_answer=doc_answer)
     sources = [{"n": i + 1, "title": p["title"], "url": p["url"], "site": p["site"], "provider": p["provider"],
                 "text": p["chunk"][:300], "cited": (i + 1) in out.get("used", [])} for i, p in enumerate(web)]
     return {"status": out["status"], "sources": sources, "providers": used, "text": out.get("text", ""),

@@ -27,17 +27,26 @@ def test_a_refusal_looks_up_the_whole_question():
     assert W.gap("What is hysteresis?", "The document doesn't say what hysteresis is.", None) == ("What is hysteresis?", False)
 
 
-def test_a_partly_covered_answer_looks_up_only_the_missing_part():
-    cov = json.dumps({"parts": [{"part": "When is rent due", "status": "covered"},
-                                {"part": "what is a security deposit", "status": "not_covered"}]})
-    assert W.gap("When is rent due, and what is a security deposit?", "Rent is due on the 1st [1].", cov) == \
-        ("what is a security deposit", True)
+def test_an_answer_admitting_a_missing_part_is_a_partial_lookup():
+    answer = "Rent is due on the first day of each month [1]. The document does not mention a security deposit."
+    assert W.gap("When is rent due, and what is a security deposit?", answer) == ("When is rent due, and what is a security deposit?", True)
 
 
 def test_a_covered_answer_never_searches():
-    cov = json.dumps({"parts": [{"part": "a", "status": "covered"}, {"part": "b", "status": "covered"}]})
-    assert W.gap("a and b?", "Both are explained [1].", cov) is None
-    assert W.gap("What is the rent?", "The rent is 2,150 dollars a month [1].", None) is None
+    assert W.gap("What is the rent?", "The rent is 2,150 dollars a month [1].") is None
+    # Both parts answered without citations (the model forgot them): not a gap, nothing goes to the web.
+    assert W.gap("How much revenue did Northwind make in the third quarter, and how fast did it grow?",
+                 "Northwind generated $48.2 million in Q3 2026, 18% more than a year earlier.") is None
+
+
+def test_a_negative_fact_is_not_a_gap():
+    answer = "The policy does not apply to contractors or interns [1]. Remote work needs manager approval [2]."
+    assert W.gap("Who does the policy apply to, and what approval is needed?", answer) is None
+
+
+def test_every_part_missing_looks_up_the_whole_question():
+    answer = "The document doesn't mention hysteresis loss or how to reduce it, so I can't explain either here."
+    assert W.gap("What is hysteresis loss, and how is it reduced?", answer) == ("What is hysteresis loss, and how is it reduced?", False)
 
 
 # ── The answer's guardrails ──
@@ -179,7 +188,7 @@ def chat_env(monkeypatch, tmp_path):
     monkeypatch.setattr(W, "enabled", lambda: True)
     looked = []
 
-    def lookup(question, search_text, doc_chunks, *, partial, extra_rules=""):
+    def lookup(question, search_text, doc_chunks, *, partial, extra_rules="", doc_answer=""):
         looked.append((question, search_text, partial))
         return {"status": "answered", "text": "Hysteresis is when magnetization lags behind the applied field [W1].",
                 "sources": [{"n": 1, "title": "Magnetic hysteresis", "url": WEB[0]["url"], "site": "en.wikipedia.org",
@@ -205,7 +214,7 @@ def test_a_question_the_document_cant_answer_continues_on_the_web(chat_env):
     assert looked == [("What is hysteresis?", "What is hysteresis?", False)]
     sid = body.split("__SESSION_ID__", 1)[1].split("__SOURCES__", 1)[0]
     saved = c.get(f"/api/chat/sessions/{sid}", headers=H).json()[-1]
-    assert saved["web"]["status"] == "answered" and "**From the web** · not in your document" in saved["content"]
+    assert saved["web"]["status"] == "answered" and "**From the web** · not from your document" in saved["content"]
     assert saved["content"].endswith("applied field [W1].")
 
 
@@ -244,3 +253,45 @@ def test_the_agent_path_also_continues_on_the_web(chat_env, monkeypatch):
     body = TestClient(app).post("/api/chat/", json={"query": "What is hysteresis?", "document_id": doc_id, "mode": "agent"},
                                 headers=H).text
     assert _web_markers(body)[-1]["status"] == "answered" and looked
+
+
+def test_a_part_answered_elsewhere_makes_it_a_partial_lookup():
+    answer = ("- **Total revenue in Q3 2026:** $48.2 million [1].\n"
+              "- **Growth:** The document does not provide a quarter-over-quarter growth figure, so I cannot answer that part.")
+    assert W.gap("How much revenue did Northwind make in the third quarter, and how fast did it grow?", answer) == \
+        ("How much revenue did Northwind make in the third quarter, and how fast did it grow?", True)
+
+
+def test_a_term_the_notes_mention_but_dont_explain_is_looked_up():
+    answer = ("The notes mention hysteresis once, in the second lab session, where readings were repeated because of it [1]. "
+              "They don't define the term.")
+    assert W.gap("What is hysteresis?", answer) == ("What is hysteresis?", True)
+
+
+def test_a_pronoun_fact_is_not_an_admission():
+    answer = "The gold plan covers hospital stays [1]. It does not include dental cover [2]."
+    assert W.gap("What does the gold plan cover?", answer) is None
+
+
+def test_a_partial_answer_reaches_the_model_fenced_but_never_the_search_provider(monkeypatch):
+    import services.llm_router as router
+
+    sent = {}
+
+    def complete(role, messages, **k):
+        sent["user"] = messages[1]["content"]
+        return "Hysteresis loss is energy lost as heat each cycle [W2].", None
+    monkeypatch.setattr(router, "complete", complete)
+    _fake_verifier(monkeypatch, ["yes"])
+    doc_answer = "The coil showed hysteresis in lab 2 [1]. The notes don't explain what hysteresis loss is."
+    out = W.answer("What is hysteresis loss?", WEB, DOC, partial=True, doc_answer=doc_answer)
+    assert out["status"] == "answered"
+    assert "<<<PASSAGE [ANSWER] DocuMind's answer from the document" in sent["user"]
+    answer_block = sent["user"].split("[ANSWER]", 1)[1].split("<<<END", 1)[0]
+    assert "The notes don't explain what hysteresis loss is." in answer_block and "[1]" not in answer_block
+    W.answer("What is hysteresis loss?", WEB, DOC, partial=False, doc_answer=doc_answer)
+    assert "[ANSWER]" not in sent["user"]                     # a refusal has nothing worth passing on
+    searched = []
+    monkeypatch.setattr(W, "search", lambda q, providers=None: (searched.append(q), ([], []))[1])
+    W.lookup("What is hysteresis loss?", "What is hysteresis loss?", DOC, partial=True, doc_answer=doc_answer)
+    assert searched == ["What is hysteresis loss?"]           # only the question goes to the provider

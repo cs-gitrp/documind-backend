@@ -470,7 +470,7 @@ def _coverage(question: str, answer: str, sources: list[dict]) -> str | None:
     return _dumps(rep) if rep else None
 
 
-WEB_LABEL = "**From the web** · not in your document"
+WEB_LABEL = "**From the web** · not from your document"
 WEB_NOTHING = "I also searched the web but found nothing reliable about this."
 WEB_DOWN = "I tried to look this up on the web, but web search isn't available right now."
 
@@ -499,7 +499,7 @@ def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks:
     found = web_lookup.gap(question, final, cov)
     if not found:
         return "", None
-    parts, partial = found
+    _, partial = found
     yield f"\n⟦web {_dumps({'status': 'searching'})}⟧\n"
     rules = [LEVEL_RULES[turn.level]] if turn.level in LEVEL_RULES else []
     if turn.language != "en":
@@ -507,10 +507,10 @@ def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks:
 
         rules.append(language_rule(turn.language))
     try:
-        # Only the question leaves the server: the standalone search text (follow-ups resolved, Hindi translated),
-        # or the parts the answer didn't cover.
-        res = web_lookup.lookup(question, parts if partial else turn.search, doc_chunks, partial=partial,
-                                extra_rules="\n".join(rules))
+        # Only the question leaves the server: the standalone search text (follow-ups resolved, Hindi translated).
+        # A partial answer goes to the model (not to the search provider) so it explains only what's missing.
+        res = web_lookup.lookup(question, turn.search, doc_chunks, partial=partial, extra_rules="\n".join(rules),
+                                doc_answer=final)
     except Exception:  # noqa: BLE001  (the web is extra; never break an answer for it)
         logger.exception("web lookup failed")
         res = {"status": "unavailable", "sources": [], "providers": [], "text": ""}
