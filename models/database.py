@@ -105,6 +105,7 @@ class Message(Base):
     trace_id = Column(String)      # Langfuse trace, so user feedback lands on the right trace
     followups = Column(Text)       # JSON list of suggested next questions (C1), computed after the answer
     route = Column(Text)           # C2 auto mode: JSON {route, intent, reason, confidence, source} for the chip
+    visual = Column(Text)          # S4: JSON flow / timeline / table the web app renders (content keeps the text)
 
 class Feedback(Base):
     """A thumbs up/down on one answer, one per client per message (changeable). See routers/feedback.py."""

@@ -7,7 +7,7 @@ C2 Auto mode (PRD C2, TRD §6 C2): DocuMind picks how to answer, and says why.
   multi_part  -> research agent (plans sub-questions, self-checks claims)
   summary     -> the document's brief (S1) when it's ready and the whole document is asked about;
                  otherwise a detailed fast answer
-  visual      -> a structured text answer (table or steps) until visual answers (S4) ship
+  visual      -> a visual answer (S4): a cited flowchart, timeline or table, drawn by the web app
 
 The intent comes from M1 (services/intent.py), or its rules fallback. The decision travels to the web
 app in a ⟦route …⟧ marker and is stored on the answer, so the chip survives a reload; the user can
@@ -33,7 +33,7 @@ REASONS = {
     "multi_part": "Agent: your question has several parts, so each is researched and checked",
     "summary_brief": "Summary: from the document's brief, already checked against the text",
     "summary": "Detailed answer: a summary of that part of the document",
-    "visual": "Structured answer: laid out as a table or steps (diagrams are coming)",
+    "visual": "Visual answer: drawn as a flowchart, timeline or table from the cited passages",
 }
 VISUAL_RULE = """The user asked for a visual (a chart, diagram, table, timeline or flow). Present the answer in the
 most visual form text allows: a Markdown table for comparisons and lists of attributes, a numbered list of
