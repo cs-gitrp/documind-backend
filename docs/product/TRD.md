@@ -764,3 +764,16 @@ unpacked (Developer mode → Load unpacked) from GitHub Releases; no signing is 
 | Browser (Edge, local servers, locally minted Auth.js sessions for two test users) | 22/23: sign-in offered; the GitHub button sends the right callback; sign-in claims the browser's document; a second device sees both devices' documents; another account sees none; pairing while signed in gives the extension a `dvl_` key that reads the account's library; assistant key shown once; both listed and unlinkable; sign-out returns to an empty anonymous library; delete removes everything and the extension key stops working; Google scripts preload; no page errors |
 | Not yet checked | The real Google and GitHub round trip, and the Drive Picker's consent: Google refused the test origin `localhost:3101` (only `localhost:3100` and the Vercel site are registered), so these need a real sign-in on one of those |
 
+### Import from Dropbox (added 5 Dec 2026, beyond the plan; first step of the connectors idea)
+
+| Area | Built | Why |
+|---|---|---|
+| Picker | The Dropbox Chooser in the browser (public app key only, this site listed under the app's Chooser/Saver domains); PDF, .docx, .txt and .md; up to 5 files; 25 MB each | No Dropbox sign-in is asked for or kept |
+| Download | `POST /api/documents/import-dropbox {url, name}` fetches the temporary direct link once (`services/dropbox_import.py`). Only https on `*.dropboxusercontent.com`, redirects followed by hand within it, cap counted while streaming, type from the file name | A fixed host list means no SSRF guard is needed |
+| Origin | New `documents.origin` column ("dropbox"): the direct link expires, so the card says where the file came from instead of linking it | Set at import, so indexing can't overwrite it (it rewrites `ingest_report` for PDFs) |
+
+| Checked (5 Dec 2026) | Result |
+|---|---|
+| Backend | `tests/test_dropbox_import.py` (13): PDF, Word and text names; refused types; 7 refused links (http, other hosts, look-alike host, credentials, odd port, metadata address, empty); redirects stay on Dropbox; expired, too-large and empty files explained; origin listed and no link stored |
+| Browser | With the Chooser stubbed: the button shares a row with Google Drive; the Chooser opens with direct links, multiselect and the 25 MB cap; a pick joins the import list; Dropbox's refusal of a fake link shows "That Dropbox link has expired". A real pick needs the app key |
+
