@@ -46,9 +46,12 @@ def main() -> None:
             run_ingestion(str(HERE / "fixtures" / doc), "txt", Path(doc).stem, 1024, 128)
     rows, status_ok, status_n, facts_hit, facts_n, false_fills, unavailable = [], 0, 0, 0, 0, 0, 0
     labels: dict[str, int] = {}
+    models: set[str] = set()
     for run in gold:
         doc_id = Path(run["doc"]).stem
-        out = templates.build(doc_id, run["doc"], run["template"], lambda *a, **k: None).payload
+        built = templates.build(doc_id, run["doc"], run["template"], lambda *a, **k: None)
+        out = built.payload
+        models.update(built.models)
         meta = json.loads((HERE / ".index" / f"{doc_id}_meta.json").read_text(encoding="utf-8"))
         for s in out["sections"]:
             g = run["sections"][s["id"]]
@@ -80,7 +83,7 @@ def main() -> None:
     res = {"runs": len(gold), "sections_scored": status_n, "sections_unavailable": unavailable,
            "status_accuracy": round(status_ok / max(status_n, 1), 4), "fact_recall": round(facts_hit / max(facts_n, 1), 4),
            "facts": facts_n, "false_fills": false_fills,
-           "negatives": sum(1 for r in gold for g in r["sections"].values() if not g["found"])}
+           "negatives": sum(1 for r in gold for g in r["sections"].values() if not g["found"]), "models": sorted(models)}
     if args.judge:
         judged = sum(v for k, v in labels.items() if k != "unjudged")
         res["judge_labels"] = labels

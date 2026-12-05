@@ -42,11 +42,14 @@ def main() -> None:
     gold = json.loads((HERE / "gold.json").read_text(encoding="utf-8"))["docs"]
     INDEX.mkdir(exist_ok=True)
     rows, found, total, date_ok, date_n, invented_dates, labels = [], 0, 0, 0, 0, 0, {}
+    models: set[str] = set()
     for doc, want in gold.items():
         doc_id = Path(doc).stem
         if not (INDEX / f"{doc_id}_meta.json").exists():
             run_ingestion(str(FIXTURES / doc), "txt", doc_id, 1024, 128)
-        items = actions.build(doc_id, lambda *a, **k: None).payload["items"]
+        built = actions.build(doc_id, lambda *a, **k: None)
+        items = built.payload["items"]
+        models.update(built.models)
         meta = json.loads((INDEX / f"{doc_id}_meta.json").read_text(encoding="utf-8"))
         used: set[int] = set()
         for g in want:
@@ -80,7 +83,7 @@ def main() -> None:
                 labels[lab] = labels.get(lab, 0) + 1
     res = {"documents": len(gold), "gold_items": total, "recall": round(found / max(total, 1), 4),
            "date_checks": date_n, "date_accuracy": round(date_ok / max(date_n, 1), 4),
-           "dates_not_in_gold": invented_dates}
+           "dates_not_in_gold": invented_dates, "models": sorted(models)}
     if args.judge:
         judged = sum(v for k, v in labels.items() if k != "unjudged")
         res["judge_labels"] = labels
