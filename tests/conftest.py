@@ -38,3 +38,17 @@ os.makedirs(os.environ["INDEX_DIR"], exist_ok=True)
 os.makedirs(os.environ["UPLOAD_DIR"], exist_ok=True)
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _reset_breakers():
+    """R5 circuit breakers are process-wide: one test's rate-limited fake model must not cool down the next test's."""
+    from services import llm_router, web_lookup
+
+    llm_router._cooldown.clear()
+    llm_router._failures.clear()
+    web_lookup._down_until.clear()
+    yield
