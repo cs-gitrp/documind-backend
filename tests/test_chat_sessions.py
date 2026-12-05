@@ -90,3 +90,27 @@ def test_benchmark_endpoint_serves_committed_results(client):
     assert body["production_config"] in body["configs"]
     assert body["n_questions"] + body["n_unanswerable"] == len(body["questions"])
     assert all("hit@5" in c for c in body["configs"].values())
+
+
+def test_fast_answer_ends_cleanly_when_every_model_is_rate_limited(client, monkeypatch):
+    """No dropped connection when all free models are rate-limited: the answer ends with a notice."""
+    import routers.chat as chat
+    from models.database import Document
+    from services.llm_router import AllProvidersFailed
+
+    db = SessionLocal()
+    doc = Document(id=str(uuid.uuid4()), filename="q.txt", file_type="txt", status="indexed", client_id="owner")
+    db.add(doc)
+    db.commit()
+    doc_id = doc.id
+    db.close()
+
+    def down(messages, temperature):
+        raise AllProvidersFailed("all rate-limited")
+        yield  # pragma: no cover
+
+    monkeypatch.setattr(chat, "retrieve_hybrid", lambda *a, **k: [{"chunk": "Revenue was 48.2 million.", "page": 1, "chunk_id": 0}])
+    monkeypatch.setattr(chat, "stream_response", down)
+    body = client.post("/api/chat/", json={"query": "What was revenue?", "document_id": doc_id},
+                       headers={"X-Client-Id": "owner"}).text
+    assert chat.UNAVAILABLE in body and "__SESSION_ID__" in body
