@@ -5,7 +5,6 @@ import uuid
 
 from fastapi import (
     APIRouter,
-    BackgroundTasks,
     Depends,
     File,
     Header,
@@ -19,7 +18,11 @@ from sqlalchemy.orm import Session
 
 from config import INDEX_DIR, UPLOAD_DIR
 from models.database import Document, get_db, utc_iso
-from services import features, links
+from services import (  # some modules register their feature flags at startup
+    features,
+    links,
+    queue,
+)
 from services.demo import is_demo, visible_to
 from services.ingestion import NoTextError, run_ingestion
 from services.limits import check_and_count
@@ -68,7 +71,6 @@ def rename_document(
 @router.post("/upload")
 async def upload_document(
     request: Request,
-    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     x_client_id: str | None = Header(None),
     db: Session = Depends(get_db)
@@ -103,17 +105,29 @@ async def upload_document(
     db.add(doc)
     db.commit()
 
-    background_tasks.add_task(process_document, doc_id, save_path, ext)
+    # R5: indexing (and OCR) runs through the bounded, persistent job queue: an upload someone waits for goes
+    # first, and a restart resumes it instead of failing it.
+    queue.enqueue("ingest", doc_id, client_id=x_client_id, priority=queue.PRIORITY_UPLOAD,
+                  payload={"path": save_path, "ext": ext})
     return {"id": doc_id, "filename": file.filename, "status": "processing"}
 
 def _start_brief(db, doc) -> None:
     """S1: queue the document's brief right after indexing, so it's ready when the reader opens it."""
-    from services import artifacts
+    from services import artifacts, jobs
 
     try:
-        artifacts.request(db, doc, "brief", {}, client_id=doc.client_id)
+        with jobs.background():                    # nobody is waiting for it yet: after uploads and asked-for views
+            artifacts.request(db, doc, "brief", {}, client_id=doc.client_id)
     except artifacts.ArtifactError as e:       # feature off or today's background quota spent: made on demand later
         logger.info("brief not started for %s: %s", doc.id, e)
+
+
+@queue.handler("ingest")
+def _ingest_job(job) -> None:
+    import json as _json
+
+    p = _json.loads(job.payload or "{}")
+    process_document(job.ref, p["path"], p["ext"])
 
 
 def process_document(doc_id: str, file_path: str, file_type: str):
@@ -188,6 +202,8 @@ def list_documents(x_client_id: str | None = Header(None), db: Session = Depends
             "file_size": d.file_size, "page_count": d.page_count,
             "chunk_count": d.chunk_count, "status": d.status,
             "summary": d.summary, "demo": is_demo(d), "progress": d.progress,
+            # R5: jobs that start before this one's indexing (0 = running now); only while processing
+            "queue_position": queue.position(d.id) if d.status == "processing" else None,
             **_report_fields(d),
             "upload_date": utc_iso(d.upload_date),
             "download_token": links.sign(d.id),       # the original file opens with this, for 24 h (services/links.py)
