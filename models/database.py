@@ -86,6 +86,7 @@ class Document(Base):
     progress = Column(String)            # while processing: "Reading scanned page 3 of 12"
     ingest_report = Column(Text)         # JSON: {"ocr_pages", "skipped_pages", "kinds"} (U1) or the failure reason
     source_url = Column(Text)            # D5: the web page or PDF link it was imported from (shown with citations)
+    origin = Column(String)              # where it came from when there's no lasting link to show (e.g. "dropbox")
 
 class ChatSession(Base):
     __tablename__ = "chat_sessions"
