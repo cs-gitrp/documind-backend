@@ -41,8 +41,9 @@ BURST = {
     "answer": (6, 20),
     "upload": (5, 15),
     "voice": (10, 30),
+    "pair": (5, 5),          # pairing-code claims (D4): guessing is impractical at this rate
 }
-_WHAT = {"answer": "questions", "upload": "uploads", "voice": "voice questions"}
+_WHAT = {"answer": "questions", "upload": "uploads", "voice": "voice questions", "pair": "pairing attempts"}
 
 
 class TokenBucket:
