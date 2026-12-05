@@ -647,3 +647,17 @@ Pending on free-tier quota: `evals/templates`, `evals/actions` (precision of ite
 |---|---|---|
 | M1 intent (2,227 examples, was 908) | macro-F1 0.845 vs rules 0.659 (+0.19, CI +0.13 to +0.25; was 0.809); Hindi 0.84 vs 0.52, Hinglish 0.78 vs 0.57; 0/240 answerable messages left unanswered; 5.6 ms | ships (replaces the first M1) |
 | M2 verifier (1,478 teacher-labelled pairs, 70/10/20 by passage) | alone: 83% agreement with the LLM verifier (target 90% **not met**; "partial" has 8 test examples and is the weak class). As used, model when confidence >= 0.96 (set on validation) else LLM: decides 52% of claims at 94% agreement; on 72 hand-labelled pairs the hybrid agrees with the human 90.3% vs the LLM alone 88.9%, with 49% fewer verifier LLM calls | hybrid only, threshold 0.96 (was 0.85); more human labels (target 200) before the claim is made in public |
+
+### Phase 8 (early): D5 import from a link (built 5 Dec 2026, ahead of order: no LLM or deploy needed)
+
+| Area | Built | Why |
+|---|---|---|
+| SSRF guard | http/https on ports 80/443 only; no credentials in URLs; every resolved address must be public (private, loopback, link-local/metadata, CGNAT, multicast, reserved, unspecified; IPv4-mapped IPv6 unwrapped); a name with any private answer is refused (rebinding); the connection goes to the checked IP with the real Host and SNI; redirects by hand, each hop re-checked, at most 3; 10 s, 20 MB counted while streaming; HTML / text / PDF only | 28 tests with DNS and HTTP mocked cover each path |
+| Extraction | trafilatura main text (precision mode), the US .gov site banner stripped (USWDS, the same on nearly every US government site), refusal when fewer than 30 words remain; PDF links stored as PDFs (OCR applies) | |
+| Identity | Contact User-Agent (the public repo URL) when configured; DocuMind never pretends to be a browser | Wikipedia refuses anonymous automated clients (403) |
+| Citations | `documents.source_url`; library card shows the site, the details sheet links the page, each cited passage links to the original with a text fragment (`#:~:text=`) | |
+
+| Measured (D5, evals/url_import) | Result | Target |
+|---|---|---|
+| Clean text on 18 sites (14 tuning + 4 held-out .gov) | 16/18 = 88.9% overall; tuning 13/14, held-out 3/4. **Every failure is a site refusing automated clients (403: cloudflare.com, ftc.gov); 16/16 fetched pages are clean** | >= 90% of a test set |
+| Corrections to the test set | "Popular" was a bad boilerplate marker (it matched the article's own "popularised"); replaced by real site chrome. The .gov banner filter was added after the tuning set showed the leak, then checked on the held-out sites | |
