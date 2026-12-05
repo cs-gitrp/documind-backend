@@ -24,6 +24,8 @@ from services import (  # some modules register their feature flags at startup
     links,
     queue,
 )
+
+features.register("url_import", default=True)      # D5: the web app shows "Import from a link" only when on
 from services.demo import is_demo, visible_to
 from services.ingestion import NoTextError, run_ingestion
 from services.limits import check_and_count
