@@ -170,3 +170,19 @@ def test_a_failed_web_provider_is_skipped_but_its_cache_still_serves(monkeypatch
     assert W._try("exa", f"fresh {uuid.uuid4()}") is None and len(hits) == n     # skipped: no live call
     assert W._try("exa", cached_q)                       # cache still answers while the provider cools
     W._down_until.pop("exa", None)
+
+
+# ── Load-test provider ──
+
+def test_the_fake_provider_is_off_unless_explicitly_enabled(monkeypatch):
+    import services.llm_router as r
+
+    monkeypatch.setenv("LLM_PROVIDERS", "fake,groq")
+    monkeypatch.delenv("FAKE_LLM", raising=False)
+    assert "fake" not in r.enabled_providers()
+    monkeypatch.setenv("FAKE_LLM", "1")
+    monkeypatch.setenv("FAKE_LLM_TTFT_MS", "0")
+    monkeypatch.setenv("FAKE_LLM_TOKEN_MS", "0")
+    assert r.enabled_providers()[0] == "fake"
+    assert "".join(r.stream_text("answer", [{"role": "user", "content": "q"}])) == r.FAKE_ANSWER
+    assert r.complete("answer", [{"role": "user", "content": "q"}])[0] == r.FAKE_ANSWER

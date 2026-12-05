@@ -147,8 +147,10 @@ def root():
 
 @app.get("/health")
 def health():
-    from services import admission, persistence
+    from services import admission, llm_router, persistence, queue
 
     return {"healthy": True, "mcp": bool(MCP_ROUTES), **({"mcp_error": MCP_ERROR} if MCP_ERROR else {}),
             "persistence": persistence.status(),
-            "answers": admission.status()}                # answers streaming now, the cap, and how many were turned away
+            "answers": admission.status(),                # answers streaming now, the cap, and how many were turned away
+            "queue": queue.stats(),                       # R5: workers and jobs by status
+            "llm_cooling": llm_router.breaker_state()}    # R5: models skipped for now, seconds left
