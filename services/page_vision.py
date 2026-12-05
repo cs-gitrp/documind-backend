@@ -188,6 +188,7 @@ class Table:
     title: str
     headers: list[str]
     rows: list[list[str]]               # data rows; a row of one string is a section row ("You're 65 or older …")
+    box: tuple[int, int, int, int] | None = None     # on the 512 grid
 
 
 @dataclass
@@ -242,8 +243,10 @@ def parse(doclang: str, page: int) -> tuple[list[Table], list[Figure]]:
                 else:
                     rows.append(cells)
             title = _clean(item.caption_text(doc)) or last_heading
+            tb = item.prov[0].bbox if item.prov else None
             if rows:
-                tables.append(Table(page, title, headers, rows))
+                tables.append(Table(page, title, headers, rows,
+                                    (int(tb.l), int(tb.t), int(tb.r), int(tb.b)) if tb else None))
         elif isinstance(item, PictureItem):
             pred = (item.meta.classification.predictions if item.meta and item.meta.classification else [])
             kind = pred[0].class_name if pred else "picture"
@@ -255,6 +258,139 @@ def parse(doclang: str, page: int) -> tuple[list[Table], list[Figure]]:
             figures.append(Figure(page, kind, caption or last_heading, [t for t in texts if t],
                                   (int(box.l), int(box.t), int(box.r), int(box.b)) if box else (0, 0, GRID, GRID)))
     return tables, figures
+
+
+# ── Checking where short values sit, against the page's own words ──
+#
+# Measured on 5 Dec 2026: Granite Docling v2-500M reads full tables perfectly (IRS Tables 1 and 6, NIST SP
+# 800-61's priority table) but fills empty cells by shifting values left: every tick in Medicare's "who pays
+# first" chart landed under "Medicare pays first", and Fed Table 1.1's "-, -2.0, 3.0" came out "-2.0, -2.0, 3.0".
+# Empty cells are exactly what text extraction can't express, so this is where a wrong table does harm. The
+# page knows better: born-digital PDFs carry each word's position, scans carry the OCR text layer U1 writes.
+
+SHORT_CELL_WORDS = 3
+_SAME = str.maketrans({"\u2212": "-", "\u2013": "-", "\u2014": "-", "\u2019": "'", "\u2018": "'", "\u201c": '"', "\u201d": '"',
+                       "\u2714": "\u2713", "\u2705": "\u2713",
+                       # footnote marks: OCR reads "estate\u00b2", the page model writes "estate2"
+                       "\u00b9": "1", "\u00b2": "2", "\u00b3": "3", "\u2070": "0", "\u2074": "4", "\u2075": "5",
+                       "\u2076": "6", "\u2077": "7", "\u2078": "8", "\u2079": "9"})
+
+
+def _norm(w: str) -> str:
+    return w.translate(_SAME).lower().strip(" ,;:*.()")
+
+
+def _tokens(s: str) -> list[str]:
+    return [t for t in (_norm(w) for w in s.split()) if t]
+
+
+def _find_seq(words: list[tuple], seq: list[str], after: float) -> float | None:
+    """Top y of the first run of `seq` in the page's word order that starts below `after`."""
+    if not seq:
+        return None
+    n = len(seq)
+    for i in range(len(words) - n + 1):
+        if words[i][1] >= after and all(words[i + k][4] == seq[k] for k in range(n)):
+            return words[i][1]
+    return None
+
+
+def place_cells(t: Table, page: fitz.Page) -> tuple[Table | None, dict]:
+    """Move each short value (a tick, a number, a word or two) to the column its words sit under on the page.
+    Returns (table, stats); the table is None when it has empty cells but its values can't be checked, since
+    a shifted value there would say the opposite of the page. Full tables that can't be checked are kept:
+    the model reads those correctly."""
+    stats = {"checked": 0, "moved": 0, "unverified": 0}
+    data = [r for r in t.rows if len(r) > 1]
+    has_empty = any(not c for r in data for c in r[1:])
+    if t.box is None or len(t.headers) < 2 or not data:
+        return (None if has_empty else t), {**stats, "unverified": 1}
+    W, H = page.rect.width, page.rect.height
+    x0, y0, x1, y1 = t.box
+    # The model's box often stops short of the table's last rows (Medicare's ends 140 pt early): search down to
+    # the page bottom. Rows are found in reading order, so text below the table is never taken for a row.
+    region = fitz.Rect(x0 / GRID * W - 8, y0 / GRID * H - 8, x1 / GRID * W + 8, H)
+    words = [(w[0], w[1], w[2], w[3], _norm(w[4])) for w in page.get_text("words") if fitz.Rect(w[:4]).intersects(region)]
+    words = [w for w in words if w[4]]
+    # Born-digital words come in the page's drawing order; an OCR text layer stores them column by column (U1's
+    # reading order). Rows are looked for in the stored order first, then line by line, top to bottom.
+    by_line = sorted(words, key=lambda w: (round(w[1] / 3), w[0]))
+    # 1. where each row starts: its label's first words, found in reading order
+    # A merged first cell is repeated on every row it spans but printed once: such a row is found by its first
+    # cell that differs from the row above ("single" / "65 or older").
+    starts, cursor, prev = [], region.y0, None
+    for r in t.rows:
+        y = None
+        if len(r) > 1:
+            key = next((c for j, c in enumerate(r) if c and (prev is None or j >= len(prev) or c != prev[j])), r[0])
+            toks = _tokens(key)
+            # Shorter prefixes when a label wraps between other columns' words (OCR of NIST's "GV.RM (Risk /
+            # Management / Strategy)"); a single word only when it's distinctive.
+            for seq in (toks[:4], toks[:2], toks[:1] if toks and len(toks[0]) >= 4 else []):
+                y = _find_seq(words, seq, cursor) if seq else None
+                if y is None and seq:
+                    y = _find_seq(by_line, seq, cursor)
+                if y is not None:
+                    break
+            prev = r
+        starts.append(y)
+        if y is not None:
+            cursor = y + 0.5
+    found = [y for y in starts if y is not None]
+    if not found:
+        return (None if has_empty else t), {**stats, "unverified": len(data)}
+    first_row = min(found)
+    # 2. where each column is: its header's words, above the first row
+    anchors = []
+    for h in t.headers:
+        toks = set(sorted(set(_tokens(h)), key=len, reverse=True)[:3])
+        xs = [(w[0] + w[2]) / 2 for w in words if w[1] < first_row - 1 and w[4] in toks]     # header words start above the first row
+        anchors.append(sum(xs) / len(xs) if xs else None)
+    if any(a is None for a in anchors):
+        return (None if has_empty else t), {**stats, "unverified": len(data)}
+    # 3. each row's short values go to the column nearest their words
+    gaps = sorted(b - a for a, b in zip(found, found[1:]) if b > a)
+    row_h = gaps[len(gaps) // 2] if gaps else 30.0
+    ends = []
+    for i, y in enumerate(starts):
+        nxt = next((v for v in starts[i + 1:] if v is not None), None)
+        ends.append(nxt if nxt is not None else (y or 0) + row_h)       # the last row: one typical row tall
+    rows = []
+    for r, y, end in zip(t.rows, starts, ends):
+        if len(r) == 1:
+            rows.append(r)
+            continue
+        short = [(j, c) for j, c in enumerate(r) if j > 0 and c and len(c.split()) <= SHORT_CELL_WORDS]
+        if y is None:
+            stats["unverified"] += len(short)
+            rows.append(r)
+            continue
+        band = [w for w in by_line if y - 4 <= w[1] < end - 1]
+        placed: dict[int, list[str]] = {}
+        unplaced = []
+        for value in dict.fromkeys(c for _, c in short):           # each distinct value once, in order
+            seq = _tokens(value)
+            n = len(seq)
+            # every place the whole value appears in the row's band, as a run of words; its centre picks the column
+            hits = [((band[i][0] + band[i + n - 1][2]) / 2) for i in range(len(band) - n + 1)
+                    if n and all(band[i + k][4] == seq[k] for k in range(n))]
+            cols = sorted({min(range(1, len(anchors)), key=lambda j: abs(x - anchors[j])) for x in hits})
+            if not cols:
+                unplaced.append(value)
+            for j in cols:
+                placed.setdefault(j, []).append(value)
+        stats["checked"] += len(short) - len(unplaced)
+        stats["unverified"] += len(unplaced)
+        if unplaced:
+            rows.append(r)
+            continue
+        new = [r[0]] + [c if c and len(c.split()) > SHORT_CELL_WORDS else " ".join(placed.get(j, [])) for j, c in enumerate(r) if j > 0]
+        new += [" ".join(placed.get(j, [])) for j in range(len(r), len(anchors))]
+        stats["moved"] += sum(1 for a, b in zip(r[1:], new[1:]) if a != b)
+        rows.append(new)
+    if stats["unverified"] and has_empty:
+        return None, stats
+    return Table(t.page, t.title, t.headers, rows, t.box), stats
 
 
 def table_chunks(t: Table, max_chars: int = 1024) -> list[str]:
@@ -354,6 +490,7 @@ def add_chunks(doc_id: str, items: list[dict], index_dir: str | Path = INDEX_DIR
 def chunks_from(path: str, doclangs: dict[int, str], charts: dict[tuple[int, int], dict]) -> tuple[list[dict], dict]:
     """Chunks for the index from page DocLang and chart outputs; `charts` maps (page, figure no.) -> output."""
     items, stats = [], {"tables": 0, "charts": 0}
+    doc = fitz.open(path)
     for page, dl in sorted(doclangs.items()):
         try:
             tables, figures = parse(dl, page)
@@ -361,6 +498,11 @@ def chunks_from(path: str, doclangs: dict[int, str], charts: dict[tuple[int, int
             logger.warning("vision: could not parse page %s of %s: %s", page, path, e)
             continue
         for t in tables:
+            t, check = place_cells(t, doc[page - 1])
+            stats["cells_moved"] = stats.get("cells_moved", 0) + check["moved"]
+            if t is None:
+                stats["tables_dropped"] = stats.get("tables_dropped", 0) + 1     # empty cells we couldn't check
+                continue
             for c in table_chunks(t):
                 items.append({"text": c, "page": page, "kind": "table"})
             stats["tables"] += 1
