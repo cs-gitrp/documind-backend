@@ -3,6 +3,7 @@ C4 check: when does DocuMind continue on the web, and is what it adds right?
 
     python -m evals.web.run triggers     # offline: the trigger on saved benchmark answers (no LLM, no network)
     python -m evals.web.run providers    # search quality per source, no LLM (uses free-tier searches, cached)
+    python -m evals.web.run answers      # the full web step + an independent judge (needs LLM quota)
 
 triggers: the web step runs after an answer only when it is a "the document doesn't say" refusal or coverage
 marks a part of the question not covered (services/web_lookup.gap). Scored on the saved answers of the
@@ -99,19 +100,99 @@ def providers() -> dict:
     return out
 
 
+JUDGE = """A student asked a question and got this answer, written from web pages. Is the answer correct and does it
+actually answer the question? Use your own knowledge. Reply with JSON only: {{"label": "yes" | "partial" | "no"}}
+
+QUESTION: {q}
+
+ANSWER: {a}"""
+
+ANSWER_CONFIGS = {"wikipedia+tavily": ["wikipedia", "tavily"], "wikipedia+exa": ["wikipedia", "exa"]}
+
+
+def _doc_passages(doc: str, question: str, k: int = 2) -> list[dict]:
+    """The question's document: its two passages sharing most words with the question (what the web step sees)."""
+    import re
+
+    stem = Path(doc).stem
+    for idx in (HERE.parent / "templates" / ".index", BENCH / ".index"):
+        meta = idx / f"{stem}_meta.json"
+        if meta.exists():
+            m = json.loads(meta.read_text(encoding="utf-8"))
+            words = set(re.findall(r"\\w{4,}", question.lower()))
+            scored = sorted(range(len(m["chunks"])), key=lambda i: -len(words & set(re.findall(r"\\w{4,}", m["chunks"][i].lower()))))
+            return [{"chunk": m["chunks"][i], "page": (m.get("pages") or [1] * len(m["chunks"]))[i]} for i in scored[:k]]
+    return []
+
+
+def answers() -> dict:
+    """
+    The whole C4 step per question and source mix (search -> passages -> answer -> per-sentence verification),
+    then: answered or not, gold facts in the verified text, an independent judge's correctness (judge role:
+    a different model from the answering one), honesty on made-up terms. Needs LLM quota.
+    """
+    import statistics
+    import time
+
+    from services import web_lookup as W
+    from services.claim_check import parse_json_object
+    from services.llm_router import AllProvidersFailed, complete
+
+    qs = [json.loads(x) for x in (HERE / "questions.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+    out = {"questions": len(qs), "configs": {}}
+    for cfg, names in ANSWER_CONFIGS.items():
+        rows = []
+        for q in qs:
+            t = time.perf_counter()
+            pages, used = W.search(q["question"], names)
+            web = W.passages(q["question"], pages)
+            res = W.answer(q["question"], web, _doc_passages(q["doc"], q["question"]), partial=False)
+            row = {"id": q["id"], "kind": q["kind"], "status": res["status"], "text": res.get("text", ""),
+                   "dropped_unsupported": res.get("dropped_unsupported", 0), "seconds": round(time.perf_counter() - t, 1)}
+            text = row["text"].lower()
+            row["facts_found"] = bool(q["facts"]) and all(any(f in text for f in g) for g in q["facts"])
+            if res["status"] == "answered":
+                try:
+                    raw, _ = complete("judge", [{"role": "user", "content": JUDGE.format(q=q["question"], a=row["text"])}],
+                                      temperature=0.0, max_tokens=400)
+                    row["judge"] = (parse_json_object(raw) or {}).get("label")
+                except AllProvidersFailed:
+                    row["judge"] = None
+            rows.append(row)
+            print(cfg, q["id"], row["status"], row.get("judge"), row["facts_found"], row["seconds"], flush=True)
+            if res["status"] == "unavailable":
+                print("stopping: the LLM is unavailable (quota); rerun later", flush=True)
+                break
+        real = [r for r in rows if r["kind"] != "fabricated"]
+        fake = [r for r in rows if r["kind"] == "fabricated"]
+        judged = [r for r in real if r.get("judge")]
+        out["configs"][cfg] = {
+            "answered": sum(r["status"] == "answered" for r in real), "of": len(real),
+            "facts_found": sum(r["facts_found"] for r in real),
+            "judge_correct": sum(r["judge"] == "yes" for r in judged), "judge_partial": sum(r["judge"] == "partial" for r in judged),
+            "judge_wrong": sum(r["judge"] == "no" for r in judged), "judged": len(judged),
+            "made_up_terms_declined": sum(r["status"] == "nothing_found" for r in fake), "made_up_terms": len(fake),
+            "sentences_dropped_mean": round(statistics.mean(r["dropped_unsupported"] for r in rows), 2) if rows else 0,
+            "seconds_median": statistics.median(r["seconds"] for r in rows) if rows else None,
+            "rows": rows}
+    return out
+
+
 def main() -> None:
     import config  # noqa: F401
 
     part = sys.argv[1] if len(sys.argv) > 1 else "triggers"
     path = HERE / "results.json"
     res = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    res[part] = {"triggers": triggers, "providers": providers}[part]()
+    res[part] = {"triggers": triggers, "providers": providers, "answers": answers}[part]()
     path.write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
     if part == "triggers":
         print(json.dumps({k: {m: v for m, v in r.items() if m != "fired_rows"} for k, r in res[part].items()}, indent=1))
         for k, r in res[part].items():
             for row in r["fired_rows"]:
                 print(k, row)
+    elif part == "answers":
+        print(json.dumps({c: {m: v for m, v in x.items() if m != "rows"} for c, x in res[part]["configs"].items()}, indent=1))
     else:
         r = res[part]
         print(json.dumps({"search_seconds_median": r["search_seconds_median"],
