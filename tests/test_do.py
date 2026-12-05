@@ -89,3 +89,59 @@ def test_unverified_windows_never_reach_the_checklist(monkeypatch, tmp_path):
     monkeypatch.setattr(structured, "generate", lambda *a, **k: structured.Result(data=actions.Items(items=[item]), verified=False))
     with pytest.raises(jobs.UserFacingError):
         actions.build(doc_id, lambda *a, **k: None)
+
+
+# ── R2 coverage and confidence ──
+
+from services import coverage  # noqa: E402
+
+
+@pytest.mark.parametrize("q,parts", [
+    ("What was revenue in Q3, and how fast did it grow?", ["What was revenue in Q3", "how fast did it grow"]),
+    ("What is the rent? When is it due?", ["What is the rent", "When is it due"]),
+    ("What is risk tolerance?", ["What is risk tolerance"]),
+    ("Compare the gold and silver plans", ["Compare the gold and silver plans"]),
+])
+def test_questions_split_into_parts(q, parts):
+    assert coverage.split_parts(q) == parts
+
+
+def test_coverage_marks_the_part_the_answer_says_is_missing():
+    answer = ("Northwind's revenue in Q3 2026 was 48.2 million dollars [1]. "
+              "The document does not say how many employees the company had at the end of the quarter.")
+    out = coverage.coverage("What was revenue in Q3, and how many employees did the company have?", answer)
+    assert [p["status"] for p in out] == ["covered", "not_covered"]
+    assert coverage.coverage("What was revenue?", answer) is None                       # one part: no chips
+
+
+def test_confidence_stays_hidden_until_it_beats_the_baseline(monkeypatch):
+    sources = [{"rerank_score": 0.9}]
+    good = {"x": [0.0, 0.5], "p": [0.4, 0.95], "beats_baseline": True}
+    monkeypatch.setattr(coverage, "_table", lambda: good)
+    c = coverage.confidence("Revenue was 48.2 million dollars [1].", sources)
+    assert c["level"] == "high" and c["p"] == 0.95 and "every sentence cites a passage" in c["reasons"]
+    monkeypatch.setattr(coverage, "_table", lambda: {**good, "beats_baseline": False})
+    assert coverage.confidence("Revenue was 48.2 million dollars [1].", sources) is None
+
+
+def test_isotonic_fit_is_monotonic():
+    from evals.confidence.fit import isotonic
+
+    t = isotonic([0.1, 0.2, 0.3, 0.4, 0.5], [1.0, 0.0, 0.5, 1.0, 1.0])
+    assert t["p"] == sorted(t["p"]) and t["p"][0] == 0.5 and coverage.calibrated(0.45, t) == 1.0
+
+
+def test_chat_sends_and_saves_coverage(monkeypatch, tmp_path):
+    import routers.chat as chat
+
+    doc_id = _doc(tmp_path, monkeypatch)
+    monkeypatch.setattr(chat, "retrieve_hybrid", lambda *a, **k: [{"chunk": CHUNKS[0], "page": 1, "chunk_id": 0, "rerank_score": 0.9, "rrf_score": 0.02}])
+    monkeypatch.setattr(chat, "stream_response", lambda m, t: iter(["The tenant must pay rent by 1 July 2026 [1]. ",
+                                                                    "The document does not mention a pet policy."]))
+    c = TestClient(app)
+    body = c.post("/api/chat/", json={"query": "When is rent due, and what is the pet policy?", "document_id": doc_id},
+                  headers=H).text
+    cov = json.loads(body.split("⟦coverage ", 1)[1].split("⟧", 1)[0])
+    assert [p["status"] for p in cov["parts"]] == ["covered", "not_covered"] and cov["confidence"] is None
+    sid = body.split("__SESSION_ID__", 1)[1].split("__SOURCES__", 1)[0]
+    assert c.get(f"/api/chat/sessions/{sid}", headers=H).json()[-1]["coverage"]["parts"][1]["status"] == "not_covered"
