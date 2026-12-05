@@ -167,7 +167,7 @@ def _count(provider: str) -> None:
         db.close()
 
 
-def _cached_search(provider: str, query: str) -> list[WebPage]:
+def _cached_search(provider: str, query: str, skip_live: bool = False) -> list[WebPage]:
     key = hashlib.sha256(f"{provider}|{' '.join(query.lower().split())}".encode()).hexdigest()
     db = SessionLocal()
     try:
@@ -177,6 +177,8 @@ def _cached_search(provider: str, query: str) -> list[WebPage]:
             return [WebPage(**x) for x in json.loads(row.payload)]
     finally:
         db.close()
+    if skip_live:
+        raise _Skipped(provider)
     pages = PROVIDERS[provider](query)
     if provider in MONTHLY_CAP:
         _count(provider)
@@ -189,12 +191,28 @@ def _cached_search(provider: str, query: str) -> list[WebPage]:
     return pages
 
 
+# R5 circuit breaker: a provider that just failed is skipped for a while instead of costing every lookup a
+# 12 s timeout (cache hits still work: they never call the provider).
+_down_until: dict[str, float] = {}
+DOWN_S, RATE_LIMITED_S = 60.0, 300.0
+
+
 def _try(name: str, query: str) -> list[WebPage] | None:
+    import time
+
     try:
-        return _cached_search(name, query)
-    except Exception as e:  # noqa: BLE001  (a provider being down must not break the answer)
-        logger.warning("web search via %s failed: %s", name, e)
+        return _cached_search(name, query, skip_live=_down_until.get(name, 0) > time.monotonic())
+    except _Skipped:
         return None
+    except Exception as e:  # noqa: BLE001  (a provider being down must not break the answer)
+        limited = isinstance(e, httpx.HTTPStatusError) and e.response.status_code == 429
+        _down_until[name] = time.monotonic() + (RATE_LIMITED_S if limited else DOWN_S)
+        logger.warning("web search via %s failed (skipped for %ds): %s", name, RATE_LIMITED_S if limited else DOWN_S, e)
+        return None
+
+
+class _Skipped(Exception):
+    """The provider is cooling down after a failure and the query isn't cached."""
 
 
 def _first_general(query: str) -> tuple[str, list[WebPage]] | None:
