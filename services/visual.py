@@ -23,7 +23,7 @@ from services.structured import Cited
 logger = logging.getLogger(__name__)
 features.register("visual_answers", default=True)
 
-VisualKind = Literal["flow", "timeline", "table"]
+VisualKind = Literal["flow", "timeline", "table", "chart"]
 
 
 class Step(Cited):
@@ -71,7 +71,24 @@ class Table(BaseModel):
     rows: list[Row] = Field(description="1-15 rows; each cell short")
 
 
-SCHEMAS: dict[str, type[BaseModel]] = {"flow": Flow, "timeline": Timeline, "table": Table}
+class Point(Cited):
+    label: str = Field(description="the category or period, as the passage writes it")
+    value: str = Field(description="the number exactly as the passage writes it, with its unit, e.g. '48.2 million dollars', '61 percent'")
+
+    def claim(self) -> str:
+        return f"{self.label}: {self.value}"
+
+
+class Chart(BaseModel):
+    """S5: one measure across categories or periods."""
+
+    title: str
+    measure: str = Field(description="what is measured, e.g. 'Revenue'")
+    unit: str = Field(description="the unit all values share, e.g. 'million dollars', '%'")
+    points: list[Point] = Field(description="2-12 values of the SAME measure and unit, one per category or period")
+
+
+SCHEMAS: dict[str, type[BaseModel]] = {"flow": Flow, "timeline": Timeline, "table": Table, "chart": Chart}
 TASKS = {
     "flow": "Draw the process the user asks about as a flowchart: the steps in order, as the passages describe "
             "them, and arrows between them (with a short condition where the passages give one).",
@@ -79,7 +96,13 @@ TASKS = {
                 "Write each date exactly as the passage does.",
     "table": "Answer as a table: choose 2-5 columns that answer the question and one row per item the passages "
              "give. Keep cells short.",
+    "chart": "Chart what the user asks about: one measure, with one value per category or period that the passages "
+             "state. Copy every number exactly as written. Leave out anything without a stated number; never "
+             "estimate or compute values.",
 }
+
+_CHART_WORDS = re.compile(r"\b(chart|graph|plot|bar chart|line chart|visuali[sz]e the (numbers|figures|data)|trend of|"
+                          r"चार्ट|ग्राफ)\b", re.I)
 
 _FLOW_WORDS = re.compile(r"\b(flow ?chart|flow|process|steps?|procedure|workflow|how (do|does|to)|lifecycle|pipeline|"
                          r"फ्लोचार्ट|प्रक्रिया|steps?)\b", re.I)
@@ -88,7 +111,9 @@ _TIME_WORDS = re.compile(r"\b(timeline|chronolog\w*|history|dates?|when|mileston
 
 
 def kind_for(question: str) -> VisualKind:
-    """Which visual fits the request: a timeline, a flowchart, or (comparisons, lists, anything else) a table."""
+    """Which visual fits the request: a chart, a timeline, a flowchart, or (comparisons, lists, anything else) a table."""
+    if _CHART_WORDS.search(question) and not re.search(r"\b(flow ?chart|org chart)\b", question, re.I):
+        return "chart"
     if _TIME_WORDS.search(question):
         return "timeline"
     if _FLOW_WORDS.search(question) and not re.search(r"\b(table|compare|comparison|vs|versus)\b", question, re.I):
@@ -123,6 +148,27 @@ def chronological(events: list[Event]) -> list[Event]:
     common = max(set(years), key=years.count) if years else 0
     keyed = [((y or common), pos, i) for i, (y, pos) in enumerate(whens)]
     return [events[i] for *_, i in sorted(keyed)]
+
+
+_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def number_in_passages(value: str, cites: list[int], passages: list[dict]) -> float | None:
+    """The value's number if it is written in a cited passage (digits compared as written, commas ignored);
+    None otherwise. A string check, not a model: an invented or computed number never reaches a chart."""
+    m = _NUMBER.search(value)
+    if not m:
+        return None
+    digits = m.group(0).replace(",", "")
+    cited = " ".join(passages[c - 1]["chunk"] for c in cites if 1 <= c <= len(passages))
+    found = {n.replace(",", "") for n in _NUMBER.findall(cited)}
+    return float(digits) if digits in found else None
+
+
+def _scale(value: str) -> str:
+    """'48.2 million dollars' -> 'million': values on different scales can't share one axis."""
+    m = re.search(r"\b(thousand|million|billion|trillion|crore|lakh|k|m|bn)\b", value.lower())
+    return m.group(1) if m else ""
 
 
 def _date_in_passages(event: Event, passages: list[dict]) -> bool:
@@ -163,6 +209,20 @@ def build(question: str, passages: list[dict], language_rule: str = "") -> dict 
             return None
         out["events"] = [{"date": e.date, "text": e.text, "cites": e.cites, "support": e.support}
                          for e in chronological(events)]
+    elif kind == "chart":
+        points = [(p, number_in_passages(p.value, p.cites, passages)) for p in data.points]
+        kept = [(p, n) for p, n in points if n is not None]
+        scales = {_scale(p.value) for p, _ in kept}
+        out["dropped"] += len(points) - len(kept)
+        if len(kept) < 2 or len(scales) > 1:          # nothing to compare, or mixed scales on one axis
+            return None
+        periods = all(_when(p.label)[0] or _when(p.label)[1] for p, _ in kept)
+        if periods:
+            order = sorted(range(len(kept)), key=lambda i: (_when(kept[i][0].label)[0] or 0, _when(kept[i][0].label)[1], i))
+            kept = [kept[i] for i in order]
+        out.update(chart="line" if periods else "bar", measure=data.measure.strip(), unit=data.unit.strip(),
+                   points=[{"label": p.label, "value": n, "text": p.value, "cites": p.cites, "support": p.support}
+                           for p, n in kept])
     else:
         cols = [c.strip() for c in data.columns if c.strip()][:5]
         rows = [r_ for r_ in data.rows if len(r_.cells) == len(cols)]
@@ -191,6 +251,9 @@ def markdown(v: dict) -> str:
             lines += ["", *[f"- {text[a['from']]} → {text[a['to']]} ({a['label']})" for a in branches]]
     elif v["kind"] == "timeline":
         lines += [f"- **{e['date']}**: {e['text']} {_marks(e['cites'])}".rstrip() for e in v["events"]]
+    elif v["kind"] == "chart":
+        lines += [f"| {v['measure'] or 'Item'} | Value |", "|---|---|"]
+        lines += [f"| {p['label']} | {p['text']} {_marks(p['cites'])} |".replace("  |", " |") for p in v["points"]]
     else:
         lines.append("| " + " | ".join(v["columns"]) + " |")
         lines.append("|" + "---|" * len(v["columns"]))
