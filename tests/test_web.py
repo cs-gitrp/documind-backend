@@ -295,3 +295,14 @@ def test_a_partial_answer_reaches_the_model_fenced_but_never_the_search_provider
     monkeypatch.setattr(W, "search", lambda q, providers=None: (searched.append(q), ([], []))[1])
     W.lookup("What is hysteresis loss?", "What is hysteresis loss?", DOC, partial=True, doc_answer=doc_answer)
     assert searched == ["What is hysteresis loss?"]           # only the question goes to the provider
+
+
+def test_a_failing_general_provider_falls_back_to_the_next(monkeypatch):
+    def down(q):
+        raise RuntimeError("tavily down")
+    monkeypatch.setitem(W.PROVIDERS, "tavily", down)
+    monkeypatch.setitem(W.PROVIDERS, "exa", lambda q: [WebPage("T", "https://example.org/x", "example.org", "text " + q, "exa")])
+    monkeypatch.setattr(W, "available", lambda: ["tavily", "exa"])
+    monkeypatch.setattr(W, "WIKIPEDIA_USER_AGENT", "")
+    pages, used = W.search(f"fallback {uuid.uuid4()}")
+    assert used == ["exa"] and pages[0].provider == "exa"

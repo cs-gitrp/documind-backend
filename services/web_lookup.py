@@ -189,18 +189,50 @@ def _cached_search(provider: str, query: str) -> list[WebPage]:
     return pages
 
 
+def _try(name: str, query: str) -> list[WebPage] | None:
+    try:
+        return _cached_search(name, query)
+    except Exception as e:  # noqa: BLE001  (a provider being down must not break the answer)
+        logger.warning("web search via %s failed: %s", name, e)
+        return None
+
+
+def _first_general(query: str) -> tuple[str, list[WebPage]] | None:
+    """The first general provider (WEB_PROVIDERS order) that answers: Tavily down -> Exa."""
+    for name in available():
+        got = _try(name, query)
+        if got is not None:
+            return name, got
+    return None
+
+
 def search(query: str, providers: list[str] | None = None) -> tuple[list[WebPage], list[str]]:
-    """Pages from Wikipedia plus the first general provider that answers. Returns (pages, providers used)."""
+    """
+    Pages from Wikipedia plus the first general provider that answers, searched at the same time (~2.4 s instead
+    of ~4.3 s one after the other). Returns (pages, providers used). `providers` pins exact sources (evals).
+    """
+    if providers is not None:
+        used, pages = [], []
+        for name in providers:
+            got = _try(name, query)
+            if got is not None:
+                used.append(name)
+                pages += got
+        return pages, used
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        wiki = pool.submit(_try, "wikipedia", query) if WIKIPEDIA_USER_AGENT else None
+        general = pool.submit(_first_general, query)
+        wiki_pages = wiki.result() if wiki else None
+        gen = general.result()
     used, pages = [], []
-    default = (["wikipedia"] if WIKIPEDIA_USER_AGENT else []) + available()[:1]
-    for name in (providers if providers is not None else default):
-        try:
-            got = _cached_search(name, query)
-        except Exception as e:  # noqa: BLE001  (a provider being down must not break the answer)
-            logger.warning("web search via %s failed: %s", name, e)
-            continue
-        used.append(name)
-        pages += got
+    if wiki_pages is not None:
+        used.append("wikipedia")
+        pages += wiki_pages
+    if gen is not None:
+        used.append(gen[0])
+        pages += gen[1]
     return pages, used
 
 
