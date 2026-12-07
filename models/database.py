@@ -97,6 +97,7 @@ class ChatSession(Base):
     updated_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc))
     message_count = Column(Integer, default=0)
     client_id = Column(String, nullable=True, default=None)
+    sources = Column(Text)        # chats across documents: JSON list of document ids, or "all" (document_id is then empty)
 
 class Message(Base):
     __tablename__ = "messages"

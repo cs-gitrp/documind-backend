@@ -65,7 +65,8 @@ UNAVAILABLE = "[The language model is unavailable right now. Please try again.]"
 
 class ChatRequest(BaseModel):
     query:       str
-    document_id: str
+    document_id: str | None = None # one document; leave it out for a chat across documents (the new chat screen)
+    document_ids: list[str] | None = None  # that chat's chosen documents; none chosen = the whole library
     session_id:  str | None = None
     mode:        str = "rag"       # "rag" | "agent" | "auto" (C2: DocuMind picks, see services/routing.py)
     # HyDE is off by default: the retrieval benchmark (evals/benchmark) showed no gain once
@@ -102,6 +103,8 @@ def chat(
 
 
 def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Session):
+    if not req.document_id:
+        return _library_chat(req, request, x_client_id, db)
     # The document must be the caller's own or a shared demo document.
     doc = db.query(Document).filter(Document.id == req.document_id, visible_to(x_client_id)).first()
     if not doc:
@@ -616,8 +619,12 @@ def message_followups(message_id: str, x_client_id: str | None = Header(None), d
                 .filter(Message.session_id == msg.session_id, Message.role == "user", Message.created_at <= msg.created_at)
                 .order_by(Message.created_at.desc()).limit(1).scalar()) or ""
     passages = [{"chunk": s.get("text", ""), "page": s.get("page")} for s in json.loads(msg.sources or "[]") if s.get("text")]
+    # A chat across documents has no single document: suggest from the one its answer leaned on most.
+    doc_id = session.document_id or next((s.get("doc_id") for s in json.loads(msg.sources or "[]") if s.get("doc_id")), None)
+    if not doc_id:
+        return {"message_id": msg.id, "kind": "next", "questions": []}
     db.commit()            # don't hold a pooled connection through the LLM call (see the answer stream above)
-    result = followups.suggest(question, msg.content, passages, session.document_id)
+    result = followups.suggest(question, msg.content, passages, doc_id)
     msg.followups = json.dumps(result)
     db.commit()
     return {"message_id": msg.id, **result}
@@ -636,6 +643,7 @@ def get_sessions(x_client_id: str | None = Header(None), db: Session = Depends(g
     return [
         {
             "id": s.id, "title": s.title, "document_id": s.document_id,
+            "sources": (s.sources if s.sources == "all" else json.loads(s.sources)) if s.sources else None,
             "created_at": utc_iso(s.created_at),
             "updated_at": utc_iso(s.updated_at),
             "message_count": s.message_count,
@@ -688,3 +696,106 @@ def delete_session(
     db.query(ChatSession).filter(ChatSession.id == session_id).delete()
     db.commit()
     return {"success": True}
+
+
+# ─────────────────────────────────────────────
+#  CHATS ACROSS DOCUMENTS (the new chat screen)
+# ─────────────────────────────────────────────
+
+LIBRARY_EMPTY = "I cannot find this information in your documents."
+MAX_LIBRARY_DOCS = 30
+
+
+def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Session):
+    """
+    A chat with no single document: it answers from the documents chosen for it, or from the whole library, and
+    then (like any chat) from Notion or the web when they don't cover the question. Retrieval pools every document
+    and reranks once (services/library_search.py); each citation names its document.
+    """
+    from services import library_search
+    from services.connectors import assistant as connector_assistant
+
+    check_and_count("answer", owner, request.client.host if request.client else None)
+    settings = db.query(RAGSettings).filter(RAGSettings.id == 1).first()
+    top_k = settings.top_k if settings else 5
+    temperature = settings.temperature if settings else 0.3
+    response_mode = "concise" if req.voice else (settings.response_mode if settings else "balanced")
+
+    history: list[dict] = []
+    if req.session_id:
+        session_row = _get_owned_session(db, req.session_id, owner)
+        session_id = session_row.id
+        history = _recent_history(db, session_id)
+        chosen = req.document_ids
+        if chosen is None and session_row.sources and session_row.sources != "all":
+            chosen = json.loads(session_row.sources)
+        if req.document_ids is not None:
+            session_row.sources = _dumps(req.document_ids) if req.document_ids else "all"
+            db.commit()
+    else:
+        session_id = str(uuid.uuid4())
+        chosen = req.document_ids
+        db.add(ChatSession(id=session_id, title=req.query[:60], document_id=None, client_id=owner,
+                           sources=_dumps(chosen) if chosen else "all"))
+        db.commit()
+
+    trace = tracing.RequestTrace("chat.library", user_id=tracing.anonymous_user(owner), session_id=session_id,
+                                 input={"query": req.query, "documents": len(chosen) if chosen else "all"})
+    tracing.bind(trace)
+    db.add(Message(id=str(uuid.uuid4()), session_id=session_id, role="user", content=req.query))
+    db.commit()
+
+    turn = prepare_turn(req.query, history, req.language)
+    turn.spoken = req.voice
+    turn.level = req.level if req.level in ("simple", "standard", "expert") else "standard"
+
+    def respond(text: str, mode: str):
+        def gen():
+            yield text
+            mid = _save_assistant_message(session_id, text, [], mode=mode, trace_id=trace.trace_id)
+            yield f"\n⟦trace {_dumps({**trace.finish(output=text), 'message_id': mid})}⟧\n"
+            yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
+        return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
+
+    if turn.smalltalk:
+        return respond(smalltalk_reply(turn.smalltalk, "your documents", turn.language), "smalltalk")
+    status = connector_assistant.status_reply(owner, req.query)
+    if status:
+        return respond(status, "connectors")
+
+    q = db.query(Document).filter(visible_to(owner), Document.status == "indexed")
+    q = q.filter(Document.id.in_(chosen)) if chosen else q.filter(Document.client_id == owner)
+    docs = q.order_by(Document.upload_date.desc()).limit(MAX_LIBRARY_DOCS).all()
+    question, search = turn.question, turn.search
+    chunks = library_search.search(docs, search, top_k=top_k) if docs else []
+    sources = [
+        {"chunk_id": c["chunk_id"], "page": c["page"], "doc_id": c["doc_id"], "filename": c["doc_name"],
+         "score": round(c.get("rerank_score", c.get("rrf_score", 0)), 4), "rrf_score": round(c.get("rrf_score", 0), 4),
+         "rerank_score": round(c.get("rerank_score", 0), 4), "text": c["chunk"][:300], **passage_flags(c["chunk"])}
+        for c in chunks
+    ]
+
+    def generate():
+        if chunks:
+            messages, fence = build_messages(question, chunks, response_mode, turn=turn)
+            guarded = GuardedStream(stream_response(messages, temperature), chunks, fence)
+            try:
+                yield from guarded
+                final = guarded.report["text"]
+            except AllProvidersFailed as e:
+                logger.error("answer failed: %s", e)
+                final = UNAVAILABLE
+                yield f"\n{UNAVAILABLE}"
+            if guarded.report and guarded.needs_notice:
+                yield f"\n⟦guard {_dumps(guarded.notice())}⟧\n"
+        else:
+            final = LIBRARY_EMPTY
+            yield final
+        added, web_payload = yield from _web_part(req, turn, question, final, None, chunks, owner=owner)
+        mid = _save_assistant_message(session_id, final + added, sources, mode="library", trace_id=trace.trace_id,
+                                      web_json=_dumps(web_payload) if web_payload else None)
+        yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
+        yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
+
+    return StreamingResponse(tracing.iterate_with_trace(trace, generate()), media_type="text/plain")
+
