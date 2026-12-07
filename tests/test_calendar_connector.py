@@ -47,8 +47,10 @@ class FakeGoogle:
                 self.expire_next = False
                 return httpx.Response(401, json={"error": {"message": "Invalid Credentials"}})
             path = request.url.path
-            if path.endswith("/calendars/primary") and request.method == "GET":
-                return httpx.Response(200, json={"id": "me@example.com", "summary": "me@example.com", "timeZone": "Asia/Kolkata"})
+            if path.endswith("/calendars/primary"):           # needs more than the events scope, like real Google
+                return httpx.Response(403, json={"error": {"message": "Insufficient Permission"}})
+            if path.endswith("/calendars/primary/events") and request.url.params.get("maxResults") == "1":
+                return httpx.Response(200, json={"summary": "me@example.com", "timeZone": "Asia/Kolkata", "items": []})
             if path.endswith("/calendars/primary/events") and request.method == "POST":
                 ev = json.loads(request.content)
                 ev["id"], ev["htmlLink"] = f"ev{len(self.events)}", f"https://calendar.google.com/event?eid=ev{len(self.events)}"
@@ -147,3 +149,17 @@ def test_events_are_found_while_answering(google):
     assert "Room 4" in pages[0].text and "Q1 budget" in pages[0].text and "<b>" not in pages[0].text
     client.put("/api/connectors/calendar/rules", json={"tool": "events", "mode": "off"}, headers={"X-Client-Id": owner})
     assert "calendar" not in apps_search.ready_apps(owner)
+
+
+def test_is_calendar_connected_gets_a_direct_answer(google):
+    from services.connectors import assistant
+
+    owner = f"cal-{uuid.uuid4().hex[:8]}"
+    assert "isn't connected yet" in assistant.status_reply(owner, "is calender connected?")
+    _connect(owner)
+    reply = assistant.status_reply(owner, "is calender connected?")
+    assert reply.startswith("Yes, **Google Calendar** (me@example.com) is connected.") and "after you approve" in reply
+    every = assistant.status_reply(owner, "which apps are connected?")
+    assert "Notion" in every and "Linear" in every and "Yes, **Google Calendar**" in every
+    assert assistant.status_reply(owner, "what does the calendar say about friday?") is None
+    assert assistant.is_status_question("what are my connections?")
