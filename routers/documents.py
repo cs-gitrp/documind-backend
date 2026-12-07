@@ -77,6 +77,7 @@ async def upload_document(
     used = sum(d.file_size or 0 for d in db.query(Document).filter(Document.client_id == x_client_id).all()) if x_client_id else 0
     if used + len(data) > MAX_LIBRARY_MB * 1024 * 1024:
         raise HTTPException(413, f"Your library is limited to {MAX_LIBRARY_MB} MB. Delete a document to make room.")
+    db.commit()                    # release this read's connection before the limits take one
     check_and_count("upload", x_client_id, _client_ip(request))
 
     doc_id = str(uuid.uuid4())

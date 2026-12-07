@@ -67,6 +67,9 @@ def chat(
     doc = db.query(Document).filter(Document.id == req.document_id, visible_to(x_client_id)).first()
     if not doc:
         raise HTTPException(404, "Document not found")
+    # End this read before the limits take their own connection: holding one while waiting for a second can
+    # deadlock the pool under load. Objects stay loaded (expire_on_commit=False).
+    db.commit()
     check_and_count("answer", x_client_id, request.client.host if request.client else None)
 
     settings      = db.query(RAGSettings).filter(RAGSettings.id == 1).first()
@@ -130,7 +133,10 @@ def chat(
     session_row = db.query(ChatSession).filter(ChatSession.id == session_id).first()
     if session_row and smalltalk_kind(session_row.title or ""):
         session_row.title = req.query[:60]
-        db.commit()
+    # Always end the transaction: left open, it held this request's connection for the whole streamed answer
+    # (the session closes only when the stream ends). Under load that pinned every connection and new
+    # questions waited 15-30 s (found with a load test on 7 Dec 2026).
+    db.commit()
 
     # ─────────────────────────────────────────
     #  AGENT MODE
