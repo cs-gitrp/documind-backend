@@ -1,5 +1,5 @@
 # Dev / CI tools. Pinned so local and CI lint the same way.
 -r requirements.txt
 httpx==0.28.1     # FastAPI TestClient
-pytest==8.3.5
+pytest==9.2.0
 ruff==0.12.0
