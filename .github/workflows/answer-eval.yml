@@ -64,7 +64,7 @@ jobs:
 
       - name: Cache models
         if: steps.ready.outputs.go == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: /home/runner/.cache/huggingface
           key: models-minilm-l6-onnx-flashrank-l12-v1
