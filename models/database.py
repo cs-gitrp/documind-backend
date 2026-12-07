@@ -148,6 +148,19 @@ class RAGSettings(Base):
     temperature = Column(Float, default=0.7)
     response_mode = Column(String, default="detailed")
 
+
+class ClientSettings(Base):
+    """One visitor's answer settings; empty fields fall back to rag_settings row 1, the defaults."""
+    __tablename__ = "client_settings"
+    client_id = Column(String, primary_key=True)
+    chunk_size = Column(Integer)
+    chunk_overlap = Column(Integer)
+    top_k = Column(Integer)
+    temperature = Column(Float)
+    response_mode = Column(String)
+    updated_at = Column(DateTime, default=get_utc_now, onupdate=get_utc_now)
+
+
 def _add_missing_columns():
     """
     create_all() makes new tables but never alters existing ones, and the production SQLite file is

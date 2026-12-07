@@ -104,11 +104,12 @@ def process_document(doc_id: str, file_path: str, file_type: str):
     from models.database import SessionLocal
     db = SessionLocal()
     try:
-        settings = db.execute(__import__('sqlalchemy').text(
-            "SELECT chunk_size, chunk_overlap FROM rag_settings WHERE id=1"
-        )).fetchone()
-        chunk_size = settings[0] if settings else 1024
-        chunk_overlap = settings[1] if settings else 128
+        from services import rag_settings
+
+        owner = db.query(Document.client_id).filter(Document.id == doc_id).scalar()
+        settings = rag_settings.effective(db, owner)        # the uploader's own chunking settings
+        db.commit()                                          # end the read: indexing takes a while
+        chunk_size, chunk_overlap = settings["chunk_size"], settings["chunk_overlap"]
 
         result = run_ingestion(file_path, file_type, doc_id, chunk_size, chunk_overlap)
 

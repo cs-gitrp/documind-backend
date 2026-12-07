@@ -251,7 +251,15 @@ def sync() -> int:
 
 def prune(now: datetime.datetime | None = None) -> dict:
     """Delete visitors' documents and chats older than RETENTION_DAYS (demo documents are kept)."""
-    from models.database import ChatSession, DocArtifact, Document, Feedback, Message, SessionLocal
+    from models.database import (
+        ChatSession,
+        ClientSettings,
+        DocArtifact,
+        Document,
+        Feedback,
+        Message,
+        SessionLocal,
+    )
     from services.demo import DEMO_CLIENT
 
     now = now or datetime.datetime.now(datetime.timezone.utc)
@@ -269,10 +277,12 @@ def prune(now: datetime.datetime | None = None) -> dict:
             # Ratings stay for quality stats; the user's own words go with the chat.
             db.query(Feedback).filter(Feedback.session_id == s.id).update({Feedback.comment: None})
             db.delete(s)
+        # a visitor's answer settings expire with the rest of their data
+        settings = db.query(ClientSettings).filter(ClientSettings.updated_at < cutoff).delete()
         db.commit()
     finally:
         db.close()
-    return {"documents": len(old_docs), "sessions": len(old_sessions)}
+    return {"documents": len(old_docs), "sessions": len(old_sessions), "settings": settings}
 
 
 def delete_files(doc_id: str) -> None:
