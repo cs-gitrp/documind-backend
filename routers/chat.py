@@ -76,6 +76,7 @@ class ChatRequest(BaseModel):
     language:    str | None = None # T4: from speech-to-text ('hi', 'en'); typed questions are detected
     level:       str = "standard"  # U2 reading level: simple | standard | expert
     web:         bool = True       # C4: look up what the document doesn't cover (the Settings switch turns it off)
+    notion:      bool = True       # connectors: this chat may look in the person's Notion (the composer's switch)
 
 
 @router.post("/")
@@ -188,6 +189,18 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
             yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
 
         return StreamingResponse(tracing.iterate_with_trace(trace, smalltalk_generate()), media_type="text/plain")
+    # Connectors: "is my Notion connected?" is answered from the real connection, not searched for.
+    from services.connectors import assistant as connector_assistant
+
+    status = connector_assistant.status_reply(x_client_id, req.query)
+    if status:
+        def status_generate():
+            yield pre + status
+            mid = _save_assistant_message(session_id, status, [], mode="connectors", trace_id=trace.trace_id, route=route_json)
+            yield f"\n⟦trace {_dumps({**trace.finish(output=status), 'message_id': mid})}⟧\n"
+            yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
+
+        return StreamingResponse(tracing.iterate_with_trace(trace, status_generate()), media_type="text/plain")
     question = turn.question     # what the answer step sees
     search = turn.search         # what retrieval uses (opinion phrasing removed)
     # A chat that opened with "hi" is titled by its first real question instead.
@@ -509,7 +522,7 @@ def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks:
         rules.append(language_rule(turn.language))
     from services.connectors import notion
 
-    if (found or "notion" in question.lower()) and notion.ready(owner):
+    if getattr(req, "notion", True) and (found or "notion" in question.lower()) and notion.ready(owner):
         yield f"\n⟦web {_dumps({'status': 'searching', 'origin': 'notion'})}⟧\n"
         try:
             res = notion.lookup(owner, question, turn.search, doc_chunks, partial=found[1] if found else True,

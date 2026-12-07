@@ -16,7 +16,7 @@ from services.connectors import NOTION_URL, mcp_client
 
 ID = "notion"
 SEARCH, FETCH, CREATE = "notion-search", "notion-fetch", "notion-create-pages"
-_URL = re.compile(r"https://(?:www\.)?notion\.(?:so|site)/[^\s\"'<>)\]]+")
+_URL = re.compile(r"https://(?:(?:www|app)\.)?notion\.(?:so|site|com)/[^\s\"'<>)\]]+")
 _ID = re.compile(r"[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}", re.I)
 MAX_PAGE_CHARS = 400_000
 
@@ -55,6 +55,10 @@ def _results(data, text: str) -> list[dict]:
         pid = str(n.get("id") or (_ID.search(url).group(0) if url and _ID.search(url) else ""))
         title = n.get("title")
         title = title if isinstance(title, str) else (json.dumps(title)[:120] if title else "")
+        if not (title or "").strip():                 # an untitled page: name it by how it starts
+            hl = n.get("highlight") or n.get("text") or ""
+            hl = " ".join(re.sub(r"<[^>]+>|[#*_`>]", " ", hl if isinstance(hl, str) else "").split())
+            title = (hl[:60].rsplit(" ", 1)[0] + "…") if len(hl) > 60 else hl
         if pid or url:
             hits.append({"id": pid or url, "title": (title or "Untitled").strip()[:200], "url": url or None,
                          "edited": n.get("timestamp") or n.get("last_edited_time") or n.get("page_last_edited_at")})
@@ -79,6 +83,15 @@ def search(owner: str, query: str, limit: int = 8) -> list[dict]:
     res = mcp_client.call(owner, ID, NOTION_URL, SEARCH, lambda schema: {_text_arg(schema): query})
     if res["error"]:
         raise mcp_client.ConnectorError("Notion couldn't search right now. Try again in a minute.")
+    return _results(res["data"], res["text"])[:limit]
+
+
+def pages(owner: str, limit: int = 20) -> list[dict]:
+    """The pages this person can open in Notion, most relevant first (Notion's search with no words)."""
+    res = mcp_client.call(owner, ID, NOTION_URL, SEARCH,
+                          lambda schema: {_text_arg(schema): "", **({"page_size": limit} if "page_size" in (schema.get("properties") or {}) else {})})
+    if res["error"]:
+        raise mcp_client.ConnectorError("Notion couldn't list your pages right now. Try again in a minute.")
     return _results(res["data"], res["text"])[:limit]
 
 
