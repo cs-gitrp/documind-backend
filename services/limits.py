@@ -152,7 +152,7 @@ def check_and_count(action: str, client_id: str | None, ip: str | None) -> None:
         for key, _ in keys:
             db.execute(text(
                 "INSERT INTO usage_counters (day, key, count) VALUES (:d, :k, 1) "
-                "ON CONFLICT(day, key) DO UPDATE SET count = count + 1"
+                "ON CONFLICT(day, key) DO UPDATE SET count = usage_counters.count + 1"
             ), {"d": day, "k": key})
         # Old days are useless; keep the table small.
         db.execute(text("DELETE FROM usage_counters WHERE day < :d"), {"d": day})

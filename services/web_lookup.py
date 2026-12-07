@@ -33,7 +33,7 @@ from dataclasses import asdict, dataclass
 import httpx
 from sqlalchemy import Column, DateTime, Integer, String, Text
 
-from models.database import Base, SessionLocal, engine
+from models.database import Base, SessionLocal, create_tables
 from services import features
 
 logger = logging.getLogger(__name__)
@@ -73,7 +73,7 @@ class WebUsage(Base):
     count = Column(Integer, default=0)
 
 
-Base.metadata.create_all(bind=engine, tables=[WebCache.__table__, WebUsage.__table__])
+create_tables([WebCache.__table__, WebUsage.__table__])
 
 
 # ── Providers ────────────────────────────────────────────────────────────

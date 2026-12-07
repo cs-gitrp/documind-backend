@@ -23,7 +23,7 @@ import uuid
 import numpy as np
 from sqlalchemy import Column, DateTime, String, Text
 
-from models.database import Base, SessionLocal, engine, utc_iso
+from models.database import Base, SessionLocal, create_tables, utc_iso
 from services import features
 
 logger = logging.getLogger(__name__)
@@ -71,7 +71,7 @@ class CachedAnswer(Base):
     created_at = Column(DateTime, default=lambda: dt.datetime.now(dt.timezone.utc))
 
 
-Base.metadata.create_all(bind=engine, tables=[CachedAnswer.__table__])
+create_tables([CachedAnswer.__table__])
 
 
 def signature(question: str) -> str:
