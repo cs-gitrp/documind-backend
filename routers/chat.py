@@ -707,6 +707,7 @@ def delete_session(
 # ─────────────────────────────────────────────
 
 LIBRARY_EMPTY = "I cannot find this information in your documents."
+LIBRARY_NOWHERE = "I cannot find this information in your documents or your connected apps."
 MAX_LIBRARY_DOCS = 30
 
 
@@ -761,17 +762,32 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
             yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
         return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
 
+    from services.connectors import apps_search
+    from services.conversation import library_smalltalk_reply
+    from services.followups import MIN_RERANK
+
+    apps = apps_search.ready_apps(owner) if req.notion else []
     if turn.smalltalk:
-        return respond(smalltalk_reply(turn.smalltalk, "your documents", turn.language), "smalltalk")
+        names = [connector_assistant.NAMES[a][0] for a in apps if a in connector_assistant.NAMES]
+        return respond(library_smalltalk_reply(turn.smalltalk, names, turn.language), "smalltalk")
     status = connector_assistant.status_reply(owner, req.query)
     if status:
         return respond(status, "connectors")
 
-    q = db.query(Document).filter(visible_to(owner), Document.status == "indexed")
-    q = q.filter(Document.id.in_(chosen)) if chosen else q.filter(Document.client_id == owner)
-    docs = q.order_by(Document.upload_date.desc()).limit(MAX_LIBRARY_DOCS).all()
     question, search = turn.question, turn.search
-    chunks = library_search.search(docs, search, top_k=top_k) if docs else []
+    # A chat with no document chosen: a question aimed at a connected app goes straight to the apps (no document
+    # search, no "not in your documents" line first); otherwise the library is searched, and when nothing in it is
+    # relevant enough the document answer (and its model call) is skipped for the apps and then the web.
+    open_chat = not chosen
+    to_apps = open_chat and bool(apps) and apps_search.mentions_app(question)
+    chunks: list[dict] = []
+    if not to_apps:
+        q = db.query(Document).filter(visible_to(owner), Document.status == "indexed")
+        q = q.filter(Document.id.in_(chosen)) if chosen else q.filter(Document.client_id == owner)
+        docs = q.order_by(Document.upload_date.desc()).limit(MAX_LIBRARY_DOCS).all()
+        chunks = library_search.search(docs, search, top_k=top_k) if docs else []
+        if open_chat and chunks and max(float(c.get("rerank_score", 0)) for c in chunks) < MIN_RERANK:
+            chunks = []                                       # nothing relevant: don't spend a model call saying so
     sources = [
         {"chunk_id": c["chunk_id"], "page": c["page"], "doc_id": c["doc_id"], "filename": c["doc_name"],
          "score": round(c.get("rerank_score", c.get("rrf_score", 0)), 4), "rrf_score": round(c.get("rrf_score", 0), 4),
@@ -792,6 +808,18 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
                 yield f"\n{UNAVAILABLE}"
             if guarded.report and guarded.needs_notice:
                 yield f"\n⟦guard {_dumps(guarded.notice())}⟧\n"
+        elif open_chat:
+            # nothing relevant in the library (or the question is for an app): straight to the apps, then the web,
+            # with no "not in your documents" line first; that line shows only if they find nothing either
+            added, web_payload = yield from _web_part(req, turn, question, LIBRARY_EMPTY, None, [], owner=owner)
+            final = "" if added else (LIBRARY_NOWHERE if apps else LIBRARY_EMPTY)
+            if not added:
+                yield final
+            mid = _save_assistant_message(session_id, (final + added).lstrip(), [], mode="library", trace_id=trace.trace_id,
+                                          web_json=_dumps(web_payload) if web_payload else None)
+            yield f"\n⟦trace {_dumps({**trace.finish(output=final or added), 'message_id': mid})}⟧\n"
+            yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
+            return
         else:
             final = LIBRARY_EMPTY
             yield final

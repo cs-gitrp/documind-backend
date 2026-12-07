@@ -102,6 +102,24 @@ def smalltalk_reply(kind: str, filename: str, lang: str = "en") -> str:
     }[kind]
 
 
+def library_smalltalk_reply(kind: str, apps: list[str], lang: str = "en") -> str:
+    """Small talk in a chat with no document chosen: no search runs; the reply says what DocuMind can answer from
+    and how to point the chat at a document. (Other languages keep the general reply.)"""
+    if lang != "en":
+        return smalltalk_reply(kind, "your documents", lang)
+    where = "your documents" + (f" and your connected apps ({', '.join(apps)})" if apps else "")
+    pick = ("To focus on one document, pick it under **Recent documents** or **From library**; to add one, "
+            "use **Upload**, **Link** or **Drive**.")
+    return {
+        "greeting": f"Hi! Ask me anything and I'll answer from {where}, citing where each part comes from. {pick}",
+        "thanks": f"You're welcome! Anything else you'd like to find in {where}?",
+        "bye": "Goodbye! This conversation is saved in History, so you can pick it up later.",
+        "ack": f"Glad that helps. Ask another question about {where}, or {pick[0].lower()}{pick[1:]}",
+        "help": f"I answer from {where} and cite the exact passages, so you can check every answer. When they don't "
+                f"cover a question, I can look it up on the web and label that part clearly. {pick}",
+    }[kind]
+
+
 # ── Opinion questions ────────────────────────────────────────────────────
 
 # Explicit requests for a judgement. Plain "why …" is NOT here: "Why might risk metrics differ…?" is a
