@@ -12,7 +12,8 @@ import fitz
 import numpy as np
 import pytest
 
-from services import gpu, page_vision as pv
+from services import gpu
+from services import page_vision as pv
 
 FIX = Path(__file__).parent / "fixtures" / "vision"
 

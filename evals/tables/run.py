@@ -40,7 +40,9 @@ import sys
 import time
 from pathlib import Path
 
-from evals.benchmark import answers as A          # noqa: I001  (imports the benchmark, which sets INDEX_DIR)
+from evals.benchmark import (
+    answers as A,  # noqa: I001  (imports the benchmark, which sets INDEX_DIR)
+)
 from evals.benchmark.corpus_utils import paired_bootstrap
 
 HERE = Path(__file__).resolve().parent

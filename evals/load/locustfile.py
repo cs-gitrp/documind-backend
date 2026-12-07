@@ -23,8 +23,10 @@ import time
 import uuid
 
 from locust import HttpUser, between, events, task
-
-from questions import NORTHWIND, QUESTIONS  # noqa: I001  (evals/load/questions.py, shared with run.py)
+from questions import (  # noqa: I001  (evals/load/questions.py, shared with run.py)
+    NORTHWIND,
+    QUESTIONS,
+)
 
 
 class Visitor(HttpUser):

@@ -11,8 +11,8 @@ import os
 import pytest
 from fastapi import HTTPException
 
-from services import limits, llm_router, queue, shared
 from models.database import SessionLocal
+from services import limits, llm_router, queue, shared
 
 REDIS = os.getenv("REDIS_TEST_URL", "")
 needs_redis = pytest.mark.skipif(not REDIS, reason="set REDIS_TEST_URL to a throwaway Redis database")

@@ -27,3 +27,4 @@ evals/tables/.index/
 evals/tables/.scans/
 evals/benchmark/.cache/
 evals/redteam/.cache/
+deploy/scale/results/
