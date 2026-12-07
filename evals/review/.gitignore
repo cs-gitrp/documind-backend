@@ -1,0 +1,2 @@
+# Exported thumbs-down cases contain user questions and answers: never commit them.
+cases*.jsonl
