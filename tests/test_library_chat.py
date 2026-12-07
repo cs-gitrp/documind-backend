@@ -110,7 +110,7 @@ def elsewhere(monkeypatch):
     """Records the apps/web step and answers it, so a test can see whether the documents were skipped."""
     calls: list = []
 
-    def web_part(req, turn, question, final, cov, doc_chunks, owner=None):
+    def web_part(req, turn, question, final, cov, doc_chunks, owner=None, alone=False):
         calls.append({"final": final, "chunks": doc_chunks})
         text = "\n\n**From your connected apps** · not from your document\n\nThe budget review is on Tuesday [E1]."
         yield text
@@ -152,3 +152,21 @@ def test_small_talk_in_a_new_chat_points_to_documents_and_apps(library, monkeypa
     monkeypatch.setattr(apps_search, "ready_apps", lambda owner: ["notion", "calendar"])
     answer, _, _ = _ask(library["owner"], {"query": "hi"})
     assert "Notion, Google Calendar" in answer and "Recent documents" in answer and library["searched"] == []
+
+
+def test_filler_words_before_small_talk_are_still_small_talk(library):
+    from services.conversation import smalltalk_kind
+
+    assert smalltalk_kind("okay thanks") == "thanks" and smalltalk_kind("alright, see you") == "bye"
+    assert smalltalk_kind("okay what is the rent") is None
+    answer, _, _ = _ask(library["owner"], {"query": "okay thanks"})
+    assert answer.startswith("You're welcome") and library["searched"] == []
+
+
+def test_a_web_miss_with_nothing_above_it_does_not_say_also(library, monkeypatch):
+    monkeypatch.setattr("services.retrieval._rerank", lambda q, cands, top_k: [{**c, "rerank_score": 0.05} for c in cands][:top_k])
+    monkeypatch.setattr(chat.web_lookup, "gap", lambda *a, **k: ("q", False))
+    monkeypatch.setattr(chat.web_lookup, "enabled", lambda: True)
+    monkeypatch.setattr(chat.web_lookup, "lookup", lambda *a, **k: {"status": "nothing_found", "sources": [], "providers": [], "text": ""})
+    answer, _, _ = _ask(library["owner"], {"query": "What is the airspeed of a swallow?"})
+    assert chat.WEB_NOTHING_ALONE in answer and "also searched" not in answer

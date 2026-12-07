@@ -490,6 +490,7 @@ WEB_LABEL = "**From the web** · not from your document"
 NOTION_LABEL = "**From your Notion** · not from your document"     # connectors: the Notion pilot
 APPS_LABEL = "**From your connected apps** · not from your document"  # connectors: Notion, Linear, Jira, Confluence
 WEB_NOTHING = "I also searched the web but found nothing reliable about this."
+WEB_NOTHING_ALONE = "I looked in your documents and on the web but found nothing reliable about this."
 WEB_DOWN = "I tried to look this up on the web, but web search isn't available right now."
 
 
@@ -507,7 +508,8 @@ def _doc_passages(srcs: list[dict]) -> list[dict]:
     return out
 
 
-def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks: list[dict], owner: str | None = None):
+def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks: list[dict], owner: str | None = None,
+              alone: bool = False):
     """
     C4: after the document's answer, look up what it doesn't cover. Yields stream pieces (a "searching" marker,
     the result marker, the labelled text); returns (text appended to the answer, ⟦web⟧ payload) or ("", None).
@@ -558,7 +560,8 @@ def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks:
     except Exception:  # noqa: BLE001  (the web is extra; never break an answer for it)
         logger.exception("web lookup failed")
         res = {"status": "unavailable", "sources": [], "providers": [], "text": ""}
-    body = res["text"] if res["status"] == "answered" else WEB_NOTHING if res["status"] == "nothing_found" else WEB_DOWN
+    nothing = WEB_NOTHING_ALONE if alone else WEB_NOTHING          # alone: no answer above it to say "also" after
+    body = res["text"] if res["status"] == "answered" else nothing if res["status"] == "nothing_found" else WEB_DOWN
     payload = {k: v for k, v in res.items() if k != "text"}
     text = f"\n\n{WEB_LABEL}\n\n{body}"
     yield f"\n⟦web {_dumps(payload)}⟧\n"
@@ -811,7 +814,7 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
         elif open_chat:
             # nothing relevant in the library (or the question is for an app): straight to the apps, then the web,
             # with no "not in your documents" line first; that line shows only if they find nothing either
-            added, web_payload = yield from _web_part(req, turn, question, LIBRARY_EMPTY, None, [], owner=owner)
+            added, web_payload = yield from _web_part(req, turn, question, LIBRARY_EMPTY, None, [], owner=owner, alone=True)
             final = "" if added else (LIBRARY_NOWHERE if apps else LIBRARY_EMPTY)
             if not added:
                 yield final

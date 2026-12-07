@@ -58,7 +58,14 @@ def smalltalk_kind(query: str) -> str | None:
     for kind, pattern in (*_SMALLTALK, *_SMALLTALK_HI):
         if pattern.match(q):
             return kind
+    # a filler word before it ("okay thanks", "oh great, thank you", "cool bye"): judge what follows
+    rest = _LEAD.sub("", q, count=1)
+    if rest != q and rest:
+        return smalltalk_kind(rest)
     return None
+
+
+_LEAD = re.compile(r"^\s*(ok(ay)?|oh|ah|alright|great|cool|nice|perfect|awesome|got it|sure|fine|good|accha|achha|theek hai)[\s,!.]+", re.I)
 
 
 def _title(filename: str) -> str:
