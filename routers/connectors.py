@@ -11,6 +11,8 @@ GET    /api/connectors/{id}/activity
 POST   /api/connectors/notion/search        {query} -> pages
 POST   /api/connectors/notion/import        {page} -> a library document
 POST   /api/connectors/notion/pages         {title, content} -> creates the page (the request is the approval)
+GET    /api/connectors/calendar/info        the calendar's name and time zone
+POST   /api/connectors/calendar/events      {title, date, start?, minutes?} -> creates the event (the request is the approval)
 """
 
 from __future__ import annotations
@@ -131,6 +133,10 @@ def callback(cid: str, request: Request, code: str = "", state: str = "", error:
         owner, tokens, back = oauth.finish(c.id, state, code, c.mcp_url)
     except oauth.OAuthError as e:
         return HTMLResponse(f"<p>{e} You can close this tab and connect again from DocuMind.</p>", status_code=400)
+    if c.id == "calendar" and not tokens.get("workspace"):
+        from services.connectors import calendar
+
+        tokens["workspace"] = calendar.label_for(tokens["access_token"])
     store.save_link(owner, c.id, tokens, tokens.get("workspace"))
     store.log(owner, c.id, "connect", "ok", f"Connected {c.name}" + (f" ({tokens['workspace']})" if tokens.get("workspace") else ""))
     return _back(back, connector=c.id, connected="1")
@@ -378,4 +384,43 @@ def create_task(cid: str, body: TaskIn, x_client_id: str | None = Header(None)):
         store.log(owner, cid, tool, "failed", str(e))
         raise HTTPException(409 if isinstance(e, mcp_client.NotConnected) else 502, str(e)) from e
     store.log(owner, cid, tool, "ok", f"Created {made.get('key') or 'a task'}: “{body.title[:70]}” after you approved it")
+    return made
+
+
+# ── Google Calendar ────────────────────────────────────
+
+@router.get("/calendar/info")
+def calendar_info(x_client_id: str | None = Header(None)):
+    from services.connectors import calendar
+
+    owner = _owner(x_client_id)
+    _connectable("calendar")
+    return _app_call(owner, "calendar", lambda: calendar.info(owner))
+
+
+class EventIn(BaseModel):
+    title: str = Field(min_length=1, max_length=250)
+    description: str = Field(default="", max_length=8000)
+    date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    start: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")     # none: all day
+    minutes: int = Field(default=30, ge=5, le=24 * 60)
+    timezone: str | None = Field(default=None, max_length=64)
+
+
+@router.post("/calendar/events")
+def calendar_create(body: EventIn, x_client_id: str | None = Header(None)):
+    """An act: an event from an action item. It runs only from the person's Approve on the preview the web app shows."""
+    from services.connectors import calendar
+
+    owner = _owner(x_client_id)
+    _connectable("calendar")
+    if connectors.mode(owner, "calendar", calendar.CREATE) == "off":
+        raise HTTPException(403, "“Add events” is switched off in Connectors → Google Calendar.")
+    try:
+        made = calendar.create_event(owner, body.title, body.description, body.date, body.start, body.minutes, body.timezone)
+    except (mcp_client.NotConnected, mcp_client.ConnectorError) as e:
+        store.log(owner, "calendar", calendar.CREATE, "failed", str(e))
+        raise HTTPException(409 if isinstance(e, mcp_client.NotConnected) else 502, str(e)) from e
+    when = f"{body.date} {body.start}" if body.start else body.date
+    store.log(owner, "calendar", calendar.CREATE, "ok", f"Added “{body.title[:70]}” on {when} after you approved it")
     return made
