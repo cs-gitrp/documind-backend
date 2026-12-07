@@ -1,0 +1,128 @@
+# DocuMind, scaled profile (R5): what the backend looks like as several processes. Local / self-hosted only;
+# the live demo stays one process on a Hugging Face Space.
+#
+#   docker compose -f deploy/scale/docker-compose.yml up --build -d          # LB on http://127.0.0.1:8080
+#   docker compose -f deploy/scale/docker-compose.yml --profile load run --rm locust   # load test
+#   docker compose -f deploy/scale/docker-compose.yml down -v                # stop and delete the data
+#
+#   lb        nginx: least-connections over the API replicas; streaming answers pass through unbuffered
+#   api x2    FastAPI, JOB_WORKERS=0: answers questions and queues uploads; never runs jobs itself
+#   worker    the same image with job workers and the maintenance task (demo documents, pruning), no traffic
+#   postgres  one database for all of them (jobs are claimed with a conditional UPDATE: one winner)
+#   redis     shared burst limits and circuit breakers (services/shared.py); if it's down, each process
+#             falls back to its own state
+#   data      one volume for uploads and indexes, shared by the API replicas and the worker
+#
+# LLM: FAKE_LLM=1 by default (a canned answer streamed at a realistic pace), so load tests measure DocuMind and
+# spend no free-tier quota. For real answers set LLM_PROVIDERS and the keys in deploy/scale/.env.
+
+x-backend: &backend
+  build:
+    context: ../..
+    dockerfile: Dockerfile
+    target: runtime
+    args:
+      EXTRA_REQUIREMENTS: requirements-scale.txt
+  image: documind-backend:scale
+  env_file:
+    - path: .env
+      required: false
+  environment: &backend-env
+    DATABASE_URL: postgresql+psycopg://documind:${POSTGRES_PASSWORD:-documind-local}@postgres:5432/documind
+    REDIS_URL: redis://redis:6379/0
+    UPLOAD_DIR: /app/data/uploads
+    INDEX_DIR: /app/data/indexes
+    ARTIFACT_DIR: /app/data/artifacts
+    FAKE_LLM: ${FAKE_LLM:-1}
+    LLM_PROVIDERS: ${LLM_PROVIDERS:-fake}
+    CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3100,http://localhost:3101}
+    HF_DATA_REPO: ""                       # no dataset snapshots: the database is PostgreSQL here
+    INTENT_MODEL: "0"                      # trained models load from the Hub once published; rules until then
+    VERIFIER_MODEL: "0"
+    ENTITY_MODEL: "0"
+    LIMITS_ENABLED: ${LIMITS_ENABLED:-1}
+  volumes:
+    - data:/app/data
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
+    interval: 5s
+    timeout: 5s
+    retries: 12
+    start_period: 120s                   # models load at startup (embeddings, reranker, OCR)
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: documind
+      POSTGRES_USER: documind
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-documind-local}
+    volumes:
+      - pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U documind -d documind"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    # Only short-lived keys (token buckets, cool-downs, all with TTLs): no persistence, small memory cap.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "volatile-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      JOB_WORKERS: "0"
+      DOCUMIND_BACKGROUND: "0"             # the worker seeds demo documents and prunes; replicas don't race it
+      FORWARDED_ALLOW_IPS: "*"             # uvicorn trusts X-Forwarded-For: only the LB can reach the replicas
+    deploy:
+      replicas: ${API_REPLICAS:-2}
+
+  worker:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      JOB_WORKERS: ${JOB_WORKERS:-2}
+      DOCUMIND_BACKGROUND: "1"
+
+  lb:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "127.0.0.1:${LB_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  locust:
+    image: locustio/locust:2.37.11
+    profiles: ["load"]
+    volumes:
+      - ../../evals/load:/mnt/load:ro
+      - ./results:/mnt/results
+    working_dir: /mnt/load
+    command: >
+      -f /mnt/load/locustfile.py --host http://lb:8080 --headless
+      --users ${USERS:-20} --spawn-rate ${SPAWN:-5} --run-time ${RUN_TIME:-90s}
+      --csv /mnt/results/${RUN_NAME:-run} --only-summary
+    depends_on:
+      lb:
+        condition: service_started
+
+volumes:
+  data:
+  pg:

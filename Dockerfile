@@ -9,9 +9,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
+# EXTRA_REQUIREMENTS: e.g. requirements-scale.txt (the PostgreSQL driver) for deploy/scale/.
+ARG EXTRA_REQUIREMENTS=""
+COPY requirements*.txt ./
 RUN pip install --upgrade pip && \
-    pip install --no-cache-dir --prefix=/install -r requirements.txt
+    pip install --no-cache-dir --prefix=/install -r requirements.txt \
+        ${EXTRA_REQUIREMENTS:+-r $EXTRA_REQUIREMENTS}
 
 # ─── Stage 2: Runtime ────────────────────────────────────────────────────────
 FROM python:3.11-slim AS runtime
