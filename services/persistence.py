@@ -125,6 +125,8 @@ def restore() -> bool:
         with tempfile.TemporaryDirectory() as tmp:
             snapshot_download(repo(), repo_type="dataset", local_dir=tmp, token=token())
             db_path().parent.mkdir(parents=True, exist_ok=True)
+            for side in ("-wal", "-shm"):                # a stale write-ahead log would be replayed onto the snapshot
+                Path(str(db_path()) + side).unlink(missing_ok=True)
             shutil.copyfile(Path(tmp) / DB_IN_REPO, db_path())
             for prefix, folder in _DIRS.items():
                 Path(folder).mkdir(parents=True, exist_ok=True)

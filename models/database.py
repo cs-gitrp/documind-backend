@@ -1,4 +1,5 @@
 import datetime
+import os
 import uuid
 
 from sqlalchemy import (
@@ -19,10 +20,31 @@ from sqlalchemy.orm import sessionmaker
 
 from config import DATABASE_URL
 
-# check_same_thread is a SQLite-only option; passing it to Postgres fails at connect.
-_connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
-engine = create_engine(DATABASE_URL, connect_args=_connect_args)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+# check_same_thread is a SQLite-only option; passing it to Postgres fails at connect. timeout: how long a
+# writer waits for another's lock (default 5 s gave "database is locked" under a load test).
+_connect_args = {"check_same_thread": False, "timeout": 30} if DATABASE_URL.startswith("sqlite") else {}
+# Connection pool: the default 5 + 10 overflow ran out at about 20 concurrent answers in a load test, and
+# requests then waited 30 s for a connection. Sized by env; stale non-SQLite connections are tested first.
+engine = create_engine(
+    DATABASE_URL, connect_args=_connect_args,
+    pool_size=int(os.getenv("DB_POOL_SIZE", "10")), max_overflow=int(os.getenv("DB_MAX_OVERFLOW", "30")),
+    pool_timeout=float(os.getenv("DB_POOL_TIMEOUT", "15")), pool_pre_ping=not DATABASE_URL.startswith("sqlite"),
+)
+if DATABASE_URL.startswith("sqlite"):
+    from sqlalchemy import event
+
+    @event.listens_for(engine, "connect")
+    def _sqlite_wal(dbapi_conn, _record):
+        # Write-ahead log: readers don't block the writer and the writer doesn't block readers (the default
+        # rollback journal locks the whole file for every write). NORMAL sync is safe with WAL.
+        cur = dbapi_conn.cursor()
+        cur.execute("PRAGMA journal_mode=WAL")
+        cur.execute("PRAGMA synchronous=NORMAL")
+        cur.close()
+
+# expire_on_commit=False: after a commit, objects keep their values. With the default, reading doc.filename
+# later re-queried the database and so held a connection open for a whole streamed answer.
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, expire_on_commit=False, bind=engine)
 Base = declarative_base()
 
 def get_db():
