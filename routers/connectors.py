@@ -303,3 +303,79 @@ def notion_create(body: PageIn, x_client_id: str | None = Header(None)):
                 lambda p: f"Created the page “{p['title'][:80]}” after you approved it")
     return made
 
+
+
+# ── Action items into work apps (Linear, Jira) ─────────
+
+def _app_call(owner: str, cid: str, fn):
+    try:
+        return fn()
+    except mcp_client.NotConnected as e:
+        raise HTTPException(409, str(e)) from e
+    except mcp_client.ConnectorError as e:
+        raise HTTPException(502, str(e)) from e
+
+
+@router.get("/linear/teams")
+def linear_teams(x_client_id: str | None = Header(None)):
+    from services.connectors import tasks
+
+    owner = _owner(x_client_id)
+    _connectable("linear")
+    return {"teams": _app_call(owner, "linear", lambda: tasks.linear_teams(owner))}
+
+
+@router.get("/atlassian/sites")
+def jira_sites(x_client_id: str | None = Header(None)):
+    from services.connectors import tasks
+
+    owner = _owner(x_client_id)
+    _connectable("atlassian")
+    return {"sites": _app_call(owner, "atlassian", lambda: tasks.jira_sites(owner))}
+
+
+@router.get("/atlassian/projects")
+def jira_projects(site: str, x_client_id: str | None = Header(None)):
+    from services.connectors import tasks
+
+    owner = _owner(x_client_id)
+    _connectable("atlassian")
+    return {"projects": _app_call(owner, "atlassian", lambda: tasks.jira_projects(owner, site))}
+
+
+class TaskIn(BaseModel):
+    title: str = Field(min_length=1, max_length=250)
+    description: str = Field(default="", max_length=20_000)
+    due: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    team: str | None = Field(default=None, max_length=100)        # Linear
+    site: str | None = Field(default=None, max_length=200)        # Jira cloud id
+    project: str | None = Field(default=None, max_length=50)      # Jira project key
+
+
+@router.post("/{cid}/tasks")
+def create_task(cid: str, body: TaskIn, x_client_id: str | None = Header(None)):
+    """An act: a Linear issue or Jira task from an action item. It runs only from the person's Approve on the preview."""
+    from services.connectors import tasks
+
+    owner = _owner(x_client_id)
+    if cid not in ("linear", "atlassian"):
+        raise HTTPException(404, "Tasks can go to Linear or Jira.")
+    c = _connectable(cid)
+    tool = tasks.LINEAR_CREATE if cid == "linear" else tasks.JIRA_CREATE
+    if store.rules(owner, cid).get(tool) == "off":
+        raise HTTPException(403, f"Creating in {c.name} is switched off in Connectors → {c.name}.")
+    if cid == "linear":
+        if not body.team:
+            raise HTTPException(400, "Choose a Linear team.")
+        make = lambda: tasks.linear_create(owner, body.title, body.description, body.team, body.due)  # noqa: E731
+    else:
+        if not (body.site and body.project):
+            raise HTTPException(400, "Choose a Jira site and project.")
+        make = lambda: tasks.jira_create(owner, body.title, body.description, body.site, body.project, body.due)  # noqa: E731
+    try:
+        made = make()
+    except (mcp_client.NotConnected, mcp_client.ConnectorError) as e:
+        store.log(owner, cid, tool, "failed", str(e))
+        raise HTTPException(409 if isinstance(e, mcp_client.NotConnected) else 502, str(e)) from e
+    store.log(owner, cid, tool, "ok", f"Created {made.get('key') or 'a task'}: “{body.title[:70]}” after you approved it")
+    return made

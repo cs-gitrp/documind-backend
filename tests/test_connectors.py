@@ -377,3 +377,68 @@ def test_discovered_tools_get_rules_from_the_apps_own_labels(fake_as, monkeypatc
     assert client.put("/api/connectors/linear/rules", json={"tool": "create_issue", "mode": "off"}, headers=h).status_code == 200
     assert {t["id"]: t["mode"] for t in client.get("/api/connectors/linear/tools", headers=h).json()["tools"]}["create_issue"] == "off"
     assert client.put("/api/connectors/linear/rules", json={"tool": "nope", "mode": "off"}, headers=h).status_code == 404
+
+
+# ── Action items into Linear and Jira ──
+
+def _fake_app(monkeypatch, made: list):
+    from mcp import Client
+    from mcp.server.mcpserver import MCPServer
+    from mcp.types import ToolAnnotations
+
+    srv = MCPServer("fake-work")
+    ro = ToolAnnotations(readOnlyHint=True)
+
+    @srv.tool(name="list_teams", annotations=ro)
+    def list_teams(limit: int = 50) -> str:
+        return json.dumps({"teams": [{"id": "t1", "displayName": "Core", "key": "COR"}], "hasNextPage": False})
+
+    @srv.tool(name="save_issue")
+    def save_issue(title: str, team: str, description: str = "", dueDate: str | None = None) -> str:
+        made.append(("linear", title, team, dueDate))
+        return json.dumps({"issue": {"identifier": "COR-7", "url": "https://linear.app/x/issue/COR-7"}})
+
+    @srv.tool(name="getAccessibleAtlassianResources", annotations=ro)
+    def sites() -> str:
+        return json.dumps([{"id": "c1", "name": "acme", "url": "https://acme.atlassian.net", "scopes": ["write:jira-work"]}])
+
+    @srv.tool(name="getVisibleJiraProjects", annotations=ro)
+    def projects(cloudId: str, action: str = "view", maxResults: int = 50) -> str:
+        return json.dumps({"values": [{"key": "OPS", "name": "Operations"}]})
+
+    @srv.tool(name="createJiraIssue")
+    def create(cloudId: str, projectKey: str, issueTypeName: str, summary: str, description: str = "",
+               contentFormat: str = "markdown", additional_fields: dict | None = None) -> str:
+        made.append(("jira", summary, projectKey, (additional_fields or {}).get("duedate")))
+        return json.dumps({"key": "OPS-12"})
+
+    @asynccontextmanager
+    async def session(url, token):
+        async with Client(srv) as c:
+            yield c
+
+    monkeypatch.setattr(mcp_client, "_session", session)
+    mcp_client._schemas.clear()
+
+
+def test_action_items_become_linear_issues_and_jira_tasks(fake_as, monkeypatch):
+    made: list = []
+    _fake_app(monkeypatch, made)
+    owner = str(uuid.uuid4())
+    h = {"X-Client-Id": owner}
+    for cid in ("linear", "atlassian"):
+        r = client.post(f"/api/connectors/{cid}/connect", json={"return_to": WEB}, headers=h)
+        state = parse_qs(urlsplit(r.json()["url"]).query)["state"][0]
+        client.get(f"/api/connectors/{cid}/callback", params={"code": "c", "state": state}, follow_redirects=False)
+    assert client.get("/api/connectors/linear/teams", headers=h).json()["teams"][0]["name"] == "Core"
+    site = client.get("/api/connectors/atlassian/sites", headers=h).json()["sites"][0]
+    assert client.get("/api/connectors/atlassian/projects", params={"site": site["id"]}, headers=h).json()["projects"][0]["key"] == "OPS"
+    lin = client.post("/api/connectors/linear/tasks", json={"title": "Send notice", "team": "t1", "due": "2027-01-30"}, headers=h).json()
+    assert lin == {"url": "https://linear.app/x/issue/COR-7", "key": "COR-7"}
+    jira = client.post("/api/connectors/atlassian/tasks", json={"title": "Renew lease", "site": "c1", "project": "OPS", "due": "2027-03-01"}, headers=h).json()
+    assert jira == {"url": "https://acme.atlassian.net/browse/OPS-12", "key": "OPS-12"}
+    assert made == [("linear", "Send notice", "t1", "2027-01-30"), ("jira", "Renew lease", "OPS", "2027-03-01")]
+    assert client.post("/api/connectors/linear/tasks", json={"title": "x"}, headers=h).status_code == 400       # no team
+    client.put("/api/connectors/linear/rules", json={"tool": "save_issue", "mode": "off"}, headers=h)
+    assert client.post("/api/connectors/linear/tasks", json={"title": "x", "team": "t1"}, headers=h).status_code == 403
+    assert len(made) == 2
