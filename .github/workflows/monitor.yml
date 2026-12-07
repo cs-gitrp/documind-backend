@@ -1,0 +1,61 @@
+# Uptime and error alerts for the live site (deploy/monitor/check.py).
+# Every 15 minutes: API health, the demo document, search, the web app (no LLM call).
+# Daily at 04:40 UTC: also one real question (about 2k tokens of free quota).
+# A failure opens an "incident" issue (GitHub emails the repository owner), later failures add to it, and the
+# first passing run closes it. Free: public-repository Actions minutes aren't billed.
+name: Monitor
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+    - cron: "40 4 * * *"
+  workflow_dispatch:
+    inputs:
+      answer:
+        description: Also ask one real question
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: deploy/monitor
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check the live site
+        id: check
+        continue-on-error: true
+        run: python deploy/monitor/check.py ${{ (github.event.schedule == '40 4 * * *' || inputs.answer) && '--answer' || '' }}
+      - name: Open or update the incident
+        if: steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILURES: ${{ steps.check.outputs.failures }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create incident --color B60205 --description "The live site failed a monitor check" 2>/dev/null || true
+          body=$(printf 'Failed at %s UTC:\n\n```\n%s\n```\n\n[Run](%s)' "$(date -u '+%Y-%m-%d %H:%M')" "$FAILURES" "$RUN_URL")
+          open=$(gh issue list --label incident --state open --json number --jq '.[0].number')
+          if [ -n "$open" ]; then gh issue comment "$open" --body "$body"
+          else gh issue create --title "Live site check failing" --label incident --body "$body"; fi
+          exit 1
+      - name: Close the incident
+        if: steps.check.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --label incident --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Checks pass again at $(date -u '+%Y-%m-%d %H:%M') UTC."
+          done
