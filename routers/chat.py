@@ -29,7 +29,7 @@ from models.database import (
     SessionLocal,
     get_db,
 )
-from services import tracing
+from services import admission, tracing
 from services.conversation import prepare_turn, smalltalk_kind, smalltalk_reply
 from services.demo import visible_to
 from services.graph_agent import run_graph_agent
@@ -63,6 +63,22 @@ def chat(
     x_client_id: str | None = Header(None),
     db: Session = Depends(get_db),
 ):
+    """Answer a question, streamed. Holds one of this process's answer slots until the stream ends
+    (services/admission.py): when all are busy, a fast 503 "try again" instead of everyone slowing down."""
+    release = admission.enter()
+    try:
+        response = _answer(req, request, x_client_id, db)
+    except BaseException:
+        release()
+        raise
+    if isinstance(response, StreamingResponse):
+        response.body_iterator = admission.release_after(response.body_iterator, release)
+    else:
+        release()
+    return response
+
+
+def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Session):
     # The document must be the caller's own or a shared demo document.
     doc = db.query(Document).filter(Document.id == req.document_id, visible_to(x_client_id)).first()
     if not doc:
