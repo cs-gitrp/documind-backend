@@ -488,6 +488,7 @@ def _coverage(question: str, answer: str, sources: list[dict]) -> str | None:
 
 WEB_LABEL = "**From the web** · not from your document"
 NOTION_LABEL = "**From your Notion** · not from your document"     # connectors: the Notion pilot
+APPS_LABEL = "**From your connected apps** · not from your document"  # connectors: Notion, Linear, Jira, Confluence
 WEB_NOTHING = "I also searched the web but found nothing reliable about this."
 WEB_DOWN = "I tried to look this up on the web, but web search isn't available right now."
 
@@ -523,24 +524,27 @@ def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks:
         from services.language import rule as language_rule
 
         rules.append(language_rule(turn.language))
-    from services.connectors import notion
+    from services.connectors import apps_search
 
-    if getattr(req, "notion", True) and (found or "notion" in question.lower()) and notion.ready(owner):
-        yield f"\n⟦web {_dumps({'status': 'searching', 'origin': 'notion'})}⟧\n"
+    apps = apps_search.ready_apps(owner) if getattr(req, "notion", True) else []
+    if apps and (found or apps_search.mentions_app(question)):
+        origin = "notion" if apps == ["notion"] else "apps"
+        yield f"\n⟦web {_dumps({'status': 'searching', 'origin': origin})}⟧\n"
         try:
-            res = notion.lookup(owner, question, turn.search, doc_chunks, partial=found[1] if found else True,
-                                extra_rules="\n".join(rules), doc_answer=final)
-        except Exception:  # noqa: BLE001  (Notion is extra; never break an answer for it)
-            logger.exception("notion lookup failed")
+            res = apps_search.lookup(owner, question, turn.search, doc_chunks, partial=found[1] if found else True,
+                                     extra_rules="\n".join(rules), doc_answer=final)
+        except Exception:  # noqa: BLE001  (connected apps are extra; never break an answer for them)
+            logger.exception("connected apps lookup failed")
             res = {"status": "unavailable"}
         if res.get("status") == "answered":
             payload = {k: v for k, v in res.items() if k != "text"}
-            text = f"\n\n{NOTION_LABEL}\n\n{res['text']}"
+            label = NOTION_LABEL if res.get("origin") == "notion" else APPS_LABEL
+            text = f"\n\n{label}\n\n{res['text']}"
             yield f"\n⟦web {_dumps(payload)}⟧\n"
             yield text
             return text, payload
         if not (found and req.web and web_lookup.enabled()):
-            yield f"\n⟦web {_dumps({'status': 'nothing_found', 'origin': 'notion', 'sources': []})}⟧\n"
+            yield f"\n⟦web {_dumps({'status': 'nothing_found', 'origin': origin, 'sources': []})}⟧\n"
             return "", None
     if not (req.web and web_lookup.enabled() and found):
         return "", None
