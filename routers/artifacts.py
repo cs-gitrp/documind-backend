@@ -21,9 +21,10 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from sqlalchemy.orm import Session
 
 from models.database import DocArtifact, Document, SessionLocal, get_db
-from services import (  # noqa: F401  (actions, brief, concept_map, consistency, entities, study, templates: artifact kinds)
+from services import (  # noqa: F401  (actions, audio_overview, brief, concept_map, consistency, entities, study, templates: artifact kinds)
     actions,
     artifacts,
+    audio_overview,
     brief,
     concept_map,
     consistency,
