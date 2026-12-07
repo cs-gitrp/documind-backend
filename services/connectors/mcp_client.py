@@ -81,6 +81,14 @@ def _refresh(link_id: str, connector: str, tokens: dict, mcp_url: str) -> dict:
 
 
 _schemas: dict[str, tuple[float, dict]] = {}       # connector -> (when, {tool: input schema})
+_infos: dict[str, dict] = {}                        # connector -> {tool: {title, description, read_only, destructive}}
+
+
+def _info(t) -> dict:
+    ann = getattr(t, "annotations", None)
+    get = lambda o, *names: next((getattr(o, n) for n in names if o is not None and getattr(o, n, None) is not None), None)  # noqa: E731
+    return {"title": get(ann, "title") or get(t, "title") or t.name, "description": (getattr(t, "description", "") or "")[:400],
+            "read_only": bool(get(ann, "read_only_hint", "readOnlyHint")), "destructive": bool(get(ann, "destructive_hint", "destructiveHint"))}
 
 
 async def _call(owner: str, connector: str, mcp_url: str, tool: str, args) -> dict:
@@ -92,6 +100,11 @@ async def _call(owner: str, connector: str, mcp_url: str, tool: str, args) -> di
                     listed = await client.list_tools()
                     _schemas[connector] = (time.time(), {t.name: (getattr(t, "input_schema", None) or getattr(t, "inputSchema", None) or {})
                                                           for t in listed.tools})
+                    _infos[connector] = {t.name: _info(t) for t in listed.tools}
+                if tool is None:                              # just the list of tools
+                    store.update_tokens(link_id, None, used=True)
+                    return {"tools": {n: {**_infos.get(connector, {}).get(n, {}), "schema": sch}
+                                      for n, sch in _schemas[connector][1].items()}}
                 if tool not in _schemas[connector][1]:
                     raise ConnectorError("The app doesn't offer that action right now.")
                 arguments = args(_schemas[connector][1][tool]) if callable(args) else args
@@ -130,6 +143,13 @@ def _flatten(result) -> dict:
         except ValueError:
             data = None
     return {"text": text, "data": data, "error": bool(getattr(result, "isError", False) or getattr(result, "is_error", False))}
+
+
+def tools(owner: str, connector: str, mcp_url: str, fresh: bool = False) -> dict:
+    """The app's tools for this owner's connection: {name: {title, description, read_only, destructive, schema}}."""
+    if fresh:
+        _schemas.pop(connector, None)
+    return run(_call(owner, connector, mcp_url, None, None))["tools"]
 
 
 def call(owner: str, connector: str, mcp_url: str, tool: str, args) -> dict:
