@@ -1,4 +1,5 @@
-# Weekly update pull requests; security fixes come as soon as they're published.
+# Weekly update pull requests for minor and patch versions; security fixes come as soon as they're published.
+# Major versions are skipped: they change behaviour and are upgraded by hand, with tests, when needed.
 version: 2
 updates:
   - package-ecosystem: pip
@@ -10,8 +11,14 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
       day: monday
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
