@@ -38,6 +38,56 @@ _lock = threading.Lock()
 _synced: dict[str, tuple] = {}       # path in repo -> (size, mtime_ns) or ("sha", digest) at the last sync
 # Reported by /health so the mirror can be checked without reading logs (no secrets in here).
 STATUS: dict = {"restored": None, "last_sync": None, "last_error": None}
+_squash_after_sync = False           # plaintext copies were replaced by encrypted ones: drop them from history
+
+# ── Encryption at rest (DATA_ENCRYPTION_KEY) ──
+# What leaves the Space (database, uploads, indexes) is encrypted with Fernet (AES-128-CBC + HMAC-SHA256)
+# before it reaches the dataset, so the dataset alone reveals nothing. The key is a Space secret; keep a copy
+# elsewhere: without it the snapshots can't be read. Several comma-separated keys rotate: the first encrypts,
+# all decrypt. Without a key, files are stored as before, and older plaintext snapshots stay readable.
+_MAGIC = b"DMENC1\n"
+
+
+class SnapshotKeyError(RuntimeError):
+    """The dataset holds encrypted files this process can't decrypt (no key, or the wrong one)."""
+
+
+def _fernet():
+    keys = [k.strip() for k in os.getenv("DATA_ENCRYPTION_KEY", "").split(",") if k.strip()]
+    if not keys:
+        return None
+    from cryptography.fernet import Fernet, MultiFernet
+
+    return MultiFernet([Fernet(k.encode()) for k in keys])
+
+
+def _seal(src: Path, out_dir: Path) -> str:
+    """The file to upload for `src`: an encrypted copy when a key is set, else `src` itself."""
+    f = _fernet()
+    if f is None:
+        return str(src)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    dst = out_dir / hashlib.sha256(str(src).encode()).hexdigest()
+    dst.write_bytes(_MAGIC + f.encrypt(src.read_bytes()))
+    return str(dst)
+
+
+def _unseal(path: Path) -> bool:
+    """Decrypt a downloaded file in place if it's encrypted; True if it was. Raises SnapshotKeyError."""
+    with open(path, "rb") as fh:
+        head = fh.read(len(_MAGIC))
+    if head != _MAGIC:
+        return False
+    f = _fernet()
+    if f is None:
+        raise SnapshotKeyError("the dataset is encrypted but DATA_ENCRYPTION_KEY isn't set")
+    from cryptography.fernet import InvalidToken
+
+    try:
+        path.write_bytes(f.decrypt(path.read_bytes()[len(_MAGIC):]))
+    except InvalidToken:
+        raise SnapshotKeyError("the dataset is encrypted with a different DATA_ENCRYPTION_KEY") from None
+    return True
 
 
 TOKEN_VARS = ("DOCUMIND_DATA_TOKEN", "HF_DATA_TOKEN")   # either name works
@@ -63,7 +113,7 @@ def status() -> dict:
                                ("sqlite database", DATABASE_URL.startswith("sqlite:///"))) if not ok]
     # Which token names exist but are blank: tells "saved empty" apart from "not passed in".
     blank = [n for n in TOKEN_VARS if n in os.environ and not os.environ[n].strip()]
-    return {"enabled": enabled(), **({"missing": missing} if missing else {}),
+    return {"enabled": enabled(), "encrypted": _fernet() is not None, **({"missing": missing} if missing else {}),
             **({"present_but_empty": blank} if blank else {}), **STATUS}
 
 
@@ -124,6 +174,9 @@ def restore() -> bool:
             return False
         with tempfile.TemporaryDirectory() as tmp:
             snapshot_download(repo(), repo_type="dataset", local_dir=tmp, token=token())
+            # Decrypt first: if the key is missing or wrong, nothing local is replaced.
+            sealed = [_unseal(p) for p in Path(tmp).rglob("*") if p.is_file() and ".cache" not in p.parts]
+            plaintext = sealed.count(False)
             db_path().parent.mkdir(parents=True, exist_ok=True)
             for side in ("-wal", "-shm"):                # a stale write-ahead log would be replayed onto the snapshot
                 Path(str(db_path()) + side).unlink(missing_ok=True)
@@ -138,18 +191,27 @@ def restore() -> bool:
             with tempfile.TemporaryDirectory() as tmp:
                 digest = _db_snapshot(Path(tmp) / "db")
             _synced[DB_IN_REPO] = ("sha", digest)
+        if _fernet() is not None and plaintext:
+            # Snapshots made before encryption: upload everything again (encrypted), then squash the old commits.
+            global _squash_after_sync
+            with _lock:
+                _synced.clear()
+            _squash_after_sync = True
         logger.info("persistence: restored %d files from %s", len(files), repo())
         STATUS["restored"] = f"{len(files)} files at {_now()}"
         return True
     except Exception as e:  # noqa: BLE001 — never block startup on the mirror
         logger.warning("persistence: restore failed (%s); starting with an empty disk", e)
         STATUS["last_error"] = f"restore: {type(e).__name__}: {str(e)[:200]}"
+        # The dataset still holds the real data. Syncing this empty disk over it would destroy it, so don't.
+        STATUS["sync_blocked"] = f"restore failed: {type(e).__name__}: {str(e)[:160]}"
         return False
 
 
 def sync() -> int:
     """Commit what changed since the last sync. Returns the number of file operations."""
-    if not enabled():
+    global _squash_after_sync
+    if not enabled() or STATUS.get("sync_blocked"):
         return 0
     from huggingface_hub import CommitOperationAdd, CommitOperationDelete
 
@@ -157,13 +219,14 @@ def sync() -> int:
         snap = Path(tmp) / DB_IN_REPO
         digest = _db_snapshot(snap)
         current = _local_files()
+        sealed = Path(tmp) / "sealed"
         ops = []
         if digest and _synced.get(DB_IN_REPO) != ("sha", digest):
-            ops.append(CommitOperationAdd(DB_IN_REPO, str(snap)))
+            ops.append(CommitOperationAdd(DB_IN_REPO, _seal(snap, sealed)))
         for path, stat in current.items():
             if _synced.get(path) != stat:
                 prefix, name = path.split("/", 1)
-                ops.append(CommitOperationAdd(path, str(Path(_DIRS[prefix]) / name)))
+                ops.append(CommitOperationAdd(path, _seal(Path(_DIRS[prefix]) / name, sealed)))
         for path in [p for p in _synced if p != DB_IN_REPO and p not in current]:
             ops.append(CommitOperationDelete(path))
         if not ops:
@@ -180,12 +243,23 @@ def sync() -> int:
         if digest:
             _synced[DB_IN_REPO] = ("sha", digest)
         STATUS["last_sync"] = f"{len(ops)} change(s) at {_now()}"
-        return len(ops)
+    if _squash_after_sync:
+        _squash_after_sync = False
+        squash_history()                                  # the plaintext copies were only in older commits
+    return len(ops)
 
 
 def prune(now: datetime.datetime | None = None) -> dict:
     """Delete visitors' documents and chats older than RETENTION_DAYS (demo documents are kept)."""
-    from models.database import ChatSession, DocArtifact, Document, Feedback, Message, SessionLocal
+    from models.database import (
+        ChatSession,
+        ClientSettings,
+        DocArtifact,
+        Document,
+        Feedback,
+        Message,
+        SessionLocal,
+    )
     from services.demo import DEMO_CLIENT
 
     now = now or datetime.datetime.now(datetime.timezone.utc)
@@ -203,10 +277,12 @@ def prune(now: datetime.datetime | None = None) -> dict:
             # Ratings stay for quality stats; the user's own words go with the chat.
             db.query(Feedback).filter(Feedback.session_id == s.id).update({Feedback.comment: None})
             db.delete(s)
+        # a visitor's answer settings expire with the rest of their data
+        settings = db.query(ClientSettings).filter(ClientSettings.updated_at < cutoff).delete()
         db.commit()
     finally:
         db.close()
-    return {"documents": len(old_docs), "sessions": len(old_sessions)}
+    return {"documents": len(old_docs), "sessions": len(old_sessions), "settings": settings}
 
 
 def delete_files(doc_id: str) -> None:

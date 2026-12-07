@@ -35,4 +35,5 @@ flashrank==0.2.10
 onnxruntime==1.32.0        # MiniLM embeddings + FlashRank reranker
 tokenizers==0.23.3
 huggingface_hub==2.5.0     # model downloads
+cryptography==50.0.2       # encrypts dataset snapshots when DATA_ENCRYPTION_KEY is set (services/persistence.py)
 

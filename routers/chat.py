@@ -25,11 +25,10 @@ from models.database import (
     Document,
     Feedback,
     Message,
-    RAGSettings,
     SessionLocal,
     get_db,
 )
-from services import tracing
+from services import admission, rag_settings, tracing
 from services.conversation import prepare_turn, smalltalk_kind, smalltalk_reply
 from services.demo import visible_to
 from services.graph_agent import run_graph_agent
@@ -63,6 +62,22 @@ def chat(
     x_client_id: str | None = Header(None),
     db: Session = Depends(get_db),
 ):
+    """Answer a question, streamed. Holds one of this process's answer slots until the stream ends
+    (services/admission.py): when all are busy, a fast 503 "try again" instead of everyone slowing down."""
+    release = admission.enter()
+    try:
+        response = _answer(req, request, x_client_id, db)
+    except BaseException:
+        release()
+        raise
+    if isinstance(response, StreamingResponse):
+        response.body_iterator = admission.release_after(response.body_iterator, release)
+    else:
+        release()
+    return response
+
+
+def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Session):
     # The document must be the caller's own or a shared demo document.
     doc = db.query(Document).filter(Document.id == req.document_id, visible_to(x_client_id)).first()
     if not doc:
@@ -72,10 +87,10 @@ def chat(
     db.commit()
     check_and_count("answer", x_client_id, request.client.host if request.client else None)
 
-    settings      = db.query(RAGSettings).filter(RAGSettings.id == 1).first()
-    top_k         = settings.top_k if settings else 5
-    temperature   = settings.temperature if settings else 0.3
-    response_mode = settings.response_mode if settings else "balanced"
+    settings      = rag_settings.effective(db, x_client_id)       # this visitor's own settings
+    top_k         = settings["top_k"]
+    temperature   = settings["temperature"]
+    response_mode = settings["response_mode"]
 
     # ── Session management ──
     session_id = req.session_id

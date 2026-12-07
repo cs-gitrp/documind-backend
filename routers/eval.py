@@ -12,10 +12,12 @@ Endpoints:
   GET  /api/eval/benchmark           — retrieval ablation results + questions
 """
 
+import hmac
 import json
 import os
+import uuid
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException
 from pydantic import BaseModel
 
 from evals.eval_pipeline import (
@@ -44,14 +46,47 @@ class EvalRequest(BaseModel):
     run_faithfulness: bool = True  # set False for faster retrieval-only runs
 
 
+def require_admin(authorization: str | None = Header(None)) -> None:
+    """Evaluation runs spend LLM quota and CPU: operator only (Authorization: Bearer <ADMIN_TOKEN>).
+    With no ADMIN_TOKEN set they're switched off."""
+    expected = os.getenv("ADMIN_TOKEN", "").strip()
+    if not expected:
+        raise HTTPException(403, "Evaluation runs are turned off on this server.")
+    given = (authorization or "").removeprefix("Bearer ").strip()
+    if not hmac.compare_digest(given.encode(), expected.encode()):
+        raise HTTPException(403, "Not allowed.")
+
+
+def _doc_file(folder: str, doc_id: str) -> str:
+    """The per-document file, for a well-formed document id only (it becomes part of a path)."""
+    try:
+        doc_id = str(uuid.UUID(doc_id))
+    except (ValueError, TypeError, AttributeError):
+        raise HTTPException(404, "Document not found") from None
+    return os.path.join(folder, f"{doc_id}.json")
+
+
+def _owned(doc_id: str, client_id: str | None) -> None:
+    """Results and question sets come from the document's text: only its owner (or the demo) may read them."""
+    from models.database import Document, SessionLocal
+    from services.demo import visible_to
+
+    db = SessionLocal()
+    try:
+        if not db.query(Document.id).filter(Document.id == doc_id, visible_to(client_id)).first():
+            raise HTTPException(404, "Document not found")
+    finally:
+        db.close()
+
+
 # ── Async state (simple in-memory; swap for Redis in prod) ──
 _running_evals: dict[str, str] = {}   # doc_id → "running" | "done" | "error"
 
 
-@router.post("/golden-set")
+@router.post("/golden-set", dependencies=[Depends(require_admin)])
 async def create_golden_set(req: GoldenSetRequest):
     """Generate a golden Q&A set for the document. Cached unless regenerate=True."""
-    golden_path = os.path.join(GOLDEN_DIR, f"{req.doc_id}.json")
+    golden_path = _doc_file(GOLDEN_DIR, req.doc_id)
     if os.path.exists(golden_path) and not req.regenerate:
         with open(golden_path, encoding="utf-8") as f:
             existing = json.load(f)
@@ -75,8 +110,8 @@ async def create_golden_set(req: GoldenSetRequest):
 
 def _run_eval_task(doc_id: str, top_k: int, n_questions: int, run_faithfulness: bool):
     """Background task for running eval."""
-    golden_path = os.path.join(GOLDEN_DIR,  f"{doc_id}.json")
-    results_path = os.path.join(RESULTS_DIR, f"{doc_id}.json")
+    golden_path = _doc_file(GOLDEN_DIR, doc_id)
+    results_path = _doc_file(RESULTS_DIR, doc_id)
     _running_evals[doc_id] = "running"
     try:
         run_full_eval(
@@ -92,12 +127,13 @@ def _run_eval_task(doc_id: str, top_k: int, n_questions: int, run_faithfulness: 
         _running_evals[doc_id] = f"error: {e}"
 
 
-@router.post("/run")
+@router.post("/run", dependencies=[Depends(require_admin)])
 async def run_eval(req: EvalRequest, background_tasks: BackgroundTasks):
     """
     Kick off a full evaluation in the background.
     Poll GET /api/eval/results/{doc_id} for completion.
     """
+    _doc_file(RESULTS_DIR, req.doc_id)                  # a well-formed id, before anything starts
     if _running_evals.get(req.doc_id) == "running":
         return {"status": "already_running", "doc_id": req.doc_id}
 
@@ -112,13 +148,16 @@ async def run_eval(req: EvalRequest, background_tasks: BackgroundTasks):
 
 
 @router.get("/status/{doc_id}")
-async def eval_status(doc_id: str):
+def eval_status(doc_id: str, x_client_id: str | None = Header(None)):
+    _doc_file(RESULTS_DIR, doc_id)
+    _owned(doc_id, x_client_id)
     return {"doc_id": doc_id, "status": _running_evals.get(doc_id, "not_started")}
 
 
 @router.get("/results/{doc_id}")
-async def get_results(doc_id: str):
-    results_path = os.path.join(RESULTS_DIR, f"{doc_id}.json")
+def get_results(doc_id: str, x_client_id: str | None = Header(None)):
+    results_path = _doc_file(RESULTS_DIR, doc_id)
+    _owned(doc_id, x_client_id)
     if not os.path.exists(results_path):
         status = _running_evals.get(doc_id, "not_started")
         raise HTTPException(404, f"No results found. Eval status: {status}")
@@ -127,8 +166,9 @@ async def get_results(doc_id: str):
 
 
 @router.get("/golden-set/{doc_id}")
-async def get_golden_set(doc_id: str, limit: int = 20):
-    golden_path = os.path.join(GOLDEN_DIR, f"{doc_id}.json")
+def get_golden_set(doc_id: str, limit: int = 20, x_client_id: str | None = Header(None)):
+    golden_path = _doc_file(GOLDEN_DIR, doc_id)
+    _owned(doc_id, x_client_id)
     if not os.path.exists(golden_path):
         raise HTTPException(404, "Golden set not found. POST /api/eval/golden-set first.")
     with open(golden_path, encoding="utf-8") as f:

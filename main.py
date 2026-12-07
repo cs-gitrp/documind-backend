@@ -141,7 +141,8 @@ def root():
 
 @app.get("/health")
 def health():
-    from services import persistence
+    from services import admission, persistence
 
     return {"healthy": True, "mcp": bool(MCP_ROUTES), **({"mcp_error": MCP_ERROR} if MCP_ERROR else {}),
-            "persistence": persistence.status()}
+            "persistence": persistence.status(),
+            "answers": admission.status()}                # answers streaming now, the cap, and how many were turned away

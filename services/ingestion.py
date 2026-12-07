@@ -2,31 +2,20 @@ import json
 import os
 
 import faiss
-import fitz  # PyMuPDF
 import numpy as np
-from docx import Document as DocxDocument
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from config import INDEX_DIR
 from services.embeddings import get_model
+from services.parsers import load_document  # noqa: F401  (re-exported: callers import it from here)
 
 
-def load_document(file_path: str, file_type: str):
-    if file_type == "pdf":
-        doc = fitz.open(file_path)
-        page_texts = []
-        for page_num, page in enumerate(doc):
-            page_texts.append({"page": page_num + 1, "text": page.get_text()})
-        return page_texts, len(doc)
-    elif file_type == "docx":
-        doc = DocxDocument(file_path)
-        text = "\n".join([p.text for p in doc.paragraphs])
-        return [{"page": 1, "text": text}], 1
-    elif file_type == "txt":
-        with open(file_path, "r", encoding="utf-8") as f:
-            text = f.read()
-        return [{"page": 1, "text": text}], 1
-    raise ValueError(f"Unsupported file type: {file_type}")
+def read_document(file_path: str, file_type: str):
+    """load_document in a child process with time, memory, page and text limits (services/safe_parse.py)."""
+    from services import safe_parse
+
+    return safe_parse.run("services.parsers.load_document", file_path, file_type)
+
 
 def chunk_and_embed(page_texts: list, chunk_size: int, chunk_overlap: int):
     splitter = RecursiveCharacterTextSplitter(
@@ -63,7 +52,7 @@ def save_faiss_index(doc_id: str, chunks: list, chunk_pages: list, embeddings):
 
 def run_ingestion(file_path: str, file_type: str, doc_id: str,
                   chunk_size: int = 1024, chunk_overlap: int = 128):
-    page_texts, page_count = load_document(file_path, file_type)
+    page_texts, page_count = read_document(file_path, file_type)     # untrusted: parsed in a limited child process
     chunks, chunk_pages, embeddings = chunk_and_embed(page_texts, chunk_size, chunk_overlap)
     index_path = save_faiss_index(doc_id, chunks, chunk_pages, embeddings)
     full_text = " ".join([p["text"] for p in page_texts])

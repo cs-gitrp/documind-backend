@@ -5,7 +5,8 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from config import INDEX_DIR, UPLOAD_DIR  # Assumed UPLOAD_DIR is exported here
-from models.database import Document, RAGSettings, get_db
+from models.database import Document, get_db
+from services import rag_settings
 
 router = APIRouter(prefix="/api/settings", tags=["settings"])
 
@@ -45,25 +46,15 @@ def get_storage_stats(x_client_id: str | None = Header(None), db: Session = Depe
     }
 
 @router.get("/")
-def get_settings(db: Session = Depends(get_db)):
-    s = db.query(RAGSettings).filter(RAGSettings.id == 1).first()
-    return {
-        "chunk_size": s.chunk_size, 
-        "chunk_overlap": s.chunk_overlap,
-        "top_k": s.top_k, 
-        "temperature": s.temperature,
-        "response_mode": s.response_mode
-    }
+def get_settings(x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    """This visitor's answer settings (their own changes over the defaults)."""
+    return rag_settings.effective(db, x_client_id)
+
 
 @router.put("/")
-def update_settings(body: SettingsUpdate, db: Session = Depends(get_db)):
-    s = db.query(RAGSettings).filter(RAGSettings.id == 1).first()
-    if body.chunk_size is not None: s.chunk_size = body.chunk_size
-    if body.chunk_overlap is not None: s.chunk_overlap = body.chunk_overlap
-    if body.top_k is not None: s.top_k = body.top_k
-    if body.temperature is not None: s.temperature = body.temperature
-    if body.response_mode is not None: s.response_mode = body.response_mode
-    db.commit()
+def update_settings(body: SettingsUpdate, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    """Change this visitor's settings only; values outside what the Settings page offers are refused (422)."""
+    rag_settings.update(db, x_client_id, body.model_dump())
     return {"success": True}
 
 @router.delete("/storage")
