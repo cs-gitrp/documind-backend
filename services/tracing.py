@@ -129,6 +129,10 @@ class RequestTrace:
         except Exception as e:  # noqa: BLE001
             logger.debug("Langfuse generation failed: %s", e)
 
+    @property
+    def trace_id(self) -> str | None:
+        return getattr(self.root, "trace_id", None) if self.root is not None else None
+
     # ── quality signals (Langfuse scores, filterable and chartable per trace) ──
     def score(self, name: str, value: float, comment: str | None = None) -> None:
         self.scores[name] = value

@@ -1,7 +1,19 @@
 import datetime
 import uuid
 
-from sqlalchemy import Column, DateTime, Float, Index, Integer, String, Text, create_engine
+from sqlalchemy import (
+    Column,
+    DateTime,
+    Float,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    create_engine,
+    inspect,
+    text,
+)
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
@@ -56,6 +68,24 @@ class Message(Base):
     content = Column(Text, nullable=False)
     sources = Column(Text)
     created_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc))
+    mode = Column(String)          # rag | agent | smalltalk (assistant messages; for quality breakdowns)
+    trace_id = Column(String)      # Langfuse trace, so user feedback lands on the right trace
+
+class Feedback(Base):
+    """A thumbs up/down on one answer, one per client per message (changeable). See routers/feedback.py."""
+    __tablename__ = "feedback"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    message_id = Column(String, nullable=False)
+    session_id = Column(String, nullable=False)
+    client_id = Column(String, nullable=False)
+    rating = Column(Integer, nullable=False)       # +1 or -1
+    reason = Column(String)                        # wrong | not_cited | incomplete | other (thumbs down)
+    comment = Column(Text)                         # user text: removed with the chat by retention pruning
+    mode = Column(String)                          # copied from the message, so stats outlive pruned chats
+    created_at = Column(DateTime, default=get_utc_now)
+    updated_at = Column(DateTime, default=get_utc_now, onupdate=get_utc_now)
+
+    __table_args__ = (UniqueConstraint("message_id", "client_id", name="uq_feedback_message_client"),)
 
 class UsageCounter(Base):
     """Per-day usage for the demo's fair-use limits (services/limits.py). key = 'chat:client:<id>' etc."""
@@ -96,8 +126,25 @@ class RAGSettings(Base):
     temperature = Column(Float, default=0.7)
     response_mode = Column(String, default="detailed")
 
+def _add_missing_columns():
+    """
+    create_all() makes new tables but never alters existing ones, and the production SQLite file is
+    restored from a snapshot made by older code. Add any nullable column a model has and the table
+    lacks (additive only; nothing is dropped or changed).
+    """
+    insp = inspect(engine)
+    with engine.begin() as conn:
+        for table in Base.metadata.sorted_tables:
+            if not insp.has_table(table.name):
+                continue
+            existing = {c["name"] for c in insp.get_columns(table.name)}
+            for col in table.columns:
+                if col.name not in existing and col.nullable and not col.primary_key:
+                    conn.execute(text(f'ALTER TABLE "{table.name}" ADD COLUMN "{col.name}" {col.type.compile(engine.dialect)}'))
+
 def init_db():
     Base.metadata.create_all(bind=engine)
+    _add_missing_columns()
     db = SessionLocal()
     if not db.query(RAGSettings).first():
         db.add(RAGSettings())

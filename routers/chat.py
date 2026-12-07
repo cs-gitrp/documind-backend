@@ -20,7 +20,15 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from models.database import ChatSession, Document, Message, RAGSettings, SessionLocal, get_db
+from models.database import (
+    ChatSession,
+    Document,
+    Feedback,
+    Message,
+    RAGSettings,
+    SessionLocal,
+    get_db,
+)
 from services import tracing
 from services.conversation import prepare_turn, smalltalk_kind, smalltalk_reply
 from services.demo import visible_to
@@ -111,8 +119,8 @@ def chat(
 
         def smalltalk_generate():
             yield reply
-            _save_assistant_message(session_id, reply, [], session_db=None)
-            yield f"\n⟦trace {_dumps(trace.finish(output=reply))}⟧\n"
+            mid = _save_assistant_message(session_id, reply, [], mode="smalltalk", trace_id=trace.trace_id)
+            yield f"\n⟦trace {_dumps({**trace.finish(output=reply), 'message_id': mid})}⟧\n"
             yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
 
         return StreamingResponse(tracing.iterate_with_trace(trace, smalltalk_generate()), media_type="text/plain")
@@ -166,8 +174,8 @@ def chat(
             trace.score_guard(guard_notice)
             if agent_sources:
                 trace.score("top_relevance", max(s.get("rerank_score", 0) for s in agent_sources))
-            _save_assistant_message(session_id, final, agent_sources, session_db=None)
-            yield f"\n⟦trace {_dumps(trace.finish(output=final))}⟧\n"
+            mid = _save_assistant_message(session_id, final, agent_sources, mode="agent", trace_id=trace.trace_id)
+            yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
             yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(agent_sources)}"
 
         return StreamingResponse(tracing.iterate_with_trace(trace, agent_generate()), media_type="text/plain")
@@ -235,8 +243,8 @@ def chat(
             trace.score_guard(guarded.notice())
         if chunks:
             trace.score("top_relevance", max(c.get("rerank_score", 0) for c in chunks))
-        _save_assistant_message(session_id, final, sources, session_db=None)
-        yield f"\n⟦trace {_dumps(trace.finish(output=final))}⟧\n"
+        mid = _save_assistant_message(session_id, final, sources, mode="rag", trace_id=trace.trace_id)
+        yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
         yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
 
     return StreamingResponse(tracing.iterate_with_trace(trace, rag_generate()), media_type="text/plain")
@@ -275,15 +283,20 @@ def _recent_history(db: Session, session_id: str) -> list[dict]:
     ]
 
 
-def _save_assistant_message(session_id: str, content: str, sources: list, session_db=None):
+def _save_assistant_message(session_id: str, content: str, sources: list, mode: str | None = None,
+                            trace_id: str | None = None) -> str:
+    """Store the answer; returns its id (sent to the client in the trace marker, used for feedback)."""
+    message_id = str(uuid.uuid4())
     db = SessionLocal()
     try:
         db.add(Message(
-            id=str(uuid.uuid4()),
+            id=message_id,
             session_id=session_id,
             role="assistant",
             content=content,
             sources=_dumps(sources),
+            mode=mode,
+            trace_id=trace_id,
         ))
         session = db.query(ChatSession).filter(ChatSession.id == session_id).first()
         if session:
@@ -292,6 +305,7 @@ def _save_assistant_message(session_id: str, content: str, sources: list, sessio
         db.commit()
     finally:
         db.close()
+    return message_id
 
 
 # ── Session endpoints (unchanged from v1) ──
@@ -328,11 +342,15 @@ def get_session(
         .order_by(Message.created_at)
         .all()
     )
+    votes = {f.message_id: f for f in db.query(Feedback).filter(Feedback.session_id == session_id,
+                                                                  Feedback.client_id == x_client_id)}
     return [
         {
             "id": m.id, "role": m.role, "content": m.content,
             "sources": json.loads(m.sources) if m.sources else [],
             "created_at": m.created_at.isoformat() + "Z" if m.created_at else None,
+            "mode": m.mode,
+            "feedback": {"rating": votes[m.id].rating, "reason": votes[m.id].reason} if m.id in votes else None,
         }
         for m in messages
     ]
@@ -345,6 +363,7 @@ def delete_session(
     db: Session = Depends(get_db),
 ):
     _get_owned_session(db, session_id, x_client_id)
+    db.query(Feedback).filter(Feedback.session_id == session_id).delete()
     db.query(Message).filter(Message.session_id == session_id).delete()
     db.query(ChatSession).filter(ChatSession.id == session_id).delete()
     db.commit()
