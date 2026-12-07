@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from config import INDEX_DIR, UPLOAD_DIR
 from models.database import Document, get_db
+from services import links
 from services.demo import is_demo, visible_to
 from services.ingestion import run_ingestion
 from services.limits import check_and_count
@@ -139,7 +140,8 @@ def list_documents(x_client_id: str | None = Header(None), db: Session = Depends
             "file_size": d.file_size, "page_count": d.page_count,
             "chunk_count": d.chunk_count, "status": d.status,
             "summary": d.summary, "demo": is_demo(d),
-            "upload_date": d.upload_date.isoformat() + "Z" if d.upload_date else None
+            "upload_date": d.upload_date.isoformat() + "Z" if d.upload_date else None,
+            "download_token": links.sign(d.id),       # the original file opens with this, for 24 h (services/links.py)
         } for d in docs
     ]
 
@@ -169,10 +171,15 @@ def delete_document(doc_id: str, x_client_id: str | None = Header(None), db: Ses
     return {"success": True}
 
 @router.get("/{doc_id}/download")
-def download_document(doc_id: str, inline: bool = False, db: Session = Depends(get_db)):
-    # Opened as a plain link (preview tab / download), so no client header is sent: the
-    # random document id works as a capability URL, like a share link.
-    doc = db.query(Document).filter(Document.id == doc_id).first()
+def download_document(doc_id: str, inline: bool = False, t: str | None = None,
+                      x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    # Opened as a plain link (new tab, the PDF viewer), so usually no client header: the signed token from the
+    # document list (services/links.py) proves the caller was shown this document. A bare id opens nothing.
+    doc = db.query(Document).filter(Document.id == doc_id, visible_to(x_client_id)).first() if x_client_id else None
+    if doc is None:
+        if not links.valid(doc_id, t):
+            raise HTTPException(403, "This link has expired or isn't valid. Open the document again from your library.")
+        doc = db.query(Document).filter(Document.id == doc_id).first()
     if not doc:
         raise HTTPException(404, "Document not found")
         

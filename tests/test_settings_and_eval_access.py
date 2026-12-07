@@ -113,3 +113,51 @@ def test_eval_results_are_only_for_the_documents_owner(client):
         assert client.get(f"/api/eval/golden-set/{doc_id}", headers=_h(other)).status_code == 404
     finally:
         os.remove(path)
+
+
+# ── Signed download links ──
+
+def _stored_doc(owner: str, text: str = "Original file body.") -> str:
+    from config import UPLOAD_DIR
+
+    doc_id = str(uuid.uuid4())
+    Path(UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
+    Path(UPLOAD_DIR, f"{doc_id}.txt").write_text(text, encoding="utf-8")
+    db = SessionLocal()
+    db.add(Document(id=doc_id, filename="f.txt", file_type="txt", file_size=len(text), status="indexed", client_id=owner))
+    db.commit()
+    db.close()
+    return doc_id
+
+
+def test_a_bare_document_id_no_longer_opens_the_file(client):
+    doc_id = _stored_doc(f"o-{uuid.uuid4()}")
+    r = client.get(f"/api/documents/{doc_id}/download")
+    assert r.status_code == 403 and "expired or isn't valid" in r.json()["detail"]
+
+
+def test_the_token_from_the_owners_document_list_opens_it(client):
+    owner = f"o-{uuid.uuid4()}"
+    doc_id = _stored_doc(owner)
+    listed = next(d for d in client.get("/api/documents/", headers=_h(owner)).json() if d["id"] == doc_id)
+    r = client.get(f"/api/documents/{doc_id}/download?inline=true&t={listed['download_token']}")
+    assert r.status_code == 200 and r.text == "Original file body."
+    other = client.get("/api/documents/", headers=_h(f"x-{uuid.uuid4()}")).json()
+    assert all(d["id"] != doc_id for d in other)                         # nobody else is handed a token
+
+
+def test_a_token_opens_only_its_own_document_and_only_until_it_expires(client):
+    from services import links
+
+    a, b = _stored_doc(f"o-{uuid.uuid4()}"), _stored_doc(f"o-{uuid.uuid4()}")
+    assert client.get(f"/api/documents/{b}/download?t={links.sign(a)}").status_code == 403
+    expired = links.sign(a, now=0)                                       # expired in 1970
+    assert client.get(f"/api/documents/{a}/download?t={expired}").status_code == 403
+    assert client.get(f"/api/documents/{a}/download?t=garbage").status_code == 403
+
+
+def test_the_owner_can_download_with_their_client_id(client):
+    owner = f"o-{uuid.uuid4()}"
+    doc_id = _stored_doc(owner)
+    assert client.get(f"/api/documents/{doc_id}/download", headers=_h(owner)).status_code == 200
+    assert client.get(f"/api/documents/{doc_id}/download", headers=_h("someone-else")).status_code == 403
