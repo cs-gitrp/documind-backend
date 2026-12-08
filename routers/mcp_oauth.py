@@ -64,6 +64,9 @@ def _error(e: mcp_oauth.OAuthFailure, status: int = 400) -> JSONResponse:
 
 @router.post("/oauth/register")
 async def register(request: Request):
+    from services.limits import check_and_count
+
+    check_and_count("register", None, request.client.host if request.client else None)
     if int(request.headers.get("content-length") or 0) > 16_384:
         return JSONResponse({"error": "invalid_client_metadata", "error_description": "Too large."}, status_code=400)
     try:
@@ -95,7 +98,15 @@ def consent_app(client_id: str, redirect_uri: str):
         raise HTTPException(400, str(e)) from e
     from urllib.parse import urlsplit
 
-    return {"name": app.name, "callback_host": urlsplit(redirect_uri).hostname or urlsplit(redirect_uri).scheme}
+    u = urlsplit(redirect_uri)
+    host = u.hostname or u.scheme
+    # anyone can register an assistant under any name, so the consent page warns unless it returns somewhere known
+    known = host in KNOWN_HOSTS or host in ("localhost", "127.0.0.1", "::1") or u.scheme in KNOWN_SCHEMES
+    return {"name": app.name, "callback_host": host, "known": known}
+
+
+KNOWN_HOSTS = {"claude.ai", "claude.com", "chatgpt.com", "chat.openai.com", "vscode.dev", "insiders.vscode.dev"}
+KNOWN_SCHEMES = {"cursor", "vscode", "vscode-insiders"}
 
 
 class Answer(BaseModel):
