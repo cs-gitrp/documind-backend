@@ -355,6 +355,21 @@ def _resolve_choice(cid: str, document_id: str | None, choice) -> str | None:
 
 # ── Tools ────────────────────────────────────────────────────────────────
 
+# MCP Apps (io.modelcontextprotocol/ui): hosts that support it (Claude, ChatGPT, VS Code) show search results, answers and
+# fact-checks as a card with the cited passages; others just use the structured result. One card serves all three.
+CARD_URI = "ui://documind/card.html"
+CARD_META = {"ui": {"resourceUri": CARD_URI}}
+
+
+@server.resource(CARD_URI, title="DocuMind card", mime_type="text/html;profile=mcp-app", meta={"ui": {"prefersBorder": True}})
+def card() -> str:
+    """The card's page; its only setting is where "Open in DocuMind" links go."""
+    from routers.mcp_oauth import web_base
+
+    html = (Path(__file__).parent / "card.html").read_text(encoding="utf-8")
+    return html.replace("__DOCUMIND_WEB__", web_base())
+
+
 @server.tool(title="List documents", annotations=READ_ONLY)
 async def list_documents(ctx: Context) -> Library:
     """List the documents in the connected DocuMind library, with indexing status, pages and passages."""
@@ -370,7 +385,7 @@ async def list_documents(ctx: Context) -> Library:
     ])
 
 
-@server.tool(title="Search documents", annotations=READ_ONLY)
+@server.tool(title="Search documents", annotations=READ_ONLY, meta=CARD_META)
 async def search_documents(
     query: Annotated[str, Field(description="What to look for, in natural language or keywords", min_length=2)],
     ctx: Context,
@@ -441,7 +456,7 @@ def _describe_step(e: dict) -> str:
     return "Checked claims"
 
 
-@server.tool(title="Ask a question", annotations=READ_ONLY)
+@server.tool(title="Ask a question", annotations=READ_ONLY, meta=CARD_META)
 async def ask(
     question: Annotated[str, Field(min_length=3)],
     ctx: Context,
@@ -511,7 +526,7 @@ async def ask(
     )
 
 
-@server.tool(title="Fact-check an answer against the documents", annotations=READ_ONLY)
+@server.tool(title="Fact-check an answer against the documents", annotations=READ_ONLY, meta=CARD_META)
 async def verify_answer(
     answer: Annotated[str, Field(min_length=10, description="The answer to check (from any model, including you)")],
     ctx: Context,

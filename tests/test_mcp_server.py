@@ -299,3 +299,17 @@ def test_bearer_token_selects_the_library(monkeypatch, library):
     assert seen["cid"] == OTHER
     with pytest.raises(srv.NotConnected):
         srv.client_id()  # the binding does not leak past the request
+
+
+# ── MCP Apps: the card ────────────────────────────────────────────────────
+
+def test_search_ask_and_verify_point_hosts_at_the_card():
+    tools = {t.name: t for t in run(lambda: srv.server.list_tools())}
+    for name in ("search_documents", "ask", "verify_answer"):
+        assert (tools[name].meta or {}).get("ui", {}).get("resourceUri") == srv.CARD_URI
+    assert not (tools["list_documents"].meta or {}).get("ui")
+    res = {str(r.uri): r for r in run(lambda: srv.server.list_resources())}
+    assert res[srv.CARD_URI].mime_type == "text/html;profile=mcp-app"
+    html = srv.card()
+    assert "__DOCUMIND_WEB__" not in html and "ui/notifications/tool-result" in html
+    assert "innerHTML" not in html and "<script src" not in html               # text nodes only, nothing loaded from outside
