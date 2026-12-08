@@ -36,6 +36,7 @@ from services import (  # some modules register their feature flags at startup
     coverage,
     features,
     followups,
+    page_maker,
     rag_settings,
     routing,
     tracing,
@@ -185,6 +186,18 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
             route.route, route.intent, route.reason = "rag", "visual", "Editing the diagram above"
         elif req.mode != "rag":
             req.mode = "rag"
+    # Visuals 2 pages: "make me an explainer of this" (or a change to the page just made) becomes a page job.
+    page_params = None
+    if not editing and not turn.smalltalk and features.enabled("pages"):
+        last_page = _last_page(db, session_id) if history else None
+        if last_page and page_maker.is_edit(req.query):
+            page_params = {"style": last_page["style"], "topic": last_page["topic"], "base": last_page["artifact_id"],
+                           "change": req.query[:500]}
+        elif page_maker.wants_page(req.query):
+            page_params = {"style": page_maker.style_for(req.query), "topic": req.query[:500], "language": turn.language}
+        if page_params and route:
+            route.route, route.intent = "rag", "visual"
+            route.reason = "Generated page: written from the document, every fact checked against it"
     mode = route.route if route else req.mode
     pre = route.marker() if route else ""
     route_json = route.to_json() if route else None
@@ -248,6 +261,31 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
                 yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(brief_sources)}"
 
             return StreamingResponse(tracing.iterate_with_trace(trace, brief_generate()), media_type="text/plain")
+
+    if page_params:
+        from services import artifacts
+
+        label = page_maker.LABEL[page_params["style"]].lower()
+        try:
+            row = artifacts.request(db, doc, "page", page_params, client_id=x_client_id)
+            card = {"kind": "page", "artifact_id": row.id, "style": page_params["style"], "topic": page_params["topic"],
+                    "title": page_maker.LABEL[page_params["style"]], "base": page_params.get("base"), "change": page_params.get("change")}
+            text = (f"Changing the {label}: the new version opens beside the chat when it's ready, and the earlier one is kept."
+                    if page_params.get("base") else
+                    f"Making your {label} from {doc.filename}. It opens beside the chat when it's ready (usually under a "
+                    "minute); every fact in it is checked against the document and links to its passage.")
+        except artifacts.ArtifactError as e:
+            card, text = None, str(e)
+
+        def page_generate():
+            yield pre + (f"\n⟦visual {_dumps(card)}⟧\n" if card else "")
+            yield text
+            mid = _save_assistant_message(session_id, text, [], mode="page", trace_id=trace.trace_id, route=route_json,
+                                          visual=_dumps(card) if card else None)
+            yield f"\n⟦trace {_dumps({**trace.finish(output=text), 'message_id': mid})}⟧\n"
+            yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
+
+        return StreamingResponse(tracing.iterate_with_trace(trace, page_generate()), media_type="text/plain")
 
     # Visuals 2: "make it a tree" changes only the layout: the same checked diagram, no model call.
     new_layout = visual.relayout(req.query) if editing else None
@@ -483,6 +521,22 @@ def _get_owned_session(db: Session, session_id: str, client_id: str | None) -> C
     if session is None or client_id is None or session.client_id != client_id:
         raise HTTPException(404, "Session not found")
     return session
+
+
+def _last_page(db: Session, session_id: str) -> dict | None:
+    """The generated page in this chat's latest answer ({"artifact_id", "style", "topic"}), if it finished."""
+    from models.database import DocArtifact
+
+    row = (db.query(Message).filter(Message.session_id == session_id, Message.role == "assistant")
+           .order_by(Message.created_at.desc()).first())
+    try:
+        v = json.loads(row.visual) if row and row.visual else None
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(v, dict) or v.get("kind") != "page":
+        return None
+    art = db.get(DocArtifact, v.get("artifact_id") or "")
+    return v if art is not None and art.status == "ready" else None
 
 
 def _last_diagram(db: Session, session_id: str) -> dict | None:
