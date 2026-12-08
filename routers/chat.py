@@ -403,6 +403,10 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
 
             return StreamingResponse(tracing.iterate_with_trace(trace, cached_generate()), media_type="text/plain")
 
+    if turn.visual:
+        # a diagram or table covers several parts of the document: five passages drew thin diagrams (8 Dec 2026)
+        top_k = max(top_k, VISUAL_TOP_K)
+
     # Query rewriting — use HyDE embedding for retrieval, original for prompt
     rewritten = rewrite_and_expand(
         search,
@@ -570,6 +574,7 @@ def _last_diagram(db: Session, session_id: str) -> dict | None:
 
 
 _EDIT_PASSAGES = 10
+VISUAL_TOP_K = 8
 
 
 def _edit_passages(doc_id: str, previous: list[dict], fresh: list[dict]) -> list[dict]:

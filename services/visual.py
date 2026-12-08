@@ -315,7 +315,8 @@ def build(question: str, passages: list[dict], language_rule: str = "", previous
     task = _revision_task(previous, question) if previous else f"{TASKS[kind]}\n\nThe user asked: {question}"
     task += f"\n{language_rule}" if language_rule else ""
     try:
-        r = structured.generate(SCHEMAS[kind], task, passages, role="answer", max_tokens=4000 if kind == "diagram" else 3000)
+        r = structured.generate(SCHEMAS[kind], task, passages, role="create" if kind == "diagram" else "answer",
+                                max_tokens=4000 if kind == "diagram" else 3000)
     except structured.StructuredError as e:
         logger.warning("visual answer failed, answering in text: %s", e)
         return None

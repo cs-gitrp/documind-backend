@@ -251,6 +251,47 @@ hides what the backend can't serve. Lets each feature ship dark, then go live.
   `table{columns, rows[{cells, cites}]}`.
 - Rendered natively (React Flow / custom timeline / table); also exported as Mermaid text for portability.
 
+### S4+ Visuals 2: diagrams, generated pages, images (8 Dec 2026)
+
+Answers that are *made*, the way Claude, ChatGPT and Gemini make them, but every part traceable and checked.
+
+- **Diagrams** (`services/visual.py`, kind `diagram`): a scene of groups → boxes (`{id, title, detail, cites}`)
+  and links (`{from, to, label, says, cites}`; `says` is the sentence that gets checked), with a layout:
+  `layers | columns | tree | mindmap`. A layout the user names wins over the model's pick. Boxes and links go
+  through the structured contract (uncited dropped, M2/LLM check, unsupported dropped); empty groups, duplicate
+  ids and dangling links are removed; fewer than 3 boxes falls back to text. Visual answers retrieve at least 8
+  passages (`VISUAL_TOP_K`): with 5, diagrams came out thin.
+  - Drawn by the web app (`components/visual/scene-view.tsx`): plain HTML boxes, measured, then SVG arrows;
+    arrows that skip a layer route round the margin; a dashed arrow only shows layer order when the model
+    stated no link between neighbouring layers. Hover lights a box's connections; every box and arrow label opens
+    its passage. Export: 2× PNG with a "From the document, pages …" footer, SVG, Mermaid (flowchart with
+    subgraphs, or `mindmap`).
+  - **Editing by follow-up**: right after a diagram, "add …", "remove …", "rename …" revise it: the diagram's own
+    passages come first in their old order (its citations keep their numbers), then newly retrieved ones, up to
+    10; the current scene goes to the model as data; everything is re-checked. "Make it a tree" / "as a mind map"
+    only change the layout: no model call. The web app offers one-click "Redraw as" buttons.
+- **Generated pages** (`services/page_maker.py`, artifact kind `page`): "make me an explainer / report /
+  infographic / study sheet / walkthrough". 16 passages (topic matches + a spread over the document) → the
+  `create` role (gpt-oss-120b first) writes one HTML document with `data-cite` on every fact → **checked**: each
+  cited element's text (short items with their section heading) through `verify_statements`; unsupported removed,
+  partial marked; uncited paragraphs/list items/cells of 8+ words removed → **locked down**: no external resource
+  of any kind, a CSP meta with `default-src 'none'`, DocuMind's theme variables and a citation bridge added.
+  - Served by the API, never in the web app's origin: `POST /api/artifacts/{id}/view` gives a signed link (HMAC,
+    1 h); `GET /api/pages/{id}?t=` returns it with `Content-Security-Policy: sandbox allow-scripts allow-modals;
+    default-src 'none'; connect-src 'none'; … frame-ancestors <web origins>`. The web app frames it with
+    `sandbox="allow-scripts allow-modals"` and accepts only a citation click from that frame. (A `srcdoc` frame
+    would inherit the app's nonce CSP and block the page's scripts; a blob URL would run in the app's origin.)
+  - Follow-ups like "make it shorter" make version n+1 from version n (same passages; the page goes back to the
+    model without DocuMind's additions; the illustration is kept by reference). Every version stays in the chat.
+- **Images** (`services/illustrate.py`, artifact kind `illustration`, feature `page_images`, **off by default**):
+  FLUX.1-schnell on ZeroGPU first, then Hugging Face's inference service with the Space's token. A page's
+  picture is prompted from its title only (never passages), a chat picture from the user's words; both are
+  screened and wrapped in a fixed neutral style; the output goes through an NSFW classifier; quota `images` 40/day.
+  Always labelled "AI illustration, not from the document". Dark until measured on the Space (the model loads
+  inside the GPU call; no paid test Space).
+- Measured: `evals/visuals` (diagrams: built, size, judged support; pages: facts kept, judged support, lockdown
+  audit). Numbers in §13.
+
 ### S5 Charts from the document's numbers
 
 - Extract `(entity, measure, value, unit, period, cite)` tuples with the structured contract; **reject any
