@@ -44,6 +44,24 @@ def _client() -> openai.OpenAI:
     return openai.OpenAI(api_key=key, base_url="https://api.groq.com/openai/v1", timeout=30, max_retries=0)
 
 
+def _noise(data: dict, lang: str) -> bool:
+    """
+    Whisper invents words from silence, room noise or the answer's own voice coming back through the mic
+    (seen 8 Dec: "Ainda, cara, a joelha…" labelled Portuguese). Treat a clip as noise when Whisper itself says
+    it's probably not speech or isn't confident, or when it's in a language DocuMind doesn't handle.
+    Thresholds are Whisper's own defaults for "no speech" (0.6) and "low confidence" (-1.0).
+    """
+    if lang and lang not in LANGUAGES:
+        return True
+    segs = [s for s in data.get("segments") or [] if isinstance(s, dict)]
+    if not segs:
+        return False
+    total = sum(max(float(s.get("end", 0)) - float(s.get("start", 0)), 0.01) for s in segs)
+    logprob = sum(float(s.get("avg_logprob", 0)) * max(float(s.get("end", 0)) - float(s.get("start", 0)), 0.01) for s in segs) / total
+    silent = all(float(s.get("no_speech_prob", 0)) > 0.6 for s in segs)
+    return silent or logprob < -1.0
+
+
 def transcribe(audio: bytes, filename: str = "question.webm", prompt: str | None = None) -> dict:
     """
     {"text", "language" (ISO code or None), "duration" (s), "model"}; VoiceError on failure.
@@ -72,6 +90,10 @@ def transcribe(audio: bytes, filename: str = "question.webm", prompt: str | None
         if duration > MAX_SECONDS:
             raise VoiceError(413, "That recording is too long. Keep a question under a minute.")
         lang = (data.get("language") or "").strip().lower()
-        return {"text": (data.get("text") or "").strip(), "language": LANGUAGES.get(lang, lang[:2] or None),
+        text = (data.get("text") or "").strip()
+        if text and _noise(data, lang):
+            logger.info("whisper heard noise (%s, %.1fs): dropped", lang or "?", duration)
+            text = ""
+        return {"text": text, "language": LANGUAGES.get(lang, lang[:2] or None),
                 "duration": round(duration, 2), "model": model}
     raise VoiceError(503, "Voice input is unavailable right now. Type your question instead.") from last

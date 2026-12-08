@@ -62,6 +62,19 @@ def test_hindi_is_detected_and_the_second_model_covers_a_rate_limit(monkeypatch)
     assert fake.models == ["whisper-large-v3-turbo", "whisper-large-v3"]
 
 
+def test_noise_and_echo_are_dropped_not_sent_as_questions(monkeypatch):
+    # what Whisper made of room noise and the answer's own voice on 8 Dec: dropped, so hands-free keeps listening
+    _fake(monkeypatch, {"text": "Ainda, cara, a joelha, a notenha, bote, documento.", "language": "Portuguese", "duration": 2.1})
+    assert voice.transcribe(b"audio-bytes")["text"] == ""
+    seg = {"start": 0, "end": 2, "no_speech_prob": 0.1}
+    _fake(monkeypatch, {"text": "Thank you.", "language": "English", "duration": 2.0, "segments": [{**seg, "avg_logprob": -1.4}]})
+    assert voice.transcribe(b"audio-bytes")["text"] == ""          # low confidence
+    _fake(monkeypatch, {"text": "Thank you.", "language": "English", "duration": 2.0, "segments": [{**seg, "avg_logprob": -0.4, "no_speech_prob": 0.9}]})
+    assert voice.transcribe(b"audio-bytes")["text"] == ""          # Whisper's own "probably not speech"
+    _fake(monkeypatch, {"text": "What was revenue?", "language": "English", "duration": 2.0, "segments": [{**seg, "avg_logprob": -0.3}]})
+    assert voice.transcribe(b"audio-bytes")["text"] == "What was revenue?"
+
+
 def test_clear_errors(monkeypatch):
     with pytest.raises(voice.VoiceError) as e:
         voice.transcribe(b"")
