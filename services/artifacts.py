@@ -110,6 +110,9 @@ def to_dict(row: DocArtifact) -> dict:
         "params": json.loads(row.params or "{}"),
         "payload": json.loads(row.payload) if row.payload else None,
         "has_file": bool(row.file_path), "models": json.loads(row.models or "[]"), "error": row.error,
+        # Latest progress line, for clients that poll (browsers' EventSource can't send the client-id header).
+        "progress": next((e for e in reversed(jobs.events(row.id)) if e.get("type") == "progress"), None)
+        if row.status in ("queued", "running") else None,
         "created_at": row.created_at.isoformat() + "Z" if row.created_at else None,
         "updated_at": row.updated_at.isoformat() + "Z" if row.updated_at else None,
     }
