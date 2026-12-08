@@ -78,3 +78,12 @@ def test_older_indexes_get_spans_computed_on_read(doc):
     p.write_text(json.dumps(meta), encoding="utf-8")
     r = TestClient(app).get(f"/api/documents/{doc}/chunks/1", headers=H).json()
     assert TEXT[r["span"][0]:r["span"][1]] == r["text"]
+
+
+def test_page_text_is_read_in_the_limited_child_process(monkeypatch):
+    calls = []
+    monkeypatch.setattr("services.ingestion.read_document",
+                        lambda path, ftype: calls.append(ftype) or ([{"page": 1, "text": "isolated read"}], 1))
+    doc_id = str(uuid.uuid4())
+    (Path(UPLOAD_DIR) / f"{doc_id}.txt").write_text("raw", encoding="utf-8")
+    assert sources.pages(doc_id) == {1: "isolated read"} and calls == ["txt"]

@@ -64,8 +64,9 @@ def _file(doc_id: str) -> Path | None:
 
 
 def pages(doc_id: str) -> dict[int, str]:
-    """Page number -> extracted text, for a stored upload (small LRU cache keyed by file mtime)."""
-    from services.ingestion import load_document
+    """Page number -> extracted text, for a stored upload (small LRU cache keyed by file mtime). Parsed in the
+    limited child process, like the upload was (services/safe_parse.py)."""
+    from services.ingestion import read_document
 
     path = _file(doc_id)
     if path is None:
@@ -75,7 +76,7 @@ def pages(doc_id: str) -> dict[int, str]:
         if key in _cache:
             _cache.move_to_end(key)
             return _cache[key]
-    page_texts, _ = load_document(str(path), path.suffix.lstrip(".").lower())
+    page_texts, _ = read_document(str(path), path.suffix.lstrip(".").lower())
     result = {p["page"]: p["text"] for p in page_texts}
     with _lock:
         _cache[key] = result

@@ -188,27 +188,33 @@ def delete_document(doc_id: str, x_client_id: str | None = Header(None), db: Ses
 @router.get("/{doc_id}/chunks/{chunk_id}")
 def get_chunk(doc_id: str, chunk_id: int, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
     """S2: one passage in full (sources carry 300 characters), with its page and character span."""
-    from services import sources
+    from services import safe_parse, sources
 
     if not db.query(Document).filter(Document.id == doc_id, visible_to(x_client_id)).first():
         raise HTTPException(404, "Document not found")
+    db.commit()                    # release the connection: reading the file can take a while
     try:
         return sources.chunk(doc_id, chunk_id)
     except (FileNotFoundError, IndexError) as e:
         raise HTTPException(404, "Passage not found") from e
+    except safe_parse.FileRefused as e:
+        raise HTTPException(422, str(e)) from e
 
 
 @router.get("/{doc_id}/pages/{page}/text")
 def get_page_text(doc_id: str, page: int, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
     """S2: a page's extracted text, for the TXT/DOCX source view (PDFs render the real page instead)."""
-    from services import sources
+    from services import safe_parse, sources
 
     if not db.query(Document).filter(Document.id == doc_id, visible_to(x_client_id)).first():
         raise HTTPException(404, "Document not found")
+    db.commit()                    # release the connection: reading the file can take a while
     try:
         text = sources.pages(doc_id).get(page)
     except FileNotFoundError as e:
         raise HTTPException(404, "File not found") from e
+    except safe_parse.FileRefused as e:
+        raise HTTPException(422, str(e)) from e
     if text is None:
         raise HTTPException(404, "Page not found")
     return {"page": page, "text": text}
