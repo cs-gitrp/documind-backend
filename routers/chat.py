@@ -724,10 +724,9 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
     from services.connectors import assistant as connector_assistant
 
     check_and_count("answer", owner, request.client.host if request.client else None)
-    settings = db.query(RAGSettings).filter(RAGSettings.id == 1).first()
-    top_k = settings.top_k if settings else 5
-    temperature = settings.temperature if settings else 0.3
-    response_mode = "concise" if req.voice else (settings.response_mode if settings else "balanced")
+    settings = rag_settings.effective(db, owner)                     # this visitor's own settings
+    top_k, temperature = settings["top_k"], settings["temperature"]
+    response_mode = "concise" if req.voice else settings["response_mode"]
 
     history: list[dict] = []
     if req.session_id:
