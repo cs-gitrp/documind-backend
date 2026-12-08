@@ -35,7 +35,7 @@ def chunk_and_embed(page_texts: list, chunk_size: int, chunk_overlap: int):
     embeddings = get_model().encode(chunks, show_progress_bar=False)
     return chunks, chunk_pages, embeddings
 
-def save_faiss_index(doc_id: str, chunks: list, chunk_pages: list, embeddings):
+def save_faiss_index(doc_id: str, chunks: list, chunk_pages: list, embeddings, spans: list | None = None):
     os.makedirs(INDEX_DIR, exist_ok=True)
     dim = embeddings.shape[1]
     index = faiss.IndexFlatL2(dim)
@@ -46,7 +46,8 @@ def save_faiss_index(doc_id: str, chunks: list, chunk_pages: list, embeddings):
 
     faiss.write_index(index, index_path)
     with open(meta_path, "w") as f:
-        json.dump({"chunks": chunks, "pages": chunk_pages}, f)
+        # spans: each chunk's [start, end] in its page text (S2 source viewer); None where not found.
+        json.dump({"chunks": chunks, "pages": chunk_pages, **({"spans": spans} if spans is not None else {})}, f)
 
     return index_path
 
@@ -54,7 +55,9 @@ def run_ingestion(file_path: str, file_type: str, doc_id: str,
                   chunk_size: int = 1024, chunk_overlap: int = 128):
     page_texts, page_count = read_document(file_path, file_type)     # untrusted: parsed in a limited child process
     chunks, chunk_pages, embeddings = chunk_and_embed(page_texts, chunk_size, chunk_overlap)
-    index_path = save_faiss_index(doc_id, chunks, chunk_pages, embeddings)
+    from services.sources import compute_spans
+
+    index_path = save_faiss_index(doc_id, chunks, chunk_pages, embeddings, compute_spans(page_texts, chunks, chunk_pages))
     full_text = " ".join([p["text"] for p in page_texts])
     summary = full_text[:200].replace("\n", " ").strip()
     return {
