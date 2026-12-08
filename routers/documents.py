@@ -1,3 +1,4 @@
+import logging
 import os
 import uuid
 
@@ -21,6 +22,8 @@ from services import links
 from services.demo import is_demo, visible_to
 from services.ingestion import run_ingestion
 from services.limits import check_and_count
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/documents", tags=["documents"])
 
@@ -101,6 +104,16 @@ async def upload_document(
     background_tasks.add_task(process_document, doc_id, save_path, ext)
     return {"id": doc_id, "filename": file.filename, "status": "processing"}
 
+def _start_brief(db, doc) -> None:
+    """S1: queue the document's brief right after indexing, so it's ready when the reader opens it."""
+    from services import artifacts
+
+    try:
+        artifacts.request(db, doc, "brief", {}, client_id=doc.client_id)
+    except artifacts.ArtifactError as e:       # feature off or today's background quota spent: made on demand later
+        logger.info("brief not started for %s: %s", doc.id, e)
+
+
 def process_document(doc_id: str, file_path: str, file_type: str):
     from models.database import SessionLocal
     db = SessionLocal()
@@ -121,6 +134,7 @@ def process_document(doc_id: str, file_path: str, file_type: str):
         doc.faiss_index_path = result["index_path"]
         doc.summary = result["summary"]
         db.commit()
+        _start_brief(db, doc)
     except Exception:
         doc = db.query(Document).filter(Document.id == doc_id).first()
         if doc:

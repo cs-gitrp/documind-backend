@@ -235,7 +235,7 @@ def test_artifact_is_built_cached_and_forced(client, doc, sync_jobs):
     latest = client.get(f"/api/documents/{doc}/artifacts/test-echo?n=1", headers=H)
     assert latest.status_code == 404 or latest.json()["kind"] == "test-echo"
     got = client.get(f"/api/artifacts/{a['id']}", headers=H).json()
-    assert got["status"] == "ready"
+    assert got["status"] == "ready" and got["progress"] is None
 
 
 def test_failed_build_reports_a_safe_message(client, doc, sync_jobs):
