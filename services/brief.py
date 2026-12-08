@@ -33,7 +33,7 @@ SINGLE_CALL_CHUNKS = 28      # up to here the whole document fits one call (~8k 
 MAP_GROUP = 20               # chunks per section in the map step
 REDUCE_PASSAGES = 30         # passages the final call sees for a long document
 QUESTIONS = 4
-VERSION = "1"
+VERSION = "2"          # bump when the output changes, so cached briefs regenerate
 
 
 # ── Schema ───────────────────────────────────────────────────────────────
@@ -123,7 +123,7 @@ def pdf_outline(path: str | None) -> list[dict]:
 _DIGITS = re.compile(r"\d[\d,.]*")
 # Bookkeeping numbers a reader doesn't need, even when the model offers them (it doesn't always follow the prompt).
 _FILLER = re.compile(r"(?<![a-z])(version|revision|edition|release number|document (id|number)|publication number|page count|"
-                     r"number of pages|isbn|doi)(?![a-z])", re.I)
+                     r"number of pages|isbn|doi|section number|chapter number|page number|clause number)(?![a-z])", re.I)
 # Values that only name a part of the document ("MAP 1", "Table 4", "Section 3.2", "Tier 2") are labels, not numbers.
 _IDENTIFIER = re.compile(r"^((?i:table|figure|fig\.?|section|appendix|chapter|part|tier|step)|[A-Z]{2,})\s*\d+(\.\d+)*$")
 # A bare 1-2 digit value labelled as an index ("Tier number = 1", "example generation = 1.0") is not a key figure;
@@ -133,8 +133,9 @@ _INDEX_LABEL = re.compile(r"(?<![a-z])(number|tier|level|step|category|categorie
 
 
 def _filler(k: KeyNumber) -> bool:
-    bare_index = _BARE_SMALL.match(k.value.strip()) and _INDEX_LABEL.search(k.label)
-    return bool(_FILLER.search(k.label) or _IDENTIFIER.match(k.value.strip()) or bare_index)
+    value = k.value.strip().rstrip(".,;:")          # "4." is the bare number 4
+    bare_index = _BARE_SMALL.match(value) and _INDEX_LABEL.search(k.label)
+    return bool(_FILLER.search(k.label) or _IDENTIFIER.match(value) or bare_index)
 
 
 def _number_in_passage(item: KeyNumber, passages: list[dict]) -> bool:

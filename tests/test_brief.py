@@ -121,7 +121,8 @@ def test_indexing_queues_the_brief(monkeypatch):
     ("review deadline year", "2028", True), ("Publication date", "February 26, 2024", True), ("Quarter", "Q4 2026", True),
     ("Conversion rate", "4 percent", True),
     ("Framework version number", "2.0", False), ("Report revision", "3", False), ("MAP category", "MAP 1", False),
-    ("Reference", "Table 4", False), ("CSF Tier number for Partial", "1", False), ("generation example", "1.0", False), ("Table listing MAP categories", "2", False),
+    ("Reference", "Table 4", False), ("CSF Tier number for Partial", "1", False), ("generation example", "1.0", False), ("Table listing MAP categories", "2", False), ("Section number for effectiveness", "4.", False),
+    ("Core functions", "4.", True),
 ])
 def test_bookkeeping_numbers_are_not_key_figures(label, value, keep):
     assert brief._filler(brief.KeyNumber(label=label, value=value)) is (not keep)
