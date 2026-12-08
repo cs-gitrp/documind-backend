@@ -1,0 +1,626 @@
+{
+ "hi:q001:AI RMF, AI सिस्टम बनाने या इस्तेमाल करने वाली संस्थाओं के लिए क्या काम करता है?": {
+  "text": "AI RMF का मुख्य उद्देश्य ऐसी संस्थाओं (जो AI सिस्टम्स को डिज़ाइन, विकसित, तैनात या उपयोग करती हैं) को एक संसाधन प्रदान करना है, जिससे उन्हें AI के कई जोखिमों को प्रबंधित करने और AI सिस्टम्स के भरोसेमंद तथा जिम्मेदार विकास एवं उपयोग को बढ़ावा देने में मदद मिल सके [1]। \n\nइसके प्रमुख बिंदु निम्नलिखित हैं:\n\n* **भरोसेमंद और जिम्मेदार उपयोग:** यह AI एक्टर्स को ऐसे तरीके प्रदान करता है जो AI सिस्टम्स की विश्वसनीयता को बढ़ाते हैं और समय के साथ उनके जिम्मेदार डिज़ाइन, विकास, तैनाती और उपयोग को बढ़ावा देते हैं [1]।\n* **स्वैच्छिक और लचीला ढांचा:** यह फ्रेमवर्क स्वैच्छिक, अधिकार-संरक्षित, गैर-क्षेत्रीय-विशिष्ट (non-sector-specific) और उपयोग-मामले से अप्रभावित (use-case agnostic) है, जिससे सभी आकारों और क्षेत्रों के संगठनों को इसे लागू करने में लचीलापन मिलता है [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q002:AI RMF किसी संगठन की सामाजिक ज़िम्मेदारी (social responsibility) का वर्णन कैसे करता है?": {
+  "text": "दस्तावेज़ के अनुसार, AI RMF में सामाजिक ज़िम्मेदारी (social responsibility) को पारदर्शी और नैतिक व्यवहार के माध्यम से समाज और पर्यावरण पर संगठन के निर्णयों और गतिविधियों के \"प्रभावों के लिए ज़िम्मेदारी\" के रूप में परिभाषित किया गया है (ISO 26000:2010) [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q003:किन प्रकार के third-party components की वजह से AI risk measurement करना मुश्किल हो सकता है?": {
+  "text": "दस्तावेज़ के अनुसार, निम्नलिखित **third-party components** की वजह से AI risk measurement करना मुश्किल हो सकता है:\n\n* **Third-party data** (तृतीय-पक्ष डेटा) [1][2]\n* **Third-party software** (तृतीय-पक्ष सॉफ़्टवेयर) [1][2]\n* **Third-party hardware** (तृतीय-पक्ष हार्डवेयर) [1][2]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q004:एक AI सिस्टम के डेवलपर और उसे डिप्लॉय करने वाले के बीच रिस्क मेट्रिक्स (risk metrics) अलग-अलग क्यों हो सकते हैं?": {
+  "text": "एक AI सिस्टम के डेवलपर और उसे डिप्लॉय करने वाले के बीच रिस्क मेट्रिक्स या रिस्क का दृष्टिकोण अलग-अलग होने के निम्नलिखित कारण हो सकते हैं:\n\n* **पद्धतियों में अंतर:** AI सिस्टम को विकसित करने वाले संगठन द्वारा उपयोग किए जाने वाले रिस्क मेट्रिक्स या कार्यप्रणालियाँ (methodologies), सिस्टम को डिप्लॉय या संचालित करने वाले संगठन के मेट्रिक्स के साथ मेल नहीं खा सकती हैं [1]।\n* **पारदर्शिता की कमी:** AI सिस्टम विकसित करने वाला संगठन अपने द्वारा उपयोग किए जाने वाले रिस्क मेट्रिक्स या कार्यप्रणालियों के बारे में पारदर्शी नहीं हो सकता है [1]।\n* **विभिन्न भूमिकाएँ और दृष्टिकोण:** एआई लाइफसाइकिल (AI lifecycle) में अलग-अलग एआई अभिनेताओं (AI actors) के अलग-अलग रिस्क दृष्टिकोण हो सकते हैं [3]। उदाहरण के लिए, प्री-ट्रेनिंग मॉडल जैसी AI सॉफ्टवेयर उपलब्ध कराने वाले डेवलपर का जोखिम दृष्टिकोण, उस मॉडल को किसी विशिष्ट उपयोग के मामले में डिप्लॉय करने वाले अभिनेता से भिन्न हो सकता है [3]। डिप्लॉय करने वाले यह नहीं पहचान सकते हैं कि उनके विशेष उपयोगों में ऐसे जोखिम शामिल हो सकते हैं जो शुरुआती डेवलपर द्वारा समझे गए जोखिमों से भिन्न हों [3]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q005:यदि कोई AI system अस्वीकार्य risk levels दिखाता है, तो क्या किया जाना चाहिए?": {
+  "text": "यदि कोई AI system अस्वीकार्य negative risk levels दिखाता है (जैसे कि जहाँ महत्वपूर्ण नकारात्मक प्रभाव आने वाले हों, गंभीर नुकसान वास्तव में हो रहे हों, या विनाशकारी जोखिम मौजूद हों), तो जोखिमों को पर्याप्त रूप से प्रबंधित किए जाने तक सुरक्षित तरीके से विकास और तैनाती (development and deployment) को रोक दिया जाना चाहिए [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q006:AI RMF में residual risk को कैसे परिभाषित किया गया है?": {
+  "text": "AI RMF में **residual risk** को उस जोखिम के रूप में परिभाषित किया गया है जो जोखिम उपचार (risk treatment) के बाद शेष रहता है [2]। नकारात्मक अवशिष्ट जोखिम (negative residual risks) को सभी अमिट (unmitigated) जोखिमों के योग के रूप में भी परिभाषित किया गया है [3][4]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q007:फ्रेमवर्क के अनुसार कौन से गुण एक भरोसेमंद AI सिस्टम को परिभाषित करते हैं?": {
+  "text": "फ़्रेमवर्क के अनुसार, भरोसेमंद AI (trustworthy AI) प्रणालियों के निम्नलिखित गुण हैं:\n\n* **Valid and reliable** (यह भरोसेमंद होने के लिए एक आवश्यक शर्त है और अन्य गुणों का आधार है) [1][2]\n* **Safe** [1]\n* **Secure and resilient** [1]\n* **Accountable and transparent** (यह सभी अन्य गुणों से संबंधित है) [1][2]\n* **Explainable and interpretable** [1]\n* **Privacy-enhanced** [1]\n* **Fair with harmful bias managed** [1]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q008:कौन सी विशेषता को अन्य सभी trustworthiness traits के लिए बुनियादी शर्त (foundational condition) के रूप में पहचाना गया है?": {
+  "text": "दस्तावेज़ के अनुसार, **Valid & Reliable** (वैध और विश्वसनीय) विशेषता को अन्य सभी trustworthiness characteristics के लिए एक आवश्यक और बुनियादी शर्त (base) के रूप में पहचाना गया है [1][2]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q009:NIST द्वारा पहचाने गए AI bias (पक्षपात) के तीन मुख्य प्रकार क्या हैं?": {
+  "text": "NIST द्वारा पहचाने गए AI bias (पक्षपात) के तीन मुख्य प्रकार निम्नलिखित हैं:\n\n* **सिस्टमिक (Systemic) bias**: यह AI डेटासेट, AI लाइफसाइकिल से जुड़ी संगठनात्मक और सामाजिक प्रक्रियाओं में मौजूद हो सकता है [1]।\n* **कंप्यूटेशनल और सांख्यिकीय (Computational and statistical) bias**: यह AI डेटासेट और एल्गोरिथम प्रक्रियाओं में मौजूद होता है, जो अक्सर गैर-प्रतिनिधि नमूनों (non-representative samples) के कारण होने वाली व्यवस्थित त्रुटियों से उत्पन्न होता है [1]।\n* **मानव-संज्ञानात्मक (Human-cognitive) bias**: यह इस बात से संबंधित है कि कोई व्यक्ति या समूह निर्णय लेने या गायब जानकारी को भरने के लिए AI सिस्टम की जानकारी को कैसे समझता है, या AI सिस्टम के उद्देश्यों और कार्यों के बारे में कैसे सोचता है [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q010:AI RMF के साथ कौन सा ऑनलाइन साथी संसाधन (companion resource) आता है?": {
+  "text": "AI RMF के साथ **NIST AI RMF Playbook** नामक एक ऑनलाइन साथी संसाधन (companion resource) आता है [1]। यह संगठनों को AI RMF को समझने और उनके अपने संदर्भ में लागू करने के लिए सुझाए गए व्यावहारिक कार्य (tactical actions) प्रदान करने में मदद करता है [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q011:GOVERN के परिणामों को स्थापित करने के बाद उपयोगकर्ता आमतौर पर किस function से शुरुआत करते हैं?": {
+  "text": "GOVERN के परिणामों (outcomes) को स्थापित करने के बाद, AI RMF के अधिकांश उपयोगकर्ता आमतौर पर **MAP** function से शुरुआत करते हैं और इसके बाद **MEASURE** या **MANAGE** की ओर बढ़ते हैं [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q012:GOVERN 4.2 के तहत AI टीमों को कौन सी गतिविधि करनी आवश्यक है?": {
+  "text": "GOVERN 4.2 के तहत, संगठनात्मक टीमें (organizational teams) AI तकनीक के डिजाइन, विकास, तैनाती, मूल्यांकन और उपयोग के दौरान होने वाले जोखिमों और संभावित प्रभावों का दस्तावेजीकरण करती हैं और इन प्रभावों के बारे में अधिक व्यापक रूप से संचार करती हैं [2]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q013:AI रिस्क पर बाहरी स्टेकहोल्डर (stakeholder) का फीडबैक इकट्ठा करने और इस्तेमाल करने की बात GOVERN की किस सबकैटेगरी में की गई है?": {
+  "text": "AI रिस्क पर बाहरी स्टेकहोल्डर (stakeholder) का फीडबैक इकट्ठा करने और इस्तेमाल करने की बात GOVERN की निम्नलिखित सबकैटेगरी में की गई है:\n\n* **GOVERN 5.1**: इसके तहत संगठनात्मक नीतियां और प्रथाएं (practices) उन लोगों से फीडबैक एकत्र करने, विचार करने, प्राथमिकता देने और एकीकृत करने के लिए होती हैं जो AI सिस्टम को विकसित या तैनात करने वाली टीम के बाहरी हैं [1]। यह फीडबैक AI जोखिमों से संबंधित संभावित व्यक्तिगत और सामाजिक प्रभावों के बारे में होता है [1]।\n* **GOVERN 5.2**: इसके तहत ऐसे तंत्र (mechanisms) स्थापित किए जाते हैं जो AI सिस्टम को विकसित या तैनात करने वाली टीम को प्रासंगिक AI अभिनेताओं (actors) से मिले adjudicated फीडबैक को नियमित रूप से सिस्टम के डिज़ाइन और कार्यान्वयन में शामिल करने में सक्षम बनाते हैं [1][2]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q014:कौन सा MAP आइटम यह बताता है कि मानव निगरानी प्रक्रियाओं को कैसे परिभाषित, मूल्यांकित और रिकॉर्ड किया जाना चाहिए?": {
+  "text": "दस्तावेज़ के अनुसार, **MAP 3.5** यह बताता है कि GOVERN फ़ंक्शन की संगठनात्मक नीतियों के अनुसार मानव निगरानी (human oversight) प्रक्रियाओं को परिभाषित, मूल्यांकित और रिकॉर्ड (documented) किया जाना चाहिए [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q015:MAP की कौन सी उप-श्रेणी (subcategory), तीसरे पक्ष की तकनीकों (third-party technologies) सहित, AI घटकों के लिए आंतरिक जोखिम नियंत्रणों (internal risk controls) का दस्तावेजीकरण करने से संबंधित है?": {
+  "text": "दस्तावेज़ के अनुसार, **MAP 4.2** उप-श्रेणी तीसरे पक्ष की AI तकनीकों सहित AI सिस्टम के घटकों के लिए आंतरिक जोखिम नियंत्रणों की पहचान करने और उनका दस्तावेजीकरण करने से संबंधित है [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q016:कौन सा उपाय नियमित सुरक्षा मूल्यांकन और यह सुनिश्चित करने से संबंधित है कि सिस्टम सुरक्षित रूप से फेल (fail) हो सकता है?": {
+  "text": "**MEASURE 2.6** नियमित सुरक्षा मूल्यांकन से संबंधित है और यह सुनिश्चित करता है कि एआई सिस्टम सुरक्षित रूप से फेल (fail) हो सकता है, विशेष रूप से जब इसे इसकी ज्ञान सीमा से परे संचालित किया जाए [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q017:कौन सा उपाय निष्पक्षता (fairness) और पूर्वाग्रह (bias) का आकलन करने पर ध्यान केंद्रित करता है?": {
+  "text": "**MEASURE 2.11** उपाय निष्पक्षता और पूर्वाग्रह (fairness and bias) का मूल्यांकन करने और परिणामों को प्रलेखित (documented) करने पर ध्यान केंद्रित करता है [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q018:AI RMF में post-deployment monitoring के लिए कौन सा subcategory identifier है?": {
+  "text": "AI RMF में post-deployment monitoring के लिए **MANAGE 4.1** सबकैटेगरी आइडेंटिफायर है [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q019:AI RMF में, temporal profiles क्या वर्णन करते हैं?": {
+  "text": "AI RMF टेम्पोरल प्रोफाइल (temporal profiles) किसी दिए गए क्षेत्र, उद्योग, संगठन या एप्लिकेशन संदर्भ के भीतर विशिष्ट AI जोखिम प्रबंधन गतिविधियों की या तो वर्तमान स्थिति (current state) या वांछित, लक्ष्य स्थिति (desired, target state) का वर्णन करते हैं [1][2]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q020:CSF Core में कौन से छह हाई-लेवल फंक्शन्स शामिल हैं?": {
+  "text": "CSF Core में निम्नलिखित छह हाई-लेवल फंक्शन्स शामिल हैं:\n\n* **Govern** [1][3]\n* **Identify** [1][3]\n* **Protect** [1][3]\n* **Detect** [1][3]\n* **Respond** [1][3]\n* **Recover** [1][3]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q021:GOVERN function किन areas को address करता है?": {
+  "text": "**GOVERN (GV)** फ़ंक्शन निम्नलिखित क्षेत्रों (areas) को संबोधित (address) करता है:\n\n* **संगठन के संदर्भ की समझ** (An understanding of organizational context) [1]\n* **साइबर सुरक्षा रणनीति** और **साइबर सुरक्षा आपूर्ति श्रृंखला जोखिम प्रबंधन** की स्थापना (The establishment of cybersecurity strategy and cybersecurity supply chain risk management) [1]\n* **भूमिकाएँ, जिम्मेदारियाँ और अधिकार** (Roles, responsibilities, and authorities) [1]\n* **नीति** (Policy) [1]\n* **साइबर सुरक्षा रणनीति की निगरानी** (The oversight of cybersecurity strategy) [1]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q022:किन functions को किसी भी समय तैयार रहने के लिए कहा गया है?": {
+  "text": "दस्तावेज़ के अनुसार, **RESPOND** और **RECOVER** फ़ंक्शंस को हर समय तैयार रहने और साइबर सुरक्षा की घटनाएं होने पर निष्पादित होने के लिए कहा गया है [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q023:CSF Core किस तरह की टेक्नोलॉजी सेटिंग्स को कवर करता है?": {
+  "text": "**CSF Core** क्लाउड (cloud), मोबाइल (mobile), और आर्टिफिशियल इंटेलिजेंस (artificial intelligence) सिस्टम सहित सभी प्रकार के टेक्नोलॉजी एनवायरनमेंट को कवर करता है [1]। \n\nयह किसी संगठन द्वारा उपयोग किए जाने वाले सभी **ICT (information and communications technology)** पर भी लागू होता है, जिसमें शामिल हैं:\n* **IT** (information technology) [1]\n* **IoT** (Internet of Things) [1]\n* **OT** (operational technology) [1]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q024:CSF Tier के चार लेवल्स कौन से हैं और उनके नाम क्या हैं?": {
+  "text": "**CSF Tiers** संगठन के साइबर सुरक्षा जोखिम शासन और प्रबंधन प्रथाओं की कठोरता को दर्शाते हैं [1][2]। इसके **चार Tiers** (लेवल्स) निम्नलिखित हैं [1]:\n\n* **Tier 1:** पार्शियल (Partial) [1]\n* **Tier 2:** रिस्क इंफॉर्मड (Risk Informed) [1]\n* **Tier 3:** रिपीटेबल (Repeatable) [1]\n* **Tier 4:** एडेप्टिव (Adaptive) [1]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q025:Current Profile का इस्तेमाल बाहरी स्टेकहोल्डर्स (stakeholders) के साथ किस तरह किया जा सकता है?": {
+  "text": "Current Profile का उपयोग बाहरी स्टेकहोल्डर्स (जैसे कि बिजनेस पार्टनर या संभावित ग्राहक) के साथ निम्नलिखित तरीकों से किया जा सकता है:\n\n* **साइबर सुरक्षा क्षमताओं का दस्तावेजीकरण:** Current Profile का उपयोग संगठन की साइबर सुरक्षा क्षमताओं को दस्तावेज के रूप में तैयार करने के लिए किया जाता है [1]।\n* **सुधार के अवसरों का संचार:** इसका उपयोग बाहरी स्टेकहोल्डर्स के साथ सुधार के लिए ज्ञात अवसरों को संप्रेषित (communicate) करने के लिए किया जाता है [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q026:CSF 2.0 किस प्रकार के तीन पूरक ऑनलाइन संसाधन (supplemental online resources) का वर्णन करता है?": {
+  "text": "दस्तावेज़ के अनुसार, CSF 2.0 तीन प्रकार के ऑनलाइन संसाधनों (online resources) का वर्णन करता है:\n\n* **Informative References:** ये ऐसे मैपिंग हैं जो कोर (Core) और विभिन्न मानकों, दिशा-निर्देशों, विनियमों और अन्य सामग्री के बीच संबंधों को दर्शाते हैं [1]।\n* **Implementation Examples:** ये ऐसे संसाधन हैं जो प्रत्येक परिणाम (outcome) को प्राप्त करने के संभावित तरीकों को स्पष्ट करते हैं [4]।\n* **Quick Start Guides (QSGs):** ये CSF और उसके ऑनलाइन संसाधनों का उपयोग करने के लिए व्यावहारिक (actionable) मार्गदर्शन प्रदान करते हैं [4]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q027:अतिरिक्त Informative References के लिए प्रस्ताव किस ईमेल पते पर भेजे जाने चाहिए?": {
+  "text": "अतिरिक्त **Informative References** के लिए प्रस्ताव NIST को **olir@nist.gov** ईमेल पते पर भेजे जा सकते हैं [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q028:कौन सा function संगठन (organization) और executives के बीच risk communication में मदद करता है?": {
+  "text": "**GOVERN Function** संगठन और executives के बीच risk communication में मदद करता है [1][2]। यह फ़ंक्शन रणनीतिक चर्चाओं, जोखिम प्रबंधन रणनीतियों पर सहमति, और नीतियों और निरीक्षण का समर्थन करता है [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q029:Organizational Profiles बनाने में जो डेटा इस्तेमाल होता है, वह कौन देता है?": {
+  "text": "Organizational Profiles तैयार करने और उनका उपयोग करने की तैयारी के दौरान, **एग्जीक्यूटिव्स (executives)** संगठनात्मक प्राथमिकताओं (organizational priorities), संसाधनों (resources) और जोखिम दिशा (risk direction) के बारे में जानकारी जुटाते हैं [1]। इसके बाद, प्रबंधक (managers) व्यावसायिक जरूरतों को संप्रेषित करने और जोखिम-सूचित (risk-informed) Organizational Profiles बनाने के लिए प्रैक्टिशनर्स (practitioners) के साथ सहयोग करते हैं [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q030:साइबर सुरक्षा जोखिम प्रबंधन (cybersecurity risk management) गोपनीयता की चिंताओं (privacy concerns) को दूर करने में कैसे मदद करता है?": {
+  "text": "साइबर सुरक्षा जोखिम प्रबंधन (cybersecurity risk management) व्यक्तियों के डेटा की गोपनीयता, अखंडता और उपलब्धता के नुकसान से संबंधित गोपनीयता जोखिमों (privacy risks) को दूर करने के लिए आवश्यक है [1]। उदाहरण के लिए, डेटा उल्लंघनों (data breaches) के कारण पहचान की चोरी (identity theft) हो सकती है [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q031:साइबरसिक्योरिटी SCRM शब्द का क्या अर्थ है?": {
+  "text": "साइबरसिक्योरिटी SCRM (C-SCRM या Cybersecurity Supply Chain Risk Management) एक व्यवस्थित प्रक्रिया है [1]। इसके तहत आपूर्ति श्रृंखलाओं (supply chains) में साइबरसिक्योरिटी जोखिम के संपर्क में आने की स्थिति (exposure) का प्रबंधन किया जाता है और उचित प्रतिक्रिया रणनीतियाँ, नीतियाँ, प्रक्रियाएँ व कार्य-प्रणालियाँ विकसित की जाती हैं [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q032:कौन सा subcategory code कहता है कि organizational leadership cybersecurity risk के लिए ज़िम्मेदार और जवाबदेह है?": {
+  "text": "**GV.RR-01** यह सबकैटेगरी कोड कहता है कि संगठनात्मक नेतृत्व (organizational leadership) साइबर सुरक्षा जोखिम (cybersecurity risk) के लिए ज़िम्मेदार और जवाबदेह है [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q033:कौन सी सबकैटेगरी यह बताती है कि सप्लायरों की पहचान की जाती है और उनकी criticality के अनुसार उन्हें प्राथमिकता दी जाती है?": {
+  "text": "सबकैटेगरी **GV.SC-04** यह बताती है कि सप्लायरों की पहचान की जाती है और उन्हें criticality के अनुसार प्राथमिकता दी जाती है [2]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q034:NIST CSF 2.0 का कौन सा control कहता है कि cyber threat intelligence, information sharing forums और sources से मिलती है?": {
+  "text": "दस्तावेज़ के अनुसार, ID.RA-02 यह कहता है कि साइबर थ्रेट इंटेलिजेंस (cyber threat intelligence) सूचना साझा करने वाले मंचों (information sharing forums) और स्रोतों (sources) से प्राप्त होती है [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q035:NIST CSF 2.0 में PR.AA-04 का उद्देश्य क्या है?": {
+  "text": "मुझे यह जानकारी दिए गए दस्तावेज़ में नहीं मिली।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q036:नेटवर्क ट्रैफ़िक और सेवाओं की निगरानी करने वाली DETECT उपश्रेणी का पहचानकर्ता क्या है?": {
+  "text": "नेटवर्क और नेटवर्क सेवाओं की निगरानी करने वाली DETECT उपश्रेणी का पहचानकर्ता **DE.CM-01** है [5]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q037:DE.AE-08 के अनुसार incidents को officially कब declare किया जाता है?": {
+  "text": "दस्तावेज़ के अनुसार, DE.AE-08 के अंतर्गत **incidents** तब घोषित (declare) किए जाते हैं जब प्रतिकूल घटनाएँ (adverse events) निर्धारित घटना मानदंडों (defined incident criteria) को पूरा करती हैं [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q038:CSF के छह functions कौन से हैं, और उनमें से कौन से दो हर समय तैयार रहने चाहिए?": {
+  "text": "**CSF के छह Functions (फंक्शंस)**:\n\n* **Govern** [2]\n* **Identify** [2]\n* **Protect** [2]\n* **Detect** [2]\n* **Respond** [2]\n* **Recover** [2]\n\nइनमें से **RESPOND** और **RECOVER** दो ऐसे फंक्शंस हैं जो हर समय तैयार रहने चाहिए और साइबर सुरक्षा की घटनाएं होने पर होने चाहिए [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q039:AI RMF में AI bias की तीन categories के नाम बताइए, और यह भी बताइए कि कौन सी MEASURE subcategory fairness और bias का मूल्यांकन करती है।": {
+  "text": "मुझे यह जानकारी दिए गए दस्तावेज़ में नहीं मिली।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q040:Residual risk क्या है, और जब किसी AI system का risk unacceptable हो, तो development का क्या होना चाहिए?": {
+  "text": "**Residual risk** (जो जोखिम risk treatment के बाद बच रहता है) वह जोखिम है जो सीधे अंत उपयोगकर्ताओं (end users), प्रभावित व्यक्तियों या समुदायों को प्रभावित करता है [2]। \n\nजब किसी AI system का जोखिम unacceptable (अस्वीकार्य) स्तर पर हो—जैसे कि जब महत्वपूर्ण नकारात्मक प्रभाव आसन्न हों, गंभीर नुकसान हो रहे हों, या विनाशकारी जोखिम मौजूद हों—तो जोखिमों को पर्याप्त रूप से प्रबंधित किए जाने तक विकास (development) और परिनियोजन (deployment) को सुरक्षित तरीके से बंद कर देना चाहिए [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q041:कौन सी सबकैटेगरी लीडरशिप को साइबरसिक्योरिटी रिस्क के प्रति जवाबदेह बनाती है, और कौन सा Function अधिकारियों के साथ रिस्क कम्युनिकेशन में मदद करता है?": {
+  "text": "मुझे यह जानकारी दिए गए दस्तावेज़ में नहीं मिली।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q042:कौन सी trustworthiness characteristic बाकी सबके लिए एक necessary condition है, और कौन सी MEASURE subcategory में regular safety evaluation आता है?": {
+  "text": "**Valid & Reliable** trustworthiness characteristics के लिए एक आवश्यक शर्त (necessary condition) है, जिसे अन्य विशेषताओं के आधार के रूप में दिखाया गया है [1][2]।\n\nMEASURE subcategory के अंतर्गत, **MEASURE 1.2** में मौजूदा नियंत्रणों की प्रभावशीलता और मेट्रिक्स की उपयुक्तता का नियमित मूल्यांकन (regular assessment) किया जाता है [5]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q043:नॉर्थविंड (Northwind) ने तीसरी तिमाही (Q3) में कितना रेवेन्यू कमाया और यह कितनी तेज़ी से बढ़ा?": {
+  "text": "नॉर्थविंड एनालिटिक्स (Northwind Analytics) ने 2026 की तीसरी तिमाही (Q3) में 4.82 करोड़ डॉलर (48.2 million dollars) का रेवेन्यू कमाया [1]। यह पिछले साल की तुलना में 18 प्रतिशत की दर से बढ़ा [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q044:Northwind की कुल कमाई में Atlas प्लेटफ़ॉर्म का कितना हिस्सा है?": {
+  "text": "Northwind की कुल कमाई में Atlas डेटा प्लेटफ़ॉर्म का हिस्सा **61 प्रतिशत** है [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q045:कस्टमर चर्न (churn) कहाँ पर केंद्रित था, और उस प्लान का अब क्या हो रहा है?": {
+  "text": "कस्टमर चर्न (churn) छोटे व्यवसायों (small-business) के खातों पर केंद्रित था, जो कि लेगेसी स्टार्टर प्लान (legacy Starter plan) पर थे [1]। इस प्लान को 31 मार्च 2027 को बंद (retire) कर दिया जाएगा [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q046:Northwind को अपना SOC 2 Type II re-certification कब तक पूरा करना है?": {
+  "text": "Northwind को अपना SOC 2 Type II re-certification 15 दिसंबर 2026 तक पूरा करना है [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q047:EU डेटा-रेसिडेंसी नियमों की वजह से कौन सा वन-टाइम (एक बार का) खर्च आ सकता है?": {
+  "text": "EU डेटा-रेसिडेंसी नियमों की वजह से एक समर्पित Frankfurt क्षेत्र की आवश्यकता हो सकती है, जिसका अनुमानित वन-टाइम (एक बार का) खर्च 2.5 million dollars हो सकता है [1]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q048:नॉर्थविंड (Northwind) साल के अंत तक कितने लोगों को नौकरी पर रखने की योजना बना रहा है, और कितने डेटा इंजीनियरिंग पद अभी भी खाली थे?": {
+  "text": "नॉर्थविंड (Northwind) की योजना चौथी तिमाही में कर्मचारियों की संख्या 640 से बढ़ाकर 690 करने की है [2]। \n\nडेटा इंजीनियरिंग टीम में **11 खुले पद** (खाली भूमिकाएं) थीं [2]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q049:Northwind किस क्लाउड प्रोवाइडर पर निर्भर करता है?": {
+  "text": "दस्तावेज़ के अनुसार, नॉर्थविंड (Northwind) अपने कंप्यूट का 90 प्रतिशत हिस्सा एक ही क्लाउड प्रोवाइडर पर निर्भर करता है [2]। दस्तावेज़ में इस क्लाउड प्रोवाइडर का विशिष्ट नाम (यानी कौन सा प्रोवाइडर है) नहीं बताया गया है [2]।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q050:Northwind के CEO कौन हैं?": {
+  "text": "मुझे यह जानकारी दिए गए दस्तावेज़ में नहीं मिली।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q051:Q3 2025 में Northwind का रेवेन्यू कितना था?": {
+  "text": "मुझे यह जानकारी दिए गए दस्तावेज़ में नहीं मिली।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q052:CSF 3.0 कब रिलीज़ होगा?": {
+  "text": "मुझे यह जानकारी दिए गए दस्तावेज़ में नहीं मिली।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q053:अब तक कितनी कंपनियों ने AI RMF को अपनाया है?": {
+  "text": "मुझे यह जानकारी दिए गए दस्तावेज़ में नहीं मिली।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hi:q054:AI RMF को नजरअंदाज करने वाले संगठनों पर कौन सा जुर्माना लगता है?": {
+  "text": "मुझे यह जानकारी दिए गए दस्तावेज़ में नहीं मिली।",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q001:AI RMF, AI systems banane ya use karne wali entities ke liye kya purpose serve karta hai?": {
+  "text": "AI RMF ka goal organizations ko ek aisa resource dena hai jo AI systems ke risks ko manage karne aur unke trustworthy aur responsible development aur use ko promote karne mein madad kare [1]. Yeh framework organizations ko AI systems ki trustworthiness badhane aur time ke saath unke responsible design, development, deployment, aur use ko foster karne ke tareeqe provide karta hai [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q002:AI RMF mein kisi organization ki social responsibility ke baare mein kya bataya gaya hai?": {
+  "text": "AI RMF 1.0 ke anusaar, **social responsibility** ka matlab hai ki koi organization society aur environment par apne decisions aur activities ke impacts ke liye transparent aur ethical behavior ke through zimmedar ho (ISO 26000:2010 ke hawale se) [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q003:Kis type ke third-party components ki wajah se AI risk measurement karna difficult ho sakta hai?": {
+  "text": "AI risk measurement **third-party data, software, aur hardware** ki wajah se difficult ho sakta hai [1][2].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q004:Ek AI system ke developer aur usko deploy karne wale ke beech risk metrics alag-alag kyun ho sakte hain?": {
+  "text": "Ek AI system ke developer aur deployer ke beech risk metrics aur methodologies alag-alag isliye ho sakte hain kyunki:\n\n* **Alag Perspectives:** AI developer jo software ya pre-trained models banata hai, aur deployer jo use kisi specific use case mein implement karta hai, dono ke risk perspectives alag ho sakte hain [3]. Deployer ko yeh pata nahi ho sakta ki unka use case aise risks paida kar sakta hai jo initial developer ko nahi dikhe the [3].\n* **Metrics ka Alag Hona:** AI system develop karne wali organization ke risk metrics ya methodologies, deploy ya operate karne wali organization ke sath align nahi ho sakte [1]. \n* **Transparency ki Kami:** AI system develop karne wali organization apne use kiye gaye risk metrics ya methodologies ke baare mein transparent nahi ho sakti [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q005:Agar koi AI system unacceptable risk levels dikhata hai, toh kya kiya jana chahiye?": {
+  "text": "Agar koi AI system unacceptable negative risk levels dikhata hai (jaise ki significant negative impacts aane wale hain, severe harms ho rahe hain, ya catastrophic risks present hain), toh uski **development aur deployment ko ek safe manner mein rok diya jana chahiye** jab tak ki risks ko kaafi hadd tak manage na kiya ja sake [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q006:AI RMF mein residual risk ko kaise define kiya gaya hai?": {
+  "text": "AI RMF mein **residual risk** ko aise define kiya gaya hai:\n\n* Yeh woh risk hai jo risk treatment ke baad bachta hai (Source: ISO GUIDE 73) [2].\n* MANAGE 1.4 ke mutabiq, yeh downstream acquirers aur end users dono ke liye sabhi unmitigated risks ka sum hota hai [3].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q007:Framework ke anusaar kaun se traits ek trustworthy AI system ko define karte hain?": {
+  "text": "Framework ke anusaar, trustworthy AI systems ke characteristics yeh hain:\n\n* **Valid and reliable** (jo trustworthiness ka base hai) [1][2][3]\n* **Safe** [1]\n* **Secure and resilient** [1]\n* **Accountable and transparent** (jo sabhi other characteristics se relate karta hai) [1][2][3]\n* **Explainable and interpretable** [1]\n* **Privacy-enhanced** [1]\n* **Fair with harmful bias managed** [1]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q008:Kaun si characteristic ko baaki sabhi trustworthiness traits ke liye foundational condition ke roop mein pehchana gaya hai?": {
+  "text": "**Valid and reliable** characteristic ko baaki sabhi trustworthiness traits ke liye ek zaroori (necessary) condition aur base ke roop mein dikhaya gaya hai [1][2].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q009:NIST dwara identify kiye gaye AI bias ke three main types kya hain?": {
+  "text": "NIST dwara identify kiye gaye AI bias ke **three main categories (types)** yeh hain:\n\n* **Systemic bias:** Yeh AI datasets mein, AI lifecycle ke organizational norms, practices, aur processes mein, aur AI use karne wali broader society mein present ho sakta hai [1].\n* **Computational and statistical bias:** Yeh AI datasets aur algorithmic processes mein present hota hai, aur yeh aksar non-representative samples ki wajah se hone wali systematic errors ki wajah se hota hai [1].\n* **Human-cognitive bias:** Yeh is baat se relate karta hai ki kaise koi individual ya group AI system ki information ko decision lene ke liye perceive karta hai, aur yeh AI lifecycle aur system use ke dauran decision-making processes mein omnipresent hota hai [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q010:AI RMF ke saath kaun sa online companion resource aata hai?": {
+  "text": "AI RMF ke saath **NIST AI RMF Playbook** naam ka ek online companion resource aata hai [1]. \n\nYeh organizations ko AI RMF ko navigate karne aur apne contexts ke mutabiq suggested tactical actions apply karke iske outcomes achieve karne mein madad karta hai [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q011:GOVERN outcomes establish karne ke baad users typically kaunse function se start karte hain?": {
+  "text": "GOVERN outcomes institute karne ke baad, AI RMF ke zyadatar users **MAP** function se start karte hain aur phir **MEASURE** ya **MANAGE** function ki taraf continue karte hain [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q012:GOVERN 4.2 ke andar AI teams ko kaun si activity perform karni zaroori hai?": {
+  "text": "GOVERN 4.2 ke andar organizational teams ko yeh activity karni hoti hai:\n\n* Teams AI technology ke **risks aur potential impacts** ko document karti hain jise woh design, develop, deploy, evaluate aur use karte hain [1].\n* Teams in impacts ke baare mein **broader level par communication** bhi karti hain [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q013:AI risks par external stakeholder ka feedback collect karne aur use karne ki baat GOVERN ki kis subcategory mein ki gayi hai?": {
+  "text": "AI risks par external stakeholder ka feedback collect karne aur use karne ki baat **GOVERN 5** ke andar yeh subcategories mein ki gayi hai:\n\n* **GOVERN 5.1:** Iske tahat organizational policies aur practices hoti hain taaki team ke bahar ke logon (jo AI system develop ya deploy karne wale team ke alawa hain) se potential individual aur societal impacts par feedback collect kiya ja sake, unhe consider kiya ja sake, prioritize kiya ja sake, aur integrate kiya ja sake [1].\n* **GOVERN 5.2:** Iske tahat aise mechanisms establish kiye jate hain jo AI systems develop ya deploy karne wali team ko relevant AI actors se mile adjudicated feedback ko regularly system design aur implementation mein incorporate karne mein enable karein [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q014:Kaun sa MAP item specify karta hai ki human oversight procedures ko kaise define, assess, aur record kiya jana chahiye?": {
+  "text": "**MAP 3.5** specify karta hai ki human oversight ke processes ko GOVERN function ki organizational policies ke anusar define, assess, aur document kiya jana chahiye [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q015:MAP ki kaun si subcategory AI components ke liye, third-party technologies ko include karte hue, internal risk controls ko document karne se deal karti hai?": {
+  "text": "**MAP 4.2** yeh deal karti hai, jiske andar AI system ke components (jinme third-party AI technologies bhi shaamil hain) ke liye internal risk controls identify aur document kiye jaate hain [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q016:Kaun sa measure regular safety evaluation aur yeh ensure karne se deal karta hai ki system safely fail ho sake?": {
+  "text": "**MEASURE 2.6** yeh ensure karta hai ki AI system ki regular safety evaluation ho (jo MAP function mein identify ki gayi ho) [1]. Iske zariye yeh bhi demonstrate kiya jata hai ki system safe hai, uska residual negative risk tolerance se zyada nahi hai, aur woh safely fail ho sakta hai, khaaskar tab jab use uski knowledge limits ke bahar operate karaya jaye [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q017:Kaun sa measure fairness aur bias ko assess karne par focus karta hai?": {
+  "text": "**MEASURE 2.11** fairness aur bias ko evaluate karne aur uske results ko document karne par focus karta hai [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q018:AI systems ke post-deployment monitoring ke liye kaun sa subcategory identifier correspond karta hai?": {
+  "text": "AI systems ke post-deployment monitoring ke liye **MANAGE 4.1** subcategory identifier correspond karta hai, jo post-deployment AI system monitoring plans ko implement karne ki baat karta hai [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q019:AI RMF mein, temporal profiles kya describe karte hain?": {
+  "text": "AI RMF mein, **temporal profiles** kisi diye gaye sector, industry, organization, ya application context ke andar specific AI risk management activities ke **current state** (vartaman sthiti) ya phir desired/target state ko describe karte hain [1][2].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q020:CSF Core mein kaun se six high-level functions hain?": {
+  "text": "CSF Core mein yeh **six high-level functions** hain:\n\n* **Govern** [1][3]\n* **Identify** [1][3]\n* **Protect** [1][3]\n* **Detect** [1][3]\n* **Respond** [1][3]\n* **Recover** [1][3]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q021:GOVERN function kaun se areas ko address karta hai?": {
+  "text": "**GOVERN (GV)** function keval in areas ko address karta hai:\n\n* Organizational context ki samajh [1]\n* Cybersecurity strategy aur cybersecurity supply chain risk management ki sthapna [1]\n* Roles, responsibilities, aur authorities [1]\n* Policy [1]\n* Cybersecurity strategy ka oversight [1]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q022:Kaun se functions ko kisi bhi samay tayar rehne ke liye kaha gaya hai?": {
+  "text": "Document ke mutabiq, **RESPOND** aur **RECOVER** functions ko kisi bhi samay tayar rehne ke liye kaha gaya hai jab cybersecurity incidents hote hain [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q023:CSF Core kis tarah ki technology settings ko cover karta hai?": {
+  "text": "CSF Core sabhi tarah ki technology environments ko cover karta hai, jismein **cloud**, **mobile**, aur **artificial intelligence (AI)** systems shaamil hain [1]. Yeh organisation ke sabhi **ICT (Information and Communications Technology)** par bhi lagu hota hai, jaise ki information technology (IT), Internet of Things (IoT), aur operational technology (OT) [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q024:CSF Tier ke chaar levels kaun se hain aur unke corresponding names kya hain?": {
+  "text": "CSF Tier ke chaar levels aur unke corresponding names yeh hain:\n\n* **Tier 1:** Partial [1]\n* **Tier 2:** Risk Informed [1]\n* **Tier 3:** Repeatable [1]\n* **Tier 4:** Adaptive [1]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q025:Current Profile ko external stakeholders ke sath kis tarah use kiya ja sakta hai?": {
+  "text": "Current Profile ko business partners ya prospective customers jaise external stakeholders ke sath organization ki **cybersecurity capabilities** aur **known opportunities for improvement** ko document aur communicate karne ke liye use kiya ja sakta hai [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q026:CSF 2.0 kis tarah ke teen supplemental online resources describe karta hai?": {
+  "text": "CSF 2.0 section 4 mein teen main types ke online resources describe karta hai [1][4]:\n\n* **Informative References**: Yeh mappings hoti hain jo Core aur various standards, guidelines, regulations ke beech ke relationships ko batati hain [1].\n* **Implementation Examples**: Yeh potential ways illustrate karte hain ki kaise har outcome ko achieve kiya ja sakta hai [5].\n* **Quick Start Guides (QSGs)**: Yeh CSF aur uske online resources ko use karne ke liye actionable guidance dete hain [5].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q027:Additional Informative References ke liye proposals kis email address par bheje jaane chahiye?": {
+  "text": "CSF 2.0 ke liye naye Informative References ke suggestions aap NIST ko **olir@nist.gov** par bhej sakte hain [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q028:Kaun sa function organization aur executives ke beech risk communication mein madad karta hai?": {
+  "text": "**GOVERN Function** organization aur executives ke beech risk communication mein madad karta hai [1][2]. Yeh governance discussions ke zariye risk management strategies, roles aur responsibilities, policies aur oversight par dialogue aur agreement support karta hai [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q029:Organizational Profiles develop karne ke liye jo data use hota hai, usko kaun supply karta hai?": {
+  "text": "Organizational Profiles ko create aur use karne ki taiyari mein, executives, managers, aur practitioners milkar kaam karte hain:\n\n* **Executives:** Yeh organizational priorities, resources, aur risk direction ki information provide karte hain [1].\n* **Managers aur Practitioners:** Managers, practitioners ke sath collaborate karke business needs communicate karte hain aur risk-informed Organizational Profiles create karte hain [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q030:Cybersecurity risk management privacy concerns mein kaise help karta hai?": {
+  "text": "Cybersecurity risk management privacy risks ko address karne mein zaroori hai, khaas kar tab jab individuals ke data ki confidentiality, integrity aur availability loss ho jaye (jaise data breaches se identity theft hona) [1]. \n\n* **Overlapping Objectives:** Halanki cybersecurity aur privacy alag disciplines hain, lekin kuch situations mein inke objectives overlap karte hain [3].\n* **Frameworks ka Use:** Privacy risks ko handle karne ke liye NIST Privacy Framework aur Cybersecurity Framework ko ek sath use kiya ja sakta hai [1][2]. Iske alawa, NIST ke Privacy Risk Assessment Methodology (PRAM) mein privacy risk assessments ke liye example problems ka catalog bhi hota hai [2].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q031:Cybersecurity SCRM term ka kya matlab hai?": {
+  "text": "Cybersecurity SCRM (C-SCRM) ek systematic process hai jo supply chains ke dauran cybersecurity risk exposure ko manage karne aur uske liye appropriate response strategies, policies, processes, aur procedures develop karne ke kaam aata hai [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q032:Kaun sa subcategory code kehta hai ki organizational leadership cybersecurity risk ke liye responsible aur accountable hai?": {
+  "text": "**GV.RR-01** subcategory code kehta hai ki organizational leadership cybersecurity risk ke liye responsible aur accountable hai [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q033:Kaun si subcategory ye batati hai ki suppliers ko identify kiya jata hai aur unki criticality ke hisab se priority di jati hai?": {
+  "text": "Document ke mutabiq, subcategory **GV.SC-04** yeh batati hai ki suppliers ko identify kiya jata hai aur unki criticality ke hisab se priority di jati hai [2].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q034:NIST CSF 2.0 ka kaun sa control kehta hai ki cyber threat intelligence information sharing forums aur sources se milti hai?": {
+  "text": "NIST CSF 2.0 ka **ID.RA-02** control yeh kehta hai ki cyber threat intelligence information sharing forums aur sources se milti hai [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q035:NIST CSF 2.0 mein PR.AA-04 ka purpose kya hai?": {
+  "text": "Mujhe yeh jaankari diye gaye document mein nahi mili.",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q036:Network traffic aur services ko monitor karne wale DETECT subcategory ka identifier kya hai?": {
+  "text": "Networks aur network services ko monitor karne wale DETECT subcategory ka identifier **DE.CM-01** hai [5].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q037:DE.AE-08 ke hisaab se incidents ko officially kab declare kiya jata hai?": {
+  "text": "DE.AE-08 ke hisaab se incidents tab declare kiye jaate hain jab adverse events defined incident criteria ko meet karte hain [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q038:CSF ke six Functions kaun se hain, aur unmein se kaun se do har samay ready hone chahiye?": {
+  "text": "CSF ke **six Functions** yeh hain:\n* **Govern** [2]\n* **Identify** [2]\n* **Protect** [2]\n* **Detect** [2]\n* **Respond** [2]\n* **Recover** [2]\n\nIn mein se **RESPOND** aur **RECOVER** yeh do Functions har samay (at all times) ready rehne chahiye aur tab hone chahiye jab cybersecurity incidents aate hain [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q039:AI RMF mein AI bias ki teen categories ke naam bataiye, aur yeh bhi bataiye ki kaun si MEASURE subcategory fairness aur bias ko evaluate karti hai.": {
+  "text": "NIST AI RMF 1.0 ke anusaar, AI bias ki teen major categories yeh hain:\n\n* **Systemic bias** [1]\n* **Computational and statistical bias** [1]\n* **Human-cognitive bias** [1]\n\nAur jahan tak MEASURE subcategory ka sawaal hai, di gayi passages mein fairness aur bias ko evaluate karne wali specific MEASURE subcategory ki jaankari nahi hai. Mujhe yeh jaankari diye gaye document mein nahi mili.",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q040:Residual risk kya hai, aur jab kisi AI system ka risk unacceptable ho, toh development ka kya hona chahiye?": {
+  "text": "**Residual risk** woh risk hai jo risk treatment ke baad bacha rehta hai (ISO GUIDE 73 ke mutabiq) [2]. Yeh unmitigated risks ka sum hota hai jo downstream acquirers aur end users ko affect karta hai [3].\n\nJab kisi AI system ka risk **unacceptable** ho (jaise ki jab significant negative impacts imminent hon, severe harms ho rahe hon, ya catastrophic risks hon), toh risks ko properly manage karne tak development aur deployment ko safe manner mein rok (cease) dena chahiye [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q041:Kaun si subcategory leadership ko cybersecurity risk ke liye accountable banati hai, aur kaun sa Function executives ke sath risk communication mein support karta hai?": {
+  "text": "Mujhe yeh jaankari diye gaye document mein nahi mili.",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q042:Kaun si trustworthiness characteristic baaki sabke liye ek necessary condition hai, aur kaun si MEASURE subcategory mein regular safety evaluation aata hai?": {
+  "text": "* **Valid & Reliable** trustworthiness characteristics ke liye ek necessary condition hai aur ise baaki characteristics ke base ke roop mein dikhaya gaya hai [1][2].\n* **MEASURE 1.2** subcategory ke antargat AI metrics ki appropriateness aur existing controls ki effectiveness ko regularly assess aur update kiya jata hai, jismein errors ki reports aur affected communities par potential impacts shamil hain [5].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q043:Northwind ne Q3 mein kitna revenue kiya, aur yeh kitni tezi se grow hua?": {
+  "text": "Northwind Analytics ne Q3 2026 mein **48.2 million dollars** ka revenue kiya, aur yeh year over year **18 percent** tezi se grow hua [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q044:Northwind ke revenue mein Atlas platform ka kitna share hai?": {
+  "text": "Northwind Analytics ke revenue mein **Atlas data platform** ka **61 percent** share hai [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q045:Customer churn kahan par concentrated tha, aur us plan ka ab kya ho raha hai?": {
+  "text": "Customer churn small-business accounts par concentrated tha jo legacy Starter plan par the [1]. Is plan ko 31 March 2027 ko retire kar diya jayega [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q046:Northwind ko apna SOC 2 Type II re-certification kab tak complete karna hai?": {
+  "text": "Northwind ko apna SOC 2 Type II re-certification **15 December 2026** tak complete karna hai [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q047:EU data-residency rules ki wajah se kya one-time cost aa sakta hai?": {
+  "text": "EU data-residency rules ki wajah se ek dedicated Frankfurt region ki zaroorat pad sakti hai, jiska one-time cost **2.5 million dollars** estimate kiya gaya hai [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q048:Northwind year end tak kitne logon ko employ karne ka plan kar raha hai, aur kitne data engineering roles abhi bhi open the?": {
+  "text": "Northwind ka plan hai ki headcount ko 640 se badhakar **690 employees** tak kiya jaye [2]. Aur quarter ke ant mein data engineering team mein **11 open roles** the [2].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q049:Northwind kis cloud provider par rely karta hai?": {
+  "text": "Northwind apne compute ke liye **ek hi cloud provider** par 90 percent tak nirbhar (rely) karta hai [2].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q050:Northwind ke CEO kaun hain?": {
+  "text": "Mujhe yeh jaankari diye gaye document mein nahi mili [1][2].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q051:Q3 2025 mein Northwind ka revenue kitna tha?": {
+  "text": "Mujhe yeh jaankari diye gaye document mein nahi mili.",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q052:CSF 3.0 kab release hoga?": {
+  "text": "Mujhe yeh jaankari diye gaye document mein nahi mili.",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q053:Ab tak kitni companies ne AI RMF adopt kiya hai?": {
+  "text": "Mujhe yeh jaankari diye gaye document mein nahi mili.",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "hinglish:q054:Jo organizations AI RMF ko ignore karti hain, un par kya fines lagte hain?": {
+  "text": "Mujhe yeh jaankari diye gaye document mein nahi mili.",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q001:What purpose does the AI RMF serve for entities that create or use AI systems?": {
+  "text": "The **AI RMF** serves the following purposes for organizations and individuals designing, developing, deploying, or using AI systems:\n\n* **Manage risks and promote trust:** It offers a resource to help manage the many risks associated with AI and promotes the trustworthy and responsible development and use of these systems [1].\n* **Increase trustworthiness:** It equips organizations and individuals (AI actors) with approaches that increase the trustworthiness of AI systems over time [1].\n* **Provide flexibility:** It is designed to be voluntary, rights-preserving, non-sector-specific, and use-case agnostic, giving organizations of all sizes and sectors the flexibility to implement its approaches [1].\n* **Offer practical benefits:** It is meant to be practical, adaptable to the changing AI landscape, and operationalized in varying degrees so society can benefit from AI while being protected from its potential harms [3].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q002:How does the AI RMF describe an organization's social responsibility?": {
+  "text": "According to the provided document, social responsibility refers to an organization's responsibility **\"for the impacts of its decisions and activities on society and the environment through transparent and ethical behavior\"** [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q003:What types of third‑party components can make AI risk measurement difficult?": {
+  "text": "Based on the provided documents, risk measurement can be complicated by third-party:\n\n* **Data** [1][2]\n* **Software** [1][2]\n* **Hardware** [1][2]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q004:Why might risk metrics differ between the developer and the deployer of an AI system?": {
+  "text": "Risk metrics and perspectives may differ between the developer and the deployer of an AI system for several reasons:\n\n* **Misaligned Methodologies:** The risk metrics or methodologies used by the organization developing the AI system may not align with those used by the organization deploying or operating it [1].\n* **Lack of Transparency:** The developing organization may not be transparent about the risk metrics or methodologies it used [1].\n* **Different Risk Perspectives:** Different AI actors across the AI lifecycle—such as a developer making pre-trained models available versus a deployer responsible for a specific use case—hold different risk perspectives [3]. \n* **Unrecognized Use-Case Risks:** Deployers may fail to recognize that their specific uses of an AI system could entail risks that differ from those perceived by the initial developer [3].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q005:What should be done if an AI system exhibits unacceptable risk levels?": {
+  "text": "When an AI system presents unacceptable negative risk levels (such as when significant negative impacts are imminent, severe harms are actually occurring, or catastrophic risks are present), **development and deployment should cease in a safe manner** until the risks can be sufficiently managed [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q006:How does the AI RMF define residual risk?": {
+  "text": "The AI RMF defines **residual risk** as the risk remaining after risk treatment [2].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q007:Which traits define a trustworthy AI system according to the framework?": {
+  "text": "According to the framework, the characteristics of trustworthy AI systems include:\n\n* **Valid and reliable** (acting as a necessary condition and base for the other characteristics) [1][2][3]\n* **Safe** [1]\n* **Secure and resilient** [1]\n* **Accountable and transparent** (which also relate to internal processes/activities and connect to all other characteristics) [1][2][3]\n* **Explainable and interpretable** [1]\n* **Privacy-enhanced** [1]\n* **Fair with harmful bias managed** [1]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q008:What characteristic is identified as the foundational condition for all other trustworthiness traits?": {
+  "text": "**Valid and reliable** is identified as a necessary condition and is shown as the base for all other trustworthiness characteristics [1][2].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q009:What are the three main types of AI bias identified by NIST?": {
+  "text": "NIST has identified three major categories of AI bias:\n\n* **Systemic bias**: Can be present in AI datasets, organizational norms, practices, and processes across the AI lifecycle, and the broader society that uses AI systems [1].\n* **Computational and statistical bias**: Can be present in AI datasets and algorithmic processes, often stemming from systematic errors due to non-representative samples [1].\n* **Human-cognitive bias**: Relates to how individuals or groups perceive AI system information to make decisions, fill in missing information, or think about the purposes and functions of an AI system [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q010:What online companion resource accompanies the AI RMF?": {
+  "text": "The online companion resource that accompanies the AI RMF is the **NIST AI RMF Playbook** [1]. \n\nKey details about the Playbook include:\n* It helps organizations navigate the AI RMF and apply suggested tactical actions within their own contexts [1].\n* It is **voluntary**, and users can create tailored guidance and contribute suggestions for the broader community [1].\n* It is part of the **NIST Trustworthy and Responsible AI Resource Center** [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q011:Which function do users typically begin with after establishing GOVERN outcomes?": {
+  "text": "After instituting the outcomes in GOVERN, most users of the AI RMF typically start with the **MAP** function [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q012:What activity are AI teams required to perform under GOVERN 4.2?": {
+  "text": "Under **GOVERN 4.2**, organizational teams are required to:\n\n* Document the **risks and potential impacts** of the AI technology they design, develop, deploy, evaluate, and use [1].\n* **Communicate** more broadly about these impacts [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q013:Which GOVERN subcategory calls for gathering and using external stakeholder feedback on AI risks?": {
+  "text": "**GOVERN 5.1** calls for organizational policies and practices to collect, consider, prioritize, and integrate feedback from external individuals regarding potential individual and societal impacts related to AI risks [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q014:Which MAP item specifies how human oversight procedures should be defined, assessed, and recorded?": {
+  "text": "**MAP 3.5** specifies that processes for human oversight must be defined, assessed, and documented in accordance with organizational policies from the GOVERN function [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q015:Which MAP subcategory deals with documenting internal risk controls for AI components, including third‑party technologies?": {
+  "text": "**MAP 4.2** deals with identifying and documenting internal risk controls for components of the AI system, including third-party AI technologies [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q016:Which measure deals with regular safety evaluation and ensuring the system can fail safely?": {
+  "text": "**MEASURE 2.6** deals with regular safety evaluation and ensuring the system can fail safely [1]. Specifically, this subcategory states that:\n* The AI system is evaluated regularly for safety risks identified in the MAP function [1].\n* It is demonstrated to be safe prior to deployment, ensuring its residual negative risk does not exceed risk tolerance [1].\n* The system is able to fail safely, especially when operated beyond its knowledge limits [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q017:Which measure focuses on assessing fairness and bias?": {
+  "text": "**MEASURE 2.11** focuses on the evaluation and documentation of fairness and bias as identified in the MAP function [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q018:Which subcategory identifier corresponds to post‑deployment monitoring of AI systems?": {
+  "text": "Based on the provided document, the subcategory identifier that corresponds to post-deployment AI system monitoring plans is **MANAGE 4.1** [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q019:In the AI risk management framework, what do temporal profiles describe?": {
+  "text": "AI RMF **temporal profiles** describe either the current state or the desired, target state of specific AI risk management activities within a given sector, industry, organization, or application context [1][2].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q020:Which six high‑level functions constitute the CSF Core?": {
+  "text": "The six high-level functions that constitute the CSF Core are:\n\n* **Govern** [1][3]\n* **Identify** [1][3]\n* **Protect** [1][3]\n* **Detect** [1][3]\n* **Respond** [1][3]\n* **Recover** [1][3]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q021:What areas does the GOVERN function address?": {
+  "text": "Based on the provided document, the **GOVERN (GV)** function addresses:\n\n* **Organizational context** [1]\n* **Cybersecurity strategy** and cybersecurity supply chain risk management [1]\n* **Roles, responsibilities, and authorities** [1]\n* **Policy** [1]\n* **Oversight** of cybersecurity strategy [1]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q022:Which functions are said to have to be prepared at any moment?": {
+  "text": "Based on the provided document, the **RESPOND** and **RECOVER** functions are described as needing to be ready at all times and happen when cybersecurity incidents occur [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q023:What kinds of technology settings does the CSF Core cover?": {
+  "text": "The CSF Core applies to all information and communications technology (ICT) used by an organization, including:\n\n*   **Information technology (IT)** [1]\n*   **The Internet of Things (IoT)** [1]\n*   **Operational technology (OT)** [1]\n\nAdditionally, it covers all types of technology environments, such as:\n\n*   **Cloud** systems [1]\n*   **Mobile** systems [1]\n*   **Artificial intelligence (AI)** systems [1]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q024:What are the four CSF Tier levels and their corresponding names?": {
+  "text": "The four CSF Tiers and their corresponding names are:\n\n* **Tier 1**: Partial [1]\n* **Tier 2**: Risk Informed [1]\n* **Tier 3**: Repeatable [1]\n* **Tier 4**: Adaptive [1]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q025:In what way can a Current Profile be employed with external stakeholders?": {
+  "text": "A **Current Profile** can be used to document and communicate the following to external stakeholders (such as business partners or prospective customers):\n\n* The organization's **cybersecurity capabilities** [1].\n* Known **opportunities for improvement** [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q026:Which three kinds of supplemental online resources does CSF 2.0 describe?": {
+  "text": "The CSF 2.0 describes the following three types of online resources:\n\n* **Informative References**: Mappings that indicate relationships between the Core and various standards, guidelines, regulations, and other content to help organizations achieve outcomes [1][4].\n* **Implementation Examples**: Resources that illustrate potential ways to achieve each outcome [4].\n* **Quick Start Guides (QSGs)**: Guides that provide actionable advice on using the CSF and its online resources, such as transitioning from earlier versions to version 2.0 [4].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q027:To which email address should proposals for additional Informative References be sent?": {
+  "text": "Proposals for new Informative References for CSF 2.0 should be sent to NIST at **olir@nist.gov** [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q028:Which function aids risk communication between the organization and executives?": {
+  "text": "The **GOVERN Function** supports organizational risk communication with executives [1][2].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q029:Who supplies the data used to develop Organizational Profiles?": {
+  "text": "To prepare and create Organizational Profiles, information is gathered from **executives**, who provide organizational priorities, resources, and risk direction [1][2]. Additionally, information can include:\n\n* Organizational policies [2]\n* Enterprise risk profiles and business impact analysis (BIA) registers [2]\n* Cybersecurity requirements, standards, practices, tools, and work roles [2]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q030:How does cybersecurity risk management help with privacy concerns?": {
+  "text": "Cybersecurity risk management is essential for addressing privacy risks associated with the loss of individuals' data confidentiality, integrity, and availability, such as preventing data breaches that can cause identity theft [1]. \n\nWhile privacy and cybersecurity are independent disciplines, their objectives overlap, and cybersecurity risk management considerations can be applied alongside privacy risk management (which also includes addressing privacy events from data processing that are unrelated to cybersecurity incidents) [1][3].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q031:What does the term Cybersecurity SCRM refer to?": {
+  "text": "**Cybersecurity SCRM (C-SCRM)** refers to a systematic process used for managing exposure to cybersecurity risk throughout supply chains and developing appropriate response strategies, policies, processes, and procedures [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q032:Which subcategory code specifies that organizational leadership must be responsible and accountable for cybersecurity risk?": {
+  "text": "The subcategory code that specifies organizational leadership is responsible and accountable for cybersecurity risk is **GV.RR-01** [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q033:Which subcategory states that suppliers are identified and given priority according to their criticality?": {
+  "text": "Subcategory **GV.SC-04** states that suppliers are known and prioritized by criticality [2].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q034:Which NIST CSF 2.0 control identifies that cyber threat intelligence is received from information sharing forums and sources?": {
+  "text": "Based on the provided document, the control that identifies that cyber threat intelligence is received from information sharing forums and sources is **ID.RA-02** [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q035:What is the purpose of PR.AA-04 in the NIST CSF 2.0?": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q036:What is the identifier for the DETECT subcategory that watches network traffic and services for possible adverse events?": {
+  "text": "Based on the provided document, the identifier for the DETECT subcategory that monitors networks and network services for potentially adverse events is **DE.CM-01** [2].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q037:When does DE.AE-08 state that incidents are officially declared?": {
+  "text": "According to DE.AE-08, incidents are declared when adverse events meet the defined incident criteria [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q038:What are the six CSF Functions, and which two of them should be ready at all times?": {
+  "text": "The six **CSF Functions** are:\n* **Govern** [2]\n* **Identify** [2]\n* **Protect** [2]\n* **Detect** [2]\n* **Respond** [2]\n* **Recover** [2]\n\nThe two Functions that should be ready at all times are **Respond** and **Recover** [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q039:Name the three categories of AI bias in the AI RMF, and say which MEASURE subcategory evaluates fairness and bias.": {
+  "text": "Based on the provided documents, NIST has identified three major categories of AI bias:\n* **Systemic bias** [1]\n* **Computational and statistical bias** [1]\n* **Human-cognitive bias** [1]\n\nI cannot find information regarding which specific MEASURE subcategory evaluates fairness and bias in the provided document.",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q040:What is residual risk, and what should happen to development when an AI system's risk is unacceptable?": {
+  "text": "**Residual risk** is defined as the risk remaining after risk treatment [2]. According to ISO GUIDE 73, it directly impacts end users or affected individuals and communities [2]. \n\nWhen an AI system presents **unacceptable negative risk levels** (such as imminent significant negative impacts, actually occurring severe harms, or catastrophic risks):\n* Development and deployment should cease in a safe manner until the risks can be sufficiently managed [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q041:Which subcategory makes leadership accountable for cybersecurity risk, and which Function supports risk communication with executives?": {
+  "text": "Based on the provided document:\n\n* **Leadership accountability:** Subcategory **GV.RR-01** (under *Roles, Responsibilities, and Authorities*) specifies that organizational leadership is responsible and accountable for cybersecurity risk [5].\n* **Risk communication with executives:** The **GOVERN Function** supports organizational risk communication with executives [1][2].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q042:Which trustworthiness characteristic is a necessary condition for the others, and which MEASURE subcategory covers regular safety evaluation?": {
+  "text": "Based on the provided documents:\n\n* **Valid & Reliable** is the necessary condition of trustworthiness and serves as the base for all other trustworthiness characteristics [1][4].\n* AI systems should be tested before deployment and regularly while in operation [5]. (Note: The provided text mentions that systems should be tested regularly while in operation [5], but it does not explicitly name a specific \"MEASURE subcategory\" containing that exact phrase.)",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q043:How much revenue did Northwind make in the third quarter, and how fast did it grow?": {
+  "text": "Northwind Analytics generated **48.2 million dollars** in revenue in the third quarter [1]. This represented an **18 percent** year-over-year growth [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q044:What share of Northwind's revenue comes from the Atlas platform?": {
+  "text": "The Atlas data platform accounts for **61 percent** of Northwind Analytics' total revenue [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q045:Where was customer churn concentrated, and what is happening to that plan?": {
+  "text": "Customer churn was concentrated in small-business accounts on the legacy Starter plan [1]. This plan is scheduled to be retired on 31 March 2027 [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q046:By when does Northwind need to complete its SOC 2 Type II re-certification?": {
+  "text": "Northwind needs to complete its SOC 2 Type II re-certification by **15 December 2026** [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q047:What one-time cost could EU data-residency rules cause?": {
+  "text": "EU data-residency rules could cause a one-time cost estimated at **2.5 million dollars** (due to the potential requirement of a dedicated Frankfurt region) [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "en:q048:How many people does Northwind plan to employ by year end, and how many data engineering roles were still open?": {
+  "text": "Northwind plans to grow its headcount to **690 employees** (from 640) by the end of the year [2]. \n\nAdditionally, there were **11 open roles** in the data engineering team at the end of the quarter [2].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ }
+}

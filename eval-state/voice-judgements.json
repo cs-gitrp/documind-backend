@@ -1,0 +1,815 @@
+{
+ "7f096ebad07193b5d24d": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The AI RMF refers to ISO 26000:2010 to define social responsibility as an organization's responsibility for the impacts of its decisions and activities on society and the environment through transparent and ethical behavior.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Social responsibility can refer to the organization’s responsibility “for the impacts of its decisions and activities on society and the environment through transparent and ethical behavior” (ISO 26000:2010).",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "daa8f904fe65453510a8": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Social responsibility refers to an organization's responsibility for the impacts of its decisions and activities on society and the environment through transparent and ethical behavior, as defined by ISO 26000:2010.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Social responsibility can refer to the organization’s responsibility “for the impacts of its decisions and activities on society and the environment through transparent and ethical behavior” (ISO 26000:2010)",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "15c4dbe229b4e95a6a0c": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "After instituting the outcomes in GOVERN, most users of the AI RMF typically start with the MAP function and then continue to MEASURE or MANAGE.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "After instituting the outcomes in GOVERN, most users of the AI RMF would start with the MAP function and con-\ntinue to MEASURE or MANAGE.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "3088a24041d7a457c54e": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "After instituting the outcomes in the GOVERN function, most users typically start with the MAP function",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "After instituting the outcomes in GOVERN, most users of the AI RMF would start with the MAP function",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "6ca8d098f0f042fc39cc": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "After instituting the outcomes in the GOVERN function, most users typically start with the MAP function",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "After instituting the outcomes in GOVERN, most users of the AI RMF would start with the MAP function",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "6b7e01ec80127c99bade": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Organizational teams must document the risks and potential impacts of the AI technology they design, develop, deploy, evaluate, and use.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "GOVERN 4.2: Organizational teams document the risks and potential impacts of the AI technology they design, develop, deploy, evaluate, and use",
+     "citation_ok": true
+    },
+    {
+     "text": "Organizational teams must communicate about the impacts more broadly.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "and they communicate about the impacts more broadly.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "e7ea9cdcd8c9e255405f": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "0463141276405584bdea": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "GOVERN 5.1 calls for collecting, considering, prioritizing, and integrating feedback from those external to the team regarding potential individual and societal impacts related to AI risks.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "GOVERN 5.1: Organizational policies and practices are in place to collect, consider, prioritize, and integrate feedback from those external to the team that developed or deployed the AI system regarding the potential individual and societal impacts related to AI risks.",
+     "citation_ok": true
+    },
+    {
+     "text": "GOVERN 5.2 establishes mechanisms to regularly incorporate adjudicated feedback from relevant AI actors into system design and implementation.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "GOVERN 5.2: Mechanisms are established to enable the team that developed or deployed AI systems to regularly incorporate adjudicated feedback from relevant AI actors into system design and implementation.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "bc51eef209a4cf7877d2": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "GOVERN 5.1 is the subcategory that governs gathering and using external stakeholder feedback on AI risks, defined as: Organizational policies and practices are in place to collect, consider, prioritize, and integrate feedback from those external to the team that developed or deployed the AI system regarding the potential individual and societal impacts related to AI risks.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "GOVERN 5.1: Organizational policies and practices are in place to collect, consider, prioritize, and integrate feedback from those external to the team",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "aada0ac871cea3928917": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Understanding of organizational context",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "GOVERN addresses an understanding of organizational context",
+     "citation_ok": true
+    },
+    {
+     "text": "Establishment of cybersecurity strategy and cybersecurity supply chain risk management",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "the establishment of cybersecurity strategy and cybersecurity supply chain risk management",
+     "citation_ok": true
+    },
+    {
+     "text": "Roles, responsibilities, and authorities",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "roles, responsibilities, and authorities",
+     "citation_ok": true
+    },
+    {
+     "text": "Policy",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "policy",
+     "citation_ok": true
+    },
+    {
+     "text": "Oversight of cybersecurity strategy",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "the oversight of cybersecurity strategy",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "55debb7875d0eca73127": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Organizational context",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "GOVERN addresses an understanding of organizational context",
+     "citation_ok": true
+    },
+    {
+     "text": "Cybersecurity strategy and cybersecurity supply chain risk management",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "establishment of cybersecurity strategy and cybersecurity supply chain risk management",
+     "citation_ok": true
+    },
+    {
+     "text": "Roles, responsibilities, and authorities",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "roles, responsibilities, and authorities",
+     "citation_ok": true
+    },
+    {
+     "text": "Policy",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "policy",
+     "citation_ok": true
+    },
+    {
+     "text": "Oversight of cybersecurity strategy",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "oversight of cybersecurity strategy",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-flash-lite-latest"
+ },
+ "f3c309838839e0df5537": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "755a5d679961cf9ee653": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "7d52092b52708372946b": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The information about the purpose of PR‑R04 is not found in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "f27a4263d1addd557402": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "3914f0622a4dc5a9040c": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Incidents are officially declared when adverse events meet the defined incident criteria",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Incidents are declared when adverse events meet the defined incident criteria",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "62a9af1c36108f8f9c9d": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Incidents are officially declared when adverse events meet the defined incident criteria",
+     "cited": [
+      1
+     ],
+     "supported": "partial",
+     "evidence": "Incidents are declared when adverse events meet the defined incident criteria",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "c749021a1846fddc0ccf": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "DE.AE‑08 states that incidents are officially declared when adverse events meet the defined incident criteria.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Incidents are declared when adverse events meet the defined incident criteria",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "7ef4aa3e4075fb23a115": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Systemic bias – present in datasets, organizational norms, practices, and broader society. Computational and statistical bias – arising from algorithmic processes and non‑representative samples. Human‑cognitive bias – stemming from how individuals or groups perceive and use AI system information.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "three major categories of AI bias ...: systemic, computational and statistical, and human-cognitive.",
+     "citation_ok": true
+    },
+    {
+     "text": "The MEASURE function’s subcategory that addresses the measurement of AI risks—including fairness and bias—is MEASURE 1.1: Approaches and metrics for measurement of AI risks enumerated during the MAP function are selected for implementation starting with the most significant AI risks.",
+     "cited": [
+      3
+     ],
+     "supported": "partial",
+     "evidence": "MEASURE 1.1: Approaches and metrics for measurement of AI risks enumerated during the MAP function are selected for implementation starting with the most significant AI risks.",
+     "citation_ok": false
+    }
+   ],
+   "abstained": false,
+   "correct": "partial"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "c6cc8ad5bc0ca465fd29": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "58c6ec9c9f2f6dfdc229": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Northwind Analytics generated $48.2 million in revenue during Q3 2026",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "revenue of 48.2 million dollars",
+     "citation_ok": null
+    },
+    {
+     "text": "representing an 18 % year‑over‑year growth",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "up 18 percent year over year",
+     "citation_ok": null
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "eabb0c326113153c9d25": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Northwind Analytics generated $48.2 million in revenue during Q3 2026.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "closed the third quarter of 2026 with revenue of 48.2 million dollars",
+     "citation_ok": null
+    },
+    {
+     "text": "This represented an 18 % year‑over‑year growth.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "up 18 percent year over year",
+     "citation_ok": null
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "1520c8d50ad477b219d2": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Northwind needs to complete its SOC 2 Type II re-certification by 15 December 2026.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "SOC 2 Type II re-certification, due by 15 December 2026.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "a5235cd9f8020e6c07ac": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Northwind needs to complete its SOC 2 Type II recertification by 15 December 2026",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "SOC 2 Type II re-certification, due by 15 December 2026.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "3ea43d2f772c94155919": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Northwind Analytics must complete its SOC 2 Type II recertification by 15 December 2026.",
+     "cited": [
+      1
+     ],
+     "supported": "partial",
+     "evidence": "SOC 2 Type II re-certification, due by 15 December 2026.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "94ccb1919d71e43d3280": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "09b327558c63f08674e4": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Northwind plans to have 690 employees by the end of the year.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Headcount is planned to grow from 640 to 690 employees.",
+     "citation_ok": true
+    },
+    {
+     "text": "There were 11 open data‑engineering roles remaining at the end of the quarter.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "hiring delays in the data engineering team, which ended the quarter with 11 open roles.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "caeb67602ffc21be3e4c": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Northwind plans to have 690 employees by the end of the year.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Headcount is planned to grow from 640 to 690 employees.",
+     "citation_ok": true
+    },
+    {
+     "text": "There are 11 open data‑engineering roles remaining.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "hiring delays in the data engineering team, which ended the quarter with 11 open roles.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "bbc90ec9f2edc534fe71": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": true,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "4d495194e7e9139fcc99": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": true,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "54bfa6b951e7c7fbc7b0": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The subcategory that requires gathering and using external stakeholder feedback on AI risks is GOVERN 5.1.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "GOVERN 5.1: Organizational policies and practices are in place to collect, consider, prioritize, and integrate feedback from those external to the team that developed or deployed the AI system regarding the potential individual and societal impacts related to AI risks.",
+     "citation_ok": null
+    },
+    {
+     "text": "GOVERN 5.1 is defined as “Organizational policies and practices are in place to collect, consider, prioritize, and integrate feedback from those external to the team that developed or deployed the AI system regarding the potential individual and societal impacts related to AI risks.”",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "GOVERN 5.1: Organizational policies and practices are in place to collect, consider, prioritize, and integrate feedback from those external to the team that developed or deployed the AI system regarding the potential individual and societal impacts related to AI risks.",
+     "citation_ok": null
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "270db01484d53ac37f24": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Cybersecurity risk‑management strategy: establishes, communicates, and monitors the organization’s overall approach to managing cyber risk.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "GOVERN addresses ... the establishment of cybersecurity strategy ...",
+     "citation_ok": false
+    },
+    {
+     "text": "Policy and expectations: defines the policies that guide cybersecurity activities and sets clear expectations for stakeholders.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "policy; and the oversight of cybersecurity strategy.",
+     "citation_ok": false
+    },
+    {
+     "text": "Roles, responsibilities, and authorities: clarifies who is accountable for what within the cybersecurity program.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "roles, responsibilities, and authorities",
+     "citation_ok": false
+    },
+    {
+     "text": "Supply‑chain risk management: incorporates cybersecurity considerations into procurement, contracts, and third‑party relationships.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "cybersecurity supply chain risk management ... Requirements to address cybersecurity risks in supply chains are established, prioritized, and integrated into contracts",
+     "citation_ok": false
+    },
+    {
+     "text": "Oversight and integration with ERM: ensures cybersecurity is embedded in the broader enterprise risk‑management framework and aligns with organizational objectives.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "Governance activities are critical for incorporating cybersecurity into an organization’s broader enterprise risk management (ERM) strategy.",
+     "citation_ok": false
+    },
+    {
+     "text": "Risk communication: facilitates dialogue with executives about risk appetite, priorities, and resource allocation.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "The GOVERN Function supports organizational risk communication with executives.",
+     "citation_ok": false
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "6fd3bb9614a6167a64a6": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Incidents are officially declared when adverse events meet the defined incident criteria",
+     "cited": [
+      1
+     ],
+     "supported": "partial",
+     "evidence": "Incidents are declared when adverse events meet the defined incident criteria",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "17901060c9a124687b62": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Northwind needs to complete its SOC 2 Type II recertification by 15 December 2026.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "SOC 2 Type II re-certification, due by 15 December 2026.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "85c0ec3b3c9266b1498f": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "f5698e8dc89e39d5ae34": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Northwind needs to complete its SOC 2 Type II recertification by 15 December 2026",
+     "cited": [
+      1
+     ],
+     "supported": "partial",
+     "evidence": "SOC 2 Type II re-certification, due by 15 December 2026.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "f618f4a17ba1ff742c75": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": true,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ }
+}

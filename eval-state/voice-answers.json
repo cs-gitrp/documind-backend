@@ -1,0 +1,150 @@
+{
+ "625dc145ac26757ab1c6": {
+  "text": "Based on the provided document, the AI RMF refers to ISO 26000:2010 to define **social responsibility** as an organization's responsibility \"for the impacts of its decisions and activities on society and the environment through transparent and ethical behavior\" [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "5cef3ad23ba912a595c0": {
+  "text": "Based on the provided document, social responsibility refers to an organization's responsibility **\"for the impacts of its decisions and activities on society and the environment through transparent and ethical behavior\"** (as defined by ISO 26000:2010) [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "51aca1a506ae8e5ae36f": {
+  "text": "After instituting the outcomes in GOVERN, most users of the AI RMF typically start with the **MAP** function and then continue to **MEASURE** or **MANAGE** [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "96f045aeeab1581d1bf2": {
+  "text": "After instituting the outcomes in the **GOVERN** function, most users typically start with the **MAP** function [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "93fd6d04889fb5d19f34": {
+  "text": "After instituting the outcomes in the **GOVERN** function, most users typically start with the **MAP** function [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "c9e1e00f6e7634989e87": {
+  "text": "Under **GOVERN 4.2**, organizational teams are required to:\n\n* Document the **risks and potential impacts** of the AI technology they design, develop, deploy, evaluate, and use [1].\n* **Communicate** about those impacts more broadly [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "9d802ae20e99439b3266": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "7290fad077da6162ceed": {
+  "text": "Based on the provided document, the GOVERN subcategory that calls for gathering and using external stakeholder feedback is **GOVERN 5.1**, which specifies that organizational policies and practices are in place to collect, consider, prioritize, and integrate feedback from those external to the development or deployment team regarding potential individual and societal impacts of AI risks [1]. Additionally, **GOVERN 5.2** establishes mechanisms to regularly incorporate this adjudicated feedback into system design and implementation [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "8f0037cd0f5d35f932cb": {
+  "text": "Based on the provided document, the subcategory that addresses gathering and using external stakeholder feedback on AI risks is:\n\n* **GOVERN 5.1**: Organizational policies and practices are in place to collect, consider, prioritize, and integrate feedback from those external to the team that developed or deployed the AI system regarding the potential individual and societal impacts related to AI risks [1].",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "c6e394cda71df411387f": {
+  "text": "The **GOVERN (GV)** function addresses:\n\n* Understanding of organizational context [1]\n* Establishment of cybersecurity strategy and cybersecurity supply chain risk management [1]\n* Roles, responsibilities, and authorities [1]\n* Policy [1]\n* Oversight of cybersecurity strategy [1]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "3e6deea3cb3d7fc7eb98": {
+  "text": "The **GOVERN (GV)** function addresses:\n\n* Organizational context [1]\n* Cybersecurity strategy and cybersecurity supply chain risk management [1][2]\n* Roles, responsibilities, and authorities [1][2]\n* Policy [1][2]\n* Oversight of cybersecurity strategy [1][2]",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "a776e6c7b6c1e4c9abb6": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "30320f918cc278c1a268": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "e8e502905ffed995331c": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "81ae83343457c105aaf6": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "b6d4bcfff96fb31c829b": {
+  "text": "Incidents are officially declared **when adverse events meet the defined incident criteria**【1】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "edb58e05083cbc4d6b28": {
+  "text": "Incidents are officially declared **when adverse events meet the defined incident criteria**【1】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "cfab5f158934f5bddf50": {
+  "text": "**DE.AE‑08** states that incidents are officially declared **when adverse events meet the defined incident criteria**【2】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "61d35bdab3f09727518d": {
+  "text": "**Three categories of AI bias in the AI RMF**\n\n1. **Systemic bias** – present in datasets, organizational norms, practices, and broader society.  \n2. **Computational and statistical bias** – arising from algorithmic processes and non‑representative samples.  \n3. **Human‑cognitive bias** – stemming from how individuals or groups perceive and use AI system information.  \n[1]\n\n**MEASURE subcategory that evaluates fairness and bias**\n\nThe MEASURE function’s subcategory that addresses the measurement of AI risks—including fairness and bias—is **MEASURE 1.1**: *Approaches and metrics for measurement of AI risks enumerated during the MAP function are selected for implementation starting with the most significant AI risks*.  \n[3]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "18b6c16194ceaa35f1ae": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "e2a8e6690f0d3f01fee1": {
+  "text": "Northwind Analytics generated **$48.2 million** in revenue during Q3 2026, representing an **18 % year‑over‑year growth**.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "1cc5615e168449477f04": {
+  "text": "Northwind Analytics generated **$48.2 million in revenue** during Q3 2026, representing an **18 % year‑over‑year growth**.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "0d82c1c0fd28b67da425": {
+  "text": "Northwind needs to complete its SOC 2 Type II re‑certification **by 15 December 2026**【1】.",
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "fb608e4a67c467abacee": {
+  "text": "Northwind needs to complete its SOC 2 Type II recertification by **15 December 2026**【1】.",
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "9c59d16783f7009dfc2a": {
+  "text": "Northwind Analytics must complete its SOC 2 Type II recertification **by 15 December 2026**【1】.",
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "b0802c42dfe453af07bc": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "81dd31eb7a9eefb92fb0": {
+  "text": "Northwind plans to have **690 employees** by the end of the year, and there were **11 open data‑engineering roles** remaining at the end of the quarter【2】.",
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "731f4df4e6d1edb82657": {
+  "text": "Northwind plans to have **690 employees** by the end of the year, and there are **11 open data‑engineering roles** remaining【2】.",
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "c454f912e98524d52219": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "c300883ac46ad096c7f5": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "1301b98ee1f94aa725ff": {
+  "text": "The subcategory that requires gathering and using external stakeholder feedback on AI risks is **GOVERN 5.1** – “Organizational policies and practices are in place to collect, consider, prioritize, and integrate feedback from those external to the team that developed or deployed the AI system regarding the potential individual and societal impacts related to AI risks.”",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "08f4018644897103638e": {
+  "text": "**GVN (GOVERN) Function – Key Areas Covered**\n\n- **Cybersecurity risk‑management strategy**: establishes, communicates, and monitors the organization’s overall approach to managing cyber risk.  \n- **Policy and expectations**: defines the policies that guide cybersecurity activities and sets clear expectations for stakeholders.  \n- **Roles, responsibilities, and authorities**: clarifies who is accountable for what within the cybersecurity program.  \n- **Supply‑chain risk management**: incorporates cybersecurity considerations into procurement, contracts, and third‑party relationships.  \n- **Oversight and integration with ERM**: ensures cybersecurity is embedded in the broader enterprise risk‑management framework and aligns with organizational objectives.  \n- **Risk communication**: facilitates dialogue with executives about risk appetite, priorities, and resource allocation.  \n\nThese areas collectively enable the organization to prioritize and execute its cybersecurity objectives in line with its mission and stakeholder expectations.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "4c69a01428ad29962b4a": {
+  "text": "Incidents are officially declared **when adverse events meet the defined incident criteria**【1】.",
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "8809caf4aa186f1d6775": {
+  "text": "Northwind needs to complete its SOC 2 Type II recertification **by 15 December 2026**【1】.",
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "9b2680ab7218a43d4e40": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "ec33f402496e6f00ab71": {
+  "text": "Northwind needs to complete its SOC 2 Type II recertification **by 15 December 2026**【1】.",
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "8a2484d4f7b9f087e1f8": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "groq:openai/gpt-oss-120b"
+ }
+}

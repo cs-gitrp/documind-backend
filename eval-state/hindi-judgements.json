@@ -1,0 +1,2499 @@
+{
+ "80a4de821e896a942468": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "It offers a resource to help manage the many risks associated with AI and promotes the trustworthy and responsible development and use of these systems.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "the goal of the AI RMF is to offer a resource to the organizations designing, developing, deploying, or using AI systems to help manage the many risks of AI and promote trustwor- thy and responsible development and use of AI systems.",
+     "citation_ok": true
+    },
+    {
+     "text": "It equips organizations and individuals (AI actors) with approaches that increase the trustworthiness of AI systems over time.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "designed to equip organizations and individuals – referred to here as AI actors – with approaches that increase the trustworthiness of AI systems",
+     "citation_ok": true
+    },
+    {
+     "text": "It is designed to be voluntary, rights-preserving, non-sector-specific, and use-case agnostic, giving organizations of all sizes and sectors the flexibility to implement its approaches.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "The Framework is intended to be voluntary, rights-preserving, non-sector-specific, and use-case agnostic, providing flexibility to organizations of all sizes and in all sectors",
+     "citation_ok": true
+    },
+    {
+     "text": "It is meant to be practical, adaptable to the changing AI landscape, and operationalized in varying degrees so society can benefit from AI while being protected from its potential harms.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "The AI RMF is intended to be practical, to adapt to the AI landscape as AI technologies continue to develop, and to be operationalized by organizations in varying degrees and capacities so society can benefit from AI while also being protected from its potential harms.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "1b50b27ebfa6aa289a79": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "AI RMF का मुख्य उद्देश्य ऐसी संस्थाओं (जो AI सिस्टम्स को डिज़ाइन, विकसित, तैनात या उपयोग करती हैं) को एक संसाधन प्रदान करना है, जिससे उन्हें AI के कई जोखिमों को प्रबंधित करने और AI सिस्टम्स के भरोसेमंद तथा जिम्मेदार विकास एवं उपयोग को बढ़ावा देने में मदद मिल सके",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "the goal of the AI RMF is to offer a resource to the organizations designing, developing, deploying, or using AI systems to help manage the many risks of AI and promote trustwor- thy and responsible development and use of AI systems.",
+     "citation_ok": true
+    },
+    {
+     "text": "यह AI एक्टर्स को ऐसे तरीके प्रदान करता है जो AI सिस्टम्स की विश्वसनीयता को बढ़ाते हैं और समय के साथ उनके जिम्मेदार डिज़ाइन, विकास, तैनाती और उपयोग को बढ़ावा देते हैं",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "The Framework is designed to equip organizations and individuals – referred to here as AI actors – with approaches that increase the trustworthiness of AI systems, and to help foster the responsible design, development, deployment, and use of AI systems over time.",
+     "citation_ok": true
+    },
+    {
+     "text": "यह फ्रेमवर्क स्वैच्छिक, अधिकार-संरक्षित, गैर-क्षेत्रीय-विशिष्ट (non-sector-specific) और उपयोग-मामले से अप्रभावित (use-case agnostic) है, जिससे सभी आकारों और क्षेत्रों के संगठनों को इसे लागू करने में लचीलापन मिलता है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "The Framework is intended to be voluntary, rights-preserving, non-sector-specific, and use-case agnostic, providing flexibility to organizations of all sizes and in all sectors and throughout society to implement the approaches in the Framework.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "b53a39ede67cfb1cfbde": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Social responsibility refers to an organization's responsibility for the impacts of its decisions and activities on society and the environment through transparent and ethical behavior.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Social responsibility can refer to the organization’s responsibility “for the impacts of its decisions and activities on society and the environment through transparent and ethical behavior”",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "2690348ce7f03f78d7ff": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "AI RMF में सामाजिक ज़िम्मेदारी (social responsibility) को पारदर्शी और नैतिक व्यवहार के माध्यम से समाज और पर्यावरण पर संगठन के निर्णयों और गतिविधियों के \"प्रभावों के लिए ज़िम्मेदारी\" के रूप में परिभाषित किया गया है (ISO 26000:2010)",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Social responsibility can refer to the organization’s responsibility “for the impacts of its decisions and activities on society and the environment through transparent and ethical behavior” (ISO 26000:2010)",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "238329b74d8eb3b9f4b4": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Data",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Risk can emerge both from third-party data, software or hardware itself and how it is used.",
+     "citation_ok": true
+    },
+    {
+     "text": "Software",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Risk can emerge both from third-party data, software or hardware itself and how it is used.",
+     "citation_ok": true
+    },
+    {
+     "text": "Hardware",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Risk can emerge both from third-party data, software or hardware itself and how it is used.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "bc516e7c8a1f2b951ef6": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Third-party data can make AI risk measurement difficult.",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Risk can emerge both from third-party data, software or hardware itself",
+     "citation_ok": true
+    },
+    {
+     "text": "Third-party software can make AI risk measurement difficult.",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Risk can emerge both from third-party data, software or hardware itself",
+     "citation_ok": true
+    },
+    {
+     "text": "Third-party hardware can make AI risk measurement difficult.",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Risk can emerge both from third-party data, software or hardware itself",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "a1541cb4214c507e993e": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The risk metrics or methodologies used by the organization developing the AI system may not align with those used by the organization deploying or operating it.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Risk metrics or methodologies used by the organization developing the AI system may not align with the risk metrics or methodologies uses by the organization deploying or operating the system.",
+     "citation_ok": true
+    },
+    {
+     "text": "The developing organization may not be transparent about the risk metrics or methodologies it used.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Also, the organization developing the AI system may not be transparent about the risk metrics or methodologies it used.",
+     "citation_ok": true
+    },
+    {
+     "text": "Different AI actors across the AI lifecycle—such as a developer making pre-trained models available versus a deployer responsible for a specific use case—hold different risk perspectives.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "For example, an AI developer who makes AI software available, such as pre-trained models, can have a different risk perspective than an AI actor who is responsible for deploying that pre-trained model in a specific use case.",
+     "citation_ok": true
+    },
+    {
+     "text": "Deployers may fail to recognize that their specific uses of an AI system could entail risks that differ from those perceived by the initial developer.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "Such deployers may not recognize that their particular uses could entail risks which differ from those perceived by the initial developer.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "d2bad9dcc0d97e8e8b92": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "AI सिस्टम को विकसित करने वाले संगठन द्वारा उपयोग किए जाने वाले रिस्क मेट्रिक्स या कार्यप्रणालियाँ, सिस्टम को डिप्लॉय या संचालित करने वाले संगठन के मेट्रिक्स के साथ मेल नहीं खा सकती हैं",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Risk metrics or methodologies used by the organization developing the AI system may not align with the risk metrics or methodologies uses by the organization deploying or operating the system.",
+     "citation_ok": true
+    },
+    {
+     "text": "AI सिस्टम विकसित करने वाला संगठन अपने द्वारा उपयोग किए जाने वाले रिस्क मेट्रिक्स या कार्यप्रणालियों के बारे में पारदर्शी नहीं हो सकता है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Also, the organization developing the AI system may not be transparent about the risk metrics or methodologies it used.",
+     "citation_ok": true
+    },
+    {
+     "text": "एआई लाइफसाइकिल में अलग-अलग एआई अभिनेताओं के अलग-अलग रिस्क दृष्टिकोण हो सकते हैं, उदाहरण के लिए डेवलपर और डिप्लॉय करने वाले का दृष्टिकोण भिन्न हो सकता है",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "different AI actors across the AI lifecycle can have different risk perspectives. For example, an AI developer... can have a different risk perspective than an AI actor who is responsible for deploying",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "b762ed9b397011a72d3c": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "When an AI system presents unacceptable negative risk levels (such as when significant negative impacts are imminent, severe harms are actually occurring, or catastrophic risks are present), development and deployment should cease in a safe manner until the risks can be sufficiently managed",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "development and deployment should cease in a safe manner until risks can be sufficiently managed",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "b43e4281ebc2e162be27": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "यदि कोई AI system अस्वीकार्य negative risk levels दिखाता है (जैसे कि जहाँ महत्वपूर्ण नकारात्मक प्रभाव आने वाले हों, गंभीर नुकसान वास्तव में हो रहे हों, या विनाशकारी जोखिम मौजूद हों), तो जोखिमों को पर्याप्त रूप से प्रबंधित किए जाने तक सुरक्षित तरीके से विकास और तैनाती (development and deployment) को रोक दिया जाना चाहिए",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "In cases where an AI system presents unacceptable negative risk levels – such as where significant negative impacts are imminent, severe harms are actually occurring, or catastrophic risks are present – development and deployment should cease in a safe manner until risks can be sufficiently managed.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "e2c80f2703d64b80ed20": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The AI RMF defines residual risk as the risk remaining after risk treatment.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Residual risk – defined as risk remaining after risk treatment (Source: ISO GUIDE 73)",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "99538aed84db22960f96": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "AI RMF में residual risk को उस जोखिम के रूप में परिभाषित किया गया है जो जोखिम उपचार (risk treatment) के बाद शेष रहता है",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Residual risk – defined as risk remaining after risk treatment",
+     "citation_ok": true
+    },
+    {
+     "text": "नकारात्मक अवशिष्ट जोखिम (negative residual risks) को सभी अमिट (unmitigated) जोखिमों के योग के रूप में भी परिभाषित किया गया है",
+     "cited": [
+      3,
+      4
+     ],
+     "supported": "yes",
+     "evidence": "Negative residual risks (defined as the sum of all unmitigated risks)",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "c6f9a927836e654247de": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Valid and reliable (acting as a necessary condition and base for the other characteristics)",
+     "cited": [
+      1,
+      2,
+      3
+     ],
+     "supported": "yes",
+     "evidence": "Valid & Reliable is a necessary condition of trustworthiness and is shown as the base for other trustworthiness characteristics",
+     "citation_ok": true
+    },
+    {
+     "text": "Safe",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Characteristics of trustworthy AI systems include: valid and reliable, safe,",
+     "citation_ok": true
+    },
+    {
+     "text": "Secure and resilient",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "secure and resilient",
+     "citation_ok": true
+    },
+    {
+     "text": "Accountable and transparent (which also relate to internal processes/activities and connect to all other characteristics)",
+     "cited": [
+      1,
+      2,
+      3
+     ],
+     "supported": "yes",
+     "evidence": "accountability and transparency also relate to the processes and activities internal to an AI system",
+     "citation_ok": true
+    },
+    {
+     "text": "Explainable and interpretable",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "explainable and interpretable",
+     "citation_ok": true
+    },
+    {
+     "text": "Privacy-enhanced",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "privacy-enhanced",
+     "citation_ok": true
+    },
+    {
+     "text": "Fair with harmful bias managed",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "fair with harmful bias managed",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "6cbee9764625497a744f": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Valid and reliable (यह भरोसेमंद होने के लिए एक आवश्यक शर्त है और अन्य गुणों का आधार है)",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Valid & Reliable is a necessary condition of trustworthiness and is shown as the base for other trustworthiness characteristics.",
+     "citation_ok": true
+    },
+    {
+     "text": "Safe",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Characteristics of trustworthy AI systems include: valid and reliable, safe,",
+     "citation_ok": true
+    },
+    {
+     "text": "Secure and resilient",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "secure and resilient,",
+     "citation_ok": true
+    },
+    {
+     "text": "Accountable and transparent (यह सभी अन्य गुणों से संबंधित है)",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Accountable & Transparent is shown as a vertical box because it relates to all other characteristics.",
+     "citation_ok": true
+    },
+    {
+     "text": "Explainable and interpretable",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "explainable and interpretable,",
+     "citation_ok": true
+    },
+    {
+     "text": "Privacy-enhanced",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "privacy-enhanced,",
+     "citation_ok": true
+    },
+    {
+     "text": "Fair with harmful bias managed",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "and fair with harmful bias managed.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "0dc66b8135dd78854501": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Valid and reliable is identified as a necessary condition and is shown as the base for all other trustworthiness characteristics.",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Valid & Reliable is a necessary condition of trustworthiness and is shown as the base for other trustworthiness characteristics.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "f2181fbe26316e73ce41": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Valid & Reliable (वैध और विश्वसनीय) विशेषता को अन्य सभी trustworthiness characteristics के लिए एक आवश्यक और बुनियादी शर्त (base) के रूप में पहचाना गया है",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Valid & Reliable is a necessary condition of trustworthiness and is shown as the base for other trustworthiness characteristics.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "8fdf2584c1a34a790636": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Systemic bias can be present in AI datasets, organizational norms, practices, and processes across the AI lifecycle, and the broader society that uses AI systems.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Systemic bias can be present in AI datasets, the orga- nizational norms, practices, and processes across the AI lifecycle, and the broader society",
+     "citation_ok": true
+    },
+    {
+     "text": "Computational and statistical bias can be present in AI datasets and algorithmic processes, often stemming from systematic errors due to non-representative samples.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Computational and statistical biases can be present in AI datasets and algorithmic processes, and often stem from systematic errors due to non-representative samples.",
+     "citation_ok": true
+    },
+    {
+     "text": "Human-cognitive bias relates to how individuals or groups perceive AI system information to make decisions, fill in missing information, or think about the purposes and functions of an AI system.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Human-cognitive biases relate to how an individual or group perceives AI sys- tem information to make a decision or fill in missing information, or how humans think about purposes and functions of an AI system.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "d24a772e91b95a0c8ce6": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "NIST द्वारा पहचाने गए AI bias के तीन मुख्य प्रकार सिस्टमिक (Systemic), कंप्यूटेशनल और सांख्यिकीय (Computational and statistical), और मानव-संज्ञानात्मक (Human-cognitive) हैं।",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "NIST has identified three major categories of AI bias to be considered and managed: systemic, computational and statistical, and human-cognitive.",
+     "citation_ok": true
+    },
+    {
+     "text": "सिस्टमिक (Systemic) bias AI डेटासेट, AI लाइफसाइकिल से जुड़ी संगठनात्मक और सामाजिक प्रक्रियाओं में मौजूद हो सकता है।",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Systemic bias can be present in AI datasets, the orga- nizational norms, practices, and processes across the AI lifecycle, and the broader society that uses AI systems.",
+     "citation_ok": true
+    },
+    {
+     "text": "कंप्यूटेशनल और सांख्यिकीय (Computational and statistical) bias AI डेटासेट और एल्गोरिथम प्रक्रियाओं में मौजूद होता है, जो अक्सर गैर-प्रतिनिधि नमूनों के कारण होने वाली व्यवस्थित त्रुटियों से उत्पन्न होता है।",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Computational and statistical biases can be present in AI datasets and algorithmic processes, and often stem from systematic errors due to non-representative samples.",
+     "citation_ok": true
+    },
+    {
+     "text": "मानव-संज्ञानात्मक (Human-cognitive) bias इस बात से संबंधित है कि कोई व्यक्ति या समूह निर्णय लेने या गायब जानकारी को भरने के लिए AI सिस्टम की जानकारी को कैसे समझता है, या AI सिस्टम के उद्देश्यों और कार्यों के बारे में कैसे सोचता है।",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Human-cognitive biases relate to how an individual or group perceives AI sys- tem information to make a decision or fill in missing information, or how humans think about purposes and functions of an AI system.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "f44b40c2d08f268396b7": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The online companion resource that accompanies the AI RMF is the NIST AI RMF Playbook.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "An online companion resource to the AI RMF, the NIST AI RMF Playbook, is available",
+     "citation_ok": true
+    },
+    {
+     "text": "It helps organizations navigate the AI RMF and apply suggested tactical actions within their own contexts.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "to help organizations navigate the AI RMF and achieve its outcomes through suggested tactical actions they can apply within their own contexts.",
+     "citation_ok": true
+    },
+    {
+     "text": "It is voluntary, and users can create tailored guidance and contribute suggestions for the broader community.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Like the AI RMF, the Playbook is voluntary and organizations can utilize the suggestions according to their needs and interests. Playbook users can create tailored guidance selected from suggested material for their own use and contribute their suggestions for sharing with the broader community.",
+     "citation_ok": true
+    },
+    {
+     "text": "It is part of the NIST Trustworthy and Responsible AI Resource Center.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Along with the AI RMF, the Playbook is part of the NIST Trustworthy and Responsible AI Resource Center.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "95b958dccd6266052e71": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "AI RMF के साथ NIST AI RMF Playbook नामक एक ऑनलाइन साथी संसाधन (companion resource) आता है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "An online companion resource to the AI RMF, the NIST AI RMF Playbook, is available",
+     "citation_ok": true
+    },
+    {
+     "text": "यह संगठनों को AI RMF को समझने और उनके अपने संदर्भ में लागू करने के लिए सुझाए गए व्यावहारिक कार्य (tactical actions) प्रदान करने में मदद करता है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "help organizations navigate the AI RMF and achieve its outcomes through suggested tactical actions they can apply within their own contexts",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "698b82f424bb3778ae97": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "After instituting the outcomes in GOVERN, most users of the AI RMF typically start with the MAP function.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "After instituting the outcomes in GOVERN, most users of the AI RMF would start with the MAP function",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "afad326a3847d0f2a74b": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "GOVERN के परिणामों (outcomes) को स्थापित करने के बाद, AI RMF के अधिकांश उपयोगकर्ता आमतौर पर MAP function से शुरुआत करते हैं और इसके बाद MEASURE या MANAGE की ओर बढ़ते हैं",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "After instituting the outcomes in GOVERN, most users of the AI RMF would start with the MAP function and con- tinue to MEASURE or MANAGE",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "30f916dde040590afa2d": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Organizational teams must document the risks and potential impacts of the AI technology they design, develop, deploy, evaluate, and use.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "GOVERN 4.2: Organizational teams document the risks and po- tential impacts of the AI technology they design, develop, deploy, evaluate, and use",
+     "citation_ok": true
+    },
+    {
+     "text": "Organizational teams must communicate more broadly about these impacts.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "and they communicate about the impacts more broadly.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "0c55c78b908e2b09aed8": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "GOVERN 4.2 के तहत, संगठनात्मक टीमें (organizational teams) AI तकनीक के डिजाइन, विकास, तैनाती, मूल्यांकन और उपयोग के दौरान होने वाले जोखिमों और संभावित प्रभावों का दस्तावेजीकरण करती हैं और इन प्रभावों के बारे में अधिक व्यापक रूप से संचार करती हैं",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "GOVERN 4.2: Organizational teams document the risks and potential impacts of the AI technology they design, develop, deploy, evaluate, and use, and they communicate about the impacts more broadly.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "3b9ef82dd82be2dad749": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "GOVERN 5.1 calls for organizational policies and practices to collect, consider, prioritize, and integrate feedback from external individuals regarding potential individual and societal impacts related to AI risks.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "GOVERN 5.1: Organizational policies and practices are in place to collect, consider, prioritize, and integrate feedback from those external to the team",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "d13873fca6f10947c4fa": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "GOVERN 5.1 के तहत संगठनात्मक नीतियां और प्रथाएं उन लोगों से फीडबैक एकत्र करने, विचार करने, प्राथमिकता देने और एकीकृत करने के लिए होती हैं जो AI सिस्टम को विकसित या तैनात करने वाली टीम के बाहरी हैं, और यह फीडबैक AI जोखिमों से संबंधित संभावित व्यक्तिगत और सामाजिक प्रभावों के बारे में होता है।",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "GOVERN 5.1: Organizational policies and practices are in place to collect, consider, prioritize, and integrate feedback from those external to the team that developed or deployed the AI system regarding the potential individual and societal impacts related to AI risks.",
+     "citation_ok": true
+    },
+    {
+     "text": "GOVERN 5.2 के तहत ऐसे तंत्र स्थापित किए जाते हैं जो AI सिस्टम को विकसित या तैनात करने वाली टीम को प्रासंगिक AI अभिनेताओं से मिले adjudicated फीडबैक को नियमित रूप से सिस्टम के डिज़ाइन और कार्यान्वयन में शामिल करने में सक्षम बनाते हैं।",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "GOVERN 5.2: Mechanisms are established to enable the team that developed or deployed AI systems to regularly incorporate adjudicated feedback from relevant AI actors into system design and implementation.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "cce9e1559ee0df03feee": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "MAP 3.5 specifies that processes for human oversight must be defined, assessed, and documented in accordance with organizational policies from the GOVERN function",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MAP 3.5: Processes for human oversight are defined, assessed,\nand documented in accordance with organizational policies from\nthe GOVERN function.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "dc64f9ed8fec91733c88": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "दस्तावेज़ के अनुसार, MAP 3.5 यह बताता है कि GOVERN फ़ंक्शन की संगठनात्मक नीतियों के अनुसार मानव निगरानी (human oversight) प्रक्रियाओं को परिभाषित, मूल्यांकित और रिकॉर्ड (documented) किया जाना चाहिए",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MAP 3.5: Processes for human oversight are defined, assessed, and documented in accordance with organizational policies from the GOVERN function.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "c0201c3342a7b0410ef7": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "MAP 4.2 deals with identifying and documenting internal risk controls for components of the AI system, including third-party AI technologies",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MAP 4.2: Internal risk controls for components of the AI sys- tem, including third-party AI technologies, are identified and documented.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "212a30843f0ff8b462d6": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "दस्तावेज़ के अनुसार, MAP 4.2 उप-श्रेणी तीसरे पक्ष की AI तकनीकों सहित AI सिस्टम के घटकों के लिए आंतरिक जोखिम नियंत्रणों की पहचान करने और उनका दस्तावेजीकरण करने से संबंधित है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MAP 4.2: Internal risk controls for components of the AI sys- tem, including third-party AI technologies, are identified and documented.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "f45b249b89b355ffaee8": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "MEASURE 2.6 deals with regular safety evaluation and ensuring the system can fail safely.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MEASURE 2.6: The AI system is evaluated regularly for safety risks",
+     "citation_ok": true
+    },
+    {
+     "text": "The AI system is evaluated regularly for safety risks identified in the MAP function.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "The AI system is evaluated regularly for safety risks – as identified in the MAP function.",
+     "citation_ok": true
+    },
+    {
+     "text": "It is demonstrated to be safe prior to deployment, ensuring its residual negative risk does not exceed risk tolerance.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "The AI system to be de- ployed is demonstrated to be safe, its residual negative risk does not exceed the risk tolerance",
+     "citation_ok": true
+    },
+    {
+     "text": "The system is able to fail safely, especially when operated beyond its knowledge limits.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "and it can fail safely, particularly if made to operate beyond its knowledge limits.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "0eb0ac142ed5a6e6965b": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "MEASURE 2.6 नियमित सुरक्षा मूल्यांकन से संबंधित है और यह सुनिश्चित करता है कि एआई सिस्टम सुरक्षित रूप से फेल (fail) हो सकता है, विशेष रूप से जब इसे इसकी ज्ञान सीमा से परे संचालित किया जाए",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MEASURE 2.6: The AI system is evaluated regularly for safety risks – as identified in the MAP function. The AI system to be de- ployed is demonstrated to be safe... and it can fail safely, particularly if made to operate beyond its knowledge limits.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "acbfbb304159243cc781": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "MEASURE 2.11 focuses on the evaluation and documentation of fairness and bias as identified in the MAP function.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MEASURE 2.11: Fairness and bias – as identified in the MAP function – are evaluated and results are documented.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "4eb07986aceee9ab4e59": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "MEASURE 2.11 उपाय निष्पक्षता और पूर्वाग्रह (fairness and bias) का मूल्यांकन करने और परिणामों को प्रलेखित (documented) करने पर ध्यान केंद्रित करता है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MEASURE 2.11: Fairness and bias – as identified in the MAP function – are evaluated and results are documented.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "07f66b1d043533bcef22": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The subcategory identifier that corresponds to post-deployment AI system monitoring plans is MANAGE 4.1.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MANAGE 4.1: Post-deployment AI system monitoring plans",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "eb8ef7ad51e1881606fd": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "AI RMF में post-deployment monitoring के लिए MANAGE 4.1 सबकैटेगरी आइडेंटिफायर है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "MANAGE 4.1: Post-deployment AI system monitoring plans are implemented",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "eaef3d7d41e390dd5467": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "AI RMF temporal profiles describe either the current state or the desired, target state of specific AI risk management activities within a given sector, industry, organization, or application context",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "AI RMF temporal profiles are descriptions of either the current state or the desired, target state of specific AI risk management activities within a given sector, industry, organization, or application context",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "0dd0872a01d6659901e7": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "AI RMF टेम्पोरल प्रोफाइल (temporal profiles) किसी दिए गए क्षेत्र, उद्योग, संगठन या एप्लिकेशन संदर्भ के भीतर विशिष्ट AI जोखिम प्रबंधन गतिविधियों की या तो वर्तमान स्थिति (current state) या वांछित, लक्ष्य स्थिति (desired, target state) का वर्णन करते हैं",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "AI RMF temporal profiles are descriptions of either the current state or the desired, target state of specific AI risk management activities within a given sector, industry, organization,",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "1fef8a83f61ba66cb829": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The six high-level functions that constitute the CSF Core are Govern, Identify, Protect, Detect, Respond, and Recover.",
+     "cited": [
+      1,
+      3
+     ],
+     "supported": "yes",
+     "evidence": "There are six CSF Functions: Govern, Identify, Protect, Detect, Respond, and Recover.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "f1456aaa1730a5b3ef7e": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "CSF Core में निम्नलिखित छह हाई-लेवल फंक्शन्स शामिल हैं: Govern, Identify, Protect, Detect, Respond, Recover",
+     "cited": [
+      1,
+      3
+     ],
+     "supported": "yes",
+     "evidence": "There are six CSF Functions: Govern, Identify, Protect, Detect, Respond, and Recover.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "e0a8a128431107f07c3c": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Organizational context",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "GOVERN addresses an understanding of organizational context",
+     "citation_ok": true
+    },
+    {
+     "text": "Cybersecurity strategy and cybersecurity supply chain risk management",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "the establishment of cybersecurity strategy and cybersecurity supply chain risk management",
+     "citation_ok": true
+    },
+    {
+     "text": "Roles, responsibilities, and authorities",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "roles, responsibilities, and authorities",
+     "citation_ok": true
+    },
+    {
+     "text": "Policy",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "policy",
+     "citation_ok": true
+    },
+    {
+     "text": "Oversight of cybersecurity strategy",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "the oversight of cybersecurity strategy",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "63c8adc9543d2d4e002e": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "GOVERN फ़ंक्शन संगठन के संदर्भ की समझ (An understanding of organizational context) को संबोधित करता है।",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "GOVERN addresses an understanding of organizational context",
+     "citation_ok": true
+    },
+    {
+     "text": "GOVERN फ़ंक्शन साइबर सुरक्षा रणनीति और साइबर सुरक्षा आपूर्ति श्रृंखला जोखिम प्रबंधन की स्थापना को संबोधित करता है।",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "the establishment of cybersecurity strategy and cybersecurity supply chain risk management",
+     "citation_ok": true
+    },
+    {
+     "text": "GOVERN फ़ंक्शन भूमिकाएँ, जिम्मेदारियाँ और अधिकार को संबोधित करता है।",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "roles, responsibilities, and authorities",
+     "citation_ok": true
+    },
+    {
+     "text": "GOVERN फ़ंक्शन नीति को संबोधित करता है।",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "policy",
+     "citation_ok": true
+    },
+    {
+     "text": "GOVERN फ़ंक्शन साइबर सुरक्षा रणनीति की निगरानी को संबोधित करता है।",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "the oversight of cybersecurity strategy",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "b598f2b6dd00492bcb78": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The RESPOND and RECOVER functions are described as needing to be ready at all times and happen when cybersecurity incidents occur.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "actions that support RESPOND and RECOVER should be ready at all times and happen when cybersecurity incidents occur",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "6d769fe74b14833a259c": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "RESPOND और RECOVER फ़ंक्शंस को हर समय तैयार रहने और साइबर सुरक्षा की घटनाएं होने पर निष्पादित होने के लिए कहा गया है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "actions that support RESPOND and RECOVER should be ready at all times and happen when cybersecurity incidents occur",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "61a33188cf20a55e2222": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The CSF Core applies to all information and communications technology (ICT) used by an organization, including information technology (IT), the Internet of Things (IoT), and operational technology (OT).",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "The Functions, Categories, and Subcategories apply to all ICT used by an organization, including information technology (IT), the Internet of Things (IoT), and operational technology (OT).",
+     "citation_ok": true
+    },
+    {
+     "text": "It covers all types of technology environments, such as cloud systems, mobile systems, and artificial intelligence (AI) systems.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "They also apply to all types of technology environments, including cloud, mobile, and artificial intelligence systems.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "7ddb5f1ccac6a942a544": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "CSF Core क्लाउड (cloud), मोबाइल (mobile), और आर्टिफिशियल इंटेलिजेंस (artificial intelligence) सिस्टम सहित सभी प्रकार के टेक्नोलॉजी एनवायरनमेंट को कवर करता है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "all types of technology environments, including cloud, mobile, and artificial intelligence systems.",
+     "citation_ok": true
+    },
+    {
+     "text": "यह किसी संगठन द्वारा उपयोग किए जाने वाले सभी ICT पर लागू होता है, जिसमें IT, IoT, और OT शामिल हैं",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "apply to all ICT used by an organization, including information technology (IT), the Internet of Things (IoT), and operational technology (OT)",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "b015ba5ccbdb306ff378": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Tier 1: Partial",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Partial (Tier 1)",
+     "citation_ok": true
+    },
+    {
+     "text": "Tier 2: Risk Informed",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Risk Informed (Tier 2)",
+     "citation_ok": true
+    },
+    {
+     "text": "Tier 3: Repeatable",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Repeatable (Tier 3)",
+     "citation_ok": true
+    },
+    {
+     "text": "Tier 4: Adaptive",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Adaptive (Tier 4)",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "61b1f56ff15f47d041ee": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "CSF Tiers describe the rigor of an organization's cybersecurity risk governance and management practices and have four levels: Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4).",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "There are four Tiers: Partial (Tier 1), Risk Informed (Tier 2), Repeatable (Tier 3), and Adaptive (Tier 4).",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "322c5322dfc3ef5fc5d6": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "A Current Profile can be used to document and communicate the organization's cybersecurity capabilities and known opportunities for improvement with external stakeholders, such as business partners or prospective customers.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "a Current Profile can be used to document and communicate the organization’s cybersecurity capabilities and known opportunities for improvement with external stakeholders, such as business partners or prospective customers.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "7d1c5455f1c22c0d5153": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Current Profile का उपयोग संगठन की साइबर सुरक्षा क्षमताओं को दस्तावेज के रूप में तैयार करने के लिए किया जाता है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "a Current Profile can be used to document and communicate the organization’s cybersecurity capabilities",
+     "citation_ok": true
+    },
+    {
+     "text": "इसका उपयोग बाहरी स्टेकहोल्डर्स के साथ सुधार के लिए ज्ञात अवसरों को संप्रेषित (communicate) करने के लिए किया जाता है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "known opportunities for improvement with external stakeholders, such as business partners or prospective customers",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "c06996d721a4844d4860": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Informative References: Mappings that indicate relationships between the Core and various standards, guidelines, regulations, and other content to help organizations achieve outcomes",
+     "cited": [
+      1,
+      4
+     ],
+     "supported": "yes",
+     "evidence": "Informative References are mappings that indicate relationships between the Core and various standards, guidelines, regulations, and other content.",
+     "citation_ok": true
+    },
+    {
+     "text": "Implementation Examples: Resources that illustrate potential ways to achieve each outcome",
+     "cited": [
+      4
+     ],
+     "supported": "yes",
+     "evidence": "Implementation Examples that illustrate potential ways to achieve each outcome",
+     "citation_ok": true
+    },
+    {
+     "text": "Quick Start Guides (QSGs): Guides that provide actionable advice on using the CSF and its online resources, such as transitioning from earlier versions to version 2.0",
+     "cited": [
+      4
+     ],
+     "supported": "yes",
+     "evidence": "Quick-Start Guides that give actionable guidance on using the CSF and its online resources, including transitioning from previous CSF versions to version 2.0",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "ad47d946c0914b74018f": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Informative References: ये ऐसे मैपिंग हैं जो कोर (Core) और विभिन्न मानकों, दिशा-निर्देशों, विनियमों और अन्य सामग्री के बीच संबंधों को दर्शाते हैं",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Informative References are mappings that indicate relationships between the Core and various standards, guidelines, regulations, and other content.",
+     "citation_ok": true
+    },
+    {
+     "text": "Implementation Examples: ये ऐसे संसाधन हैं जो प्रत्येक परिणाम (outcome) को प्राप्त करने के संभावित तरीकों को स्पष्ट करते हैं",
+     "cited": [
+      4
+     ],
+     "supported": "yes",
+     "evidence": "Implementation Examples that illustrate potential ways to achieve each outcome",
+     "citation_ok": true
+    },
+    {
+     "text": "Quick Start Guides (QSGs): ये CSF और उसके ऑनलाइन संसाधनों का उपयोग करने के लिए व्यावहारिक (actionable) मार्गदर्शन प्रदान करते हैं",
+     "cited": [
+      4
+     ],
+     "supported": "yes",
+     "evidence": "Quick-Start Guides that give actionable guidance on using the CSF and its online resources",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "480460e00d9a523ab198": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Proposals for new Informative References for CSF 2.0 should be sent to NIST at olir@nist.gov.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Suggestions for new Informative References for CSF 2.0 can always be shared with NIST at olir@nist.gov.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "ebb71eeb7820df178703": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "अतिरिक्त Informative References के लिए प्रस्ताव NIST को olir@nist.gov ईमेल पते पर भेजे जा सकते हैं।",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Suggestions for new Informative References for CSF 2.0 can always be shared with NIST at olir@nist.gov.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "dbc14ab506f97acf5938": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The GOVERN Function supports organizational risk communication with executives.",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "The GOVERN Function supports organizational risk communication with executives.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "082d19d03d0b84858cca": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "GOVERN Function संगठन और executives के बीच risk communication में मदद करता है",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "The GOVERN Function supports organizational risk communication with executives.",
+     "citation_ok": true
+    },
+    {
+     "text": "यह फ़ंक्शन रणनीतिक चर्चाओं, जोखिम प्रबंधन रणनीतियों पर सहमति, और नीतियों और निरीक्षण का समर्थन करता है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "These governance discussions support dialogue and agreement about risk management strategies... roles, responsibilities, and authorities; policies; and oversight.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "bc2c0c53e3a57c3e4e5b": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "To prepare and create Organizational Profiles, information is gathered from executives, who provide organizational priorities, resources, and risk direction",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "gathering information about organizational priorities, resources, and risk direction from executives",
+     "citation_ok": true
+    },
+    {
+     "text": "Organizational policies [2]",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Examples of information may include organizational policies",
+     "citation_ok": true
+    },
+    {
+     "text": "Enterprise risk profiles and business impact analysis (BIA) registers [2]",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "enterprise risk profiles, business impact analysis (BIA) registers",
+     "citation_ok": true
+    },
+    {
+     "text": "Cybersecurity requirements, standards, practices, tools, and work roles [2]",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "cybersecurity requirements and standards followed by the organization, practices and tools (e.g., procedures and safeguards), and work roles",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "1925d201ffb8939bfaff": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Organizational Profiles तैयार करने और उनका उपयोग करने की तैयारी के दौरान, एग्जीक्यूटिव्स संगठनात्मक प्राथमिकताओं, संसाधनों और जोखिम दिशा के बारे में जानकारी जुटाते हैं।",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "gathering information about organizational priorities, resources, and risk direction from executives",
+     "citation_ok": true
+    },
+    {
+     "text": "इसके बाद, प्रबंधक व्यावसायिक जरूरतों को संप्रेषित करने और जोखिम-सूचित (risk-informed) Organizational Profiles बनाने के लिए प्रैक्टिशनर्स के साथ सहयोग करते हैं।",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Managers then collaborate with practitioners to communicate business needs and create risk-informed Organizational Profiles",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "549754d5d29e72c81b9d": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Cybersecurity risk management is essential for addressing privacy risks associated with the loss of individuals' data confidentiality, integrity, and availability, such as preventing data breaches that can cause identity theft.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Cybersecurity risk management is essential for addressing privacy risks related to the loss of the confidentiality, integrity, and availability of individuals’ data. For example, data breaches could lead to identity theft.",
+     "citation_ok": true
+    },
+    {
+     "text": "While privacy and cybersecurity are independent disciplines, their objectives overlap, and cybersecurity risk management considerations can be applied alongside privacy risk management (which also includes addressing privacy events from data processing that are unrelated to cybersecurity incidents).",
+     "cited": [
+      1,
+      3
+     ],
+     "supported": "yes",
+     "evidence": "While cybersecurity and privacy are independent disciplines, their objectives overlap in certain circumstances",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "99669a1c3b3bb7dbbca5": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "साइबर सुरक्षा जोखिम प्रबंधन (cybersecurity risk management) व्यक्तियों के डेटा की गोपनीयता, अखंडता और उपलब्धता के नुकसान से संबंधित गोपनीयता जोखिमों (privacy risks) को दूर करने के लिए आवश्यक है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Cybersecurity risk management is essential for addressing privacy risks related to the loss of the confidentiality, integrity, and availability of individuals’ data",
+     "citation_ok": true
+    },
+    {
+     "text": "उदाहरण के लिए, डेटा उल्लंघनों (data breaches) के कारण पहचान की चोरी (identity theft) हो सकती है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "data breaches could lead to identity theft",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "9f04dded9e69b9ff3f27": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Cybersecurity SCRM (C-SCRM) refers to a systematic process used for managing exposure to cybersecurity risk throughout supply chains and developing appropriate response strategies, policies, processes, and procedures",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Cybersecurity SCRM (C-SCRM) is a systematic process for managing exposure to cybersecurity risk throughout supply chains and developing appropriate response strategies, policies, processes, and procedures",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "d1defa2dea278288f63d": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "साइबरसिक्योरिटी SCRM (C-SCRM या Cybersecurity Supply Chain Risk Management) एक व्यवस्थित प्रक्रिया है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Cybersecurity SCRM (C-SCRM) is a systematic process",
+     "citation_ok": true
+    },
+    {
+     "text": "इसके तहत आपूर्ति श्रृंखलाओं (supply chains) में साइबरसिक्योरिटी जोखिम के संपर्क में आने की स्थिति (exposure) का प्रबंधन किया जाता है और उचित प्रतिक्रिया रणनीतियाँ, नीतियाँ, प्रक्रियाएँ व कार्य-प्रणालियाँ विकसित की जाती हैं",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "for managing exposure to cybersecurity risk throughout supply chains and developing appropriate response strategies, policies, processes, and procedures.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "408ec5827f5086ccce51": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The subcategory code that specifies organizational leadership is responsible and accountable for cybersecurity risk is GV.RR-01",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "o GV.RR-01: Organizational leadership is responsible and accountable for cybersecurity risk",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "0822e22c7c8c660c96b6": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "**GV.RR-01** यह सबकैटेगरी कोड कहता है कि संगठनात्मक नेतृत्व (organizational leadership) साइबर सुरक्षा जोखिम (cybersecurity risk) के लिए ज़िम्मेदार और जवाबदेह है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "GV.RR-01: Organizational leadership is responsible and accountable for cybersecurity risk",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "54b17871cc013d9eea6e": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Subcategory GV.SC-04 states that suppliers are known and prioritized by criticality.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "o GV.SC-04: Suppliers are known and prioritized by criticality",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "ba13da93be51ac3a20d3": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "सबकैटेगरी GV.SC-04 यह बताती है कि सप्लायरों की पहचान की जाती है और उन्हें criticality के अनुसार प्राथमिकता दी जाती है",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "GV.SC-04: Suppliers are known and prioritized by criticality",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "10f565f2d1de01b2db79": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The NIST CSF 2.0 control that identifies that cyber threat intelligence is received from information sharing forums and sources is ID.RA-02.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "ID.RA-02: Cyber threat intelligence is received from information sharing forums and sources",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "d2dde5932c0d1df018e1": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "ID.RA-02 यह कहता है कि साइबर थ्रेट इंटेलिजेंस सूचना साझा करने वाले मंचों और स्रोतों से प्राप्त होती है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "ID.RA-02: Cyber threat intelligence is received from information sharing forums and sources",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "f3c309838839e0df5537": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "32619dc5a7cd1d331d5c": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "मुझे यह जानकारी दिए गए दस्तावेज़ में नहीं मिली।",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "394eea451b600c6e729e": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The identifier for the DETECT subcategory that monitors networks and network services for potentially adverse events is DE.CM-01.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "DE.CM-01: Networks and network services are monitored to find potentially adverse events",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "492802f1224c165498cd": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "नेटवर्क और नेटवर्क सेवाओं की निगरानी करने वाली DETECT उपश्रेणी का पहचानकर्ता DE.CM-01 है",
+     "cited": [
+      5
+     ],
+     "supported": "yes",
+     "evidence": "o DE.CM-01: Networks and network services are monitored to find potentially adverse events",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "0860dd979830e739b87b": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "According to DE.AE-08, incidents are declared when adverse events meet the defined incident criteria",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "o DE.AE-08: Incidents are declared when adverse events meet the defined incident criteria",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "d675c0e85f38ee6f465a": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "DE.AE-08 के अंतर्गत incidents तब घोषित किए जाते हैं जब प्रतिकूल घटनाएँ (adverse events) निर्धारित घटना मानदंडों (defined incident criteria) को पूरा करती हैं",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Incidents are declared when adverse events meet the defined incident criteria",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "3f02ccbc9e32cf1cfc20": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The six CSF Functions are Govern, Identify, Protect, Detect, Respond, and Recover.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "There are six CSF Functions: Govern, Identify, Protect, Detect, Respond, and Recover.",
+     "citation_ok": true
+    },
+    {
+     "text": "The two Functions that should be ready at all times are Respond and Recover.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "actions that support RESPOND and RECOVER should be ready at all times",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "cbea603202fd92481ba1": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The six CSF Functions are Govern, Identify, Protect, Detect, Respond, and Recover.",
+     "cited": [
+      [
+       2
+      ]
+     ],
+     "supported": "yes",
+     "evidence": "There are six CSF Functions: Govern, Identify, Protect, Detect, Respond, and Recover.",
+     "citation_ok": true
+    },
+    {
+     "text": "Respond and Recover are the two functions that should be ready at all times and happen when cybersecurity incidents occur.",
+     "cited": [
+      [
+       1
+      ]
+     ],
+     "supported": "yes",
+     "evidence": "actions that support RESPOND and RECOVER should be ready at all times and happen when cybersecurity incidents occur",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "9fd4cffddb8be92912fe": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "NIST has identified three major categories of AI bias: Systemic bias, Computational and statistical bias, and Human-cognitive bias.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "NIST has identified three major categories of AI bias to be considered and managed: systemic, computational and statistical, and human-cognitive.",
+     "citation_ok": true
+    },
+    {
+     "text": "I cannot find information regarding which specific MEASURE subcategory evaluates fairness and bias in the provided document.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": true,
+   "correct": "partial"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "5375b513089aad2b00f0": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "मुझे यह जानकारी दिए गए दस्तावेज़ में नहीं मिली।",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "3594de0c99f4cf7e42f5": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Residual risk is defined as the risk remaining after risk treatment.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Residual risk – defined as risk remaining after risk treatment",
+     "citation_ok": true
+    },
+    {
+     "text": "Residual risk directly impacts end users or affected individuals and communities.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "directly impacts end users or affected individuals and communities",
+     "citation_ok": true
+    },
+    {
+     "text": "When an AI system presents unacceptable negative risk levels (such as imminent significant negative impacts, actually occurring severe harms, or catastrophic risks), development and deployment should cease in a safe manner until the risks can be sufficiently managed.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "In cases where an AI system presents unacceptable negative risk levels – such as where significant negative impacts are imminent, severe harms are actually occurring, or catastrophic risks are present – development and deployment should cease in a safe manner until risks can be sufficiently managed.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "0e235b703de69af1286d": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Residual risk is the risk remaining after risk treatment that directly impacts end users or affected individuals and communities.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Residual risk – defined as risk remaining after risk treatment (Source: ISO GUIDE 73) – directly impacts end users or affected individuals and communities.",
+     "citation_ok": true
+    },
+    {
+     "text": "When an AI system presents unacceptable negative risk levels, such as imminent significant negative impacts, actual severe harms, or catastrophic risks, development and deployment should cease in a safe manner until risks can be sufficiently managed.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "In cases where an AI system presents unacceptable negative risk levels – such as where significant negative impacts are imminent, severe harms are actually occurring, or catastrophic risks are present – development and deployment should cease in a safe manner until risks can be sufficiently managed.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "63cd96a1485d72db789b": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Subcategory GV.RR-01 specifies that organizational leadership is responsible and accountable for cybersecurity risk.",
+     "cited": [
+      5
+     ],
+     "supported": "yes",
+     "evidence": "GV.RR-01: Organizational leadership is responsible and accountable for cybersecurity risk",
+     "citation_ok": true
+    },
+    {
+     "text": "The GOVERN Function supports organizational risk communication with executives.",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "The GOVERN Function supports organizational risk communication with executives.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "0404a6fd99e63ff79699": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "मुझे यह जानकारी दिए गए दस्तावेज़ में नहीं मिली।",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "397638f9dda4cd7d3a01": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Valid & Reliable is the necessary condition of trustworthiness and serves as the base for all other trustworthiness characteristics.",
+     "cited": [
+      1,
+      4
+     ],
+     "supported": "yes",
+     "evidence": "Valid & Reliable is a necessary condition of trustworthiness and is shown as the base for other trustworthiness characteristics.",
+     "citation_ok": true
+    },
+    {
+     "text": "AI systems should be tested before deployment and regularly while in operation.",
+     "cited": [
+      5
+     ],
+     "supported": "yes",
+     "evidence": "AI systems should be tested before their deployment and regularly while in operation.",
+     "citation_ok": true
+    },
+    {
+     "text": "The provided text does not explicitly name a specific 'MEASURE subcategory' containing that exact phrase.",
+     "cited": [
+      5
+     ],
+     "supported": "yes",
+     "evidence": "AI systems should be tested before their deployment and regularly while in operation.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "partial"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "112f55d682deac36f79c": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Valid & Reliable trustworthiness characteristics के लिए एक आवश्यक शर्त (necessary condition) है, जिसे अन्य विशेषताओं के आधार के रूप में दिखाया गया है",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Valid & Reliable is a necessary condition of trustworthiness and is shown as the base for other trustworthiness characteristics.",
+     "citation_ok": true
+    },
+    {
+     "text": "MEASURE subcategory के अंतर्गत, MEASURE 1.2 में मौजूदा नियंत्रणों की प्रभावशीलता और मेट्रिक्स की उपयुक्तता का नियमित मूल्यांकन (regular assessment) किया जाता है",
+     "cited": [
+      5
+     ],
+     "supported": "yes",
+     "evidence": "MEASURE 1.2: Appropriateness of AI metrics and effectiveness of existing controls are regularly assessed and updated",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "partial"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "1cba250a891ef1b490c8": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Northwind Analytics generated 48.2 million dollars in revenue in the third quarter",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars",
+     "citation_ok": true
+    },
+    {
+     "text": "This represented an 18 percent year-over-year growth",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "revenue of 48.2 million dollars, up 18 percent year over year",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "67d417740d4b3503c752": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "नॉर्थविंड एनालिटिक्स (Northwind Analytics) ने 2026 की तीसरी तिमाही (Q3) में 4.82 करोड़ डॉलर (48.2 million dollars) का रेवेन्यू कमाया",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars",
+     "citation_ok": true
+    },
+    {
+     "text": "यह पिछले साल की तुलना में 18 प्रतिशत की दर से बढ़ा",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "up 18 percent year over year",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "feba4ecc99273a87b178": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The Atlas data platform accounts for 61 percent of Northwind Analytics' total revenue.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Growth was driven by the Atlas data platform, which now accounts for 61 percent of total revenue.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "681fad6f7da6a128313c": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Northwind की कुल कमाई में Atlas डेटा प्लेटफ़ॉर्म का हिस्सा 61 प्रतिशत है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Growth was driven by the Atlas data platform, which now accounts for 61 percent of total revenue.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "c4be4d80423b19d3304c": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Customer churn was concentrated in small-business accounts on the legacy Starter plan.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Logo churn rose slightly to 2.4 percent, concentrated in small-business accounts on the legacy Starter plan",
+     "citation_ok": true
+    },
+    {
+     "text": "This plan is scheduled to be retired on 31 March 2027.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "which will be retired on 31 March 2027.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "1b46dd7bd7983cfa92e3": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "कस्टमर चर्न छोटे व्यवसायों के खातों पर केंद्रित था, जो कि लेगेसी स्टार्टर प्लान पर थे",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Logo churn rose slightly to 2.4 percent, concentrated in small-business accounts on the legacy Starter plan",
+     "citation_ok": true
+    },
+    {
+     "text": "इस प्लान को 31 मार्च 2027 को बंद कर दिया जाएगा",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "which will be retired on 31 March 2027",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "8fd145aed4a833d08019": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Northwind needs to complete its SOC 2 Type II re-certification by 15 December 2026.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "SOC 2 Type II re-certification, due by 15 December 2026",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "09e22e137281697f8045": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Northwind को अपना SOC 2 Type II re-certification 15 दिसंबर 2026 तक पूरा करना है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "SOC 2 Type II re-certification, due by 15 December 2026.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "1fc01499bd5e05e57168": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "EU data-residency rules could cause a one-time cost estimated at 2.5 million dollars due to the potential requirement of a dedicated Frankfurt region",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "pending EU data-residency rules that could require a dedicated Frankfurt region, estimated at 2.5 million dollars of one-time cost",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "d4a73eb03d022c05d8a7": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "EU डेटा-रेसिडेंसी नियमों की वजह से एक समर्पित Frankfurt क्षेत्र की आवश्यकता हो सकती है, जिसका अनुमानित वन-टाइम (एक बार का) खर्च 2.5 million dollars हो सकता है",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "pending EU data-residency rules that could require a dedicated Frankfurt region, estimated at 2.5 million dollars of one-time cost",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "66f932cb66fbdd4e5dad": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Northwind plans to grow its headcount to 690 employees (from 640) by the end of the year.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Headcount is planned to grow from 640 to 690 employees.",
+     "citation_ok": true
+    },
+    {
+     "text": "There were 11 open roles in the data engineering team at the end of the quarter.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "hiring delays in the data engineering team, which ended the quarter with 11 open roles.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ },
+ "23234e8d004d06fbdab5": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "नॉर्थविंड (Northwind) की योजना चौथी तिमाही में कर्मचारियों की संख्या 640 से बढ़ाकर 690 करने की है",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Headcount is planned to grow from 640 to 690 employees.",
+     "citation_ok": true
+    },
+    {
+     "text": "डेटा इंजीनियरिंग टीम में 11 खुले पद (खाली भूमिकाएं) थीं",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "hiring delays in the data engineering team, which ended the quarter with 11 open roles.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "gemini:gemini-3.5-flash-lite"
+ }
+}
