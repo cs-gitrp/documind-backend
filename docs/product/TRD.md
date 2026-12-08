@@ -777,3 +777,27 @@ unpacked (Developer mode → Load unpacked) from GitHub Releases; no signing is 
 | Backend | `tests/test_dropbox_import.py` (13): PDF, Word and text names; refused types; 7 refused links (http, other hosts, look-alike host, credentials, odd port, metadata address, empty); redirects stay on Dropbox; expired, too-large and empty files explained; origin listed and no link stored |
 | Browser | With the Chooser stubbed: the button shares a row with Google Drive; the Chooser opens with direct links, multiselect and the 25 MB cap; a pick joins the import list; Dropbox's refusal of a fake link shows "That Dropbox link has expired". A real pick needs the app key |
 
+
+### Connectors (built 6–8 Dec 2026, beyond the plan; plans/connectors-plan.pdf)
+
+A connector links an app and gives DocuMind's assistant tools there, each under the owner's rule: **read** (Allowed or Off), **import** (Allowed or Off) and **act** (Ask first or Off). An act runs only from the person's click on a preview, never because of text the assistant read.
+
+| Area | Built | Why |
+|---|---|---|
+| Hub | `services/connectors/`: catalogue, rules, Activity, encrypted sign-ins (Fernet keyed from `CONNECTORS_SECRET` or `API_AUTH_SECRET`), owned like documents (moved on sign-in, deleted with the account) | One place checks every tool call against the owner's rules |
+| Sign-in | Remote MCP servers (Notion, Linear, Atlassian): RFC 9728/8414 discovery, dynamic registration, PKCE, refresh (`oauth.py`). Google Calendar and GitHub have no self-registration, so they use DocuMind's own OAuth clients (`oauth.STATIC`, the same `GOOGLE_*`/`GITHUB_*` keys as sign-in) | No app to create per user; only https endpoints; responses size-limited |
+| Notion | Search, read with citations, import a page, save an answer as a page, "Update from Notion" (re-index the same document when the page changed) | The pilot: no registration needed |
+| Linear, Jira | Tools discovered live; read-only tools read, the rest act. Issues and JQL searched while answering; action items become issues or tasks after approval (`tasks.py`) | Atlassian's general `search` needs Rovo, so JQL is used |
+| Calendar | Calendar REST API, `calendar.events` scope only: events cited in answers, action items added as all-day or timed events after approval | Google has no hosted MCP server for Calendar |
+| GitHub | REST API with the token from DocuMind's GitHub app (`repo` scope): issues, pull requests and Markdown docs in the person's own repositories cited; issues opened after approval | GitHub's hosted MCP server documents only personal tokens and hosts' own OAuth |
+| In chats | `services/connectors/apps_search.py`: when the documents don't answer (or the question names an app), every ready app is searched and the answer cites them (`[N1]`, `[L1]`, `[J1]`, `[E1]`, `[G1]`). New chats with no document chosen route by intent: small talk and "is X connected?" answer directly, app questions go straight to the apps, a weak library match skips the document answer | No tokens spent searching documents that can't answer |
+| Saving | One Save button on answers: a Notion page, a Linear issue, a Jira task or a GitHub issue | Whichever apps are connected |
+| Inside the app | The extension's bubble on 8 sites; **Check against my documents** in its panel sends the page or selection to `POST /api/check` (claims with verdicts and passages, the same claim checker as answers) | Gmail and Google Docs work through the extension; no mail access is kept |
+| Inside other assistants | DocuMind's own OAuth for its MCP server (`services/mcp_oauth.py`): discovery, registration, consent page at `/authorize`, PKCE, 1-day access and rotating 90-day refresh tokens (hashed), revocable in Settings; `/mcp` without credentials answers 401 with `resource_metadata`. An MCP Apps card (`ui://documind/card.html`) shows search results, answers and fact-checks with their passages | Claude.ai and ChatGPT can add DocuMind as a custom connector without copying a key |
+
+| Checked (8 Dec 2026) | Result |
+|---|---|
+| Backend | 680 tests pass, including `test_connectors.py`, `test_calendar_connector.py`, `test_github_connector.py`, `test_mcp_oauth.py`, `test_check_text.py`, `test_library_chat.py` and `test_connectors_poisoned.py`: poisoned text from all five apps causes zero acts, reaches the model only inside the passage fence, and is flagged as instruction-like |
+| Security pass (step 56) | Every state-changing route is owner-scoped. Sign-in states and codes are single use with short expiry. Tokens are encrypted or hashed and never sent to the browser. Dropbox and the connector APIs only call fixed hosts. Assistant registration is rate-limited, and the consent page warns when the callback isn't a known assistant. GitHub paths are encoded. Web and app passages are now scanned like document passages (fixed). |
+| Live | Notion, Linear, Jira, Calendar and Dropbox were connected and used with real accounts. GitHub, Save to Linear/Jira/GitHub, Update from Notion, the panel's check and the Claude.ai sign-in still need a live run. |
+| Waiting on outside steps | Google verification of the Calendar scope before real users (test users until then); a Slack app for posting to channels; directory listings for Claude and ChatGPT |
