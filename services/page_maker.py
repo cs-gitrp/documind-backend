@@ -34,6 +34,7 @@ VERSION = "1"
 PASSAGES = 16
 MAX_HTML = 80_000
 MIN_KEPT = 3
+ILLUSTRATION_REF = "dm:illustration"     # stands in for the picture when a page goes back to the model
 
 STYLES = {
     "explainer": "a one-page explainer: what it is, why it matters, how it works, the key terms, with a clear visual "
@@ -440,9 +441,13 @@ def build(doc_id: str, params: dict, report: jobs.Report) -> jobs.BuildOutput:
         report("Writing the page", 10)
 
     html, models = write(task, passages)
+    if base:                                      # the earlier version's illustration, if the revision kept it
+        kept = re.search(r'data-dm-illustration[^>]*>\s*<img[^>]*src="(data:image/webp;base64,[A-Za-z0-9+/=]+)"', base["html"])
+        html = html.replace(ILLUSTRATION_REF, kept.group(1)) if kept else html
     report("Checking every fact against the document", 70)
     doc = clean(html)
     stats = check(doc, passages)
+    stats["illustration"] = illustrate_page(doc, base)
     title, final = finish(doc)
     report("Done", 100)
     return jobs.BuildOutput(payload={
@@ -450,6 +455,28 @@ def build(doc_id: str, params: dict, report: jobs.Report) -> jobs.BuildOutput:
         "version": (base or {}).get("version", 0) + 1, "base": params.get("base"), "change": params.get("change"),
         "passages": [{"chunk_id": p["chunk_id"], "page": p["page"], "text": p["chunk"][:300]} for p in passages],
     }, models=models)
+
+
+def illustrate_page(doc, base: dict | None) -> str:
+    """Visuals 2 images: an AI illustration under the page's title, labelled as such. Returns what happened."""
+    from services import illustrate
+
+    if not illustrate.available():
+        return "off"
+    h1 = doc.find(".//h1")
+    if h1 is None or doc.find(".//*[@data-dm-illustration]") is not None:
+        return "kept" if base else "no title"
+    try:
+        uri = illustrate.generate(illustrate.prompt_for_page(h1.text_content()))
+    except illustrate.ImageUnavailable as e:
+        return f"skipped: {e}"
+    fig = h1.makeelement("figure", {"data-dm-illustration": "1", "style": "margin:18px 0;"})
+    img = fig.makeelement("img", {"src": uri, "alt": illustrate.LABEL, "style": "width:100%;height:auto;border-radius:14px;display:block"})
+    cap = fig.makeelement("figcaption", {"style": "margin-top:6px;font-size:12px;color:var(--muted)"})
+    cap.text = illustrate.LABEL
+    fig.extend([img, cap])
+    h1.addnext(fig)
+    return "added"
 
 
 def _strip_ours(html: str) -> str:
@@ -461,6 +488,9 @@ def _strip_ours(html: str) -> str:
         if isinstance(el.tag, str) and (el.get("id") in ("dm-base", "dm-bridge") or "dm-cite" in (el.get("class") or "").split()
                                         or (el.tag == "meta" and el.get("http-equiv"))):
             el.drop_tree()
+        elif isinstance(el.tag, str) and el.tag == "img" and el.getparent() is not None \
+                and el.getparent().get("data-dm-illustration") is not None:
+            el.set("src", ILLUSTRATION_REF)          # the picture's data stays with DocuMind, not in the prompt
     return lxml.html.tostring(doc, encoding="unicode")[:MAX_HTML]
 
 

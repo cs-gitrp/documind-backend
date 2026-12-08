@@ -5,3 +5,4 @@
 torch
 transformers>=5.23.0,<6
 accelerate
+diffusers                  # Visuals 2 illustrations: FLUX.1-schnell (services/illustrate.py)

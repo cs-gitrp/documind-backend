@@ -36,6 +36,7 @@ from services import (  # some modules register their feature flags at startup
     coverage,
     features,
     followups,
+    illustrate,
     page_maker,
     rag_settings,
     routing,
@@ -198,6 +199,10 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
         if page_params and route:
             route.route, route.intent = "rag", "visual"
             route.reason = "Generated page: written from the document, every fact checked against it"
+    # Visuals 2 images: "draw an image of …" is an AI illustration, labelled as such (never a source of facts).
+    image_ask = not editing and not page_params and not turn.smalltalk and illustrate.wants_image(req.query)
+    if image_ask and route:
+        route.route, route.intent, route.reason = "rag", "visual", "AI illustration: a picture, not facts from the document"
     mode = route.route if route else req.mode
     pre = route.marker() if route else ""
     route_json = route.to_json() if route else None
@@ -262,18 +267,26 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
 
             return StreamingResponse(tracing.iterate_with_trace(trace, brief_generate()), media_type="text/plain")
 
-    if page_params:
+    if page_params or image_ask:
         from services import artifacts
 
-        label = page_maker.LABEL[page_params["style"]].lower()
         try:
-            row = artifacts.request(db, doc, "page", page_params, client_id=x_client_id)
-            card = {"kind": "page", "artifact_id": row.id, "style": page_params["style"], "topic": page_params["topic"],
-                    "title": page_maker.LABEL[page_params["style"]], "base": page_params.get("base"), "change": page_params.get("change")}
-            text = (f"Changing the {label}: the new version opens beside the chat when it's ready, and the earlier one is kept."
-                    if page_params.get("base") else
-                    f"Making your {label} from {doc.filename}. It opens beside the chat when it's ready (usually under a "
-                    "minute); every fact in it is checked against the document and links to its passage.")
+            if image_ask:
+                if not illustrate.available():
+                    raise artifacts.ArtifactError(503, "AI illustrations aren't switched on on this server yet. Diagrams and "
+                                                       "generated pages work: try “draw a diagram of …” or “make an explainer of …”.")
+                row = artifacts.request(db, doc, "illustration", {"prompt": req.query[:300]}, client_id=x_client_id)
+                card = {"kind": "image", "artifact_id": row.id, "title": "AI illustration", "prompt": req.query[:300]}
+                text = f"Drawing it. The picture is an {illustrate.LABEL.lower()}: it's decoration, not a source of facts."
+            else:
+                label = page_maker.LABEL[page_params["style"]].lower()
+                row = artifacts.request(db, doc, "page", page_params, client_id=x_client_id)
+                card = {"kind": "page", "artifact_id": row.id, "style": page_params["style"], "topic": page_params["topic"],
+                        "title": page_maker.LABEL[page_params["style"]], "base": page_params.get("base"), "change": page_params.get("change")}
+                text = (f"Changing the {label}: the new version opens beside the chat when it's ready, and the earlier one is kept."
+                        if page_params.get("base") else
+                        f"Making your {label} from {doc.filename}. It opens beside the chat when it's ready (usually under a "
+                        "minute); every fact in it is checked against the document and links to its passage.")
         except artifacts.ArtifactError as e:
             card, text = None, str(e)
 
