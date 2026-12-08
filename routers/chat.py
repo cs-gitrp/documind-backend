@@ -329,6 +329,31 @@ def _save_assistant_message(session_id: str, content: str, sources: list, mode: 
     return message_id
 
 
+# ── Suggested follow-ups (C1) ──
+
+@router.get("/messages/{message_id}/followups")
+def message_followups(message_id: str, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    """2-3 answerable next questions for one answer; computed once, then cached on the message."""
+    from services.followups import suggest
+
+    msg = db.query(Message).filter(Message.id == message_id, Message.role == "assistant").first()
+    if not msg:
+        raise HTTPException(404, "Answer not found")
+    session = _get_owned_session(db, msg.session_id, x_client_id)
+    if msg.followups is not None:
+        return {"message_id": msg.id, **json.loads(msg.followups)}
+    if msg.mode == "smalltalk":
+        return {"message_id": msg.id, "kind": "next", "questions": []}
+    question = (db.query(Message.content)
+                .filter(Message.session_id == msg.session_id, Message.role == "user", Message.created_at <= msg.created_at)
+                .order_by(Message.created_at.desc()).limit(1).scalar()) or ""
+    passages = [{"chunk": s.get("text", ""), "page": s.get("page")} for s in json.loads(msg.sources or "[]") if s.get("text")]
+    result = suggest(question, msg.content, passages, session.document_id)
+    msg.followups = json.dumps(result)
+    db.commit()
+    return {"message_id": msg.id, **result}
+
+
 # ── Session endpoints (unchanged from v1) ──
 
 @router.get("/sessions")
