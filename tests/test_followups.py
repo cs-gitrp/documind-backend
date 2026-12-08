@@ -109,3 +109,9 @@ def test_endpoint_computes_once_then_serves_from_cache(monkeypatch, answer):
     assert len(seen) == 1                                                  # cached
     assert c.get(f"/api/chat/messages/{answer['smalltalk']}/followups", headers=H).json()["questions"] == []
     assert c.get(f"/api/chat/messages/{answer['answer']}/followups", headers={"X-Client-Id": "other"}).status_code == 404
+
+
+def test_flag_is_listed_at_startup():
+    """Regression: the flag was registered on first use, so /api/features hid the feature from the web app."""
+    body = TestClient(app).get("/api/features").json()
+    assert body["features"]["followups"] is True and body["features"]["feedback"] is True
