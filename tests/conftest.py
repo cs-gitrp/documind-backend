@@ -22,6 +22,9 @@ os.environ["LANGFUSE_SECRET_KEY"] = ""
 os.environ["DOCUMIND_BACKGROUND"] = "0"
 os.environ["HF_DATA_REPO"] = ""
 os.environ["LIMITS_ENABLED"] = "0"
+# A developer's .env may hold the live dataset key (config.py loads .env, which never overrides what's set here);
+# the snapshot tests set their own keys.
+os.environ["DATA_ENCRYPTION_KEY"] = ""
 # Uploads parse in-process here (a child process per upload would only slow the suite); test_safe_parse.py
 # covers the isolated path.
 os.environ["PARSE_ISOLATED"] = "0"
