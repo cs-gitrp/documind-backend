@@ -7,6 +7,7 @@ names an app, DocuMind searches every connected app it may read, and answers onl
   * Jira: searchJiraIssuesUsingJql with `text ~ "<key words>"` on each site; Confluence with CQL where the site has it
     (Atlassian's general `search` needs their Rovo app, which most sites don't have).
   * Google Calendar: events on the main calendar matching the key words, six months back to a year ahead.
+  * GitHub: issues and pull requests the person takes part in, then Markdown docs in their own repositories.
 Each app is asked only while connected and while the read tool it needs isn't switched off; one app failing never
 stops the others. Results become passages, and the answer step is the web step's (every sentence cites a passage
 and is checked against it). App text is untrusted like any upload, and nothing here can create or change anything.
@@ -26,8 +27,9 @@ where why how can could should would will shall may might must my your our their
 me we you they them about from with by at as into than then there here have has had not no any all some more most
 tell show give find list get please much many
 notion linear jira confluence ticket tickets issue issues page pages doc docs document documents wiki talks says
-calendar calender schedule scheduled meeting meetings event events""".split())
-_APPS = re.compile(r"\b(notion|linear|jira|confluence|ticket|tickets|issue|issues|wiki|calend[ae]rs?|meetings?|events?|schedule[ds]?)\b", re.I)
+calendar calender schedule scheduled meeting meetings event events
+github repo repos repository pull request requests""".split())
+_APPS = re.compile(r"\b(notion|linear|jira|confluence|ticket|tickets|issue|issues|wiki|github|repos?|repository|pull requests?|prs?|calend[ae]rs?|meetings?|events?|schedule[ds]?)\b", re.I)
 LINEAR_READ, JIRA_READ, CALENDAR_READ = "list_issues", "searchJiraIssuesUsingJql", "events"
 
 
@@ -60,7 +62,7 @@ def ready_apps(owner: str | None) -> list[str]:
     if not owner or not store.configured():
         return []
     out = ["notion"] if notion.ready(owner) else []
-    for cid, tool in (("linear", LINEAR_READ), ("atlassian", JIRA_READ), ("calendar", CALENDAR_READ)):
+    for cid, tool in (("linear", LINEAR_READ), ("atlassian", JIRA_READ), ("calendar", CALENDAR_READ), ("github", "search")):
         link = store.get_link(owner, cid)
         if link and link.status == "connected" and store.rules(owner, cid).get(tool) != "off":
             out.append(cid)
@@ -182,6 +184,24 @@ def _calendar(owner: str, words: str):
             for e in found if len(e["text"].split()) >= 4]
 
 
+def _github(owner: str, words: str):
+    from services import connectors, web_lookup
+    from services.connectors import github
+
+    found: list = []
+    for q in tries(words):
+        found = github.search(owner, q)
+        if found:
+            break
+    if connectors.mode(owner, "github", github.DOCS) != "off":
+        try:
+            found += github.docs(owner, words)
+        except mcp_client.ConnectorError:
+            pass                                           # docs are extra; issues are the main thing
+    return [web_lookup.WebPage(title=e["title"], url=e["url"], site="GitHub", text=e["text"], provider="github")
+            for e in found if len(e["text"].split()) >= 4]
+
+
 def lookup(owner: str, question: str, search_text: str, doc_chunks: list[dict], *, partial: bool, extra_rules: str = "",
            doc_answer: str = "") -> dict:
     """The connected-apps step, shaped like web_lookup.lookup (status, sources, providers, text, origin)."""
@@ -192,7 +212,8 @@ def lookup(owner: str, question: str, search_text: str, doc_chunks: list[dict], 
     words = keywords(query) or query
     pages, asked = [], []
     for app, fn in (("notion", lambda: _notion(owner, query)), ("linear", lambda: _linear(owner, words)),
-                    ("atlassian", lambda: _atlassian(owner, words)), ("calendar", lambda: _calendar(owner, words))):
+                    ("atlassian", lambda: _atlassian(owner, words)), ("calendar", lambda: _calendar(owner, words)),
+                    ("github", lambda: _github(owner, words))):
         if app not in apps:
             continue
         try:

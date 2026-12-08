@@ -14,6 +14,7 @@ NAMES = {
     "notion": ("Notion", re.compile(r"\bnotion\b", re.I)),
     "linear": ("Linear", re.compile(r"\blinear\b", re.I)),
     "atlassian": ("Jira and Confluence", re.compile(r"\b(jira|confluence|atlassian)\b", re.I)),
+    "github": ("GitHub", re.compile(r"\bgit ?hub\b", re.I)),
     "calendar": ("Google Calendar", re.compile(r"\bcalend[ae]rs?\b|\bg ?cal\b", re.I)),
 }
 # what each link lets DocuMind do: (rule for reading while answering, what that means, rule for acting, what that means)
@@ -22,6 +23,8 @@ DOES = {
                "save_issue", "I can turn action items into Linear issues after you approve each one (Actions → Send)."),
     "atlassian": ("searchJiraIssuesUsingJql", "When your documents don't answer, I search your Jira issues and cite them.",
                   "createJiraIssue", "I can turn action items into Jira tasks after you approve each one (Actions → Send)."),
+    "github": ("search", "When your documents don't answer, I search your repositories' issues, pull requests and docs and cite them.",
+               "issue", "I can open GitHub issues from action items and answers after you approve each one."),
     "calendar": ("events", "When your documents don't answer, I look in your calendar and cite the event.",
                  "create", "I can add deadlines and meetings from action items as events after you approve each one (Actions → Send)."),
 }
