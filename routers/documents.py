@@ -18,12 +18,13 @@ from sqlalchemy.orm import Session
 
 from config import INDEX_DIR, UPLOAD_DIR
 from models.database import Document, get_db
-from services import links
+from services import features, links
 from services.demo import is_demo, visible_to
 from services.ingestion import run_ingestion
 from services.limits import check_and_count
 
 logger = logging.getLogger(__name__)
+features.register("viewer", default=True)   # S2: passage + page endpoints below; the web app shows "View on page" only when on
 
 router = APIRouter(prefix="/api/documents", tags=["documents"])
 
