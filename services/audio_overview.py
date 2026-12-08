@@ -35,7 +35,7 @@ MIN_EXCHANGES, MAX_EXCHANGES = 4, 12
 class Exchange(Cited):
     question: str = Field(description="the host's line: a short, natural question or lead-in to the next point; "
                                       "it adds no facts of its own")
-    answer: str = Field(description="the guest's answer: two or three spoken sentences, every fact from the cited "
+    answer: str = Field(description="the guest's answer: three or four spoken sentences, every fact from the cited "
                                     "passages; no lists, no markdown, no page numbers")
 
     def claim(self) -> str:
@@ -43,7 +43,7 @@ class Exchange(Cited):
 
 
 class Script(BaseModel):
-    exchanges: list[Exchange] = Field(description=f"{MIN_EXCHANGES + 4} to {MAX_EXCHANGES} exchanges that walk "
+    exchanges: list[Exchange] = Field(description=f"{MIN_EXCHANGES + 6} to {MAX_EXCHANGES} exchanges that walk "
                                                   "through the document's main points in a sensible order")
 
 
@@ -52,7 +52,8 @@ It will be read aloud by two voices, so write for the ear: short sentences, plai
 - Walk through the main points in order: what the document is, its key facts and numbers, and what follows.
 - Each exchange: the host asks or leads in; the guest answers from the passages and cites them.
 - The host never states facts; the guest states only what the cited passages say.
-- Aim for about 3 to 4 minutes spoken in total (around 450 to 650 words).
+- Length matters: 3 to 4 minutes spoken, so 450 to 650 words in total. That is 10 to 12 exchanges with answers of
+  three or four sentences; a shorter script is too short. (Measured 8 Dec 2026: "aim for 450-650 words" gave ~350.)
 Use only what the passages state."""
 
 _SPACE = re.compile(r"\s+")
