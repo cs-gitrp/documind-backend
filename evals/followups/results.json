@@ -1,0 +1,230 @@
+{
+  "summary": {
+    "seeds": 9,
+    "suggestions": 27,
+    "per_answer": 3.0,
+    "answerable": 27,
+    "answerable_rate": 1.0,
+    "recovery_suggestions": 6,
+    "suggest_seconds_p50": 2.79,
+    "target": 0.9
+  },
+  "rows": [
+    {
+      "doc": "northwind-q3-2026.txt",
+      "seed": "Give me a summary of this report.",
+      "kind": "next",
+      "followup": "What drove the recent improvement in gross margin?",
+      "answerable": true,
+      "answer": "The improvement in gross margin (to 72 percent from 68 percent a year earlier) was mainly driven by **lower cloud hosting costs** following the migration to reserved compute in July [1]."
+    },
+    {
+      "doc": "northwind-q3-2026.txt",
+      "seed": "Give me a summary of this report.",
+      "kind": "next",
+      "followup": "Why is the legacy Starter plan being retired?",
+      "answerable": true,
+      "answer": "Based on the provided document, the legacy Starter plan is being retired because logo churn rose slightly and was concentrated in small-business accounts on that plan [1]."
+    },
+    {
+      "doc": "northwind-q3-2026.txt",
+      "seed": "Give me a summary of this report.",
+      "kind": "next",
+      "followup": "How is headcount expected to change in the upcoming quarter?",
+      "answerable": true,
+      "answer": "Headcount is planned to grow from **640 to 690 employees** in Q4 2026 [1]."
+    },
+    {
+      "doc": "northwind-q3-2026.txt",
+      "seed": "How did the company do this quarter?",
+      "kind": "next",
+      "followup": "What drove the improvement in gross margin?",
+      "answerable": true,
+      "answer": "The improvement in **gross margin** (from 68 percent to 72 percent) was mainly driven by **lower cloud hosting costs** following the migration to reserved compute in July [1]."
+    },
+    {
+      "doc": "northwind-q3-2026.txt",
+      "seed": "How did the company do this quarter?",
+      "kind": "next",
+      "followup": "What are the main risks flagged by leadership?",
+      "answerable": true,
+      "answer": "Based on the provided document, the leadership team flagged three main risks:\n\n* **Cloud dependency:** A reliance on a single cloud provider for 90 percent of compute [1].\n* **Hiring delays:** Delays within the data engineering team, leavin"
+    },
+    {
+      "doc": "northwind-q3-2026.txt",
+      "seed": "How did the company do this quarter?",
+      "kind": "next",
+      "followup": "What features were introduced in Atlas 4.0?",
+      "answerable": true,
+      "answer": "Atlas 4.0 introduced the following features:\n\n* **Streaming ingestion** [1]\n* **Row-level access controls** [1]"
+    },
+    {
+      "doc": "northwind-q3-2026.txt",
+      "seed": "What should I know about the risks?",
+      "kind": "next",
+      "followup": "What features were introduced in the recent Atlas release?",
+      "answerable": true,
+      "answer": "The recent Atlas 4.0 release introduced the following features:\n\n* **Streaming ingestion** [1]\n* **Row-level access controls** [1]"
+    },
+    {
+      "doc": "northwind-q3-2026.txt",
+      "seed": "What should I know about the risks?",
+      "kind": "next",
+      "followup": "How much revenue is projected for next quarter?",
+      "answerable": true,
+      "answer": "For Q4 2026 (next quarter), the company guides revenue of **51 to 53 million dollars** [2]."
+    },
+    {
+      "doc": "northwind-q3-2026.txt",
+      "seed": "What should I know about the risks?",
+      "kind": "next",
+      "followup": "What drove the improvement in gross margin?",
+      "answerable": true,
+      "answer": "The improvement in gross margin to 72 percent was mainly driven by **lower cloud hosting costs** following the migration to reserved compute in July [1]."
+    },
+    {
+      "doc": "nist-ai-rmf-1.0.pdf",
+      "seed": "What is this framework for?",
+      "kind": "next",
+      "followup": "Which functions are mentioned for security and privacy considerations?",
+      "answerable": true,
+      "answer": "Based on the provided documents, security and privacy considerations can inform the following functions of the AI RMF:\n\n* **MAP** [1]\n* **MEASURE** [1]\n* **MANAGE** [1]"
+    },
+    {
+      "doc": "nist-ai-rmf-1.0.pdf",
+      "seed": "What is this framework for?",
+      "kind": "next",
+      "followup": "What are the limitations of existing frameworks regarding AI risks?",
+      "answerable": true,
+      "answer": "Based on the provided document, guidance available prior to the AI RMF cannot comprehensively address many AI system risks. Specifically, existing frameworks and guidance are unable to:\n\n* Adequately manage the problem of **harmful bias** i"
+    },
+    {
+      "doc": "nist-ai-rmf-1.0.pdf",
+      "seed": "What is this framework for?",
+      "kind": "next",
+      "followup": "How does the framework address generative AI and harmful bias?",
+      "answerable": true,
+      "answer": "Based on the provided document, pre-existing frameworks and guidance are actually unable to comprehensively address or adequately manage these issues [1]. Specifically:\n\n* **Generative AI:** Pre-existing guidance available before the public"
+    },
+    {
+      "doc": "nist-ai-rmf-1.0.pdf",
+      "seed": "Who is this document written for?",
+      "kind": "recovery",
+      "followup": "How often will NIST review and update the framework?",
+      "answerable": true,
+      "answer": "NIST intends to manage updates and reviews for the framework through the following schedule:\n\n* **Regular Reviews:** NIST will review the content and usefulness of the framework regularly to determine if an update is appropriate [2].\n* **Fo"
+    },
+    {
+      "doc": "nist-ai-rmf-1.0.pdf",
+      "seed": "Who is this document written for?",
+      "kind": "recovery",
+      "followup": "What should organizations do when established risk guidelines do not exist?",
+      "answerable": true,
+      "answer": "When established guidelines do not exist, organizations should **define reasonable risk tolerance** [1]. Once this tolerance is established, the AI RMF can be utilized to manage risks and document the risk management processes [1]."
+    },
+    {
+      "doc": "nist-ai-rmf-1.0.pdf",
+      "seed": "Who is this document written for?",
+      "kind": "recovery",
+      "followup": "Why can attempting to eliminate negative risk entirely be counterproductive?",
+      "answerable": true,
+      "answer": "Attempting to eliminate negative risk entirely can be counterproductive because **not all incidents and failures can be eliminated** [1]. \n\n* **Unrealistic expectations** regarding risk can cause organizations to allocate resources ineffici"
+    },
+    {
+      "doc": "nist-ai-rmf-1.0.pdf",
+      "seed": "How should an organisation start managing AI risk?",
+      "kind": "recovery",
+      "followup": "How should the AI RMF adapt to changes in technology?",
+      "answerable": true,
+      "answer": "Based on the provided documents, the AI RMF adapts to changes in technology in the following ways:\n\n* **Addressing new risks:** The framework is designed to handle emerging risks, which is especially important as applications evolve and imp"
+    },
+    {
+      "doc": "nist-ai-rmf-1.0.pdf",
+      "seed": "How should an organisation start managing AI risk?",
+      "kind": "recovery",
+      "followup": "What role does executive leadership play in AI risk decisions?",
+      "answerable": true,
+      "answer": "Executive leadership takes responsibility for decisions regarding the risks associated with the development and deployment of AI systems [1]. Additionally, senior leadership plays a key role by setting the tone for risk management and organ"
+    },
+    {
+      "doc": "nist-ai-rmf-1.0.pdf",
+      "seed": "How should an organisation start managing AI risk?",
+      "kind": "recovery",
+      "followup": "How can workforce diversity influence AI risk management?",
+      "answerable": true,
+      "answer": "Workforce diversity influences AI risk management in the following ways:\n\n* **Informed Decision-Making:** Decision-making related to mapping, measuring, and managing AI risks throughout the lifecycle is informed by diverse teams, including "
+    },
+    {
+      "doc": "nist-csf-2.0.pdf",
+      "seed": "What changed in this version?",
+      "kind": "next",
+      "followup": "How is the CSF Core structure organized?",
+      "answerable": true,
+      "answer": "The **CSF Core** is structured as a hierarchy of cybersecurity outcomes arranged in the following order:\n\n* **Functions** (the highest level of organization) [1][4]\n* **Categories** [1][2]\n* **Subcategories** [1][2]\n\nKey details about the s"
+    },
+    {
+      "doc": "nist-csf-2.0.pdf",
+      "seed": "What changed in this version?",
+      "kind": "next",
+      "followup": "What steps are involved in creating an Organizational Profile?",
+      "answerable": true,
+      "answer": "Based on the provided document, the steps for creating and using an Organizational Profile include:\n\n* **1. Scope the Organizational Profile:** Document high-level facts and assumptions to define its scope (e.g., an entire organization, spe"
+    },
+    {
+      "doc": "nist-csf-2.0.pdf",
+      "seed": "What changed in this version?",
+      "kind": "next",
+      "followup": "How do CSF Tiers support risk management governance?",
+      "answerable": true,
+      "answer": "CSF Tiers help support risk management governance in the following ways:\n\n* **Characterizing Rigor:** Tiers characterize the rigor of an organization's cybersecurity risk governance and management practices [2][3][5]. \n* **Setting Tone and "
+    },
+    {
+      "doc": "nist-csf-2.0.pdf",
+      "seed": "What are the main parts of the framework?",
+      "kind": "next",
+      "followup": "How do organizations apply organizational profiles?",
+      "answerable": true,
+      "answer": "Organizations apply **Organizational Profiles** in several ways to manage and communicate cybersecurity:\n\n* **Understand and Prioritize:** Profiles are used to understand, tailor, assess, prioritize, and communicate the Core’s outcomes by c"
+    },
+    {
+      "doc": "nist-csf-2.0.pdf",
+      "seed": "What are the main parts of the framework?",
+      "kind": "next",
+      "followup": "What role do tiers play in risk management?",
+      "answerable": true,
+      "answer": "**CSF Tiers** play several roles in cybersecurity risk governance and management:\n\n* **Characterize Rigor:** Tiers characterize the rigor of an organization's cybersecurity risk governance and management practices, describing how an organiz"
+    },
+    {
+      "doc": "nist-csf-2.0.pdf",
+      "seed": "What are the main parts of the framework?",
+      "kind": "next",
+      "followup": "How does the framework address enterprise risks?",
+      "answerable": true,
+      "answer": "Based on the provided document, the framework addresses enterprise risks in the following ways:\n\n* **Addressing Risks Alongside Other Enterprise Risks:** Ideally, the CSF is used to manage cybersecurity risks alongside other enterprise risk"
+    },
+    {
+      "doc": "nist-csf-2.0.pdf",
+      "seed": "How would a small company use this?",
+      "kind": "next",
+      "followup": "What do the Tiers characterize regarding cybersecurity risk management?",
+      "answerable": true,
+      "answer": "The Tiers characterize the **rigor of an organization's cybersecurity risk governance and management practices**, providing context for how an organization views cybersecurity risks and the processes it has in place to manage them [3][4]."
+    },
+    {
+      "doc": "nist-csf-2.0.pdf",
+      "seed": "How would a small company use this?",
+      "kind": "next",
+      "followup": "How can a Target Profile be used with third parties?",
+      "answerable": true,
+      "answer": "A **Target Profile** can be used with third parties in the following ways:\n\n* **Expressing requirements and expectations:** It can express an organization's cybersecurity risk management requirements and expectations to suppliers, business "
+    },
+    {
+      "doc": "nist-csf-2.0.pdf",
+      "seed": "How would a small company use this?",
+      "kind": "next",
+      "followup": "What metrics do practitioners provide to managers for risk decisions?",
+      "answerable": true,
+      "answer": "Practitioners provide managers and executives with information such as **key performance indicators** and **key risk indicators** to help them understand the cybersecurity posture, make informed decisions, and adjust the risk strategy [1]."
+    }
+  ]
+}
