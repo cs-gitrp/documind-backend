@@ -152,6 +152,9 @@ def main() -> None:
     from evals.benchmark import run as bench  # isort: skip  (points INDEX_DIR at the benchmark's indexes first)
     import config  # noqa: F401  # isort: skip
 
+    from evals import patient
+
+    patient.install()                      # judge calls wait out rate limits and are cached (resumable runs)
     part = sys.argv[1] if len(sys.argv) > 1 else "maps"
     bench.build_indexes()
     res = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
