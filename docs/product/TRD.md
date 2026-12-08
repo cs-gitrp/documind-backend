@@ -623,6 +623,23 @@ Pending on free-tier quota: `evals/templates`, `evals/actions` (precision of ite
 | Degraded office scans (150 dpi gray, 0.4-0.8 deg skew, noise, blur, JPEG 60) | Hit@5 100%, MRR 97% of born digital (0.897 vs 0.924, CI includes 0); no question lost, only rank swaps | >= 90% |
 | Live upload through the UI (6-page scan, one page upside down) | indexed in 46 s with live progress; the source viewer highlights the exact cited passage on the scan | |
 
+**U1 GPU part as built (5-8 Dec 2026): tables and charts from page images** (`services/page_vision.py`)
+
+| Area | Built | Why |
+|---|---|---|
+| Which pages | After indexing, a background job picks at most VISION_MAX_PAGES (12) pages likely to hold tables or charts: PyMuPDF's table finder and vector-drawing density on born-digital pages, ruling lines on scans (a page too large to render is never picked) | GPU time is ~5 min/day |
+| Tables | Granite Docling v2 500M (Apache-2.0) converts each page image to DocLang; each table row becomes a chunk that names its columns ("Your situation: ... · Medicare pays first: ✓") | Text extraction keeps the ticks but loses which column they sit under |
+| Placement check | `place_cells` moves each short value (tick, number, word) to the column its words sit under on the page, from the page's own word positions; a table with empty cells whose values can't be checked is dropped (a shifted tick would say the opposite) | On Medicare's "who pays first" table the model put ticks one column off. On scans the OCR layer can't place them, so those tables are dropped rather than risk being wrong |
+| Charts | Granite Vision 5.0 (4B) `<chart2summary>` on each chart Docling found, cropped at 288 dpi; the chunk says its description was generated from the image | Docling's own picture descriptions gave three different line charts the same wrong text. `<chart2csv>` was dropped: it returned smooth month-by-month series far more precise than the plot can show, i.e. invented |
+| Runtime | Torch only inside the GPU functions (requirements-gpu.txt on the Space); declared durations 60 s (pages) / 45 s (charts); no GPU or budget spent = the document keeps its text index | The API process stays torch-free |
+| Launch | **Dark** (`vision_pages` off by default; FEATURE_VISION_PAGES=1 per deployment). Hugging Face now requires PRO for new Gradio Spaces, so there is no free test Space: ZeroGPU timings, the daily cap and the fallback are measured on the production Space with the flag on and a throwaway visitor | ₹0 constraint |
+
+| Measured (U1 GPU) | Result |
+|---|---|
+| Kaggle T4 (bf16) timings | page model load 14 s, 20-32 s a page (70 s for a dense tax page); chart model load 46 s, 43-73 s a chart summary. ZeroGPU's card is several times faster: to be measured on the Space before the flag goes on for everyone |
+| Retrieval, 23 table/chart questions (`evals/tables`) | value in a top-5 chunk: born digital 92% with or without the page models; **scans 67% -> 83% with them**; right page in the top 5 unchanged (96-100%) |
+| Answers with and without the page models | pending: the answer eval waits on the pinned judge's free quota |
+
 ### C4 Learn beyond the document (built 5 Dec 2026, after the ZeroGPU measurement)
 
 | Area | Built | Why |
