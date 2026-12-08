@@ -177,6 +177,14 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
         if route.intent in ("summary", "visual") and not req.voice:
             response_mode = "detailed"
         trace.annotate({"route": route.route, "intent": route.intent, "intent_source": route.source})
+    # Visuals 2: "add the deployment layer" / "make it a tree" right after a diagram revises that diagram.
+    editing = _last_diagram(db, session_id) if history and not turn.smalltalk and visual.is_edit(req.query) else None
+    if editing:
+        turn.visual = True
+        if route:
+            route.route, route.intent, route.reason = "rag", "visual", "Editing the diagram above"
+        elif req.mode != "rag":
+            req.mode = "rag"
     mode = route.route if route else req.mode
     pre = route.marker() if route else ""
     route_json = route.to_json() if route else None
@@ -240,6 +248,22 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
                 yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(brief_sources)}"
 
             return StreamingResponse(tracing.iterate_with_trace(trace, brief_generate()), media_type="text/plain")
+
+    # Visuals 2: "make it a tree" changes only the layout: the same checked diagram, no model call.
+    new_layout = visual.relayout(req.query) if editing else None
+    if new_layout:
+        v = visual.revise_layout(editing["visual"], new_layout)
+        edit_sources = editing["sources"]
+
+        def relayout_generate():
+            yield pre + f"\n⟦visual {_dumps({k: v[k] for k in v if k != 'markdown'})}⟧\n"
+            yield v["markdown"]
+            mid = _save_assistant_message(session_id, v["markdown"], edit_sources, mode="rag", trace_id=trace.trace_id,
+                                          route=route_json, visual=_dumps({k: v[k] for k in v if k != "markdown"}))
+            yield f"\n⟦trace {_dumps({**trace.finish(output=v['markdown']), 'message_id': mid})}⟧\n"
+            yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(edit_sources)}"
+
+        return StreamingResponse(tracing.iterate_with_trace(trace, relayout_generate()), media_type="text/plain")
 
     # ─────────────────────────────────────────
     #  AGENT MODE
@@ -353,6 +377,10 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
         except FileNotFoundError:
             raise HTTPException(404, "Document index not found. Please re-upload.")
 
+    if editing:
+        # the diagram's own passages first, in their old order (its citation numbers stay valid), then new ones
+        chunks = _edit_passages(req.document_id, editing["sources"], chunks)
+
     # Injection-hardened prompt: rules in the system message, passages fenced (services/injection.py).
     messages, fence = build_messages(question, chunks, response_mode, turn=turn)
 
@@ -379,7 +407,7 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
             from services.language import rule as language_rule
 
             rule = language_rule(turn.language)
-        v = visual.build(question, chunks, rule)
+        v = visual.build(req.query if editing else question, chunks, rule, previous=editing["visual"] if editing else None)
         if v is None:
             return None
         report = guard_output(v["markdown"], chunks)
@@ -455,6 +483,45 @@ def _get_owned_session(db: Session, session_id: str, client_id: str | None) -> C
     if session is None or client_id is None or session.client_id != client_id:
         raise HTTPException(404, "Session not found")
     return session
+
+
+def _last_diagram(db: Session, session_id: str) -> dict | None:
+    """The diagram in this chat's latest answer, with the passages it cites ({"visual", "sources"}), or None."""
+    row = (db.query(Message).filter(Message.session_id == session_id, Message.role == "assistant")
+           .order_by(Message.created_at.desc()).first())
+    if not row or not row.visual:
+        return None
+    try:
+        v = json.loads(row.visual)
+        sources = json.loads(row.sources or "[]")
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(v, dict) or v.get("kind") != "diagram" or not isinstance(sources, list):
+        return None
+    v["markdown"] = visual.markdown(v)
+    return {"visual": v, "sources": sources}
+
+
+_EDIT_PASSAGES = 10
+
+
+def _edit_passages(doc_id: str, previous: list[dict], fresh: list[dict]) -> list[dict]:
+    """Passages for revising a diagram: the ones it cited (same order, so [n] still means the same passage), then
+    newly retrieved ones for what's being added, up to 10."""
+    from services.brief import load_chunks
+
+    try:
+        by_id = {c["chunk_id"]: c for c in load_chunks(doc_id)}
+    except (FileNotFoundError, KeyError, ValueError):
+        return fresh
+    old = []
+    for s in previous:
+        c = by_id.get(int(s.get("chunk_id", -1))) if str(s.get("chunk_id", "")).lstrip("-").isdigit() else None
+        if c is None:
+            return fresh          # a passage is gone (document re-indexed): start from fresh passages
+        old.append({**c, "rerank_score": s.get("rerank_score", 0), "rrf_score": s.get("rrf_score", 0)})
+    seen = {c["chunk_id"] for c in old}
+    return old + [c for c in fresh if c["chunk_id"] not in seen][: max(0, _EDIT_PASSAGES - len(old))]
 
 
 def _recent_history(db: Session, session_id: str) -> list[dict]:
