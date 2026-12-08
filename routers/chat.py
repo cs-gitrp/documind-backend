@@ -28,7 +28,12 @@ from models.database import (
     SessionLocal,
     get_db,
 )
-from services import admission, rag_settings, tracing
+from services import (  # followups: registers its feature flag at startup
+    admission,
+    followups,
+    rag_settings,
+    tracing,
+)
 from services.conversation import prepare_turn, smalltalk_kind, smalltalk_reply
 from services.demo import visible_to
 from services.graph_agent import run_graph_agent
@@ -327,6 +332,30 @@ def _save_assistant_message(session_id: str, content: str, sources: list, mode: 
     finally:
         db.close()
     return message_id
+
+
+# ── Suggested follow-ups (C1) ──
+
+@router.get("/messages/{message_id}/followups")
+def message_followups(message_id: str, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    """2-3 answerable next questions for one answer; computed once, then cached on the message."""
+    msg = db.query(Message).filter(Message.id == message_id, Message.role == "assistant").first()
+    if not msg:
+        raise HTTPException(404, "Answer not found")
+    session = _get_owned_session(db, msg.session_id, x_client_id)
+    if msg.followups is not None:
+        return {"message_id": msg.id, **json.loads(msg.followups)}
+    if msg.mode == "smalltalk":
+        return {"message_id": msg.id, "kind": "next", "questions": []}
+    question = (db.query(Message.content)
+                .filter(Message.session_id == msg.session_id, Message.role == "user", Message.created_at <= msg.created_at)
+                .order_by(Message.created_at.desc()).limit(1).scalar()) or ""
+    passages = [{"chunk": s.get("text", ""), "page": s.get("page")} for s in json.loads(msg.sources or "[]") if s.get("text")]
+    db.commit()            # don't hold a pooled connection through the LLM call (see the answer stream above)
+    result = followups.suggest(question, msg.content, passages, session.document_id)
+    msg.followups = json.dumps(result)
+    db.commit()
+    return {"message_id": msg.id, **result}
 
 
 # ── Session endpoints (unchanged from v1) ──

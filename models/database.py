@@ -92,6 +92,7 @@ class Message(Base):
     created_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc))
     mode = Column(String)          # rag | agent | smalltalk (assistant messages; for quality breakdowns)
     trace_id = Column(String)      # Langfuse trace, so user feedback lands on the right trace
+    followups = Column(Text)       # JSON list of suggested next questions (C1), computed after the answer
 
 class Feedback(Base):
     """A thumbs up/down on one answer, one per client per message (changeable). See routers/feedback.py."""
