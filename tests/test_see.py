@@ -330,3 +330,42 @@ def test_the_checked_claim_includes_the_correct_answer():
     q = study.QuizQuestion(question="When is the deadline?", options=["May", "June", "July", "Never"], answer=1,
                            explanation="It is in June.", cites=[1])
     assert q.claim() == "When is the deadline? Answer: June. It is in June."
+
+
+# ── Visuals 2: diagrams ──
+
+@pytest.mark.parametrize("q,kind,layout", [
+    ("a visual arrow diagram", "diagram", None),
+    ("draw the architecture of the system", "diagram", "layers"),
+    ("show the hierarchy as a tree", "diagram", "tree"),
+    ("mind map of the key ideas", "diagram", "mindmap"),
+    ("sketch the process", "flow", None),
+    ("put the components in a table", "table", None),
+])
+def test_diagram_kind_and_named_layout(q, kind, layout):
+    assert visual.kind_for(q) == kind and visual.layout_for(q) == layout
+
+
+def test_diagram_drops_empty_groups_and_dangling_links_and_reads_as_text(monkeypatch):
+    scene = visual.Scene(title="Claims system", layout="layers", groups=[
+        visual.Group(id="g1", title="Front office", boxes=[visual.Box(id="b1", title="Claim form", detail="filed by 15 June", cites=[1]),
+                                                           visual.Box(id="b2", title="Portal", cites=[1])]),
+        visual.Group(id="g2", title="Empty", boxes=[]),
+        visual.Group(id="g3", title="Insurer", boxes=[visual.Box(id="b3", title="Review", detail="checks each claim", cites=[1]),
+                                                      visual.Box(id="b1", title="Duplicate id", cites=[2])])],
+        links=[visual.Link(source="b1", target="b3", label="submit", says="The claim goes to the insurer for review.", cites=[1]),
+               visual.Link(source="b1", target="zz", says="Dangling.", cites=[1]),
+               visual.Link(source="b1", target="b3", says="Repeated.", cites=[1])])
+    monkeypatch.setattr(structured, "generate", _gen(scene))
+    v = visual.build("draw the claims system as a tree", P)
+    assert v["kind"] == "diagram" and v["layout"] == "tree"                  # the user's named layout wins
+    assert [g["id"] for g in v["groups"]] == ["g1", "g3"] and [b["id"] for b in v["groups"][1]["boxes"]] == ["b3"]
+    assert v["links"] == [{"from": "b1", "to": "b3", "label": "submit", "says": "The claim goes to the insurer for review.",
+                           "cites": [1], "support": None}]
+    assert "  - Claim form: filed by 15 June [1]" in v["markdown"] and "- Claim form → Review (submit): The claim goes" in v["markdown"]
+
+
+def test_a_diagram_with_too_little_left_falls_back_to_text(monkeypatch):
+    scene = visual.Scene(title="x", layout="layers", groups=[visual.Group(id="g1", title="A", boxes=[visual.Box(id="b1", title="One", cites=[1])])])
+    monkeypatch.setattr(structured, "generate", _gen(scene))
+    assert visual.build("diagram of it", P) is None

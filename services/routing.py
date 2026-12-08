@@ -33,7 +33,7 @@ REASONS = {
     "multi_part": "Agent: your question has several parts, so each is researched and checked",
     "summary_brief": "Summary: from the document's brief, already checked against the text",
     "summary": "Detailed answer: a summary of that part of the document",
-    "visual": "Visual answer: drawn as a flowchart, timeline or table from the cited passages",
+    "visual": "Visual answer: drawn as a diagram, flowchart, timeline, chart or table from the cited passages",
 }
 VISUAL_RULE = """The user asked for a visual (a chart, diagram, table, timeline or flow). Present the answer in the
 most visual form text allows: a Markdown table for comparisons and lists of attributes, a numbered list of
@@ -45,7 +45,8 @@ that states the fact, and don't add a separate "Sources" line."""
 _VISUAL_ASK = re.compile(
     r"\b(please |pls |can you |could you )?(put|show|make|draw|create|give( me)?|build|sketch|map out|lay out|"
     r"present|display|visuali[sz]e|chart|tabulate|plot)\b|\b(as|in|into|with|using)?\s*(an? |the )?"
-    r"(table|chart|bar chart|graph|diagram|flow ?chart|flow diagram|timeline|mind ?map|visual|tree|org chart)s?\b"
+    r"(table|chart|bar chart|graph|(visual |arrow |block |architecture |system |layered |structure )*diagram|flow ?chart|"
+    r"flow diagram|timeline|mind ?map|visual|tree|org chart)s?\b"
     r"|\b(of|for)\b(?=\s*$)",
     re.I,
 )
