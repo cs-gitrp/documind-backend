@@ -40,7 +40,8 @@ from services import features, gpu
 
 logger = logging.getLogger(__name__)
 
-features.register("vision_pages", default=True)        # U1: tables and charts read from page images on the GPU
+features.register("vision_pages", default=False)       # U1: tables and charts from page images on the GPU. Off until measured on
+#   ZeroGPU: switch on per deployment with FEATURE_VISION_PAGES=1 (dark launch; no paid test Space, 8 Dec 2026)
 
 PAGE_MODEL = os.getenv("VISION_PAGE_MODEL", "ibm-granite/granite-docling-v2-500m")
 CHART_MODEL = os.getenv("VISION_CHART_MODEL", "ibm-granite/granite-vision-5.0-4b")
