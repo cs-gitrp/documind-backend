@@ -19,7 +19,11 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from sqlalchemy.orm import Session
 
 from models.database import DocArtifact, Document, SessionLocal, get_db
-from services import artifacts, jobs
+from services import (  # noqa: F401  (brief: registers its artifact kind at startup)
+    artifacts,
+    brief,
+    jobs,
+)
 from services.demo import visible_to
 
 router = APIRouter(tags=["artifacts"])
