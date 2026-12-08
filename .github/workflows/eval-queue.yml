@@ -1,7 +1,7 @@
 # Long LLM-judged evals on GitHub's runners, so no PC has to stay on (like answer-eval.yml, for a queue of evals).
 #
 # The judge is Groq's gpt-oss-120b (pinned, never swapped: results stay comparable), whose free tier allows
-# ~200K tokens a day, so the queue takes a few days. Each run works up to ~5.3 h; every judge reply is cached the
+# ~200K tokens a day, so the queue takes a few days. Runs start every 30 min (one at a time), each works up to ~5.3 h; every judge reply is cached the
 # moment it arrives (evals/patient.py, evals/benchmark answers cache) and saved to the `eval-queue-state` branch,
 # so the next run continues where this one stopped. An eval is marked done only when it exits 0, which the patient
 # evals do only after every call succeeded. When all are done, later runs exit at once.
@@ -12,7 +12,8 @@ name: Eval queue
 
 on:
   schedule:
-    - cron: "41 */6 * * *"      # every 6 hours; runs never overlap (concurrency below)
+    - cron: "7,37 * * * *"      # every 30 min: a run picks up soon after the last stopped (quota or time limit);
+                                # while one runs, the next waits (concurrency below); when all are done, runs exit in seconds
   workflow_dispatch:
     inputs:
       evals:
