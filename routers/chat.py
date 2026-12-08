@@ -351,6 +351,7 @@ def message_followups(message_id: str, x_client_id: str | None = Header(None), d
                 .filter(Message.session_id == msg.session_id, Message.role == "user", Message.created_at <= msg.created_at)
                 .order_by(Message.created_at.desc()).limit(1).scalar()) or ""
     passages = [{"chunk": s.get("text", ""), "page": s.get("page")} for s in json.loads(msg.sources or "[]") if s.get("text")]
+    db.commit()            # don't hold a pooled connection through the LLM call (see the answer stream above)
     result = followups.suggest(question, msg.content, passages, session.document_id)
     msg.followups = json.dumps(result)
     db.commit()
