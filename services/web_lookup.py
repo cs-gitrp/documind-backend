@@ -16,7 +16,7 @@ The document stays the source of truth:
   * "nothing reliable found" is said plainly.
 
 Providers (no-card free tiers): Wikipedia (no key; best for concepts and terms) is always asked, plus the first
-general search provider with a key and monthly budget left (WEB_PROVIDERS, default "tavily,exa"). Results are
+general search provider with a key and monthly budget left (WEB_PROVIDERS, default "exa,tavily"). Results are
 cached for a week and counted per month so the free tiers last.
 """
 
@@ -139,7 +139,7 @@ def enabled() -> bool:
 
 def available() -> list[str]:
     """General providers usable now: a key is set and this month's budget isn't spent."""
-    order = [p.strip() for p in os.getenv("WEB_PROVIDERS", "tavily,exa").split(",") if p.strip() in KEYS]
+    order = [p.strip() for p in os.getenv("WEB_PROVIDERS", "exa,tavily").split(",") if p.strip() in KEYS]
     return [p for p in order if os.getenv(KEYS[p], "").strip() and _used(p) < MONTHLY_CAP[p]]
 
 
@@ -216,7 +216,7 @@ class _Skipped(Exception):
 
 
 def _first_general(query: str) -> tuple[str, list[WebPage]] | None:
-    """The first general provider (WEB_PROVIDERS order) that answers: Tavily down -> Exa."""
+    """The first general provider (WEB_PROVIDERS order) that answers: Exa down -> Tavily."""
     for name in available():
         got = _try(name, query)
         if got is not None:
@@ -289,25 +289,54 @@ def passages(question: str, pages: list[WebPage], k: int = PASSAGES) -> list[dic
 
 TASK = """The user's document {gap}. Explain it to them using the web passages [W1]..[W{n}].
 Rules:
-- Use only facts the web passages state. End every sentence with the citation of the passage it comes from, e.g. [W2].
-- If document passages [1]..[{d}] mention the topic, you may add ONE sentence on how the document uses it, citing [n].
-  Never say the document states something it doesn't.
+- Start by explaining it from the web passages. Use only facts they state, and end every sentence with the
+  citation of the passage it comes from, e.g. [W2].
+- Only after that, if document passages [1]..[{d}] mention the topic, you may add ONE last sentence on how the
+  document uses it, citing [n]. Never say the document states something it doesn't.
 - If the web passages don't answer the question, reply with exactly {nothing} and nothing else.
 - 2 to 5 sentences, plain words, no headings, no URLs.{extra}
 
 Question: {question}"""
 
+RETRY = """Your answer didn't use the web passages. Rewrite it: explain the question from the web passages
+[W1]..[W{n}], citing them; at most one last sentence on the document. If the web passages don't answer it, reply
+with exactly {nothing}."""
+
 _SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])|\n+")
 _CITE = re.compile(r"\[(W?)(\d+)\]")
+
+
+def _cited(raw: str, n_doc: int, n_web: int) -> tuple[list[str], list[tuple[str, list[int]]], int]:
+    """Sentences with at least one valid citation, as (sentences, (text, passage indexes) items, uncited count).
+    [n] -> doc[n-1]; [Wn] -> web[n-1], i.e. index n_doc + n in doc + web."""
+    sentences, items, uncited = [], [], 0
+    for s in (x.strip() for x in _SENT.split(raw)):
+        if not s:
+            continue
+        cites = []
+        for w, n in _CITE.findall(s):
+            i = int(n)
+            if w and 1 <= i <= n_web:
+                cites.append(n_doc + i)
+            elif not w and 1 <= i <= n_doc:
+                cites.append(i)
+        if not cites:
+            uncited += 1
+            continue
+        sentences.append(s)
+        items.append((_CITE.sub("", s).strip(), sorted(set(cites))))
+    return sentences, items, uncited
 
 
 def _fence(doc: list[dict], web: list[dict], fence, doc_answer: str = "") -> str:
     from services.injection import sanitize
 
-    blocks = [f"<<<PASSAGE [{i + 1}] document page {p.get('page', '?')} {fence.nonce}>>>\n{sanitize(p['chunk'][:1200])}\n<<<END {fence.nonce}>>>"
-              for i, p in enumerate(doc)]
-    blocks += [f"<<<PASSAGE [W{i + 1}] web: {p['site']} · {sanitize(p['title'])[:80]} {fence.nonce}>>>\n{sanitize(p['chunk'])}\n<<<END {fence.nonce}>>>"
-               for i, p in enumerate(web)]
+    # Web passages first: they hold the answer. Put after them, the user's own document is context, not the source
+    # (placed first, a small model answered from the document alone and the web passages went unused: 8 Dec 2026).
+    blocks = [f"<<<PASSAGE [W{i + 1}] web: {p['site']} · {sanitize(p['title'])[:80]} {fence.nonce}>>>\n{sanitize(p['chunk'])}\n<<<END {fence.nonce}>>>"
+              for i, p in enumerate(web)]
+    blocks += [f"<<<PASSAGE [{i + 1}] document page {p.get('page', '?')} {fence.nonce}>>>\n{sanitize(p['chunk'][:1200])}\n<<<END {fence.nonce}>>>"
+               for i, p in enumerate(doc)]
     if doc_answer:              # the document's answer so far: data too (it was written from document text)
         blocks.append(f"<<<PASSAGE [ANSWER] DocuMind's answer from the document {fence.nonce}>>>\n"
                       f"{sanitize(_CITE.sub('', doc_answer)[:1500])}\n<<<END {fence.nonce}>>>")
@@ -336,43 +365,43 @@ def answer(question: str, web: list[dict], doc: list[dict], *, partial: bool = F
     messages = [system_message(fence, "You explain topics a student asked about, using web pages and their own document."),
                 {"role": "user", "content": f"{_fence(doc, web, fence, doc_answer if partial else '')}\n\n{REMINDER}\n\n{task}"}]
     try:
-        raw, _ = complete("answer", messages, temperature=0.2, max_tokens=900)
+        raw, used_model = complete("answer", messages, temperature=0.2, max_tokens=900)
+        model = f"{used_model.provider}:{used_model.model}" if used_model else None
     except AllProvidersFailed:
         return {"status": "unavailable", "text": "", "used": []}
     if fence.canary in raw:
         return {"status": "unavailable", "text": "", "used": []}
     if NOTHING in raw or not raw.strip():
-        return {"status": "nothing_found", "text": "", "used": []}
+        return {"status": "nothing_found", "why": "model_said_nothing", "model": model, "text": "", "used": []}
+    sentences, items, uncited = _cited(raw, len(doc), len(web))
+    if not any(re.search(r"\[W\d+\]", x) for x in sentences):
+        # It wrote something but used no web passage (often one sentence on the user's document): ask once more.
+        retry = messages + [{"role": "assistant", "content": raw},
+                            {"role": "user", "content": RETRY.format(n=len(web), nothing=NOTHING)}]
+        try:
+            raw2, _ = complete("answer", retry, temperature=0.2, max_tokens=900)
+        except AllProvidersFailed:
+            raw2 = ""
+        if raw2 and fence.canary not in raw2:
+            if NOTHING in raw2:
+                return {"status": "nothing_found", "why": "model_said_nothing", "model": model, "text": "", "used": []}
+            sentences, items, uncited = _cited(raw2, len(doc), len(web))
 
     combined = doc + web                              # [n] -> doc[n-1]; [Wn] -> web[n-1] = combined[len(doc)+n-1]
-    sentences, items, uncited = [], [], 0
-    for s in (x.strip() for x in _SENT.split(raw)):
-        if not s:
-            continue
-        cites = []
-        for w, n in _CITE.findall(s):
-            i = int(n)
-            if w and 1 <= i <= len(web):
-                cites.append(len(doc) + i)
-            elif not w and 1 <= i <= len(doc):
-                cites.append(i)
-        if not cites:
-            uncited += 1
-            continue
-        sentences.append(s)
-        items.append((_CITE.sub("", s).strip(), sorted(set(cites))))
     if not items:
-        return {"status": "nothing_found", "text": "", "used": [], "dropped_uncited": uncited}
+        return {"status": "nothing_found", "why": "nothing_cited", "model": model, "text": "", "used": [],
+                "dropped_uncited": uncited}
     labels = verify_statements(items, combined)
     if labels is None:                                 # unchecked web text is never shown
         return {"status": "unavailable", "text": "", "used": []}
     kept = [s for s, lab in zip(sentences, labels, strict=False) if lab in ("yes", "partial")]
     if not kept or not any(re.search(r"\[W\d+\]", s) for s in kept):
-        return {"status": "nothing_found", "text": "", "used": [], "dropped_unsupported": len(sentences) - len(kept)}
+        return {"status": "nothing_found", "why": "nothing_supported", "model": model, "text": "", "used": [],
+                "dropped_unsupported": len(sentences) - len(kept)}
     text = guard_output(" ".join(kept), combined, fence)["text"]
     used = sorted({int(n) for w, n in _CITE.findall(text) if w})
-    return {"status": "answered", "text": text, "used": used, "dropped_unsupported": len(sentences) - len(kept),
-            "dropped_uncited": uncited}
+    return {"status": "answered", "model": model, "text": text, "used": used,
+            "dropped_unsupported": len(sentences) - len(kept), "dropped_uncited": uncited}
 
 
 # ── When to look ─────────────────────────────────────────────────────────
