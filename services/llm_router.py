@@ -252,6 +252,13 @@ def _client(provider: str, retries: int) -> openai.OpenAI:
         return _clients[key]
 
 
+def _text(resp: Any) -> str:
+    try:
+        return (resp.choices[0].message.content or "").strip()
+    except (AttributeError, IndexError, TypeError):
+        return ""
+
+
 def _create(role: str, messages: list[dict], stream: bool, **kwargs: Any) -> tuple[Any, Candidate]:
     cands = candidates(role)
     if not cands:
@@ -272,6 +279,12 @@ def _create(role: str, messages: list[dict], stream: bool, **kwargs: Any) -> tup
                 resp = _client(c.provider, retries).chat.completions.create(
                     model=c.model, messages=messages, stream=stream, **params
                 )
+            if not stream and not is_last and not _text(resp):
+                # A reasoning model can spend the whole budget thinking and return no text (Nemotron on OpenRouter,
+                # long JSON tasks, 8 Dec 2026): that's no answer, so try the next model instead of returning "".
+                logger.warning("LLM %s via %s:%s returned no text; trying the next model", role, c.provider, c.model)
+                errors.append(f"{c.provider}:{c.model}: empty reply")
+                continue
             usage[f"{c.provider}:{c.model}"] += 1
             _healthy(c)
             if i:
