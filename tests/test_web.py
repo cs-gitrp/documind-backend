@@ -306,3 +306,46 @@ def test_a_failing_general_provider_falls_back_to_the_next(monkeypatch):
     monkeypatch.setattr(W, "WIKIPEDIA_USER_AGENT", "")
     pages, used = W.search(f"fallback {uuid.uuid4()}")
     assert used == ["exa"] and pages[0].provider == "exa"
+
+
+def _replies(monkeypatch, *replies):
+    import services.llm_router as router
+
+    calls = []
+
+    def complete(role, messages, **k):
+        calls.append(messages)
+        return replies[min(len(calls), len(replies)) - 1], None
+    monkeypatch.setattr(router, "complete", complete)
+    return calls
+
+
+def test_web_passages_come_before_the_users_document(monkeypatch):
+    calls = _replies(monkeypatch, "Hysteresis is a lag in magnetisation [W1].")
+    _fake_verifier(monkeypatch, ["yes"])
+    W.answer("What is hysteresis?", WEB, DOC, partial=False)
+    user = calls[0][1]["content"]
+    assert user.index("<<<PASSAGE [W1]") < user.index("<<<PASSAGE [1]")
+
+
+def test_an_answer_from_the_document_alone_is_asked_again_from_the_web(monkeypatch):
+    calls = _replies(monkeypatch, "In the lab the coil showed hysteresis [1].",
+                     "Hysteresis is a lag in magnetisation [W1]. In the lab the coil showed it [1].")
+    _fake_verifier(monkeypatch, ["yes", "yes"])
+    out = W.answer("What is hysteresis?", WEB, DOC, partial=False)
+    assert len(calls) == 2 and "didn't use the web passages" in calls[1][-1]["content"]
+    assert out["status"] == "answered" and out["used"] == [1]
+
+
+def test_still_no_web_citation_after_one_retry_is_nothing_found(monkeypatch):
+    calls = _replies(monkeypatch, "In the lab the coil showed hysteresis [1].")
+    _fake_verifier(monkeypatch, ["yes"])
+    out = W.answer("What is hysteresis?", WEB, DOC, partial=False)
+    assert len(calls) == 2 and out["status"] == "nothing_found"
+
+
+def test_the_default_order_asks_exa_before_tavily(monkeypatch):
+    monkeypatch.delenv("WEB_PROVIDERS", raising=False)
+    monkeypatch.setenv("TAVILY_API_KEY", "t")
+    monkeypatch.setenv("EXA_API_KEY", "e")
+    assert W.available()[:2] == ["exa", "tavily"]

@@ -140,14 +140,21 @@ def answers() -> dict:
 
     qs = [json.loads(x) for x in (HERE / "questions.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
     out = {"questions": len(qs), "configs": {}}
-    for cfg, names in ANSWER_CONFIGS.items():
-        rows = []
-        for q in qs:
+    # The mixes take turns question by question, so a free tier running low (slower, fallback models) hits both
+    # alike. (Run one after the other, the first mix used up the quota: 7 Dec 2026.)
+    all_rows: dict[str, list] = {cfg: [] for cfg in ANSWER_CONFIGS}
+    stop = False
+    for q in qs:
+        if stop:
+            break
+        for cfg, names in ANSWER_CONFIGS.items():
+            rows = all_rows[cfg]
             t = time.perf_counter()
             pages, used = W.search(q["question"], names)
             web = W.passages(q["question"], pages)
             res = W.answer(q["question"], web, _doc_passages(q["doc"], q["question"]), partial=False)
-            row = {"id": q["id"], "kind": q["kind"], "status": res["status"], "text": res.get("text", ""),
+            row = {"id": q["id"], "kind": q["kind"], "status": res["status"], "why": res.get("why"),
+                   "model": res.get("model"), "text": res.get("text", ""),
                    "dropped_unsupported": res.get("dropped_unsupported", 0), "seconds": round(time.perf_counter() - t, 1)}
             text = row["text"].lower()
             row["facts_found"] = bool(q["facts"]) and all(any(f in text for f in g) for g in q["facts"])
@@ -159,10 +166,13 @@ def answers() -> dict:
                 except AllProvidersFailed:
                     row["judge"] = None
             rows.append(row)
-            print(cfg, q["id"], row["status"], row.get("judge"), row["facts_found"], row["seconds"], flush=True)
+            print(cfg, q["id"], row["status"], row["why"], row["model"], row.get("judge"), row["facts_found"],
+                  row["seconds"], flush=True)
             if res["status"] == "unavailable":
                 print("stopping: the LLM is unavailable (quota); rerun later", flush=True)
+                stop = True
                 break
+    for cfg, rows in all_rows.items():
         real = [r for r in rows if r["kind"] != "fabricated"]
         fake = [r for r in rows if r["kind"] == "fabricated"]
         judged = [r for r in real if r.get("judge")]
