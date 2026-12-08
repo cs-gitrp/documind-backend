@@ -242,9 +242,10 @@ def _owned_tables():
     """(model, column) for every row that belongs to an owner."""
     from models.database import ChatSession, DocArtifact, Document, Feedback, ShareLink
     from services.connectors.store import OWNED
+    from services.mcp_oauth import OWNED as MCP_OWNED
     from services.queue import Job
 
-    return [Document, ChatSession, Feedback, ShareLink, DocArtifact, Job, *OWNED]
+    return [Document, ChatSession, Feedback, ShareLink, DocArtifact, Job, *OWNED, *MCP_OWNED]
 
 
 def claim_device(user_id: str, device_id: str) -> dict:
@@ -334,8 +335,9 @@ def delete_account(user_id: str) -> dict:
         db.query(UsageCounter).filter(UsageCounter.key.contains(user_id)).delete(synchronize_session=False)
         db.query(PairCode).filter(PairCode.client_id == user_id).delete(synchronize_session=False)
         from services.connectors.store import OWNED
+        from services.mcp_oauth import OWNED as MCP_OWNED
 
-        for model in OWNED:                    # app sign-ins, rules, activity: the tokens go with the account
+        for model in (*OWNED, *MCP_OWNED):     # app sign-ins, rules, activity, assistants' tokens go with the account
             db.query(model).filter(model.client_id == user_id).delete(synchronize_session=False)
         links = db.query(DeviceLink).filter(DeviceLink.user_id == user_id).delete(synchronize_session=False)
         db.query(User).filter(User.id == user_id).delete(synchronize_session=False)
