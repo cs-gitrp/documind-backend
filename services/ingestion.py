@@ -64,9 +64,9 @@ def run_ingestion(file_path: str, file_type: str, doc_id: str,
     """
     report = None
     if file_type == "pdf":
-        from services.pages import read_pdf
+        from services.pages import read_pdf_isolated
 
-        page_texts, report = read_pdf(file_path, progress)
+        page_texts, report = read_pdf_isolated(file_path, progress)     # untrusted: OCR in a limited child process
         page_count = len(page_texts)
     else:
         page_texts, page_count = read_document(file_path, file_type)     # untrusted: parsed in a limited child process
@@ -79,7 +79,7 @@ def run_ingestion(file_path: str, file_type: str, doc_id: str,
 
     # Spans point into the text the source viewer reads back from the file. For OCRed pages that is the
     # invisible layer (same words, line breaks where the paragraphs were joined), so match against it.
-    layer = load_document(file_path, file_type)[0] if report and report["ocr_pages"] else page_texts
+    layer = read_document(file_path, file_type)[0] if report and report["ocr_pages"] else page_texts
     index_path = save_faiss_index(doc_id, chunks, chunk_pages, embeddings, compute_spans(layer, chunks, chunk_pages))
     full_text = " ".join([p["text"] for p in page_texts])
     summary = full_text[:200].replace("\n", " ").strip()

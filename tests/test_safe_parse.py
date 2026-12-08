@@ -59,3 +59,17 @@ def test_too_much_text_is_refused(tmp_path, monkeypatch):
     (tmp_path / "big.txt").write_text("x" * 50, encoding="utf-8")
     with pytest.raises(safe_parse.FileRefused, match="50 characters of text; DocuMind reads up to 10"):
         read_document(str(tmp_path / "big.txt"), "txt")
+
+
+def test_a_long_read_reports_progress_from_the_child(isolated):
+    seen = []
+    assert safe_parse.run_streaming("tests.parse_targets.counts", 3, progress=seen.append) == 3
+    assert seen == ["step 1 of 3", "step 2 of 3", "step 3 of 3"]
+
+
+def test_a_long_read_that_runs_over_its_limit_is_stopped(isolated):
+    seen = []
+    t0 = time.monotonic()
+    with pytest.raises(safe_parse.FileRefused, match="took longer than 2 s"):
+        safe_parse.run_streaming("tests.parse_targets.counts_slowly", 60, progress=seen.append, timeout_s=2)
+    assert time.monotonic() - t0 < 20 and seen[:1] == ["step 1"]       # progress arrived while it ran
