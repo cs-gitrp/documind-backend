@@ -240,12 +240,12 @@ def resolve_client(client_id: str | None) -> str | None:
 
 def _owned_tables():
     """(model, column) for every row that belongs to an owner."""
-    from models.database import ChatSession, DocArtifact, Document, Feedback, ShareLink
+    from models.database import ChatSession, Collection, DocArtifact, Document, Feedback, ShareLink
     from services.connectors.store import OWNED
     from services.mcp_oauth import OWNED as MCP_OWNED
     from services.queue import Job
 
-    return [Document, ChatSession, Feedback, ShareLink, DocArtifact, Job, *OWNED, *MCP_OWNED]
+    return [Document, ChatSession, Feedback, ShareLink, DocArtifact, Job, Collection, *OWNED, *MCP_OWNED]
 
 
 def claim_device(user_id: str, device_id: str) -> dict:
@@ -328,6 +328,14 @@ def delete_account(user_id: str) -> dict:
             db.query(ChatSession).filter(ChatSession.id.in_(sessions)).delete(synchronize_session=False)
         db.query(ShareLink).filter(ShareLink.client_id == user_id).delete(synchronize_session=False)
         db.query(Feedback).filter(Feedback.client_id == user_id).delete(synchronize_session=False)
+        from models.database import Collection, CollectionDocument
+
+        mine = [c for (c,) in db.query(Collection.id).filter(Collection.client_id == user_id)]
+        if mine:
+            db.query(CollectionDocument).filter(CollectionDocument.collection_id.in_(mine)).delete(synchronize_session=False)
+            db.query(Collection).filter(Collection.id.in_(mine)).delete(synchronize_session=False)
+        if doc_ids:
+            db.query(CollectionDocument).filter(CollectionDocument.document_id.in_(doc_ids)).delete(synchronize_session=False)
         # Views of shared (demo) documents stay for everyone; only the "who asked first" note goes.
         db.query(DocArtifact).filter(DocArtifact.client_id == user_id).update({DocArtifact.client_id: None},
                                                                              synchronize_session=False)

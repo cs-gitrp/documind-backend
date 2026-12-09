@@ -161,6 +161,25 @@ class DocArtifact(Base):
 
     __table_args__ = (Index("ix_artifact_lookup", "doc_id", "kind", "params_hash"),)
 
+class Collection(Base):
+    """2.1: a named set of documents (a workspace) for one owner. Chats, search and views can be scoped to it."""
+    __tablename__ = "collections"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    client_id = Column(String, nullable=False, index=True)
+    name = Column(String, nullable=False)
+    description = Column(Text)
+    created_at = Column(DateTime, default=get_utc_now)
+    updated_at = Column(DateTime, default=get_utc_now, onupdate=get_utc_now)
+
+
+class CollectionDocument(Base):
+    """A document in a collection (a document can be in several). Removed with the document or the collection."""
+    __tablename__ = "collection_documents"
+    collection_id = Column(String, primary_key=True)
+    document_id = Column(String, primary_key=True, index=True)
+    added_at = Column(DateTime, default=get_utc_now)
+
+
 class ShareLink(Base):
     """D3: a read-only public link to one conversation. The id is the secret (128-bit); delete = revoke."""
     __tablename__ = "share_links"

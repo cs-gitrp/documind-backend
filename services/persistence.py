@@ -268,10 +268,17 @@ def prune(now: datetime.datetime | None = None) -> dict:
     db = SessionLocal()
     try:
         old_docs = db.query(Document).filter(Document.client_id != DEMO_CLIENT, Document.upload_date < cutoff).all()
+        from models.database import Collection, CollectionDocument
+
         for d in old_docs:
             delete_files(d.id)
             db.query(DocArtifact).filter(DocArtifact.doc_id == d.id).delete()
+            db.query(CollectionDocument).filter(CollectionDocument.document_id == d.id).delete()
             db.delete(d)
+        # 2.1 collections: names and lists only, kept as long as they're used, like chats
+        for c in db.query(Collection).filter(Collection.client_id != DEMO_CLIENT, Collection.updated_at < cutoff).all():
+            db.query(CollectionDocument).filter(CollectionDocument.collection_id == c.id).delete()
+            db.delete(c)
         old_sessions = db.query(ChatSession).filter(ChatSession.updated_at < cutoff).all()
         for s in old_sessions:
             db.query(Message).filter(Message.session_id == s.id).delete()
