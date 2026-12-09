@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from config import ARTIFACT_DIR, INDEX_DIR, UPLOAD_DIR
 from models.database import init_db
-from routers import artifacts, chat, documents, features, feedback, search, settings, share
+from routers import artifacts, chat, documents, features, feedback, search, settings, share, voice
 from routers import eval as eval_router
 
 logger = logging.getLogger("documind")
@@ -132,6 +132,7 @@ app.include_router(artifacts.router)
 app.include_router(features.router)
 app.include_router(feedback.router)
 app.include_router(share.router)
+app.include_router(voice.router)
 app.router.routes.extend(MCP_ROUTES)   # Streamable HTTP MCP endpoint at /mcp
 
 
