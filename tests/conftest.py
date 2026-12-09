@@ -27,6 +27,9 @@ os.environ["DOCUMIND_BACKGROUND"] = "0"
 os.environ["DOCUMIND_WARMUP"] = "0"
 os.environ["HF_DATA_REPO"] = ""
 os.environ["LIMITS_ENABLED"] = "0"
+# The web app's origin the connector tests return to. config reads it once, when it's first imported, and any test
+# may be first: set here, before all of them (CI has no .env; a per-file setdefault came too late in a full run).
+os.environ.setdefault("CORS_ORIGINS", "http://localhost:3100")
 # A developer's .env may hold the live dataset key (config.py loads .env, which never overrides what's set here);
 # the snapshot tests set their own keys.
 os.environ["DATA_ENCRYPTION_KEY"] = ""
