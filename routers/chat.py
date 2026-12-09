@@ -28,6 +28,7 @@ from models.database import (
     SessionLocal,
     ShareLink,
     get_db,
+    utc_iso,
 )
 from services import (  # followups: registers its feature flag at startup
     admission,
@@ -59,6 +60,8 @@ class ChatRequest(BaseModel):
     # results are reranked, and it costs one LLM call per question.
     use_hyde:    bool = False      # enable HyDE query rewriting
     use_multi_query: bool = False  # enable multi-query expansion (slower, higher recall)
+    voice:       bool = False      # asked by voice (T1): a short, plain answer that reads well aloud
+    language:    str | None = None # T4: from speech-to-text ('hi', 'en'); typed questions are detected
 
 
 @router.post("/")
@@ -97,6 +100,8 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
     top_k         = settings["top_k"]
     temperature   = settings["temperature"]
     response_mode = settings["response_mode"]
+    if req.voice:
+        response_mode = "concise"   # "2-3 sentences": right for listening (plus the spoken rule below)
 
     # ── Session management ──
     session_id = req.session_id
@@ -137,9 +142,10 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
 
     # Small talk gets a fixed on-topic reply; follow-ups become self-contained questions for search,
     # and opinion questions may end with a labelled reasoning section (services/conversation.py).
-    turn = prepare_turn(req.query, history)
+    turn = prepare_turn(req.query, history, req.language)
+    turn.spoken = req.voice
     if turn.smalltalk:
-        reply = smalltalk_reply(turn.smalltalk, doc.filename)
+        reply = smalltalk_reply(turn.smalltalk, doc.filename, turn.language)
 
         def smalltalk_generate():
             yield reply
@@ -177,6 +183,8 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
                 temperature=temperature,
                 reasoning=turn.reasoning,
                 answer_question=question,
+                spoken=turn.spoken,
+                language=turn.language,
             ):
                 kind = event["type"]
                 if kind == "token":
@@ -372,8 +380,8 @@ def get_sessions(x_client_id: str | None = Header(None), db: Session = Depends(g
     return [
         {
             "id": s.id, "title": s.title, "document_id": s.document_id,
-            "created_at": s.created_at.isoformat() + "Z" if s.created_at else None,
-            "updated_at": s.updated_at.isoformat() + "Z" if s.updated_at else None,
+            "created_at": utc_iso(s.created_at),
+            "updated_at": utc_iso(s.updated_at),
             "message_count": s.message_count,
         }
         for s in sessions
@@ -399,7 +407,7 @@ def get_session(
         {
             "id": m.id, "role": m.role, "content": m.content,
             "sources": json.loads(m.sources) if m.sources else [],
-            "created_at": m.created_at.isoformat() + "Z" if m.created_at else None,
+            "created_at": utc_iso(m.created_at),
             "mode": m.mode,
             "feedback": {"rating": votes[m.id].rating, "reason": votes[m.id].reason} if m.id in votes else None,
         }

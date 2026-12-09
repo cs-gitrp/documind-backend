@@ -51,6 +51,7 @@ def test_share_link_lifecycle(chat):
     assert c.get(f"/api/share?session_id={chat}", headers=A).json() is None
     link = c.post("/api/share", json={"session_id": chat}, headers=A).json()
     assert link["path"] == f"/share/{link['id']}" and len(link["id"]) >= 22          # 128-bit token
+    assert link["created_at"].endswith("Z") and "+" not in link["created_at"]           # a fresh row: one "Z" (9 Dec bug)
     assert c.post("/api/share", json={"session_id": chat}, headers=A).json()["id"] == link["id"]   # reused
     assert c.get(f"/api/share?session_id={chat}", headers=A).json()["id"] == link["id"]
 

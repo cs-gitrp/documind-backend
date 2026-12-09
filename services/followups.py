@@ -56,8 +56,10 @@ REFUSALS = ("cannot find this information", "doesn't say", "does not say", "not 
 
 
 def _is_refusal(answer: str) -> bool:
+    from services.language import REFUSALS as LOCAL_REFUSALS
+
     a = answer.lower()
-    return len(a) < 400 and any(r in a for r in REFUSALS)
+    return len(a) < 400 and any(r in a for r in (*REFUSALS, *LOCAL_REFUSALS))
 
 
 def _normal(q: str) -> str:

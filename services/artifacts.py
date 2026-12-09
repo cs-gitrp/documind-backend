@@ -22,7 +22,7 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from config import ARTIFACT_DIR
-from models.database import DocArtifact, Document
+from models.database import DocArtifact, Document, utc_iso
 from services import features, jobs, quota
 
 
@@ -113,8 +113,8 @@ def to_dict(row: DocArtifact) -> dict:
         # Latest progress line, for clients that poll (browsers' EventSource can't send the client-id header).
         "progress": next((e for e in reversed(jobs.events(row.id)) if e.get("type") == "progress"), None)
         if row.status in ("queued", "running") else None,
-        "created_at": row.created_at.isoformat() + "Z" if row.created_at else None,
-        "updated_at": row.updated_at.isoformat() + "Z" if row.updated_at else None,
+        "created_at": utc_iso(row.created_at),
+        "updated_at": utc_iso(row.updated_at),
     }
 
 

@@ -214,4 +214,18 @@ def get_benchmark():
     if os.path.exists(sweep_path):
         with open(sweep_path, encoding="utf-8") as f:
             results["sweep"] = json.load(f)
+    # 2.0 feature evals (each written by its own script under evals/): voice parity, Hindi parity,
+    # follow-ups, briefs. The Benchmarks page shows a section for each one present.
+    evals_dir = os.path.dirname(_BENCH_DIR)
+    for key, rel in (("voice", ("voice", "results-en.json")), ("hindi", ("hindi", "results.json")),
+                     ("followups", ("followups", "results.json")), ("brief", ("brief", "results.json"))):
+        path = os.path.join(evals_dir, *rel)
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+            if key == "followups":
+                data = {"summary": data.get("summary")}
+            elif key == "brief":
+                data = {doc: {k: v for k, v in r.items() if k != "brief"} for doc, r in data.items()}
+            results.setdefault("features", {})[key] = data
     return results

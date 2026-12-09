@@ -55,6 +55,17 @@ def get_db():
         db.close()
 
 # Helper function to generate timezone-aware UTC timestamps
+def utc_iso(dt: datetime.datetime | None) -> str | None:
+    """A UTC time as ISO 8601 with a "Z", for the API. Rows read back from SQLite are naive (UTC); a row just created
+    in this session, or read from PostgreSQL, is timezone-aware: `isoformat() + "Z"` gave "...+00:00Z" for those,
+    which browsers can't parse ("Invalid Date" on a new share link, 9 Dec 2026)."""
+    if dt is None:
+        return None
+    if dt.tzinfo is not None:
+        dt = dt.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+    return dt.isoformat() + "Z"
+
+
 def get_utc_now():
     return datetime.datetime.now(datetime.timezone.utc)
 

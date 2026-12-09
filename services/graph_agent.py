@@ -91,12 +91,22 @@ REFUSAL_SENTENCE = "I cannot find this information in the provided document."
 _BARE_REFUSAL = re.compile(r"^\**I cannot find this information in the provided document\.?\**$", re.I)
 
 
+def _is_bare_refusal(text: str) -> bool:
+    """The whole answer is the refusal sentence (English, or the fixed Hindi/Hinglish one from T4)."""
+    from services.language import REFUSALS
+
+    t = text.strip().strip("*").strip()
+    return bool(_BARE_REFUSAL.match(t)) or t.rstrip("।.").lower() in REFUSALS
+
+
 class AgentState(TypedDict, total=False):
     question: str
     doc_id: str
     history: list[dict]
     reasoning: bool                  # opinion question: a labelled reasoning section is allowed
     answer_question: str             # wording the answer step sees (keeps "in your opinion"); default: question
+    spoken: bool                     # asked by voice: short, plain answer (T1)
+    language: str                    # T4: 'en' | 'hi' | 'hinglish' (answer language; search stays English)
     temperature: float
     sub_questions: list[str]
     queries: dict[str, str]          # sub-question -> current search query
@@ -201,7 +211,8 @@ def answer(state: AgentState) -> AgentState:
     # Follow-ups and opinion questions add rules and recent turns; a plain first-turn question gets the
     # exact prompt the benchmark measured (services/conversation.py).
     asked = state.get("answer_question") or state["question"]
-    turn = Turn(asked, asked, bool(state.get("reasoning")), clean_history(state.get("history") or []))
+    turn = Turn(asked, asked, bool(state.get("reasoning")), clean_history(state.get("history") or []),
+                spoken=bool(state.get("spoken")), language=state.get("language") or "en")
     extra = extra_rules(turn)
     prompt = ANSWER_PROMPT.format(plan=plan_note + (extra + "\n" if extra else ""), passages=fenced, question=asked)
     messages = [system_message(fence), *turn.history, {"role": "user", "content": prompt}]
@@ -223,7 +234,7 @@ def answer(state: AgentState) -> AgentState:
                 if len("".join(head)) > len(REFUSAL_SENTENCE) + 10:
                     break
             else:
-                if _BARE_REFUSAL.match("".join(head).strip()):
+                if _is_bare_refusal("".join(head)):
                     logger.info("opinion answer was a bare refusal; retrying once at temperature 0")
                     guarded = generate(0.0)
                     tokens, head = iter(guarded), []
@@ -332,13 +343,16 @@ def run_graph_agent(
     temperature: float = 0.2,
     reasoning: bool = False,
     answer_question: str | None = None,
+    spoken: bool = False,
+    language: str = "en",
 ) -> Generator[dict, None, None]:
     """Run the graph, yielding UI events as nodes report them, then the sources."""
     final: AgentState = {}
     try:
         for mode, payload in get_graph().stream(
             {"question": query, "doc_id": doc_id, "history": history or [], "reasoning": reasoning,
-             "answer_question": answer_question or query, "temperature": temperature},
+             "answer_question": answer_question or query, "spoken": spoken, "language": language,
+             "temperature": temperature},
             stream_mode=["custom", "values"],
         ):
             if mode == "custom":

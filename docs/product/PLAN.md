@@ -37,7 +37,7 @@ the PRD. Estimates assume one developer with an AI pair; total ≈ 62 working da
 
 ## Phase 1: Feels like a product (days 6–12)
 
-**Status (4 Dec 2026): Phases 0 and 1 built and tested locally on feature branches; pushing day by day.** What changed from the TRD and the measured results are in [TRD §13](TRD.md#13-build-notes-what-changed-from-this-design-and-why).
+**Status (4 Dec 2026): Phases 0, 1 and 2 built and tested locally on feature branches; pushing day by day.** What changed from the TRD and the measured results are in [TRD §13](TRD.md#13-build-notes-what-changed-from-this-design-and-why).
 
 | Day | Step | Done when |
 |---|---|---|

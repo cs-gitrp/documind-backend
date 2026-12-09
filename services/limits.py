@@ -24,6 +24,7 @@ DEFAULTS = {
     # action: (per client per day, per IP per day)
     "answer": (40, 120),     # chat (RAG or agent), MCP ask / verify_answer
     "upload": (10, 30),
+    "voice": (60, 200),      # spoken questions transcribed (T1/T2); each also counts as an answer
 }
 
 
@@ -58,7 +59,7 @@ def check_and_count(action: str, client_id: str | None, ip: str | None) -> None:
         for key, limit in keys:
             row = db.execute(text("SELECT count FROM usage_counters WHERE day=:d AND key=:k"), {"d": day, "k": key}).fetchone()
             if row and row[0] >= limit:
-                what = "questions" if action == "answer" else "uploads"
+                what = {"answer": "questions", "upload": "uploads", "voice": "voice questions"}[action]
                 raise HTTPException(429, (
                     f"Daily demo limit reached ({limit} {what} per day). DocuMind runs on free-tier hosting and "
                     "LLM quotas, so each visitor gets a fair share. The limit resets at 00:00 UTC."

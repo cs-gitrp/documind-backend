@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
-from models.database import ChatSession, Document, Message
+from models.database import ChatSession, Document, Message, utc_iso
 from services.injection import guard_output
 
 _MARKER = re.compile(r"⟦[^⟧]*⟧")
@@ -33,12 +33,12 @@ def conversation(db: Session, session: ChatSession) -> dict:
             "role": m.role, "content": content, "mode": m.mode,
             "sources": [{"page": s.get("page"), "chunk_id": s.get("chunk_id"), "text": s.get("text", ""),
                          "rerank_score": s.get("rerank_score")} for s in sources],
-            "created_at": m.created_at.isoformat() + "Z" if m.created_at else None,
+            "created_at": utc_iso(m.created_at),
         })
     return {
         "title": session.title or "Conversation",
         "document": {"id": doc.id, "filename": doc.filename, "file_type": doc.file_type, "pages": doc.page_count} if doc else None,
-        "created_at": session.created_at.isoformat() + "Z" if session.created_at else None,
+        "created_at": utc_iso(session.created_at),
         "messages": messages,
     }
 

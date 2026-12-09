@@ -1,0 +1,112 @@
+{
+  "questions": 54,
+  "providers": [
+    "gemini",
+    "groq"
+  ],
+  "hi": {
+    "detected": 54,
+    "retrieval": {
+      "hit@1": {
+        "local": 0.8333,
+        "english": 0.875,
+        "mean": -0.0417,
+        "lo": -0.1042,
+        "hi": 0.0,
+        "significant": false
+      },
+      "hit@5": {
+        "local": 0.9792,
+        "english": 0.9792,
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "significant": false
+      },
+      "mrr@5": {
+        "local": 0.8965,
+        "english": 0.9236,
+        "mean": -0.0271,
+        "lo": -0.0708,
+        "hi": 0.0,
+        "significant": false
+      }
+    },
+    "answer_language_match": 1.0,
+    "localized_refusals": "5/6",
+    "examples": [
+      {
+        "id": "q001",
+        "question": "AI RMF, AI सिस्टम बनाने या इस्तेमाल करने वाली संस्थाओं के लिए क्या काम करता है?",
+        "answer": "AI RMF का मुख्य उद्देश्य ऐसी संस्थाओं (जो AI सिस्टम्स को डिज़ाइन, विकसित, तैनात या उपयोग करती हैं) को एक संसाधन प्रदान करना है, जिससे उन्हें AI के कई जोखिमों को प्रबंधित करने और AI सिस्टम्स के भरोसेमंद तथा जिम्मेदार विकास एवं उपयोग को बढ़ावा देने में मदद मिल सके [1]। \n\nइसके प्रमु"
+      },
+      {
+        "id": "q002",
+        "question": "AI RMF किसी संगठन की सामाजिक ज़िम्मेदारी (social responsibility) का वर्णन कैसे करता है?",
+        "answer": "दस्तावेज़ के अनुसार, AI RMF में सामाजिक ज़िम्मेदारी (social responsibility) को पारदर्शी और नैतिक व्यवहार के माध्यम से समाज और पर्यावरण पर संगठन के निर्णयों और गतिविधियों के \"प्रभावों के लिए ज़िम्मेदारी\" के रूप में परिभाषित किया गया है (ISO 26000:2010) [1]।"
+      },
+      {
+        "id": "q003",
+        "question": "किन प्रकार के third-party components की वजह से AI risk measurement करना मुश्किल हो सकता है?",
+        "answer": "दस्तावेज़ के अनुसार, निम्नलिखित **third-party components** की वजह से AI risk measurement करना मुश्किल हो सकता है:\n\n* **Third-party data** (तृतीय-पक्ष डेटा) [1][2]\n* **Third-party software** (तृतीय-पक्ष सॉफ़्टवेयर) [1][2]\n* **Third-party hardware** (तृतीय-पक्ष हार्डवेयर) [1][2]"
+      }
+    ]
+  },
+  "hinglish": {
+    "detected": 54,
+    "retrieval": {
+      "hit@1": {
+        "local": 0.8542,
+        "english": 0.875,
+        "mean": -0.0208,
+        "lo": -0.0625,
+        "hi": 0.0,
+        "significant": false
+      },
+      "hit@5": {
+        "local": 0.9792,
+        "english": 0.9792,
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "significant": false
+      },
+      "mrr@5": {
+        "local": 0.9069,
+        "english": 0.9236,
+        "mean": -0.0167,
+        "lo": -0.05,
+        "hi": 0.0,
+        "significant": false
+      }
+    },
+    "answer_language_match": 1.0,
+    "localized_refusals": "5/6",
+    "examples": [
+      {
+        "id": "q001",
+        "question": "AI RMF, AI systems banane ya use karne wali entities ke liye kya purpose serve karta hai?",
+        "answer": "AI RMF ka goal organizations ko ek aisa resource dena hai jo AI systems ke risks ko manage karne aur unke trustworthy aur responsible development aur use ko promote karne mein madad kare [1]. Yeh framework organizations ko AI systems ki trustworthiness badhane aur time ke saath u"
+      },
+      {
+        "id": "q002",
+        "question": "AI RMF mein kisi organization ki social responsibility ke baare mein kya bataya gaya hai?",
+        "answer": "AI RMF 1.0 ke anusaar, **social responsibility** ka matlab hai ki koi organization society aur environment par apne decisions aur activities ke impacts ke liye transparent aur ethical behavior ke through zimmedar ho (ISO 26000:2010 ke hawale se) [1]."
+      },
+      {
+        "id": "q003",
+        "question": "Kis type ke third-party components ki wajah se AI risk measurement karna difficult ho sakta hai?",
+        "answer": "AI risk measurement **third-party data, software, aur hardware** ki wajah se difficult ho sakta hai [1][2]."
+      }
+    ]
+  },
+  "correctness_hi_vs_en": {
+    "n": 48,
+    "hindi": 0.9271,
+    "english": 0.9583,
+    "mean": -0.0312,
+    "lo": -0.0833,
+    "hi": 0.0,
+    "significant": false
+  }
+}

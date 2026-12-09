@@ -17,7 +17,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from config import INDEX_DIR, UPLOAD_DIR
-from models.database import Document, get_db
+from models.database import Document, get_db, utc_iso
 from services import features, links
 from services.demo import is_demo, visible_to
 from services.ingestion import run_ingestion
@@ -155,7 +155,7 @@ def list_documents(x_client_id: str | None = Header(None), db: Session = Depends
             "file_size": d.file_size, "page_count": d.page_count,
             "chunk_count": d.chunk_count, "status": d.status,
             "summary": d.summary, "demo": is_demo(d),
-            "upload_date": d.upload_date.isoformat() + "Z" if d.upload_date else None,
+            "upload_date": utc_iso(d.upload_date),
             "download_token": links.sign(d.id),       # the original file opens with this, for 24 h (services/links.py)
         } for d in docs
     ]
