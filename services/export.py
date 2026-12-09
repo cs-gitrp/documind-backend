@@ -34,6 +34,8 @@ def conversation(db: Session, session: ChatSession) -> dict:
             "sources": [{"page": s.get("page"), "chunk_id": s.get("chunk_id"), "text": s.get("text", ""),
                          "rerank_score": s.get("rerank_score")} for s in sources],
             "created_at": utc_iso(m.created_at),
+            # Visuals 2: a diagram travels whole; a page or picture as its card (the share view asks for it by link)
+            **({"visual": _visual(m.visual)} if m.visual and _visual(m.visual) else {}),
         })
     return {
         "title": session.title or "Conversation",
@@ -41,6 +43,24 @@ def conversation(db: Session, session: ChatSession) -> dict:
         "created_at": utc_iso(session.created_at),
         "messages": messages,
     }
+
+
+def _visual(raw: str) -> dict | None:
+    try:
+        v = json.loads(raw)
+    except (TypeError, ValueError):
+        return None
+    return v if isinstance(v, dict) and v.get("kind") else None
+
+
+def shared_artifact_ids(db: Session, session_id: str) -> set[str]:
+    """The generated pages and pictures a conversation contains: the only artifacts its share link may open."""
+    ids = set()
+    for (raw,) in db.query(Message.visual).filter(Message.session_id == session_id, Message.visual.isnot(None)).all():
+        v = _visual(raw) or {}
+        if v.get("kind") in ("page", "image") and v.get("artifact_id"):
+            ids.add(v["artifact_id"])
+    return ids
 
 
 def to_markdown(conv: dict) -> str:
