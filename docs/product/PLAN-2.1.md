@@ -53,6 +53,16 @@ so jobs, caching, progress and the queue work unchanged.
 | C3 "Does it matter": each change classified (numbers, dates, obligations, scope, wording) and explained in one line, cited in both versions; wording-only changes grouped | Seeded eval: material changes recall ≥ 90%, wording changes never called material |
 | C4 Changes UI: side by side, filter material / all | Both themes |
 
+**Status (9 Dec): C1-C4 done.**
+- Chains are linked after upload: `PUT /api/documents/{id}/previous`, with `GET …/versions` for the chain. Chains are linear, same owner only and loop-free; deleting a version joins its neighbours.
+- The comparison is the `changes` artifact on the newer version (`{"against": older_id}`). It may only compare within one chain, because the builder runs without a caller.
+- Eval (`evals/versions/run.py`, seeded edits on the NIST CSF and Northwind texts):
+  - material recall 22/22 = 100%;
+  - wording seeds called material: 0 of 16;
+  - every seed found, and 0 changes outside the seeds.
+- A model judges rewording and writes the explanations. It can't downgrade a number, date, duty or scope change. Format-only edits never reach it.
+- Long sentences are shown to the model windowed around the edit. An edit past character 600 was missed before this fix.
+
 ### D. Notebook
 
 | Step | Done when |
