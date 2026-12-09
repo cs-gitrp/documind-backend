@@ -279,6 +279,10 @@ def prune(now: datetime.datetime | None = None) -> dict:
         for c in db.query(Collection).filter(Collection.client_id != DEMO_CLIENT, Collection.updated_at < cutoff).all():
             db.query(CollectionDocument).filter(CollectionDocument.collection_id == c.id).delete()
             db.delete(c)
+        # 2.1 notebook: pins untouched for the same week go, like chats
+        from models.database import Pin
+
+        db.query(Pin).filter(Pin.updated_at < cutoff).delete()
         old_sessions = db.query(ChatSession).filter(ChatSession.updated_at < cutoff).all()
         for s in old_sessions:
             db.query(Message).filter(Message.session_id == s.id).delete()

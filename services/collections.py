@@ -86,5 +86,8 @@ def forget_document(db: Session, document_id: str) -> None:
 
 
 def delete_collection(db: Session, collection: Collection) -> None:
+    from services.pins import forget_collection
+
     db.query(CollectionDocument).filter(CollectionDocument.collection_id == collection.id).delete(synchronize_session=False)
+    forget_collection(db, collection.id)     # its notebook's pins move to the general notebook
     db.delete(collection)

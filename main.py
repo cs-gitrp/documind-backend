@@ -27,6 +27,7 @@ from routers import (
     feedback,
     mcp_oauth,
     pairing,
+    pins,
     search,
     settings,
     share,
@@ -182,6 +183,7 @@ app.include_router(feedback.router)
 app.include_router(share.router)
 app.include_router(collections.router)
 app.include_router(versions.router)
+app.include_router(pins.router)
 app.include_router(voice.router)
 app.include_router(pairing.router)
 app.include_router(account.router)

@@ -181,6 +181,28 @@ class CollectionDocument(Base):
     added_at = Column(DateTime, default=get_utc_now)
 
 
+class Pin(Base):
+    """2.1 notebook: an answer or a passage kept for later. The text is copied, so a pin outlives its chat or
+    document; the ids it came from are kept to link back while they exist."""
+    __tablename__ = "pins"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    client_id = Column(String, nullable=False, index=True)
+    collection_id = Column(String, index=True)      # the notebook it belongs to (None: the general notebook)
+    kind = Column(String, nullable=False)           # answer | passage
+    text = Column(Text, nullable=False)
+    question = Column(Text)                         # answers: what was asked
+    sources = Column(Text)                          # answers: JSON [{doc_id, doc_name, page}] the answer cited
+    message_id = Column(String)
+    session_id = Column(String)
+    doc_id = Column(String)                         # passages: where it came from
+    doc_name = Column(String)
+    chunk_id = Column(Integer)
+    page = Column(Integer)
+    note = Column(Text)
+    created_at = Column(DateTime, default=get_utc_now)
+    updated_at = Column(DateTime, default=get_utc_now, onupdate=get_utc_now)
+
+
 class ShareLink(Base):
     """D3: a read-only public link to one conversation. The id is the secret (128-bit); delete = revoke."""
     __tablename__ = "share_links"
