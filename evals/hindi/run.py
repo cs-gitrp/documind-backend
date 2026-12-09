@@ -27,9 +27,22 @@ DEVANAGARI = re.compile(r"[ऀ-ॿ]")
 
 
 def devanagari_share(text: str) -> float:
+    """Share of letters in Devanagari (reported, not used to decide: Hindi answers keep English terms)."""
     body = re.sub(r"\[\d+\]", "", text)
     letters = [c for c in body if c.isalpha()]
     return sum(bool(DEVANAGARI.match(c)) for c in letters) / len(letters) if letters else 0.0
+
+
+def hindi_sentence_share(text: str) -> float:
+    """
+    Share of sentences that contain Hindi script. A Hindi answer about an English document keeps its terms in
+    English ("third-party components", "Valid and reliable"), so the letter share understates it; an English
+    answer has ~no sentence with Devanagari. Counted as Hindi when most sentences are.
+    """
+    body = re.sub(r"\[\d+\]", "", text)
+    # Prose only: a bullet of 1-4 words is usually one of the document's English terms ("Govern", "Identify").
+    parts = [x for x in re.split(r"[।.!?\n]+", body) if len(x.split()) >= 5]
+    return sum(bool(DEVANAGARI.search(x)) for x in parts) / len(parts) if parts else 0.0
 
 
 def main() -> None:
@@ -92,7 +105,7 @@ def main() -> None:
         for r in rows:
             ans = answer(r, r[field], lang)
             share = devanagari_share(ans["text"])
-            ok = share >= 0.5 if lang == "hi" else (share < 0.05 and language.detect(ans["text"]) == "hinglish")
+            ok = hindi_sentence_share(ans["text"]) >= 0.6 if lang == "hi" else (share < 0.05 and language.detect(ans["text"]) == "hinglish")
             matches.append(ok)
             if not r["evidence"]:
                 refusals_ok.append(refusal.rstrip("।.").lower() in ans["text"].lower())
