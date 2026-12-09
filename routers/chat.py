@@ -69,6 +69,7 @@ class ChatRequest(BaseModel):
     query:       str
     document_id: str | None = None # one document; leave it out for a chat across documents (the new chat screen)
     document_ids: list[str] | None = None  # that chat's chosen documents; none chosen = the whole library
+    collection_id: str | None = None       # 2.1: a chat over a collection (its documents at question time)
     session_id:  str | None = None
     mode:        str = "rag"       # "rag" | "agent" | "auto" (C2: DocuMind picks, see services/routing.py)
     # HyDE is off by default: the retrieval benchmark (evals/benchmark) showed no gain once
@@ -808,7 +809,9 @@ def get_sessions(x_client_id: str | None = Header(None), db: Session = Depends(g
     return [
         {
             "id": s.id, "title": s.title, "document_id": s.document_id,
-            "sources": (s.sources if s.sources == "all" else json.loads(s.sources)) if s.sources else None,
+            "sources": (s.sources if s.sources == "all" or s.sources.startswith(COLLECTION) else json.loads(s.sources))
+                       if s.sources else None,
+            "collection_id": s.sources[len(COLLECTION):] if (s.sources or "").startswith(COLLECTION) else None,
             "created_at": utc_iso(s.created_at),
             "updated_at": utc_iso(s.updated_at),
             "message_count": s.message_count,
@@ -872,6 +875,9 @@ LIBRARY_NOWHERE = "I cannot find this information in your documents or your conn
 MAX_LIBRARY_DOCS = 30
 
 
+COLLECTION = "collection:"          # ChatSession.sources for a chat over a collection (2.1)
+
+
 def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Session):
     """
     A chat with no single document: it answers from the documents chosen for it, or from the whole library, and
@@ -886,23 +892,37 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
     top_k, temperature = settings["top_k"], settings["temperature"]
     response_mode = "concise" if req.voice else settings["response_mode"]
 
+    if req.collection_id:                              # checked before anything is saved
+        from services import collections as coll
+
+        if coll.owned(db, req.collection_id, owner) is None:
+            raise HTTPException(404, "Collection not found")
+
     history: list[dict] = []
     if req.session_id:
         session_row = _get_owned_session(db, req.session_id, owner)
         session_id = session_row.id
         history = _recent_history(db, session_id)
         chosen = req.document_ids
-        if chosen is None and session_row.sources and session_row.sources != "all":
+        collection_id = req.collection_id or (session_row.sources[len(COLLECTION):]
+                                              if (session_row.sources or "").startswith(COLLECTION) and req.document_ids is None else None)
+        if chosen is None and session_row.sources and session_row.sources != "all" and not collection_id:
             chosen = json.loads(session_row.sources)
-        if req.document_ids is not None:
-            session_row.sources = _dumps(req.document_ids) if req.document_ids else "all"
+        if req.document_ids is not None or req.collection_id:
+            session_row.sources = (COLLECTION + req.collection_id if req.collection_id
+                                   else _dumps(req.document_ids) if req.document_ids else "all")
             db.commit()
     else:
         session_id = str(uuid.uuid4())
         chosen = req.document_ids
+        collection_id = req.collection_id
         db.add(ChatSession(id=session_id, title=req.query[:60], document_id=None, client_id=owner,
-                           sources=_dumps(chosen) if chosen else "all"))
+                           sources=COLLECTION + collection_id if collection_id else _dumps(chosen) if chosen else "all"))
         db.commit()
+    if collection_id:                                  # 2.1: the collection's documents as they are now
+        from services import collections as coll
+
+        chosen = coll.document_ids(db, collection_id) if coll.owned(db, collection_id, owner) else []
 
     trace = tracing.RequestTrace("chat.library", user_id=tracing.anonymous_user(owner), session_id=session_id,
                                  input={"query": req.query, "documents": len(chosen) if chosen else "all"})
@@ -921,6 +941,9 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
             yield f"\n⟦trace {_dumps({**trace.finish(output=text), 'message_id': mid})}⟧\n"
             yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
         return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
+
+    if collection_id and not chosen:                   # never fall back to the whole library
+        return respond("This collection has no documents yet. Add some to it, then ask again.", "library")
 
     from services.connectors import apps_search
     from services.conversation import library_smalltalk_reply
