@@ -18,7 +18,8 @@ _DEVANAGARI = re.compile(r"[ऀ-ॿ]")
 _HINGLISH = re.compile(
     r"\b(kya|kyaa|hai|hain|tha|thi|the|kitna|kitni|kitne|kaise|kaisa|kaun|kab|kahan|kyu|kyun|kyon|batao|bataiye|"
     r"bata|samjhao|samjhaiye|mein|me|ka|ki|ke|ko|se|aur|ya|nahi|nahin|hota|hoti|karna|karta|karti|chahiye|"
-    r"wala|wali|matlab|yeh|ye|woh|wo|iska|iski|uska|uski|sabse|kuch|bhi|toh|liye)\b",
+    r"wala|wali|matlab|yeh|ye|woh|wo|iska|iski|uska|uski|sabse|kuch|bhi|toh|liye|hoga|hogi|honge|raha|rahi|rahe|"
+    r"sakta|sakti|sakte|kiya|kiye|gaya|gayi|diya|diye|baare|wajah|kahte|kehta|kehti|milti|milta|lagta|lagti)\b",
     re.I,
 )
 # Words that are also English (or very common in English text): don't count them alone.
@@ -31,8 +32,9 @@ REFUSALS = (REFUSAL_HI.rstrip("।"), REFUSAL_HINGLISH.rstrip(".").lower())
 
 def detect(text: str) -> str:
     """'hi' (Devanagari), 'hinglish' (Hindi in Latin script) or 'en'."""
-    letters = [c for c in text if c.isalpha()]
-    if letters and sum(bool(_DEVANAGARI.match(c)) for c in letters) / len(letters) > 0.3:
+    # Real Hindi mixes in many English terms ("GOVERN function किन areas को address करता है?"), so a share
+    # of Devanagari letters is the wrong test. English text never contains Devanagari: a word or two decides it.
+    if sum(bool(_DEVANAGARI.match(c)) for c in text) >= 2:
         return "hi"
     hits = [m.group(0).lower() for m in _HINGLISH.finditer(text)]
     strong = [h for h in hits if h not in _AMBIGUOUS]

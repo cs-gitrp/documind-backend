@@ -23,6 +23,9 @@ QUESTIONS = [json.loads(line)["question"] for line in BENCH.read_text(encoding="
     ("Q3 mein revenue kitna tha?", "hinglish"),
     ("Atlas platform ka share kya hai?", "hinglish"),
     ("sabse bada risk kaun sa hai", "hinglish"),
+    ("GOVERN function किन areas को address करता है?", "hi"),        # code-mixed Hindi (mostly Latin letters)
+    ("Northwind के CEO कौन हैं?", "hi"),
+    ("CSF 3.0 kab release hoga?", "hinglish"),
     ("What was Q3 revenue?", "en"),
     ("Tell me the key points of the AI RMF", "en"),
     ("Is the CSF 2.0 for me?", "en"),
