@@ -174,8 +174,8 @@ def main() -> None:
 
     load_dotenv(ROOT / ".env")
     load_dotenv(ROOT.parent / "documind-backend" / ".env")     # worktrees keep their keys in the main checkout
-    from services import versions
     from services import version_diff as vd
+    from services import versions
     from services.ingestion import read_document
 
     rng = random.Random(SEED)
