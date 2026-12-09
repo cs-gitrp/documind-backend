@@ -60,6 +60,7 @@ class ChatRequest(BaseModel):
     use_hyde:    bool = False      # enable HyDE query rewriting
     use_multi_query: bool = False  # enable multi-query expansion (slower, higher recall)
     voice:       bool = False      # asked by voice (T1): a short, plain answer that reads well aloud
+    language:    str | None = None # T4: from speech-to-text ('hi', 'en'); typed questions are detected
 
 
 @router.post("/")
@@ -140,10 +141,10 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
 
     # Small talk gets a fixed on-topic reply; follow-ups become self-contained questions for search,
     # and opinion questions may end with a labelled reasoning section (services/conversation.py).
-    turn = prepare_turn(req.query, history)
+    turn = prepare_turn(req.query, history, req.language)
     turn.spoken = req.voice
     if turn.smalltalk:
-        reply = smalltalk_reply(turn.smalltalk, doc.filename)
+        reply = smalltalk_reply(turn.smalltalk, doc.filename, turn.language)
 
         def smalltalk_generate():
             yield reply
@@ -182,6 +183,7 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
                 reasoning=turn.reasoning,
                 answer_question=question,
                 spoken=turn.spoken,
+                language=turn.language,
             ):
                 kind = event["type"]
                 if kind == "token":

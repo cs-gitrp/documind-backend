@@ -37,6 +37,15 @@ _SMALLTALK: list[tuple[str, re.Pattern]] = [
     ("ack", re.compile(r"^\s*(ok(ay)?|k+|cool|great|nice|awesome|perfect|got it|understood|alright|sure|fine|wow|good|makes sense)" + _END, re.I)),
     ("help", re.compile(r"^\s*(help|who are you|what are you|what can you do|how does this work|how do (i|you) use (this|you)|what do you do)" + _END, re.I)),
 ]
+# T4: the same small talk in Hindi (Devanagari) and Hinglish. Matched after English.
+_END_HI = r"[\s!.?,।:;)(\-~*^_]*(?:😊|🙂|👋|🙏|👍)?[\s!.?।]*$"
+_SMALLTALK_HI: list[tuple[str, re.Pattern]] = [
+    ("greeting", re.compile(r"^\s*(नमस्ते|नमस्कार|हेलो|हाय|namaskar|namaskaar|hello ji|hi ji)(\s+(जी|ji))?" + _END_HI, re.I)),
+    ("thanks", re.compile(r"^\s*(धन्यवाद|शुक्रिया|थैंक ?यू|बहुत धन्यवाद|dhanyavaad|dhanyavad|dhanyawad|shukriya|thanku|thank you ji)(\s+(जी|ji))?" + _END_HI, re.I)),
+    ("bye", re.compile(r"^\s*(अलविदा|बाय|फिर मिलेंगे|alvida|phir milenge|chalo bye|bye ji)" + _END_HI, re.I)),
+    ("ack", re.compile(r"^\s*(ठीक है|अच्छा|समझ गया|समझ गई|theek hai|thik hai|accha|achha|samajh gaya|samajh gayi)" + _END_HI, re.I)),
+    ("help", re.compile(r"^\s*(आप क्या कर सकते हैं|तुम कौन हो|आप कौन हैं|aap kya kar sakte ho|tum kaun ho|aap kaun ho)" + _END_HI, re.I)),
+]
 
 
 def smalltalk_kind(query: str) -> str | None:
@@ -44,7 +53,7 @@ def smalltalk_kind(query: str) -> str | None:
     q = query.strip()
     if not q or len(q) > 60:
         return None
-    for kind, pattern in _SMALLTALK:
+    for kind, pattern in (*_SMALLTALK, *_SMALLTALK_HI):
         if pattern.match(q):
             return kind
     return None
@@ -54,9 +63,29 @@ def _title(filename: str) -> str:
     return re.sub(r"\.(pdf|docx?|txt|md)$", "", filename or "this document", flags=re.I)
 
 
-def smalltalk_reply(kind: str, filename: str) -> str:
+def smalltalk_reply(kind: str, filename: str, lang: str = "en") -> str:
     """A fixed reply that stays on topic: it acknowledges the message and offers help with the document."""
     name = f"**{_title(filename)}**"
+    if lang == "hi":
+        return {
+            "greeting": f"नमस्ते! मैं {name} के बारे में आपकी मदद कर सकता हूँ। इसका सारांश, मुख्य तथ्य या किसी हिस्से के बारे में "
+                        "कुछ भी पूछिए। हर जवाब उन हिस्सों का हवाला देता है जहाँ से वह आया है।",
+            "thanks": f"आपका स्वागत है! क्या आप {name} के बारे में कुछ और जानना चाहेंगे?",
+            "bye": "अलविदा! यह बातचीत History में सेव है, आप इसे बाद में फिर से शुरू कर सकते हैं।",
+            "ack": f"अच्छा लगा कि यह काम आया। {name} के बारे में और जानना है? सारांश, मुख्य आँकड़े या किसी हिस्से के बारे में पूछिए।",
+            "help": f"मैं {name} के बारे में सवालों के जवाब सिर्फ़ उसी के आधार पर देता हूँ और हर जवाब के साथ उसके हिस्सों का हवाला देता हूँ। "
+                    "आप हिंदी या अंग्रेज़ी में, लिखकर या बोलकर पूछ सकते हैं।",
+        }[kind]
+    if lang == "hinglish":
+        return {
+            "greeting": f"Namaste! Main {name} ke baare mein aapki madad kar sakta hoon. Summary, key facts ya kisi section "
+                        "ke baare mein kuch bhi poochiye. Har jawab apne source ka hawala deta hai.",
+            "thanks": f"Aapka swagat hai! Kya aap {name} ke baare mein kuch aur jaanna chahenge?",
+            "bye": "Alvida! Yeh baatcheet History mein save hai, aap ise baad mein phir se shuru kar sakte hain.",
+            "ack": f"Accha laga ki yeh kaam aaya. {name} ke baare mein aur jaanna hai? Summary ya key numbers poochiye.",
+            "help": f"Main {name} ke baare mein sawaalon ke jawab sirf usi ke aadhaar par deta hoon, aur har jawab ke saath "
+                    "uske source dikhata hoon. Hindi ya English mein, likhkar ya bolkar poochiye.",
+        }[kind]
     return {
         "greeting": f"Hi! I can help you with {name}. Ask me anything about it: a summary, the key facts, "
                     "or a specific section. Every answer cites the passages it comes from.",
@@ -160,18 +189,36 @@ class Turn:
     smalltalk: str | None = None
     search: str = ""         # what to retrieve with: the question minus how-to-answer phrases
     spoken: bool = False     # asked by voice: the answer is read aloud (T1), so it's short and plain
+    language: str = "en"     # T4: 'en' | 'hi' | 'hinglish'; non-English answers in that language, search in English
 
     def __post_init__(self) -> None:
         if not self.search:
             self.search = search_text(self.question) if self.reasoning else self.question
 
 
-def prepare_turn(query: str, history: list[dict] | None) -> Turn:
-    """Classify the turn; for follow-ups, make the question self-contained (one small LLM call)."""
+def prepare_turn(query: str, history: list[dict] | None, language: str | None = None) -> Turn:
+    """
+    Classify the turn; for follow-ups, make the question self-contained (one small LLM call).
+    `language` comes from speech-to-text for voice questions; typed ones are detected from the text.
+    """
+    from services import language as lang_svc
+
+    lang = lang_svc.normalise(language) if language else lang_svc.detect(query)
     kind = smalltalk_kind(query)
     hist = clean_history(history or [])
     if kind:
-        return Turn(query, query, False, hist, smalltalk=kind)
+        return Turn(query, query, False, hist, smalltalk=kind, language=lang)
+    turn = _prepare(query, hist)
+    if lang != "en":
+        # Documents are English: search with an English version, answer in the user's language (T4).
+        english = lang_svc.to_english(turn.question)
+        turn.search = search_text(english) if turn.reasoning else english
+        turn.reasoning = turn.reasoning or wants_reasoning(english)
+        turn.language = lang
+    return turn
+
+
+def _prepare(query: str, hist: list[dict]) -> Turn:
     reasoning = wants_reasoning(query)
     if not hist:
         # The answer step keeps "in your opinion": without it, "Which risk is the most serious?" reads as a
@@ -229,6 +276,10 @@ def extra_rules(turn: Turn | None) -> str:
         parts.append(REASONING_RULE)
     if turn.spoken:
         parts.append(SPOKEN_RULE)
+    if turn.language != "en":
+        from services.language import rule
+
+        parts.append(rule(turn.language))
     return "\n".join(parts)
 
 
