@@ -43,6 +43,7 @@ from mcp.types import (
 )
 from pydantic import BaseModel, Field
 
+from models.database import utc_iso
 from services.injection import sanitize, scan
 
 UNTRUSTED_NOTE = (
@@ -343,7 +344,7 @@ async def list_documents(ctx: Context) -> Library:
         DocumentInfo(
             document_id=d.id, filename=d.filename, file_type=d.file_type or "", status=d.status or "",
             pages=d.page_count or 0, chunks=d.chunk_count or 0,
-            uploaded=d.upload_date.isoformat() + "Z" if d.upload_date else None,
+            uploaded=utc_iso(d.upload_date),
         )
         for d in docs
     ])

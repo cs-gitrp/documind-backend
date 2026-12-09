@@ -28,6 +28,7 @@ from models.database import (
     SessionLocal,
     ShareLink,
     get_db,
+    utc_iso,
 )
 from services import (  # followups: registers its feature flag at startup
     admission,
@@ -379,8 +380,8 @@ def get_sessions(x_client_id: str | None = Header(None), db: Session = Depends(g
     return [
         {
             "id": s.id, "title": s.title, "document_id": s.document_id,
-            "created_at": s.created_at.isoformat() + "Z" if s.created_at else None,
-            "updated_at": s.updated_at.isoformat() + "Z" if s.updated_at else None,
+            "created_at": utc_iso(s.created_at),
+            "updated_at": utc_iso(s.updated_at),
             "message_count": s.message_count,
         }
         for s in sessions
@@ -406,7 +407,7 @@ def get_session(
         {
             "id": m.id, "role": m.role, "content": m.content,
             "sources": json.loads(m.sources) if m.sources else [],
-            "created_at": m.created_at.isoformat() + "Z" if m.created_at else None,
+            "created_at": utc_iso(m.created_at),
             "mode": m.mode,
             "feedback": {"rating": votes[m.id].rating, "reason": votes[m.id].reason} if m.id in votes else None,
         }

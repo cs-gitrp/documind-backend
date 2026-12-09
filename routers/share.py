@@ -18,7 +18,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from models.database import ChatSession, ShareLink, get_db
+from models.database import ChatSession, ShareLink, get_db, utc_iso
 from services import export, features
 
 router = APIRouter(tags=["share"])
@@ -33,7 +33,7 @@ def _owned(db: Session, session_id: str, client_id: str | None) -> ChatSession:
 
 
 def _link(row: ShareLink | None) -> dict | None:
-    return {"id": row.id, "path": f"/share/{row.id}", "created_at": row.created_at.isoformat() + "Z" if row.created_at else None} if row else None
+    return {"id": row.id, "path": f"/share/{row.id}", "created_at": utc_iso(row.created_at)} if row else None
 
 
 @router.get("/api/export/{session_id}.md", response_class=PlainTextResponse)
