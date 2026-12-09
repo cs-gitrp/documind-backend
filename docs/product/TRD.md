@@ -842,3 +842,27 @@ A connector links an app and gives DocuMind's assistant tools there, each under 
 | Security pass (step 56) | Every state-changing route is owner-scoped. Sign-in states and codes are single use with short expiry. Tokens are encrypted or hashed and never sent to the browser. Dropbox and the connector APIs only call fixed hosts. Assistant registration is rate-limited, and the consent page warns when the callback isn't a known assistant. GitHub paths are encoded. Web and app passages are now scanned like document passages (fixed). |
 | Live | Notion, Linear, Jira, Calendar and Dropbox were connected and used with real accounts. GitHub, Save to Linear/Jira/GitHub, Update from Notion, the panel's check and the Claude.ai sign-in still need a live run. |
 | Waiting on outside steps | Google verification of the Calendar scope before real users (test users until then); a Slack app for posting to channels; directory listings for Claude and ChatGPT |
+
+### Visuals 2: diagrams, generated pages, images (built 8–9 Dec 2026, beyond the plan; plans/visuals-2-plan.md)
+
+What changed from the plan and why:
+
+| Plan | Built | Why |
+|---|---|---|
+| ELK for every layout | Plain HTML boxes, measured, then SVG arrows; ELK not needed | Text wraps and reads like the app; arrows route round skipped layers |
+| Page shown in a `srcdoc` frame | Served by the API (`/api/pages/{id}?t=`, signed for 1 h) with a `sandbox` CSP | A `srcdoc` frame inherits the app's nonce CSP (scripts blocked); a blob URL would run in the app's origin |
+| Images from ZeroGPU only | ZeroGPU first, then Hugging Face's inference service; feature off by default | The model loads inside the GPU call and there's no paid test Space to time it |
+| Diagrams on the `answer` role | The new `create` role (gpt-oss-120b first) and 8 passages | Diagrams from 5 passages and the small model were thin |
+| Export: PNG, SVG, Mermaid | Also a draw.io file laid out as drawn, with citations; PNG 2× with a source footer | Mermaid alone lost the layout |
+| One-document chats | Also chats across the library (diagram from pooled passages; page made from the best-matching document) | The new chat screen has no single document |
+
+Found while building: a reasoning model on OpenRouter returned no text on long JSON tasks, and the router treated that as an answer. It now moves on to the next model (all features benefit). Fallback models sometimes leave out ids, so diagrams now assign them and skip links that were never checked. Short page items (stat tiles) are checked together with their section heading.
+
+| Measured | Result |
+|---|---|
+| Diagrams, 8 Dec (`evals/visuals diagrams`, 3 benchmark documents × 4 layouts + 1 edit) | 7/15 drawn; an independent judge (the `judge` role) found **38/38** sampled boxes and links supported by their passages. Every miss came from fallback models after the free quota ran out (empty replies, since fixed) |
+| Diagrams, 9 Dec (partial: Groq's daily cap ran out mid-run) | 3 more drawn; **16/17** judged items supported |
+| Pages | The eval hasn't run yet (free quota). Live on a real document: 12 of 15 facts kept on the first page, 19 of 19 on its revision. The three dropped were fair: counts the document doesn't state |
+| Lockdown | Tests: no external URL survives the cleaner; the served page carries `sandbox allow-scripts allow-modals`, `default-src 'none'`, `connect-src 'none'`; forged and expired links are refused; share links open only their own pages |
+| Backend | 778 tests pass (`test_see.py`, `test_pages.py`, `test_illustrate.py`, `test_library_chat.py`, `test_llm_router.py`) |
+| Still to measure | `python -m evals.visuals.run pages` and a full `diagrams` run with fresh quota; images on the Space (`FEATURE_PAGE_IMAGES=1`) |
