@@ -19,8 +19,9 @@ class FakeTranscriptions:
     def __init__(self, outcomes):
         self.outcomes, self.models = list(outcomes), []
 
-    def create(self, model, file, response_format, temperature):
+    def create(self, model, file, response_format, temperature, **kw):
         self.models.append(model)
+        self.prompts = getattr(self, "prompts", []) + [kw.get("prompt")]
         o = self.outcomes.pop(0)
         if isinstance(o, Exception):
             raise o
@@ -138,3 +139,37 @@ def test_voice_flag_reaches_the_chat_pipeline(monkeypatch):
     with pytest.raises(RuntimeError):
         TestClient(app).post("/api/chat/", json={"query": "What was revenue?", "document_id": doc_id, "voice": True}, headers=H)
     assert seen == {"mode": "concise", "spoken": True}
+
+
+def test_document_vocabulary_keeps_codes_and_drops_furniture():
+    from services import vocabulary
+
+    chunks = ["GOVERN 4.2 requires teams to document risks. GOVERN 4.2 also covers AI RMF roles.",
+              "Table 3 lists MEASURE 2.11 and MEASURE 2.11 again. The SOC 2 Type II audit, SOC 2 again.",
+              "Page 12 Risk 4 Table 3 Atlas grew. Atlas leads. The AI RMF and the AI RMF profiles."]
+    terms = vocabulary.terms_from_text(chunks)
+    assert {"GOVERN 4.2", "MEASURE 2.11", "SOC 2", "AI RMF", "Type II"} <= set(terms)
+    assert not any(t.startswith(("Table", "Page")) for t in terms) and "Risk 4" not in terms
+    prompt = vocabulary.prompt_for("Q3 review", terms)
+    assert prompt.startswith("A question about Q3 review. Terms: ") and len(prompt) <= vocabulary.MAX_CHARS + 1
+
+
+def test_transcription_is_biased_toward_the_open_document(monkeypatch):
+    from services import vocabulary
+
+    fake = _fake(monkeypatch, {"text": "What does GOVERN 4.2 require?", "language": "English", "duration": 2.0},
+                 {"text": "x", "language": "English", "duration": 2.0})
+    monkeypatch.setattr(vocabulary, "document_prompt", lambda doc_id, title: f"A question about {title}. Terms: GOVERN 4.2.")
+    db = SessionLocal()
+    d = Document(id=str(uuid.uuid4()), filename="rmf.pdf", file_type="pdf", status="indexed", client_id=H["X-Client-Id"])
+    db.add(d)
+    db.commit()
+    doc_id = d.id
+    db.close()
+    c = TestClient(app)
+    c.post("/api/voice/transcribe", files={"audio": ("q.webm", b"abc", "audio/webm")}, data={"doc_id": doc_id}, headers=H)
+    assert fake.prompts[-1] == "A question about rmf.pdf. Terms: GOVERN 4.2."
+    # Someone else's document is never used as context.
+    c.post("/api/voice/transcribe", files={"audio": ("q.webm", b"abc", "audio/webm")}, data={"doc_id": doc_id},
+           headers={"X-Client-Id": "stranger"})
+    assert fake.prompts[-1] is None

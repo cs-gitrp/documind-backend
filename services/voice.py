@@ -44,8 +44,11 @@ def _client() -> openai.OpenAI:
     return openai.OpenAI(api_key=key, base_url="https://api.groq.com/openai/v1", timeout=30, max_retries=0)
 
 
-def transcribe(audio: bytes, filename: str = "question.webm") -> dict:
-    """{"text", "language" (ISO code or None), "duration" (s), "model"}; VoiceError on failure."""
+def transcribe(audio: bytes, filename: str = "question.webm", prompt: str | None = None) -> dict:
+    """
+    {"text", "language" (ISO code or None), "duration" (s), "model"}; VoiceError on failure.
+    `prompt`: the document's own terms (services/vocabulary.py), so identifiers like "GOVERN 4.2" survive.
+    """
     if not audio:
         raise VoiceError(400, "No audio received.")
     if len(audio) > MAX_BYTES:
@@ -57,7 +60,8 @@ def transcribe(audio: bytes, filename: str = "question.webm") -> dict:
     for model in MODELS:
         try:
             r = client.audio.transcriptions.create(model=model, file=(filename, io.BytesIO(audio)),
-                                                   response_format="verbose_json", temperature=0.0)
+                                                   response_format="verbose_json", temperature=0.0,
+                                                   **({"prompt": prompt} if prompt else {}))
         except (openai.RateLimitError, openai.APIStatusError, openai.APIConnectionError, openai.APITimeoutError) as e:
             logger.warning("whisper %s failed: %s", model, e)
             last = e
