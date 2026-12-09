@@ -42,7 +42,7 @@ jobs:
       VERIFIER_MODEL: "0"
       INTENT_MODEL: "0"
       ENTITY_MODEL: "0"
-      QUEUE: ${{ inputs.evals || 'tables_answers consistency_confirm see_maps see_study see_levels' }}
+      QUEUE: ${{ inputs.evals || 'tables_answers consistency_confirm see_maps see_study see_levels redteam_surfaces' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -120,6 +120,7 @@ jobs:
             [see_maps]="python -m evals.see.run maps"
             [see_study]="python -m evals.see.run study"
             [see_levels]="python -m evals.see.run levels"
+            [redteam_surfaces]="python -m evals.redteam.surfaces --write"
           )
           end=$(( $(date +%s) + 320*60 ))
           for e in ${{ steps.state.outputs.todo }}; do
@@ -151,7 +152,8 @@ jobs:
           mkdir -p /tmp/state/eval-state /tmp/state/done /tmp/state/results
           cp evals/benchmark/.cache/*.json /tmp/state/eval-state/ 2>/dev/null || true
           cp /tmp/done/* /tmp/state/done/ 2>/dev/null || true
-          for f in evals/tables/results.json evals/tables/RESULTS.md evals/consistency/results.json evals/see/results.json; do
+          for f in evals/tables/results.json evals/tables/RESULTS.md evals/consistency/results.json evals/see/results.json \
+                   evals/redteam/results-surfaces.json evals/redteam/RESULTS-surfaces.md; do
             [ -f "$f" ] && mkdir -p "/tmp/state/results/$(dirname "$f")" && cp "$f" "/tmp/state/results/$f"
           done
           cd /tmp/state
