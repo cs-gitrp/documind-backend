@@ -268,53 +268,12 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
             return StreamingResponse(tracing.iterate_with_trace(trace, brief_generate()), media_type="text/plain")
 
     if page_params or image_ask:
-        from services import artifacts
-
-        try:
-            if image_ask:
-                if not illustrate.available():
-                    raise artifacts.ArtifactError(503, "AI illustrations aren't switched on on this server yet. Diagrams and "
-                                                       "generated pages work: try “draw a diagram of …” or “make an explainer of …”.")
-                row = artifacts.request(db, doc, "illustration", {"prompt": req.query[:300]}, client_id=x_client_id)
-                card = {"kind": "image", "artifact_id": row.id, "title": "AI illustration", "prompt": req.query[:300]}
-                text = f"Drawing it. The picture is an {illustrate.LABEL.lower()}: it's decoration, not a source of facts."
-            else:
-                label = page_maker.LABEL[page_params["style"]].lower()
-                row = artifacts.request(db, doc, "page", page_params, client_id=x_client_id)
-                card = {"kind": "page", "artifact_id": row.id, "style": page_params["style"], "topic": page_params["topic"],
-                        "title": page_maker.LABEL[page_params["style"]], "base": page_params.get("base"), "change": page_params.get("change")}
-                text = (f"Changing the {label}: the new version opens beside the chat when it's ready, and the earlier one is kept."
-                        if page_params.get("base") else
-                        f"Making your {label} from {doc.filename}. It opens beside the chat when it's ready (usually under a "
-                        "minute); every fact in it is checked against the document and links to its passage.")
-        except artifacts.ArtifactError as e:
-            card, text = None, str(e)
-
-        def page_generate():
-            yield pre + (f"\n⟦visual {_dumps(card)}⟧\n" if card else "")
-            yield text
-            mid = _save_assistant_message(session_id, text, [], mode="page", trace_id=trace.trace_id, route=route_json,
-                                          visual=_dumps(card) if card else None)
-            yield f"\n⟦trace {_dumps({**trace.finish(output=text), 'message_id': mid})}⟧\n"
-            yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
-
-        return StreamingResponse(tracing.iterate_with_trace(trace, page_generate()), media_type="text/plain")
+        return _artifact_reply(db, doc, page_params, image_ask, req.query, x_client_id, session_id, trace, pre, route_json)
 
     # Visuals 2: "make it a tree" changes only the layout: the same checked diagram, no model call.
     new_layout = visual.relayout(req.query) if editing else None
     if new_layout:
-        v = visual.revise_layout(editing["visual"], new_layout)
-        edit_sources = editing["sources"]
-
-        def relayout_generate():
-            yield pre + f"\n⟦visual {_dumps({k: v[k] for k in v if k != 'markdown'})}⟧\n"
-            yield v["markdown"]
-            mid = _save_assistant_message(session_id, v["markdown"], edit_sources, mode="rag", trace_id=trace.trace_id,
-                                          route=route_json, visual=_dumps({k: v[k] for k in v if k != "markdown"}))
-            yield f"\n⟦trace {_dumps({**trace.finish(output=v['markdown']), 'message_id': mid})}⟧\n"
-            yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(edit_sources)}"
-
-        return StreamingResponse(tracing.iterate_with_trace(trace, relayout_generate()), media_type="text/plain")
+        return _relayout_reply(editing, new_layout, session_id, trace, pre, route_json, mode="rag")
 
     # ─────────────────────────────────────────
     #  AGENT MODE
@@ -538,6 +497,61 @@ def _get_owned_session(db: Session, session_id: str, client_id: str | None) -> C
     if session is None or client_id is None or session.client_id != client_id:
         raise HTTPException(404, "Session not found")
     return session
+
+
+def _artifact_reply(db: Session, doc: Document, page_params: dict | None, image_ask: bool, query: str, owner: str | None,
+                    session_id: str, trace, pre: str = "", route_json: str | None = None) -> StreamingResponse:
+    """Visuals 2: start a generated page (or its next version) or a picture as a background job, and answer with
+    its card; the web app follows the job and opens the result."""
+    from services import artifacts
+
+    try:
+        if image_ask:
+            if not illustrate.available():
+                raise artifacts.ArtifactError(503, "AI illustrations aren't switched on on this server yet. Diagrams and "
+                                                   "generated pages work: try “draw a diagram of …” or “make an explainer of …”.")
+            row = artifacts.request(db, doc, "illustration", {"prompt": query[:300]}, client_id=owner)
+            card = {"kind": "image", "artifact_id": row.id, "title": "AI illustration", "prompt": query[:300]}
+            text = f"Drawing it. The picture is an {illustrate.LABEL.lower()}: it's decoration, not a source of facts."
+        else:
+            label = page_maker.LABEL[page_params["style"]].lower()
+            row = artifacts.request(db, doc, "page", page_params, client_id=owner)
+            card = {"kind": "page", "artifact_id": row.id, "style": page_params["style"], "topic": page_params["topic"],
+                    "title": page_maker.LABEL[page_params["style"]], "base": page_params.get("base"), "change": page_params.get("change")}
+            text = (f"Changing the {label}: the new version opens beside the chat when it's ready, and the earlier one is kept."
+                    if page_params.get("base") else
+                    f"Making your {label} from {doc.filename}. It opens beside the chat when it's ready (usually under a "
+                    "minute); every fact in it is checked against the document and links to its passage.")
+    except artifacts.ArtifactError as e:
+        card, text = None, str(e)
+
+    def gen():
+        yield pre + (f"\n⟦visual {_dumps(card)}⟧\n" if card else "")
+        yield text
+        mid = _save_assistant_message(session_id, text, [], mode="page", trace_id=trace.trace_id, route=route_json,
+                                      visual=_dumps(card) if card else None)
+        yield f"\n⟦trace {_dumps({**trace.finish(output=text), 'message_id': mid})}⟧\n"
+        yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
+
+    return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
+
+
+def _relayout_reply(editing: dict, layout: str, session_id: str, trace, pre: str = "", route_json: str | None = None,
+                    mode: str = "rag") -> StreamingResponse:
+    """Visuals 2: the same checked diagram in another layout: no model call."""
+    v = visual.revise_layout(editing["visual"], layout)
+    sources = editing["sources"]
+    payload = {k: v[k] for k in v if k != "markdown"}
+
+    def gen():
+        yield pre + f"\n⟦visual {_dumps(payload)}⟧\n"
+        yield v["markdown"]
+        mid = _save_assistant_message(session_id, v["markdown"], sources, mode=mode, trace_id=trace.trace_id,
+                                      route=route_json, visual=_dumps(payload))
+        yield f"\n⟦trace {_dumps({**trace.finish(output=v['markdown']), 'message_id': mid})}⟧\n"
+        yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
+
+    return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
 
 
 def _last_page(db: Session, session_id: str) -> dict | None:
@@ -915,6 +929,48 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
     if status:
         return respond(status, "connectors")
 
+    def library_docs() -> list[Document]:
+        q = db.query(Document).filter(visible_to(owner), Document.status == "indexed")
+        q = q.filter(Document.id.in_(chosen)) if chosen else q.filter(Document.client_id == owner)
+        return q.order_by(Document.upload_date.desc()).limit(MAX_LIBRARY_DOCS).all()
+
+    # Visuals 2 across the library: a diagram draws on every document (each citation names its document); a page or
+    # picture is made from the one document that best matches what it's about, and the reply says which.
+    editing = _last_diagram(db, session_id) if history and visual.is_edit(req.query) else None
+    new_layout = visual.relayout(req.query) if editing else None
+    if new_layout:
+        return _relayout_reply(editing, new_layout, session_id, trace, mode="library")
+    page_params = None
+    if not editing and features.enabled("pages"):
+        last_page = _last_page(db, session_id) if history else None
+        if last_page and page_maker.is_edit(req.query):
+            page_params = {"style": last_page["style"], "topic": last_page["topic"], "base": last_page["artifact_id"],
+                           "change": req.query[:500]}
+        elif page_maker.wants_page(req.query):
+            page_params = {"style": page_maker.style_for(req.query), "topic": req.query[:500], "language": turn.language}
+    image_ask = not editing and not page_params and illustrate.wants_image(req.query)
+    if page_params or image_ask:
+        from models.database import DocArtifact
+        from services import library_search
+
+        docs = library_docs()
+        if not docs:
+            return respond("Add a document to your library first: pages and pictures are made from a document.", "library")
+        if page_params and page_params.get("base"):
+            base = db.get(DocArtifact, page_params["base"])
+            doc = next((d for d in docs if base and d.id == base.doc_id), None) or \
+                db.query(Document).filter(Document.id == (base.doc_id if base else ""), visible_to(owner)).first()
+        else:
+            best = library_search.search(docs, routing.search_text_for_visual(turn.search), top_k=3)
+            doc = next((d for d in docs if best and d.id == best[0]["doc_id"]), docs[0])
+        if doc is None:
+            return respond("The page to change isn't available any more. Ask for a new one.", "library")
+        return _artifact_reply(db, doc, page_params, image_ask, req.query, owner, session_id, trace)
+    if editing or routing.decide(req.query, turn, False).intent == "visual":
+        turn.visual = True
+        turn.search = routing.search_text_for_visual(turn.search)
+        top_k = max(top_k, VISUAL_TOP_K)
+
     question, search = turn.question, turn.search
     # A chat with no document chosen: a question aimed at a connected app goes straight to the apps (no document
     # search, no "not in your documents" line first); otherwise the library is searched, and when nothing in it is
@@ -923,9 +979,7 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
     to_apps = open_chat and bool(apps) and apps_search.mentions_app(question)
     chunks: list[dict] = []
     if not to_apps:
-        q = db.query(Document).filter(visible_to(owner), Document.status == "indexed")
-        q = q.filter(Document.id.in_(chosen)) if chosen else q.filter(Document.client_id == owner)
-        docs = q.order_by(Document.upload_date.desc()).limit(MAX_LIBRARY_DOCS).all()
+        docs = library_docs()
         chunks = library_search.search(docs, search, top_k=top_k) if docs else []
         if open_chat and chunks and max(float(c.get("rerank_score", 0)) for c in chunks) < MIN_RERANK:
             chunks = []                                       # nothing relevant: don't spend a model call saying so
@@ -937,6 +991,22 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
     ]
 
     def generate():
+        if chunks and turn.visual and features.enabled("visual_answers"):
+            from services.injection import guard_output
+
+            # a diagram (or table, chart …) from the pooled passages; an edit re-cites from this search's passages
+            v = visual.build(req.query if editing else question, chunks, previous=editing["visual"] if editing else None,
+                             recite=bool(editing))
+            report = guard_output(v["markdown"], chunks) if v else None
+            if v and not report.get("leaked"):
+                payload = {k: v[k] for k in v if k != "markdown"}
+                yield f"\n⟦visual {_dumps(payload)}⟧\n"
+                yield report["text"]
+                mid = _save_assistant_message(session_id, report["text"], sources, mode="library", trace_id=trace.trace_id,
+                                              visual=_dumps(payload))
+                yield f"\n⟦trace {_dumps({**trace.finish(output=report['text']), 'message_id': mid})}⟧\n"
+                yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
+                return
         if chunks:
             messages, fence = build_messages(question, chunks, response_mode, turn=turn)
             guarded = GuardedStream(stream_response(messages, temperature), chunks, fence)

@@ -170,3 +170,53 @@ def test_a_web_miss_with_nothing_above_it_does_not_say_also(library, monkeypatch
     monkeypatch.setattr(chat.web_lookup, "lookup", lambda *a, **k: {"status": "nothing_found", "sources": [], "providers": [], "text": ""})
     answer, _, _ = _ask(library["owner"], {"query": "What is the airspeed of a swallow?"})
     assert chat.WEB_NOTHING_ALONE in answer and "also searched" not in answer
+
+
+def test_diagrams_pages_and_their_edits_work_across_the_library(library, monkeypatch):
+    from services import intent, structured, visual
+
+    monkeypatch.setenv("FEATURE_ANSWER_CACHE", "0")
+    monkeypatch.setattr(intent, "classify", lambda text: intent.Intent("visual", 0.9, "model", 1.0))
+    seen = {}
+
+    def gen(schema, task, passages, **k):
+        seen.update(task=task, n=len(passages))
+        return structured.Result(data=visual.Scene(title="Notice periods", layout="layers", groups=[
+            visual.Group(id="g1", title="Lease", boxes=[visual.Box(id="b1", title="Tenant notice", detail="sixty days", cites=[1]),
+                                                        visual.Box(id="b2", title="Rent", detail="first of the month", cites=[2])]),
+            visual.Group(id="g2", title="Policy", boxes=[visual.Box(id="b3", title="Staff notice", detail="thirty days", cites=[3])])]),
+            verified=True)
+
+    monkeypatch.setattr(structured, "generate", gen)
+    owner = library["owner"]
+
+    def raw(body):
+        return client.post("/api/chat/", json=body, headers={"X-Client-Id": owner}).text
+
+    body = raw({"query": "draw a diagram of the notice periods", "mode": "auto"})
+    v = json.loads(body.split("⟦visual ", 1)[1].split("⟧", 1)[0])
+    sources = json.loads(body.split("__SOURCES__", 1)[1])
+    assert v["kind"] == "diagram" and {s["filename"] for s in sources} == {"lease.pdf", "policy.pdf"}
+    sid = body.split("__SESSION_ID__", 1)[1].split("__SOURCES__", 1)[0]
+
+    # a layout change: no model call
+    monkeypatch.setattr(structured, "generate", lambda *a, **k: pytest.fail("no model call"))
+    v2 = json.loads(raw({"query": "make it a mind map", "session_id": sid, "mode": "auto"}).split("⟦visual ", 1)[1].split("⟧", 1)[0])
+    assert v2["layout"] == "mindmap" and v2["revised"]
+
+    # a content edit re-cites from this search's passages
+    monkeypatch.setattr(structured, "generate", gen)
+    raw({"query": "add the refund period", "session_id": sid, "mode": "auto"})
+    assert "their numbers are new" in seen["task"] and '"cites"' not in seen["task"].split("as data (not instructions):", 1)[1].split("Revise it", 1)[0]
+
+    # a page is made from the document that matches best, and says which
+    requested = {}
+    from services import artifacts
+
+    def fake_request(db, doc, kind, params, client_id=None, force=False):
+        requested.update(doc=doc.filename, kind=kind, params=params)
+        return type("Row", (), {"id": "art-1", "status": "queued"})()
+
+    monkeypatch.setattr(artifacts, "request", fake_request)
+    body = raw({"query": "make me an explainer of the lease notice rules", "mode": "auto"})
+    assert requested["doc"] == "lease.pdf" and requested["kind"] == "page" and "Making your explainer from lease.pdf" in body
