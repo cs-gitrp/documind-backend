@@ -493,3 +493,33 @@ like the rest.
 | `evals/brief` | every sentence/number/term cited; numbers verbatim; 12/12 starter questions answerable | every key number cites |
 | `scripts/eval-highlight.mts` (web app) | 228/228 passages located exactly in pdf.js text | ≥ 95% |
 | Frozen benchmark prompts | unchanged (guard test, 54 questions × 3 modes) | unchanged |
+
+### Phase 2: talk (built 4 Dec 2026)
+
+| Area | Design said | Built | Why |
+|---|---|---|---|
+| Spoken answers (T1) | Kokoro in the browser, `speechSynthesis` as fallback | **Browser voices by default**; Kokoro as an opt-in "Natural voice" in Settings (Web Worker, kokoro-js from the jsDelivr CDN, model from the HF CDN) | Spike: kokoro-js has English voices only; ~92 MB download; on the CPU (WebAssembly) it synthesises at about real time or slower, which can't start a live answer within 2.5 s. Browser voices are instant and include Hindi |
+| Natural voice on CPU | n/a | used for Read aloud only; live answers use it only on WebGPU | Measured 13 s for a 2 s sentence on WebAssembly under load |
+| `spoken` mode | new template | `voice: true` uses the existing `concise` template plus a spoken-style rule (short, no tables or lists, symbols as words); frozen prompts untouched | Same effect, no new template |
+| Speaking while streaming | sentence by sentence | sentences, plus a clause break (comma) once ~90 characters are pending | A model that writes one long sentence took 23 s to first audio; with clause breaks 1.5-1.7 s |
+| Hands-free (T2) | Silero VAD, barge-in | `@ricky0123/vad-web` (Silero v5, ONNX Runtime wasm), assets self-hosted in `/vad` and loaded only when hands-free starts; barge-in stops speech and aborts the stream; callbacks guarded so an ended conversation can't revive | Verified with a fake microphone in Edge and Chrome; VAD loads and listens in Firefox |
+| STT fallback | Whisper on ZeroGPU | Groq `whisper-large-v3-turbo` then `whisper-large-v3`; GPU fallback moved to Phase 6 with the other GPU work | Groq's two models have separate limits; GPU work is grouped |
+| Hindi detection (T4) | script + classifier | any Devanagari = Hindi; two+ common Hindi words in Latin script = Hinglish (M1 will replace it) | A share-of-letters rule missed 9/54 real code-mixed Hindi questions ("GOVERN function किन areas को address करता है?") |
+| Hindi answers | language rule | language rule + fixed refusal sentences per language (recognised by the follow-up and agent-retry logic and the web app) + Hindi/Hinglish small talk | Refusals stay machine-detectable in every language |
+| Document-aware speech-to-text | not planned | **Added**: `services/vocabulary.py` takes the open document's distinctive terms (codes like `GV.RR-01`, `MEASURE 2.11`, acronyms, recurring names) from its indexed text and passes them to Whisper as a prompt; the web app sends `doc_id` with each recording (only documents the caller can see are used). No LLM call, cached per document | The first voice eval showed answers losing accuracy on misheard identifiers ("GOVERN 4.2" → "Govn 4.2", "SOC 2 Type II" → "SOC II Type Roman II") even where retrieval survived |
+| Hindi voices | verify kokoro-js | browser `hi-IN` voices; if the device has none, say so instead of reading Devanagari with an English voice | kokoro-js can't speak Hindi; kokoro-onnx (Python) can, used for the eval audio |
+
+| Measured | Result | Target |
+|---|---|---|
+| Time to first audio, English (end to end, browser) | **1.5-1.7 s** (Edge, Chrome) | < 2.5 s |
+| Time to first audio, Hindi (warm) | **1.8-2.5 s** | < 2.5 s |
+| Speech-to-text (`evals/voice`, 54 questions x 4 Kokoro voices) | **98.4%** of words right clean, **97.6%** with white noise at 10 dB SNR (without document terms: 97.9% / 96.4%); 90.7% of clean questions word-for-word; median 0.44 s | n/a |
+| Effect of document terms on word errors (paired per question, `results-en.json` vs `results-en-nobias.json`) | **−27%** clean (WER 2.14% → 1.57%, CI −1.15 to −0.08 pts), **−34%** noisy (3.55% → 2.36%, CI −1.97 to −0.46 pts): **both real**. Better on 7/18 questions, worse on 1/5 (mostly punctuation/spelling; one real side effect: "GOVERN" heard as "GVN" once in 216 clean clips, from the CSF's GV codes; not tuned away because these are benchmark questions) | n/a |
+| Answers, spoken vs typed, on questions whose transcript changed | with document terms: 8 questions, 70.8% vs 75.0% (−4.2 pts, CI −12.5 to 0, within noise); without: 12 questions, 63.9% vs 79.2% (−15.3 pts, CI −33 to 0) | within 3 points of typed (retrieval met; answers within noise) |
+| Retrieval, spoken vs typed (with document terms) | Hit@1 0 clean / +0.5 noisy, Hit@5 0 / 0, MRR −0.2 / +0.2: **all within noise** (without: Hit@1 −1.0 / +1.0, Hit@5 −0.5 / 0) | within 3 points |
+| Hindi / Hinglish detection | **54/54** each; English benchmark questions 54/54 stay English | n/a |
+| Retrieval, Hindi / Hinglish vs English (`evals/hindi`) | Hit@1 −4.2 / −2.1 pts, Hit@5 0 / 0, MRR −2.7 / −1.7: **all within noise** | parity published |
+| Answer language | **100%** Hindi, **100%** Hinglish | ≥ 95% |
+| Answer correctness, Hindi vs English (same judge, same run) | **92.7% vs 95.8%** (−3.1 pts, 95% CI −8.3 to 0, within noise) | within 5 points |
+| Refusals in the user's language | 5/6 Hindi, 5/6 Hinglish (the sixth, "which cloud provider", gets an honest partial answer: one provider, unnamed) | n/a |
+| Browsers | Edge, Chrome: full voice loop; Firefox: recording, transcription, speech synthesis and hands-free listening | Chrome, Edge, Firefox |
