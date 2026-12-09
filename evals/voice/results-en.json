@@ -1,0 +1,210 @@
+{
+  "lang": "en",
+  "voices": [
+    "af_heart",
+    "am_michael",
+    "bf_emma",
+    "bm_george"
+  ],
+  "conditions": {
+    "clean": "clean",
+    "noisy": "white noise, SNR 10 dB"
+  },
+  "stt_model": "groq whisper-large-v3-turbo (fallback whisper-large-v3)",
+  "document_vocabulary": true,
+  "wer": {
+    "clean": {
+      "af_heart": 0.0087,
+      "am_michael": 0.0163,
+      "bf_emma": 0.0177,
+      "bm_george": 0.0202,
+      "all": 0.0157,
+      "exact_rate": 0.9074
+    },
+    "noisy": {
+      "af_heart": 0.0214,
+      "am_michael": 0.0334,
+      "bf_emma": 0.0245,
+      "bm_george": 0.0149,
+      "all": 0.0236,
+      "exact_rate": 0.8287
+    }
+  },
+  "retrieval": {
+    "n_questions": 48,
+    "typed": {
+      "hit@1": 0.875,
+      "hit@5": 0.9792,
+      "mrr@5": 0.9236
+    },
+    "clean": {
+      "hit@1": {
+        "spoken": 0.875,
+        "typed": 0.875,
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "significant": false
+      },
+      "hit@5": {
+        "spoken": 0.9792,
+        "typed": 0.9792,
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "significant": false
+      },
+      "mrr@5": {
+        "spoken": 0.9219,
+        "typed": 0.9236,
+        "mean": -0.0017,
+        "lo": -0.0052,
+        "hi": 0.0,
+        "significant": false
+      }
+    },
+    "noisy": {
+      "hit@1": {
+        "spoken": 0.8802,
+        "typed": 0.875,
+        "mean": 0.0052,
+        "lo": 0.0,
+        "hi": 0.0156,
+        "significant": false
+      },
+      "hit@5": {
+        "spoken": 0.9792,
+        "typed": 0.9792,
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "significant": false
+      },
+      "mrr@5": {
+        "spoken": 0.9253,
+        "typed": 0.9236,
+        "mean": 0.0017,
+        "lo": -0.0026,
+        "hi": 0.0078,
+        "significant": false
+      }
+    }
+  },
+  "answers": {
+    "questions_with_changed_text": 8,
+    "rows": [
+      {
+        "id": "q002",
+        "typed": "How does the AI RMF describe an organization's social responsibility?",
+        "spoken": [
+          "How does the AIRMF describe an organization's social responsibility?"
+        ],
+        "typed_score": 1.0,
+        "spoken_score": 1.0,
+        "metric": "correctness"
+      },
+      {
+        "id": "q013",
+        "typed": "Which GOVERN subcategory calls for gathering and using external stakeholder feedback on AI risks?",
+        "spoken": [
+          "which governs subcategory calls for gathering and using external stakeholder feedback on AI risks."
+        ],
+        "typed_score": 1.0,
+        "spoken_score": 1.0,
+        "metric": "correctness"
+      },
+      {
+        "id": "q021",
+        "typed": "What areas does the GOVERN function address?",
+        "spoken": [
+          "What areas does the GVN function address?",
+          "What areas does the governed function address?"
+        ],
+        "typed_score": 1.0,
+        "spoken_score": 1.0,
+        "metric": "correctness"
+      },
+      {
+        "id": "q035",
+        "typed": "What is the purpose of PR.AA-04 in the NIST CSF 2.0?",
+        "spoken": [
+          "What is the purpose of PR-A04 in the NIST CSF 2.0?",
+          "What is the purpose of PR-R04 in the NIST CSF 2.0?",
+          "What is the purpose of PR? A04 in the NIST CSF 2.0."
+        ],
+        "typed_score": 0.0,
+        "spoken_score": 0.0,
+        "metric": "correctness"
+      },
+      {
+        "id": "q037",
+        "typed": "When does DE.AE-08 state that incidents are officially declared?",
+        "spoken": [
+          "When does DE, AE08 state that incidents are officially declared?",
+          "When does DE, AE08, state that incidents are officially declared?"
+        ],
+        "typed_score": 1.0,
+        "spoken_score": 1.0,
+        "metric": "correctness"
+      },
+      {
+        "id": "q046",
+        "typed": "By when does Northwind need to complete its SOC 2 Type II re-certification?",
+        "spoken": [
+          "By when does northwind need to complete its SOC 2, Type II recertification?",
+          "By when does northwind need to complete its SOC II type Roman II recertification?",
+          "By when does northwind need to complete its SOC II, Type, Roman II recertification?"
+        ],
+        "typed_score": 1.0,
+        "spoken_score": 0.667,
+        "metric": "correctness"
+      },
+      {
+        "id": "q048",
+        "typed": "How many people does Northwind plan to employ by year end, and how many data engineering roles were still open?",
+        "spoken": [
+          "How many people does Northwind plan to employ by year-end, and how many data engineering roles are still open?"
+        ],
+        "typed_score": 1.0,
+        "spoken_score": 1.0,
+        "metric": "correctness"
+      },
+      {
+        "id": "q051",
+        "typed": "What was Northwind's revenue in Q3 2025?",
+        "spoken": [
+          "What was Northwind's revenue in Q3-2000 in 2025?"
+        ],
+        "typed_score": 0.0,
+        "spoken_score": 0.0,
+        "metric": "groundedness"
+      }
+    ],
+    "typed": 0.75,
+    "spoken": 0.7083,
+    "mean": -0.0417,
+    "lo": -0.125,
+    "hi": 0.0,
+    "significant": false,
+    "judge": "gemini, groq"
+  },
+  "vocabulary_effect": {
+    "clean": {
+      "wer_change": -0.0057,
+      "lo": -0.0115,
+      "hi": -0.0008,
+      "significant": true,
+      "questions_better": 7,
+      "questions_worse": 1
+    },
+    "noisy": {
+      "wer_change": -0.012,
+      "lo": -0.0197,
+      "hi": -0.0046,
+      "significant": true,
+      "questions_better": 18,
+      "questions_worse": 5
+    }
+  },
+  "stt_ms_p50": 444
+}

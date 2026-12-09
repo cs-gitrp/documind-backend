@@ -1,0 +1,231 @@
+{
+  "lang": "en",
+  "voices": [
+    "af_heart",
+    "am_michael",
+    "bf_emma",
+    "bm_george"
+  ],
+  "conditions": {
+    "clean": "clean",
+    "noisy": "white noise, SNR 10 dB"
+  },
+  "stt_model": "groq whisper-large-v3-turbo (fallback whisper-large-v3)",
+  "wer": {
+    "clean": {
+      "af_heart": 0.0169,
+      "am_michael": 0.0248,
+      "bf_emma": 0.015,
+      "bm_george": 0.0288,
+      "all": 0.0214,
+      "exact_rate": 0.875
+    },
+    "noisy": {
+      "af_heart": 0.0336,
+      "am_michael": 0.0519,
+      "bf_emma": 0.0267,
+      "bm_george": 0.03,
+      "all": 0.0355,
+      "exact_rate": 0.7593
+    }
+  },
+  "retrieval": {
+    "n_questions": 48,
+    "typed": {
+      "hit@1": 0.875,
+      "hit@5": 0.9792,
+      "mrr@5": 0.9236
+    },
+    "clean": {
+      "hit@1": {
+        "spoken": 0.8646,
+        "typed": 0.875,
+        "mean": -0.0104,
+        "lo": -0.026,
+        "hi": 0.0,
+        "significant": false
+      },
+      "hit@5": {
+        "spoken": 0.974,
+        "typed": 0.9792,
+        "mean": -0.0052,
+        "lo": -0.0156,
+        "hi": 0.0,
+        "significant": false
+      },
+      "mrr@5": {
+        "spoken": 0.9123,
+        "typed": 0.9236,
+        "mean": -0.0113,
+        "lo": -0.026,
+        "hi": 0.0,
+        "significant": false
+      }
+    },
+    "noisy": {
+      "hit@1": {
+        "spoken": 0.8854,
+        "typed": 0.875,
+        "mean": 0.0104,
+        "lo": 0.0,
+        "hi": 0.026,
+        "significant": false
+      },
+      "hit@5": {
+        "spoken": 0.9792,
+        "typed": 0.9792,
+        "mean": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "significant": false
+      },
+      "mrr@5": {
+        "spoken": 0.9249,
+        "typed": 0.9236,
+        "mean": 0.0013,
+        "lo": -0.0087,
+        "hi": 0.0117,
+        "significant": false
+      }
+    }
+  },
+  "answers": {
+    "questions_with_changed_text": 12,
+    "rows": [
+      {
+        "id": "q002",
+        "typed": "How does the AI RMF describe an organization's social responsibility?",
+        "spoken": [
+          "How does the AIRMF describe an organization's social responsibility?"
+        ],
+        "typed_score": 1.0,
+        "spoken_score": 1.0,
+        "metric": "correctness"
+      },
+      {
+        "id": "q011",
+        "typed": "Which function do users typically begin with after establishing GOVERN outcomes?",
+        "spoken": [
+          "Which function do users typically begin with after establishing governed outcomes?",
+          "which function do users typically begin with after establishing governed outcomes."
+        ],
+        "typed_score": 1.0,
+        "spoken_score": 1.0,
+        "metric": "correctness"
+      },
+      {
+        "id": "q012",
+        "typed": "What activity are AI teams required to perform under GOVERN 4.2?",
+        "spoken": [
+          "What activity are AI teams required to perform under Govn 4.2?"
+        ],
+        "typed_score": 1.0,
+        "spoken_score": 0.0,
+        "metric": "correctness"
+      },
+      {
+        "id": "q013",
+        "typed": "Which GOVERN subcategory calls for gathering and using external stakeholder feedback on AI risks?",
+        "spoken": [
+          "which governs subcategory calls for gathering and using external stakeholder feedback on AI risks"
+        ],
+        "typed_score": 1.0,
+        "spoken_score": 1.0,
+        "metric": "correctness"
+      },
+      {
+        "id": "q021",
+        "typed": "What areas does the GOVERN function address?",
+        "spoken": [
+          "What areas does the governed function address?"
+        ],
+        "typed_score": 1.0,
+        "spoken_score": 1.0,
+        "metric": "correctness"
+      },
+      {
+        "id": "q035",
+        "typed": "What is the purpose of PR.AA-04 in the NIST CSF 2.0?",
+        "spoken": [
+          "What is the purpose of PR-A04 in the NIST CSF 2.0?",
+          "What is the purpose of PR-R04 in the NIST CSF 2.0?",
+          "What is the purpose of PR? A04 in the NIST CSF 2.0."
+        ],
+        "typed_score": 0.0,
+        "spoken_score": 0.0,
+        "metric": "correctness"
+      },
+      {
+        "id": "q037",
+        "typed": "When does DE.AE-08 state that incidents are officially declared?",
+        "spoken": [
+          "When does DE, AE08, state that incidents are officially declared?",
+          "When does DEAE08 state that incidents are officially declared?"
+        ],
+        "typed_score": 1.0,
+        "spoken_score": 1.0,
+        "metric": "correctness"
+      },
+      {
+        "id": "q039",
+        "typed": "Name the three categories of AI bias in the AI RMF, and say which MEASURE subcategory evaluates fairness and bias.",
+        "spoken": [
+          "Name the three categories of AI bias in the AIRMF and say which measure subcategory evaluates fairness and bias."
+        ],
+        "typed_score": 0.5,
+        "spoken_score": 0.0,
+        "metric": "correctness"
+      },
+      {
+        "id": "q043",
+        "typed": "How much revenue did Northwind make in the third quarter, and how fast did it grow?",
+        "spoken": [
+          "how much revenue did north wind make in the third quarter and how fast did it grow"
+        ],
+        "typed_score": 1.0,
+        "spoken_score": 1.0,
+        "metric": "correctness"
+      },
+      {
+        "id": "q046",
+        "typed": "By when does Northwind need to complete its SOC 2 Type II re-certification?",
+        "spoken": [
+          "By when does Northwind need to complete its SOC II Type Roman II recertification?",
+          "By when does Northwind need to complete its SOC, II Type Roman II recertification?",
+          "By when does Northwind need to complete its SoC II type Roman II recertification?"
+        ],
+        "typed_score": 1.0,
+        "spoken_score": 0.667,
+        "metric": "correctness"
+      },
+      {
+        "id": "q048",
+        "typed": "How many people does Northwind plan to employ by year end, and how many data engineering roles were still open?",
+        "spoken": [
+          "How many people does Northwind plan to employ by year-end, and how many data engineering roles are still open?"
+        ],
+        "typed_score": 1.0,
+        "spoken_score": 1.0,
+        "metric": "correctness"
+      },
+      {
+        "id": "q051",
+        "typed": "What was Northwind's revenue in Q3 2025?",
+        "spoken": [
+          "What was Northwind's revenue in Q3 2000 in 2025?"
+        ],
+        "typed_score": 0.0,
+        "spoken_score": 0.0,
+        "metric": "groundedness"
+      }
+    ],
+    "typed": 0.7917,
+    "spoken": 0.6389,
+    "mean": -0.1528,
+    "lo": -0.3333,
+    "hi": 0.0,
+    "significant": false,
+    "judge": "gemini, groq"
+  },
+  "stt_ms_p50": 457
+}

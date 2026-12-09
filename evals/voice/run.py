@@ -87,10 +87,12 @@ def wer(ref: str, hyp: str) -> float:
 
 # ── Steps ────────────────────────────────────────────────────────────────
 
-def transcribe_all(questions: list[dict], lang: str, voices: list[str]) -> dict:
-    from services import voice
+def transcribe_all(questions: list[dict], lang: str, voices: list[str], bias: bool = True) -> dict:
+    """bias: give Whisper each document's own terms, as production does (services/vocabulary.py)."""
+    from evals.benchmark import run as bench
+    from services import vocabulary, voice
 
-    cache_path = HERE / ".cache" / f"transcripts-{lang}.json"
+    cache_path = HERE / ".cache" / f"transcripts-{lang}{'' if bias else '-nobias'}.json"
     cache_path.parent.mkdir(exist_ok=True)
     cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
     audio_dir = HERE / ".audio" / lang
@@ -110,7 +112,8 @@ def transcribe_all(questions: list[dict], lang: str, voices: list[str]) -> dict:
             try:
                 last = time.monotonic()
                 t = time.perf_counter()
-                r = voice.transcribe(audio, f"{q['id']}.wav")
+                prompt = vocabulary.document_prompt(bench.doc_id(q["doc"]), q["doc"], str(bench.INDEX_DIR)) if bias else None
+                r = voice.transcribe(audio, f"{q['id']}.wav", prompt)
                 cache[f"{q['id']}-{v}-{cond}"] = {"text": r["text"], "language": r["language"], "ms": round((time.perf_counter() - t) * 1000)}
                 break
             except voice.VoiceError as e:
@@ -180,6 +183,29 @@ def answer_parity(questions: list[dict], transcripts: dict, voices: list[str], c
     return out
 
 
+def bias_effect(questions: list[dict], lang: str, voices: list[str], seed: int = 0) -> dict | None:
+    """Paired per-question WER change from the document vocabulary (biased minus unbiased), 95% bootstrap CI."""
+    cache = HERE / ".cache"
+    a, b = cache / f"transcripts-{lang}-nobias.json", cache / f"transcripts-{lang}.json"
+    if not (a.exists() and b.exists()):
+        return None
+    plain, biased = json.loads(a.read_text(encoding="utf-8")), json.loads(b.read_text(encoding="utf-8"))
+    rng = np.random.default_rng(seed)
+    out: dict = {}
+    for cond in CONDITIONS:
+        diffs = []
+        for q in questions:
+            keys = [k for v in voices if (k := f"{q['id']}-{v}-{cond}") in plain and k in biased]
+            if keys:
+                diffs.append(statistics.mean(wer(q["question"], biased[k]["text"]) - wer(q["question"], plain[k]["text"]) for k in keys))
+        d = np.array(diffs)
+        boots = rng.choice(d, size=(5000, len(d))).mean(axis=1)
+        lo, hi = np.percentile(boots, [2.5, 97.5])
+        out[cond] = {"wer_change": round(float(d.mean()), 4), "lo": round(float(lo), 4), "hi": round(float(hi), 4),
+                     "significant": bool(hi < 0 or lo > 0), "questions_better": int((d < 0).sum()), "questions_worse": int((d > 0).sum())}
+    return out
+
+
 def main() -> None:
     from evals.benchmark import run as bench  # isort: skip  (points INDEX_DIR at the benchmark's indexes first)
     import config  # noqa: F401  # isort: skip
@@ -189,16 +215,18 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--lang", default="en")
     ap.add_argument("--answers", action="store_true", help="also answer + judge questions whose transcript changed")
+    ap.add_argument("--no-bias", action="store_true", help="transcribe without the document's vocabulary (comparison)")
     args = ap.parse_args()
 
     src = HERE / "questions_hi.jsonl" if args.lang == "hi" else bench.BENCH / "questions.jsonl"
     questions = [json.loads(line) for line in src.read_text(encoding="utf-8").splitlines() if line.strip()]
     voices = list(VOICES[args.lang])
     bench.build_indexes()
-    transcripts = transcribe_all(questions, args.lang, voices)
+    transcripts = transcribe_all(questions, args.lang, voices, bias=not args.no_bias)
 
     report: dict = {"lang": args.lang, "voices": voices, "conditions": {k: ("clean" if v is None else f"white noise, SNR {v:g} dB") for k, v in CONDITIONS.items()},
-                    "stt_model": "groq whisper-large-v3-turbo (fallback whisper-large-v3)"}
+                    "stt_model": "groq whisper-large-v3-turbo (fallback whisper-large-v3)",
+                    "document_vocabulary": not args.no_bias}
     report["wer"] = {}
     for cond in CONDITIONS:
         report["wer"][cond] = {v: round(statistics.mean(wer(q["question"], transcripts[k]["text"]) for q in questions
@@ -213,8 +241,10 @@ def main() -> None:
 
             report["answers"] = answer_parity(questions, transcripts, voices)
             report["answers"]["judge"] = ", ".join(f"{p}" for p in llm_router.enabled_providers())
+    if not args.no_bias and (effect := bias_effect(questions, args.lang, voices)):
+        report["vocabulary_effect"] = effect
     report["stt_ms_p50"] = int(statistics.median(t["ms"] for t in transcripts.values()))
-    OUT.with_name(f"results-{args.lang}.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    OUT.with_name(f"results-{args.lang}{'-nobias' if args.no_bias else ''}.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({k: v for k, v in report.items() if k != "answers"} | ({"answers": {k: v for k, v in report["answers"].items() if k != "rows"}} if "answers" in report else {}), indent=2))
 
 
