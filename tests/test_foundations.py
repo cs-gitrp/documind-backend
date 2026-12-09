@@ -232,8 +232,12 @@ def test_artifact_is_built_cached_and_forced(client, doc, sync_jobs):
     assert other["id"] != a["id"]                                          # different params, new artifact
     forced = client.post(f"/api/documents/{doc}/artifacts/test-echo?force=true", json={"n": 1}, headers=H).json()
     assert forced["id"] != a["id"] and len(BUILDS) == 3
-    latest = client.get(f"/api/documents/{doc}/artifacts/test-echo?n=1", headers=H)
-    assert latest.status_code == 404 or latest.json()["kind"] == "test-echo"
+    # GET looks up by query-string params (strings): create one with a string param to find it.
+    client.post(f"/api/documents/{doc}/artifacts/test-echo", json={"lang": "en"}, headers=H)
+    latest = client.get(f"/api/documents/{doc}/artifacts/test-echo?lang=en", headers=H)
+    assert latest.status_code == 200 and latest.json()["params"] == {"lang": "en"}
+    never = client.get(f"/api/documents/{doc}/artifacts/test-echo?lang=xx", headers=H)
+    assert never.status_code == 200 and never.json() is None                 # not generated: null, not an error
     got = client.get(f"/api/artifacts/{a['id']}", headers=H).json()
     assert got["status"] == "ready" and got["progress"] is None
 
