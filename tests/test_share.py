@@ -82,3 +82,9 @@ def test_deleting_or_pruning_the_chat_revokes_its_link(chat):
     db.close()
     persistence.prune()
     assert c.get("/api/share/old-link-token-123456").status_code == 404
+
+
+def test_browsers_can_read_the_export_file_name(chat):
+    """CORS must expose Content-Disposition, or the web app can't name the downloaded file."""
+    r = TestClient(app).get(f"/api/export/{chat}.md", headers={**A, "Origin": "http://localhost:3000"})
+    assert "content-disposition" in r.headers.get("access-control-expose-headers", "").lower()

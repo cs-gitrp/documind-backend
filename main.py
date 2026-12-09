@@ -120,7 +120,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["Mcp-Session-Id"],
+    expose_headers=["Mcp-Session-Id", "Content-Disposition"],   # Content-Disposition: export file names (D3)
 )
 
 app.include_router(search.router)
