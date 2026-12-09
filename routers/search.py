@@ -74,3 +74,27 @@ def search(
             for m in messages
         ]
     }
+
+@router.get("/passages")
+def search_passages(q: str, collection_id: str | None = None, limit: int = 10,
+                    x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    """2.1 global search: passages matching `q` across a collection, or across the caller's own library, with document
+    and page (services/passage_search.py; no LLM call). Another owner's collection is a 404."""
+    from fastapi import HTTPException
+
+    from services import collections as coll
+    from services import passage_search
+
+    q = " ".join(q.split())[:300]
+    if not q or not x_client_id:
+        return {"results": [], "searched": 0, "ms": 0}
+    docs_q = db.query(Document).filter(visible_to(x_client_id), Document.status == "indexed")
+    if collection_id:
+        if coll.owned(db, collection_id, x_client_id) is None:
+            raise HTTPException(404, "Collection not found")
+        ids = coll.document_ids(db, collection_id)
+        docs = docs_q.filter(Document.id.in_(ids)).all() if ids else []
+    else:
+        docs = docs_q.filter(Document.client_id == x_client_id).all()
+    db.commit()                    # release the connection: searching reads files and runs the reranker
+    return passage_search.search(docs, q, max(1, min(limit, 25)))
