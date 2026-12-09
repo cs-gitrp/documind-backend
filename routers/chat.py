@@ -268,7 +268,8 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
             return StreamingResponse(tracing.iterate_with_trace(trace, brief_generate()), media_type="text/plain")
 
     if page_params or image_ask:
-        return _artifact_reply(db, doc, page_params, image_ask, req.query, x_client_id, session_id, trace, pre, route_json)
+        return _artifact_reply(db, doc, page_params, image_ask, req.query, x_client_id, session_id, trace, pre, route_json,
+                               ip=request.client.host if request.client else None)
 
     # Visuals 2: "make it a tree" changes only the layout: the same checked diagram, no model call.
     new_layout = visual.relayout(req.query) if editing else None
@@ -500,12 +501,16 @@ def _get_owned_session(db: Session, session_id: str, client_id: str | None) -> C
 
 
 def _artifact_reply(db: Session, doc: Document, page_params: dict | None, image_ask: bool, query: str, owner: str | None,
-                    session_id: str, trace, pre: str = "", route_json: str | None = None) -> StreamingResponse:
+                    session_id: str, trace, pre: str = "", route_json: str | None = None, ip: str | None = None) -> StreamingResponse:
     """Visuals 2: start a generated page (or its next version) or a picture as a background job, and answer with
     its card; the web app follows the job and opens the result."""
     from services import artifacts
 
     try:
+        try:
+            check_and_count("create", owner, ip)       # a page is a long model call: each visitor gets a fair share
+        except HTTPException as e:
+            raise artifacts.ArtifactError(429, str(e.detail)) from e
         if image_ask:
             if not illustrate.available():
                 raise artifacts.ArtifactError(503, "AI illustrations aren't switched on on this server yet. Diagrams and "
@@ -965,7 +970,8 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
             doc = next((d for d in docs if best and d.id == best[0]["doc_id"]), docs[0])
         if doc is None:
             return respond("The page to change isn't available any more. Ask for a new one.", "library")
-        return _artifact_reply(db, doc, page_params, image_ask, req.query, owner, session_id, trace)
+        return _artifact_reply(db, doc, page_params, image_ask, req.query, owner, session_id, trace,
+                               ip=request.client.host if request.client else None)
     if editing or routing.decide(req.query, turn, False).intent == "visual":
         turn.visual = True
         turn.search = routing.search_text_for_visual(turn.search)
