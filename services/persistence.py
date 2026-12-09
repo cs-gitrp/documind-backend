@@ -259,6 +259,7 @@ def prune(now: datetime.datetime | None = None) -> dict:
         Feedback,
         Message,
         SessionLocal,
+        ShareLink,
     )
     from services.demo import DEMO_CLIENT
 
@@ -274,6 +275,7 @@ def prune(now: datetime.datetime | None = None) -> dict:
         old_sessions = db.query(ChatSession).filter(ChatSession.updated_at < cutoff).all()
         for s in old_sessions:
             db.query(Message).filter(Message.session_id == s.id).delete()
+            db.query(ShareLink).filter(ShareLink.session_id == s.id).delete()
             # Ratings stay for quality stats; the user's own words go with the chat.
             db.query(Feedback).filter(Feedback.session_id == s.id).update({Feedback.comment: None})
             db.delete(s)
