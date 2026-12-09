@@ -26,6 +26,7 @@ from models.database import (
     Feedback,
     Message,
     SessionLocal,
+    ShareLink,
     get_db,
 )
 from services import (  # followups: registers its feature flag at startup
@@ -413,6 +414,7 @@ def delete_session(
     db: Session = Depends(get_db),
 ):
     _get_owned_session(db, session_id, x_client_id)
+    db.query(ShareLink).filter(ShareLink.session_id == session_id).delete()   # revoke any share link
     db.query(Feedback).filter(Feedback.session_id == session_id).delete()
     db.query(Message).filter(Message.session_id == session_id).delete()
     db.query(ChatSession).filter(ChatSession.id == session_id).delete()

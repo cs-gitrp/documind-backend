@@ -140,6 +140,14 @@ class DocArtifact(Base):
 
     __table_args__ = (Index("ix_artifact_lookup", "doc_id", "kind", "params_hash"),)
 
+class ShareLink(Base):
+    """D3: a read-only public link to one conversation. The id is the secret (128-bit); delete = revoke."""
+    __tablename__ = "share_links"
+    id = Column(String, primary_key=True)
+    session_id = Column(String, nullable=False, unique=True)
+    client_id = Column(String, nullable=False)
+    created_at = Column(DateTime, default=get_utc_now)
+
 class RAGSettings(Base):
     __tablename__ = "rag_settings"
     id = Column(Integer, primary_key=True, default=1)

@@ -2,7 +2,7 @@
 Artifacts API: request, fetch and follow generated views of a document (TRD §5.1, §8).
 
 POST /api/documents/{doc_id}/artifacts/{kind}   create or return the cached one (202 while working)
-GET  /api/documents/{doc_id}/artifacts/{kind}   the latest one for these params, or 404
+GET  /api/documents/{doc_id}/artifacts/{kind}   the latest one for these params, or null
 GET  /api/artifacts/{artifact_id}               status + payload
 GET  /api/artifacts/{artifact_id}/events        progress as Server-Sent Events until ready/failed
 GET  /api/artifacts/{artifact_id}/file          binary output (audio, images)
@@ -64,9 +64,8 @@ def latest_artifact(doc_id: str, kind: str, request: Request, x_client_id: str |
         row = artifacts.find(db, doc_id, kind, params)
     except artifacts.ArtifactError as e:
         raise HTTPException(e.status, str(e)) from e
-    if not row:
-        raise HTTPException(404, "Not generated yet")
-    return artifacts.to_dict(row)
+    # Not generated yet is a normal state, not an error (a 404 here showed as a console error on every first open).
+    return artifacts.to_dict(row) if row else None
 
 
 @router.get("/api/artifacts/{artifact_id}")

@@ -461,3 +461,35 @@ MCP: expose `get_brief`, `get_actions`, `map_document` as tools once stable.
 Open questions to settle in the named phase: anonymous ZeroGPU quota on the real Space (Phase 6); Kokoro
 Hindi voices in the browser (Phase 2); VLM choice and licence for figures (Phase 6); whether M3 beats the
 current embedder enough to ship (Phase 7).
+
+## 13. Build notes: what changed from this design, and why
+
+The plan is a floor, not a ceiling: these are the places where building showed a better way. Each was tested
+like the rest.
+
+### Phase 0 and 1 (built 4 Dec 2026)
+
+| Area | Design said | Built | Why |
+|---|---|---|---|
+| Answer ids | a new `⟦message⟧` marker | `message_id` inside the existing `⟦trace⟧` marker | Older web apps ignore an extra field but would print an unknown marker as text, so deploy order doesn't matter |
+| Feature flags | flags off until launch | finished features default **on**; flags registered at import | The web app hides anything the backend doesn't list, which already makes deploy order safe. A flag registered lazily was invisible to `/api/features` (caught in UI testing; now a regression test) |
+| C1 follow-ups | marker in the answer stream | `GET /api/chat/messages/{id}/followups`, computed after the answer and cached on the message | The answer finishes 1-2 s sooner, and old web apps are unaffected |
+| C1 after a refusal | nothing | **"Try instead" suggestions**: related questions the document does answer | A refusal is exactly when a reader needs a way forward ("no dead ends") |
+| S1 outline | model-derived | the PDF's own bookmarks when present, model-derived otherwise | Exact and free |
+| S1 long documents | map-reduce | map-reduce, plus terms and numbers found per section **verified and added** to the glossary and key numbers | The final step re-reads ~30 passages, which dropped most terms the document defines |
+| S1 key numbers | cited | cited, verbatim in the passage, and not bookkeeping (versions, section/table/tier numbers) | The model offered "Section number = 4." and "Version 2.0"; rules, not prompts, keep them out |
+| Artifact progress | SSE | SSE **and** a `progress` field for polling clients | Browsers' EventSource can't send the client-id header that private documents need |
+| Missing artifact | 404 | `null` (200) | "Not generated yet" is a normal state; a 404 logged a console error on every first open |
+| S2 highlights | match chunk text in the text layer | `lib/pdf-match.ts`: letters-and-digits normalisation, exact → anchors → partial; spans kept for TXT/DOCX | Same code runs in the browser and in the eval (**228/228** corpus passages located exactly) |
+| S2 viewer | in the evidence panel | a side sheet opened from evidence cards, brief page references and the outline; gated by a `viewer` flag | Works the same on mobile; older backends fall back to opening the file |
+| D3 share | snapshot | live, read-only view of the conversation, guarded again, `noindex`; revoked on turn-off, chat delete or 7-day retention | Revocation is real (the link 404s at once) and nothing stale lingers |
+| D3 PDF | print stylesheet | a print view (`/print/[session]`) using the same document layout as the share page, printed in the light theme | The PDF carries the sources under each answer, and dark mode doesn't print light-on-white |
+
+### Measured (feature evals added in Phase 1)
+
+| Eval | Result | Target |
+|---|---|---|
+| `evals/followups` | 27/27 suggestions answerable (3 runs: 79/81 = 97.5%), 6 recovery suggestions all answerable | ≥ 90% |
+| `evals/brief` | every sentence/number/term cited; numbers verbatim; 12/12 starter questions answerable | every key number cites |
+| `scripts/eval-highlight.mts` (web app) | 228/228 passages located exactly in pdf.js text | ≥ 95% |
+| Frozen benchmark prompts | unchanged (guard test, 54 questions × 3 modes) | unchanged |
