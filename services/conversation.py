@@ -159,6 +159,7 @@ class Turn:
     history: list[dict]      # cleaned recent turns for the answer prompt ([] on a first turn)
     smalltalk: str | None = None
     search: str = ""         # what to retrieve with: the question minus how-to-answer phrases
+    spoken: bool = False     # asked by voice: the answer is read aloud (T1), so it's short and plain
 
     def __post_init__(self) -> None:
         if not self.search:
@@ -211,8 +212,14 @@ ranking or recommendation itself; that is expected and is not a reason to refuse
 "cannot find" rule: use that reply only if the passages say nothing at all about the topic asked about."""
 
 
+SPOKEN_RULE = """The user asked by voice and will hear the answer read aloud. Answer in 2-4 short, plain sentences
+(about 60 words), the way you would say it out loud: no tables, headings, bullet lists or bold, and write
+symbols as words ("percent", not "%"). Keep the [n] citations right after the sentences they support; they
+are shown on screen, not read out."""
+
+
 def extra_rules(turn: Turn | None) -> str:
-    """Rules added to the answer prompt for follow-ups and opinion questions; '' for a plain first-turn question."""
+    """Rules added to the answer prompt for follow-ups, opinion and voice questions; '' for a plain typed first turn."""
     if turn is None:
         return ""
     parts = []
@@ -220,6 +227,8 @@ def extra_rules(turn: Turn | None) -> str:
         parts.append(FOLLOWUP_RULE)
     if turn.reasoning:
         parts.append(REASONING_RULE)
+    if turn.spoken:
+        parts.append(SPOKEN_RULE)
     return "\n".join(parts)
 
 

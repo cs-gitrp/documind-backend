@@ -59,6 +59,7 @@ class ChatRequest(BaseModel):
     # results are reranked, and it costs one LLM call per question.
     use_hyde:    bool = False      # enable HyDE query rewriting
     use_multi_query: bool = False  # enable multi-query expansion (slower, higher recall)
+    voice:       bool = False      # asked by voice (T1): a short, plain answer that reads well aloud
 
 
 @router.post("/")
@@ -97,6 +98,8 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
     top_k         = settings["top_k"]
     temperature   = settings["temperature"]
     response_mode = settings["response_mode"]
+    if req.voice:
+        response_mode = "concise"   # "2-3 sentences": right for listening (plus the spoken rule below)
 
     # ── Session management ──
     session_id = req.session_id
@@ -138,6 +141,7 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
     # Small talk gets a fixed on-topic reply; follow-ups become self-contained questions for search,
     # and opinion questions may end with a labelled reasoning section (services/conversation.py).
     turn = prepare_turn(req.query, history)
+    turn.spoken = req.voice
     if turn.smalltalk:
         reply = smalltalk_reply(turn.smalltalk, doc.filename)
 
@@ -177,6 +181,7 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
                 temperature=temperature,
                 reasoning=turn.reasoning,
                 answer_question=question,
+                spoken=turn.spoken,
             ):
                 kind = event["type"]
                 if kind == "token":
