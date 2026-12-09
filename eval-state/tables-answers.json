@@ -2557,5 +2557,520 @@
    "correct": "yes"
   },
   "model": "groq:openai/gpt-oss-120b"
+ },
+ "41813f4e212029c1122f": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Medicare pays first.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "You have TRICARE and you aren't on active duty and you aren't using military or federal facilities ✓",
+     "citation_ok": true
+    },
+    {
+     "text": "When you have TRICARE and you’re not on active duty and you’re not using military or federal facilities, Medicare is the primary payer.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "You have TRICARE and you aren't on active duty and you aren't using military or federal facilities ✓",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "b0e9815c83e6499b1919": {
+  "text": "If you have TRICARE (but are not on active duty or using military facilities) and you enroll in a separate Medicare drug plan, **Medicare pays first and TRICARE pays second**. This coordination applies to drug benefits; for other services you still need both Part A and Part B to keep TRICARE coverage. [3]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "de771464b2dd212bd7f7": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "If you have TRICARE (but are not on active duty or using military facilities) and you enroll in a separate Medicare drug plan, Medicare pays first and TRICARE pays second.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "your Medicare drug plan pays first, and TRICARE pays second.",
+     "citation_ok": true
+    },
+    {
+     "text": "This coordination applies to drug benefits.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "if you do, your Medicare drug plan pays first, and TRICARE pays second.",
+     "citation_ok": true
+    },
+    {
+     "text": "For other services you still need both Part A and Part B to keep TRICARE coverage.",
+     "cited": [],
+     "supported": "partial",
+     "evidence": "you generally must sign up for Part A and Part B when you're first eligible for Medicare to keep TRICARE.",
+     "citation_ok": false
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "86a877632928e7c897db": {
+  "text": "If you have TRICARE and you’re not on active duty or using military facilities, **Medicare pays first and TRICARE pays second** when you enroll in a separate Medicare drug plan. This coordination of benefits is described in the document: “If you have TRICARE, you don’t need to join a separate Medicare drug plan. However, if you do, your Medicare drug plan pays first, and TRICARE pays second.” [3]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "7308401503df81761fea": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "If you have TRICARE and you’re not on active duty or using military facilities, Medicare pays first and TRICARE pays second when you enroll in a separate Medicare drug plan.",
+     "cited": [
+      3
+     ],
+     "supported": "partial",
+     "evidence": "If you do, your Medicare drug plan pays first, and TRICARE pays second.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "0016625461d3249a2b01": {
+  "text": "Medicare pays first in this situation. The document lists the scenario for someone who is 65 or older and has employer coverage from a small employer that is part of a larger multi‑employer plan with 20 or more employees, and indicates that Medicare is the primary payer in that case. [1]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "addc326a8f9eedf19c13": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Medicare pays first in this situation.",
+     "cited": [
+      1
+     ],
+     "supported": "partial",
+     "evidence": "If your employer has fewer than 20 employees, but is part of a multi‑employer plan with 20 or more employees total",
+     "citation_ok": true
+    },
+    {
+     "text": "The document lists the scenario for someone who is 65 or older and has employer coverage from a small employer that is part of a larger multi‑employer plan with 20 or more employees, and indicates that Medicare is the primary payer in that case.",
+     "cited": [
+      1
+     ],
+     "supported": "partial",
+     "evidence": "If your employer has fewer than 20 employees, but is part of a multi‑employer plan with 20 or more employees total",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "c263f4cd970370a6ce84": {
+  "text": "For a 70‑year‑old with employer coverage from a company that has fewer than 20 employees but is part of a multi‑employer plan with 20 or more employees total, the **employer plan pays first** before Medicare. This is stated in the document’s coverage rules for people 65 or older with such employer plans【1】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "66dc945613c34714a5d7": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The person is a 70‑year‑old with employer coverage from a company that has fewer than 20 employees but is part of a multi‑employer plan with 20 or more employees total.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "\"If your employer has fewer than 20 employees, but is part of a multi‑employer plan with 20 or more employees total\"",
+     "citation_ok": true
+    },
+    {
+     "text": "The employer plan pays first before Medicare.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "\"Your situation pays first\"",
+     "citation_ok": true
+    },
+    {
+     "text": "This rule is stated in the document’s coverage rules for people 65 or older with such employer plans.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "\"You're 65 or older and have employer coverage ... If your employer has fewer than 20 employees, but is part of a multi‑employer plan with 20 or more employees total\"",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "1a0672639d37a393a3e9": {
+  "text": "If you sign up for Medicare two months after your Initial Enrollment Period ends, you should make your last HSA contribution **the month before your Part A coverage begins** to avoid a tax penalty. This is the guidance given for stopping HSA contributions when Medicare starts [2].",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "51b21e1e6988dbd54527": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "If you sign up for Medicare two months after your Initial Enrollment Period ends, you should make your last HSA contribution the month before your Part A coverage begins to avoid a tax penalty.",
+     "cited": [
+      2
+     ],
+     "supported": "partial",
+     "evidence": "Consider making your last HSA contribution the month before your Part A coverage begins—this may help you avoid a tax penalty.",
+     "citation_ok": true
+    },
+    {
+     "text": "This is the guidance given for stopping HSA contributions when Medicare starts.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Consider making your last HSA contribution the month before your Part A coverage begins—this may help you avoid a tax penalty.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "ae4c28929b229f1622b9": {
+  "text": "The one‑year real price growth of commercial real estate was **‑2.0 %**【2】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "3597ec6ca0899a993c6a": {
+  "text": "Leveraged loans grew **‑0.1 %** from 2023:Q2 to 2024:Q2【1】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "fa3eec02c31b79fa0379": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Leveraged loans grew -0.1% from 2023:Q2 to 2024:Q2.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Leveraged loans1 ... Growth, 2023:Q2–2024:Q2 (percent): -.1",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "573f132702339ae05c97": {
+  "text": "Your standard deduction is **$20,550**【2】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "ab08c555bf918f1f8be6": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Your standard deduction is $20,550.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Married filing separately** 2 18,950 3 20,550 4 22,150",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "409d5d5ef4e5ffcec6ba": {
+  "text": "Your standard deduction is **$20,550**【2】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "7a3843cdd4d0693b17ee": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Your standard deduction is $20,550.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Married filing separately** 2 18,950 3 20,550 4 22,150",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "1bafd8f4d854995b39c9": {
+  "text": "You must file a return if your gross income for 2025 is **$25,625 or more**. This threshold applies to a head‑of‑household filer who is 65 or older at the end of the year [1].",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "f187bc5dd1089bd25dd6": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "You must file a return if your gross income for 2025 is $25,625 or more.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "\"head of household · AND at the end of 2025 you were...: 65 or older · THEN file a return if your gross income was at least...**: $25,625\"",
+     "citation_ok": true
+    },
+    {
+     "text": "This threshold applies to a head‑of‑household filer who is 65 or older at the end of the year.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "\"head of household · AND at the end of 2025 you were...: 65 or older\"",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "b45d6aeba318aecc0c3e": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "d260f453a3c81def5619": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "c18b9d1928fe245fc557": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "0b3fe1ed6c15359622ed": {
+  "text": "The NIST SP 800‑61r3 assigns a **Low** priority to GV.RM‑02 (risk appetite and risk tolerance statements). [5]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "8e08ccb6c4ea8fa949cc": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "NIST SP 800-61r3 assigns a Low priority to GV.RM-02 (risk appetite and risk tolerance statements).",
+     "cited": [
+      5
+     ],
+     "supported": "yes",
+     "evidence": "CSF Element: GV.RM-02 · CSF Element Description: Risk appetite and risk tolerance statements are established, communicated, and maintained · Priority: Low",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "6265dff4fefe997ce09c": {
+  "text": "The median interest rate volatility marked in Figure 1.3 is **81.62 basis points**【1】【2】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "dbc885065f38daa9b21a": {
+  "text": "The figure indicates that the price‑to‑earnings ratio in October 2024 was roughly **21–22**【1】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "fc1448c7c14d4a556366": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The price‑to‑earnings ratio in October 2024 was roughly 21–22.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "reaching approximately 21–22",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "partial"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "16307aa5aac3ab3c95f5": {
+  "text": "The price‑to‑earnings ratio of S&P 500 firms in October 2024 was roughly **27**【1】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "a82108d2591485f1c50b": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The price‑to‑earnings ratio of S&P 500 firms in October 2024 was roughly 27.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "27 Oct. 24",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "a505eb2d17291dfe38e9": {
+  "text": "The chart indicates that the S&P 500 price‑to‑earnings ratio was in the low‑to‑mid‑20s in October 2024, roughly **21–22**【1】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "9edab93fe998996e16f0": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The S&P 500 price‑to‑earnings ratio was in the low‑to‑mid‑20s in October 2024, roughly 21–22.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "the ratio climbs into the low-to-mid 20s by October, reaching approximately 21–22",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "partial"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "ca311d1ee2dae0554f24": {
+  "text": "The chart shows that **interest‑rate volatility peaked in 2009**, reaching roughly **230–240 basis points**—about three times the median level of 81.62 basis points. This is the single largest departure from the median in the record [3].",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "9b50ac077dd350596bc0": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Interest-rate volatility peaked in 2009.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "clear peak in 2009",
+     "citation_ok": true
+    },
+    {
+     "text": "It reached roughly 230–240 basis points.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "reaches roughly 230–240 basis points",
+     "citation_ok": true
+    },
+    {
+     "text": "This is about three times the median level of 81.62 basis points.",
+     "cited": [
+      3
+     ],
+     "supported": "partial",
+     "evidence": "roughly three times the median value",
+     "citation_ok": false
+    },
+    {
+     "text": "It is the single largest departure from the median in the record.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "single largest departure from the median in the entire record",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "5ecb390e8563610232cd": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "ec5edb24971250156a53": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": false,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "7d70b06f5a0113ef83a4": {
+  "text": "The chart shows that the **highest level of interest‑rate volatility occurred in 2009**, when the monthly average spiked to roughly **230–240 basis points**—about three times the median value of 81.62 bps. This peak is the single largest departure from the median in the entire record [3].",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "c4f2cee2bb0349dd422d": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The highest level of interest‑rate volatility occurred in 2009.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "A sharp upward movement begins in 2008 and culminates in a clear peak in 2009 where the series reaches roughly 230–240 basis points …",
+     "citation_ok": true
+    },
+    {
+     "text": "The monthly average spiked to roughly 230–240 basis points—about three times the median value of 81.62 bps.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "… reaches roughly 230–240 basis points — roughly three times the median value.",
+     "citation_ok": true
+    },
+    {
+     "text": "This peak is the single largest departure from the median in the entire record.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "This spike is the single largest departure from the median in the entire record.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
  }
 }
