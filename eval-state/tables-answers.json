@@ -888,5 +888,1674 @@
  "3bd8e4a81c5afda748a6": {
   "text": "Medicare is the **primary payer** in this situation.  \nBecause you’re under 65 with a disability and your spouse’s employer has **100 or more employees**, Medicare pays first and the spouse’s group health plan is secondary.  \n\n[1]",
   "model": "groq:openai/gpt-oss-20b"
+ },
+ "ac9141a130f5813d6259": {
+  "text": "**Answer**\n\nBecause you are 67, still working, and your employer has **25 employees** (which is **more than 20**), your employer’s coverage is the **primary payer** and Medicare is the secondary payer.  \n\nThis follows the rule listed for people 65 or older with employer coverage: if the employer has 20 or more employees, the employer’s plan pays first. [1]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "c1826412c6bd9a20f8be": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Because you are 67, still working, and your employer has 25 employees (more than 20), your employer’s coverage is the primary payer and Medicare is the secondary payer.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "You're 65 or older and have employer coverage ... If your employer has 20 or more employees",
+     "citation_ok": null
+    },
+    {
+     "text": "If the employer has 20 or more employees, the employer’s plan pays first for people 65 or older with employer coverage.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "If your employer has 20 or more employees",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "34dc287ac99a17be5f6e": {
+  "text": "Medicare will pay first.  \nAccording to the chart for employers with 20 or more employees, Medicare is the primary payer when you have Medicare and employer coverage [1].",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "a64592f64fab5e94853f": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Medicare will pay first.",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false
+    },
+    {
+     "text": "The chart for employers with 20 or more employees shows Medicare is the primary payer when you have Medicare and employer coverage.",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false
+    }
+   ],
+   "abstained": false,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "514fd4bc1c9f85a89e13": {
+  "text": "Medicare pays first in this situation.  \nAccording to the rules for a 66‑year‑old with employer coverage from a company with fewer than 20 employees that is not part of a multi‑employer plan, Medicare is the primary payer. [1]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "5afee874dfd10bda9836": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Medicare pays first in this situation.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Your situation pays first",
+     "citation_ok": true
+    },
+    {
+     "text": "For a 66‑year‑old with employer coverage from a company with fewer than 20 employees that is not part of a multi‑employer plan, Medicare is the primary payer.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "If your employer has fewer than 20 employees",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "2b1ed286ad9cb38e2b36": {
+  "text": "For a 66‑year‑old with employer coverage from a company that has fewer than 20 employees and is not part of a multi‑employer plan, **Medicare pays first**. This is the rule listed for 65‑or‑older individuals with such employer coverage [1].",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "e196357d28a452e006da": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Medicare pays first for a 66‑year‑old with employer coverage from a company that has fewer than 20 employees and is not part of a multi‑employer plan.",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "3abbc3a6ffc19a081037": {
+  "text": "For someone under 65 with a disability who has employer coverage, Medicare is the **primary payer** when the employer has 20 or more employees.  \nYour spouse’s company has 150 employees, so Medicare pays first and the employer plan pays second.  \n\n- Passage [1] lists the rule for “You’re under 65 with a disability and have employer coverage from your or your family member’s current place of work” and shows that Medicare pays first when the employer has 20 or more employees.  \n- Passage [2] confirms the same ordering in its chart for “You’re under 65 with a disability and have employer coverage.”  \n\nThus, Medicare will pay first for your services.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "4bcc047d562f33af4d61": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "For someone under 65 with a disability who has employer coverage, Medicare is the primary payer when the employer has 20 or more employees.",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false
+    },
+    {
+     "text": "Your spouse’s company has 150 employees, so Medicare pays first and the employer plan pays second.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    },
+    {
+     "text": "Passage [1] lists the rule for “You’re under 65 with a disability and have employer coverage from your or your family member’s current place of work” and shows that Medicare pays first when the employer has 20 or more employees.",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false
+    },
+    {
+     "text": "Passage [2] confirms the same ordering in its chart for “You’re under 65 with a disability and have employer coverage.”",
+     "cited": [
+      2
+     ],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false
+    },
+    {
+     "text": "Thus, Medicare will pay first for your services.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": false,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "c529401e50603ccb99b1": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Medicare is the primary payer in this situation.",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false
+    },
+    {
+     "text": "Because you’re under 65 with a disability and your spouse’s employer has 100 or more employees, Medicare pays first and the spouse’s group health plan is secondary.",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false
+    }
+   ],
+   "abstained": false,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "62f6e1badc5a601bb74c": {
+  "text": "During the first 30 months of Medicare eligibility, **your group health plan coverage from your former employer pays first** before Medicare benefits. This is stated in the Medicare “Other insurance” section for ESRD patients with group coverage [2].",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "78f619f3bffe3087d38d": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "During the first 30 months of Medicare eligibility, your group health plan coverage from your former employer pays first before Medicare benefits.",
+     "cited": [
+      2
+     ],
+     "supported": "partial",
+     "evidence": "Your situation pays first ... You have End-Stage Renal Disease (ESRD) and group health plan coverage from your or your family member's current or former employment",
+     "citation_ok": false
+    },
+    {
+     "text": "This is stated in the Medicare “Other insurance” section for ESRD patients with group coverage.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Your situation pays first ... You have End-Stage Renal Disease (ESRD) and group health plan coverage from your or your family member's current or former employment",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "44faafc7a185f22064d0": {
+  "text": "For the first 30 months of Medicare eligibility when you have ESRD **and** group health plan coverage from a former employer, **Medicare pays first**. This is the standard ordering for ESRD beneficiaries with employer‑based coverage.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "6d1f160c89af87265e9e": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "For the first 30 months of Medicare eligibility when you have ESRD and group health plan coverage from a former employer, Medicare pays first.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    },
+    {
+     "text": "This is the standard ordering for ESRD beneficiaries with employer‑based coverage.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": null
+    }
+   ],
+   "abstained": false,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "85c57ae3633a559e4d11": {
+  "text": "**Medicare pays first.**  \nAccording to the chart on page 21, if you have TRICARE and you’re not on active duty and you’re not using military or federal facilities, Medicare is the primary payer and TRICARE pays second. [1]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "87049a80ad2dfaee73bd": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Medicare pays first.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "You have TRICARE and you aren't on active duty and you aren't using military or federal facilities · Medicare pays first: ✓",
+     "citation_ok": true
+    },
+    {
+     "text": "If you have TRICARE and you’re not on active duty and you’re not using military or federal facilities, Medicare is the primary payer and TRICARE pays second.",
+     "cited": [
+      1
+     ],
+     "supported": "partial",
+     "evidence": "You have TRICARE and you aren't on active duty and you aren't using military or federal facilities · Medicare pays first: ✓ · Other insurance pays first: (empty)",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "dfa7809eb48310e15807": {
+  "text": "If you have TRICARE and you’re not on active duty or using military facilities, **Medicare pays first and TRICARE pays second** when both cover the same service (e.g., a drug claim). This is stated in the TRICARE section of the document: “If you have TRICARE, you don’t need to join a separate Medicare drug plan. However, if you do, your Medicare drug plan pays first, and TRICARE pays second.”[3]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "2c7554a5eed42f734aac": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "If you have TRICARE and you’re not on active duty or using military facilities, Medicare pays first and TRICARE pays second when both cover the same service.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "If you have TRICARE, you don't need to join a separate Medicare drug plan. However, if you do, your Medicare drug plan pays first, and TRICARE pays second.",
+     "citation_ok": false
+    },
+    {
+     "text": "The TRICARE section states: “If you have TRICARE, you don’t need to join a separate Medicare drug plan. However, if you do, your Medicare drug plan pays first, and TRICARE pays second.”",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "If you have TRICARE, you don't need to join a separate Medicare drug plan. However, if you do, your Medicare drug plan pays first, and TRICARE pays second.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "c2e61fa480dc88a524c6": {
+  "text": "Medicare pays first, and TRICARE pays second.  \nThis is stated for Medicare drug plans: “If you have TRICARE, you don’t need to join a separate Medicare drug plan. **However, if you do, your Medicare drug plan pays first, and TRICARE pays second**”【3】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "a20bbe520e2696ac533c": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Medicare pays first, and TRICARE pays second.",
+     "cited": [
+      3
+     ],
+     "supported": "partial",
+     "evidence": "If you have TRICARE, you don't need to join a separate Medicare drug plan. However, if you do, your Medicare drug plan pays first, and TRICARE pays second.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "554ecd12a1552c8dc95d": {
+  "text": "For a 70‑year‑old with employer coverage from a company that has fewer than 20 employees but is part of a multi‑employer plan with 20 or more employees total, **the employer plan pays first** and Medicare is the secondary payer. This is shown in the chart for your situation: the employer plan is marked as “Other insurance pays first” while Medicare is not [5].",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "eae23d83c34e572090a8": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The person is 70 years old and has employer coverage from a company with fewer than 20 employees that is part of a multi‑employer plan with 20 or more employees total.",
+     "cited": [
+      5
+     ],
+     "supported": "yes",
+     "evidence": "\"You're 65 or older ... If your employer has fewer than 20 employees, but is part of a multi‑employer plan with 20 or more employees total\"",
+     "citation_ok": true
+    },
+    {
+     "text": "The employer plan pays first and Medicare is the secondary payer.",
+     "cited": [
+      5
+     ],
+     "supported": "yes",
+     "evidence": "\"Other insurance pays first: ✓\" and \"Medicare pays first: (empty)\"",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "8c891756fa115c733704": {
+  "text": "For a 70‑year‑old with employer coverage from a small company that is part of a multi‑employer plan with 20 or more employees, the **employer plan pays first** before Medicare. This is the rule listed for that situation in the document. [1]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "0d81051ca1ee1b96dab9": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The person is a 70‑year‑old with employer coverage from a small company that is part of a multi‑employer plan with 20 or more employees.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "If your employer has fewer than 20 employees, but is part of a multi‑employer plan with 20 or more employees total",
+     "citation_ok": true
+    },
+    {
+     "text": "The employer plan pays first before Medicare.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Your situation pays first",
+     "citation_ok": true
+    },
+    {
+     "text": "This is the rule listed for that situation in the document.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Your situation pays first",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "af46da98c099714ae938": {
+  "text": "For a 70‑year‑old with employer coverage from a small company that is part of a multi‑employer plan with 20 or more employees total, the employer plan is the **primary payer** and Medicare is secondary. This is the arrangement listed for people 65 or older with such employer coverage in the document. [1]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "cd64beced987f251132f": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The employer is a small company that is part of a multi‑employer plan with 20 or more employees total.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "If your employer has fewer than 20 employees, but is part of a multi‑employer plan with 20 or more employees total",
+     "citation_ok": true
+    },
+    {
+     "text": "The employer plan is the primary payer and Medicare is secondary.",
+     "cited": [
+      1
+     ],
+     "supported": "partial",
+     "evidence": "Your situation pays first",
+     "citation_ok": true
+    },
+    {
+     "text": "This arrangement is listed for people 65 or older with such employer coverage in the document.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "You're 65 or older and have employer coverage from your or your spouse's current place of work:",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "cdfe32daebbf7a738502": {
+  "text": "If you sign up for Medicare **2 months after your Initial Enrollment Period ends**, you are still within the “less than 6 months after you turn 65” window.  \nTo avoid a tax penalty, you should make your last HSA contribution **the month before you turn 65**.  \n\n[1]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "5ea60ff2e6374b5c1f00": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Signing up for Medicare 2 months after the Initial Enrollment Period ends places you within the \"less than 6 months after you turn 65\" window.",
+     "cited": [
+      1
+     ],
+     "supported": "partial",
+     "evidence": "\"2 months after your Initial Enrollment Period ends\" ... \"If you wait to sign up for Medicare: Less than 6 months after you turn 65\"",
+     "citation_ok": true
+    },
+    {
+     "text": "To avoid a tax penalty, you should make your last HSA contribution the month before you turn 65.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "\"Less than 6 months after you turn 65 You can avoid a tax penalty by stopping HSA contributions the month before you turn 65\"",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "49d5b13039ce385c874f": {
+  "text": "If you sign up for Medicare **2 months after your Initial Enrollment Period ends**, you should make your last HSA contribution **the month before you turn 65** to avoid a tax penalty. [1]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "d669556d8c3734ccf099": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "You should make your last HSA contribution the month before you turn 65 to avoid a tax penalty.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "You can avoid a tax penalty by making your last HSA contribution the month before you turn 65.",
+     "citation_ok": false
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "94f959b30edf6ac16558": {
+  "text": "If you sign up for Medicare two months after your Initial Enrollment Period ends, you should make your last Health Savings Account (HSA) contribution **the month before your Part A coverage begins** to avoid a tax penalty.  \n[2]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "089808a033534ebb8fcc": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "If you sign up for Medicare two months after your Initial Enrollment Period ends",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "2 months after your Initial Enrollment Period ends",
+     "citation_ok": true
+    },
+    {
+     "text": "You should make your last HSA contribution the month before your Part A coverage begins to avoid a tax penalty",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Consider making your last HSA contribution the month before your Part A coverage begins—this may help you avoid a tax penalty.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "0aba40d78f570b9fa1e7": {
+  "text": "If you sign up for Medicare **2 months after your Initial Enrollment Period ends**, you should make your last HSA contribution **the month before you turn 65** to avoid a tax penalty. [1]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "2b4a545af5dadd11bd46": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "If you sign up for Medicare 2 months after your Initial Enrollment Period ends, you should make your last HSA contribution the month before you turn 65 to avoid a tax penalty.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "You can avoid a tax penalty by making your last HSA contribution the month before you turn 65.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "6f3cba9959a223b9d815": {
+  "text": "If you wait **8 months after turning 65** to sign up for Medicare, you should **stop making HSA contributions 6 months before the month you apply for Medicare**. This timing avoids the tax penalty for late HSA contributions. [2] [3]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "fa08843dec426710b870": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "If you wait 8 months after turning 65 to sign up for Medicare, you should stop making HSA contributions 6 months before the month you apply for Medicare.",
+     "cited": [
+      2,
+      3
+     ],
+     "supported": "yes",
+     "evidence": "You can avoid a tax penalty by stopping HSA contributions 6 months before the month you apply for Medicare.",
+     "citation_ok": true
+    },
+    {
+     "text": "This timing avoids the tax penalty for late HSA contributions.",
+     "cited": [
+      2,
+      3
+     ],
+     "supported": "yes",
+     "evidence": "You can avoid a tax penalty by stopping HSA contributions 6 months before the month you apply for Medicare.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "ecb734290ee65b368484": {
+  "text": "If you wait until the **8th month after you turn 65** to enroll in Medicare, you should stop making HSA contributions **6 months before that enrollment month**.  \nThat means you would cease HSA contributions in the **2nd month after you turn 65** to avoid a tax penalty. [1]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "4023061ab1f758128b29": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "If you wait until the 8th month after you turn 65 to enroll in Medicare, you should stop making HSA contributions 6 months before that enrollment month.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "You can avoid a tax penalty by stopping HSA contributions 6 months before the month you apply for Medicare.",
+     "citation_ok": true
+    },
+    {
+     "text": "That means you would cease HSA contributions in the 2nd month after you turn 65 to avoid a tax penalty.",
+     "cited": [
+      1
+     ],
+     "supported": "partial",
+     "evidence": "You can avoid a tax penalty by stopping HSA contributions 6 months before the month you apply for Medicare.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "9ba53ea6a985c981e9df": {
+  "text": "If you wait 8 months after turning 65 to sign up for Medicare, you should **stop making HSA contributions 6 months before you apply for Medicare**.  \nSince you apply 8 months after your 65th birthday, that means you should stop contributions **2 months after you turn 65** (i.e., 6 months before your Medicare application).",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "7f2a8c0194081111dd25": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "If you wait 8 months after turning 65 to sign up for Medicare, you should stop making HSA contributions 6 months before you apply for Medicare.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "If you wait to sign up for Medicare: 6 or more months after you turn 65 … You can avoid a tax penalty by stopping HSA contributions 6 months before the month you apply for Medicare.",
+     "citation_ok": false
+    },
+    {
+     "text": "Since you apply 8 months after your 65th birthday, that means you should stop contributions 2 months after you turn 65 (i.e., 6 months before your Medicare application).",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false
+    }
+   ],
+   "abstained": false,
+   "correct": "partial"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "6856fb1af75affa33094": {
+  "text": "Because your birthday falls on the first day of the month, Medicare coverage will begin the first day of the month **before** you turn 65. To avoid a tax penalty, you should make your last HSA contribution **two months before** you turn 65.  \n\n*Source: passage [1] and [2]*",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "caab43babd0e34bd6957": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Because your birthday falls on the first day of the month, Medicare coverage will begin the first day of the month before you turn 65.",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Generally, your Medicare coverage starts the first day of the month before you turn 65.",
+     "citation_ok": true
+    },
+    {
+     "text": "To avoid a tax penalty, you should make your last HSA contribution two months before you turn 65.",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "You can avoid a tax penalty by making your last HSA contribution 2 months before you turn 65.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "a184d71379a4b9857a76": {
+  "text": "Because your birthday falls on the first day of the month, Medicare Part A and Part B will begin **the first day of the month before your birthday**.  \nTo avoid a tax penalty, you should make your last Health Savings Account (HSA) contribution **the month before that coverage starts**—i.e., **two months before your birthday**.  \n\nThis follows the guidance that the final HSA contribution should be the month before Part A coverage begins [1][5].",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "3ff49c36c44c495e7f51": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Because your birthday falls on the first day of the month, Medicare Part A and Part B will begin the first day of the month before your birthday.",
+     "cited": [
+      1,
+      5
+     ],
+     "supported": "yes",
+     "evidence": "If your birthday is on the first day of the month, your coverage starts the first day of the prior month.",
+     "citation_ok": false
+    },
+    {
+     "text": "To avoid a tax penalty, you should make your last HSA contribution the month before that coverage starts — i.e., two months before your birthday.",
+     "cited": [
+      1,
+      5
+     ],
+     "supported": "yes",
+     "evidence": "Consider making your last HSA contribution the month before your Part A coverage begins—this may help you avoid a tax penalty.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "040b2c7066feda371984": {
+  "text": "Because your birthday falls on the first day of the month, Medicare coverage will begin the first day of the month **before** you turn 65. To avoid a tax penalty, you should make your last HSA contribution **two months before you turn 65**.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "8c39bdba809e33ff94e0": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Because your birthday falls on the first day of the month, Medicare coverage will begin the first day of the month before you turn 65.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "Generally, your Medicare coverage starts the first day of the month before you turn 65.",
+     "citation_ok": null
+    },
+    {
+     "text": "To avoid a tax penalty, you should make your last HSA contribution two months before you turn 65.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "You can avoid a tax penalty by making your last HSA contribution 2 months before you turn 65.",
+     "citation_ok": null
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "cb6fbaccafce2a337f29": {
+  "text": "The average annual real price growth of commercial real estate was **3.0 %**【5】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "46228d4aa7b6c2ab3ceb": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The average annual real price growth of commercial real estate was 3.0 %.",
+     "cited": [
+      5
+     ],
+     "supported": "yes",
+     "evidence": "Commercial real estate2 … Average annual growth, 1998-2024:Q2 (percent): 3.0",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "c1cf33feefef57a25e3a": {
+  "text": "The table lists the **average annual real price growth of commercial real estate as –2.0 %**【1】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "409a1f08d3d1710eb1fa": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The average annual real price growth of commercial real estate was –2.0 %.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Price growth (real) Commercial real estate² -2.0",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "a0b04bce00104b925f38": {
+  "text": "The table lists the **average annual real price growth of commercial real estate** as **3.0 %**【1】【5】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "efc23d6108304493035e": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The average annual real price growth of commercial real estate is 3.0 %.",
+     "cited": [
+      1,
+      5
+     ],
+     "supported": "yes",
+     "evidence": "\"Item: Commercial real estate2 … Average annual growth, 1998-2024:Q2 (percent): 3.0\"",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "fa58caf2c8f9bc4f3b2b": {
+  "text": "The one‑year real price growth of commercial real estate was **‑2.0 %**【2】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "aea0f594b368f1fe992f": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The one‑year real price growth of commercial real estate was -2.0%.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Price growth (real) Commercial real estate2 −2.0 3.0",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "c93c2f3b2f745a502048": {
+  "text": "The one‑year real price growth of commercial real estate was **‑2.0 %**【2】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "d135968a7a6cb6debe54": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The one‑year real price growth of commercial real estate was -2.0%.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Price growth (real) Commercial real estate² -2.0",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "365e77a70bcefd9992be": {
+  "text": "The one‑year real price growth of commercial real estate was **‑2.0 %**【2】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "f4817325fe65a4fb0a29": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The one‑year real price growth of commercial real estate was -2.0%.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Price growth (real) Commercial real estate² -2.0",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "12a912a1023847cf4fe2": {
+  "text": "Leveraged loans grew **‑0.1 %** from 2023:Q2 to 2024:Q2【2】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "9902faab67f13d69d780": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Leveraged loans grew -0.1% from 2023:Q2 to 2024:Q2",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Leveraged loans1 1,392 −.1 12.4",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "6b01a053bff9de12f67e": {
+  "text": "Leveraged loans grew **‑0.1 %** from 2023:Q2 to 2024:Q2【2】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "60a264c1079292c29c63": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Leveraged loans grew -0.1% from 2023:Q2 to 2024:Q2.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Leveraged loans1 ... Growth, 2023:Q2-2024:Q2 (percent): -.1",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "b7018bb7e009412f7cb0": {
+  "text": "Leveraged loans grew by **‑0.1 %** from 2023:Q2 to 2024:Q2【2】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "a4150c0b36d5cbc78708": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Leveraged loans grew by -0.1% from 2023:Q2 to 2024:Q2.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Leveraged loans1 1,392 -.1",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "618f264dcbcf268d38a0": {
+  "text": "Leveraged loans grew **‑0.1 %** from 2023:Q2 to 2024:Q2【2】【4】",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "b960a62b4efb3c1595be": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Leveraged loans grew -0.1% from 2023:Q2 to 2024:Q2",
+     "cited": [
+      2,
+      4
+     ],
+     "supported": "yes",
+     "evidence": "Leveraged loans1 … Growth, 2023:Q2-2024:Q2 (percent): -.1",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "c80fa293e89f5f8755e5": {
+  "text": "The farmland market is **$3,515 billion** in size【1】【2】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "d56f13c82f41292bfaa2": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The farmland market is $3,515 billion in size.",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Item: Farmland · Outstanding (billions of dollars): 3,515",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "b0dd74351ab080272ecd": {
+  "text": "The farmland market is **$3,515 billion** in size【1】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "d894af32ce7f68b79130": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The farmland market is $3,515 billion in size.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Farmland 3,515 6.6",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "c615a61fee52054944cf": {
+  "text": "The farmland market is **$3,515 billion** in size【1】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "67501279919438778519": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The farmland market is $3,515 billion in size.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Farmland · Outstanding (billions of dollars): 3,515",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "2acb4b3cee73427d1dbf": {
+  "text": "Your standard deduction is **$20,550**【1】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "2a0fa68c959dbe992b64": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Your standard deduction is $20,550.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Married filing separately** 1 $17,350 2 $18,950 3 $20,550",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "3f40c02039b15babe546": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "60f58ee6344a1703988e": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "d60bb6fac9b556c33cbe": {
+  "text": "Your standard deduction is **$20,550**【3】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "030a7f6ba35cb8726841": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Your standard deduction is $20,550.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "Married filing separately** 2 18,950 3 20,550 4 22,150",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "f3af88017792c8aa71fd": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "33941024fcb4c67edc91": {
+  "text": "Your standard deduction would be **$27,625**.\n\n- The base standard deduction for head‑of‑household is $23,625【1】.  \n- Because you are both born before January 2, 1961 **and** blind, you add $2,000 for each qualifying condition【4】.  \n- You checked two boxes, so $2,000 × 2 = $4,000.  \n- Adding that to the base deduction gives $23,625 + $4,000 = $27,625.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "17837787973f0afecfef": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Your standard deduction would be $27,625.",
+     "cited": [],
+     "supported": "partial",
+     "evidence": "",
+     "citation_ok": false
+    },
+    {
+     "text": "The base standard deduction for head‑of‑household is $23,625.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Head of household 23,625",
+     "citation_ok": true
+    },
+    {
+     "text": "Because you are both born before January 2, 1961 and blind, you add $2,000 for each qualifying condition.",
+     "cited": [
+      4
+     ],
+     "supported": "yes",
+     "evidence": "If born before January 2, 1961, or blind, multiply $2,000 ($1,600 if married) by the number in the box above.",
+     "citation_ok": true
+    },
+    {
+     "text": "You checked two boxes, so $2,000 × 2 = $4,000.",
+     "cited": [],
+     "supported": "partial",
+     "evidence": "",
+     "citation_ok": false
+    },
+    {
+     "text": "Adding that to the base deduction gives $23,625 + $4,000 = $27,625.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "528be7aa13efe1492aee": {
+  "text": "**Standard deduction for a head‑of‑household who is both born before January 2, 1961 and blind**\n\n1. Base standard deduction for head of household (Table 6) = **$23,625**【1】.  \n2. Additional amount for each qualifying box (Table 7, line 7a) = **$2,000** per box【3】.  \n   * You checked two boxes → 2 × $2,000 = **$4,000**.  \n3. Total standard deduction = $23,625 + $4,000 = **$27,625**.\n\nSo your standard deduction is **$27,625**.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "95eb6a01ef9959fd8cc3": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "Base standard deduction for head of household (Table 6) = $23,625.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Head of household 23,625",
+     "citation_ok": true
+    },
+    {
+     "text": "Additional amount for each qualifying box (Table 7, line 7a) = $2,000 per box.",
+     "cited": [
+      3
+     ],
+     "supported": "yes",
+     "evidence": "If born before January 2, 1961, or blind, multiply $2,000 ($1,600 if married) by the number in the box above.",
+     "citation_ok": true
+    },
+    {
+     "text": "You checked two boxes → 2 × $2,000 = $4,000.",
+     "cited": [],
+     "supported": "partial",
+     "evidence": "If born before January 2, 1961, or blind, multiply $2,000 ($1,600 if married) by the number in the box above.",
+     "citation_ok": false
+    },
+    {
+     "text": "Total standard deduction = $23,625 + $4,000 = $27,625.",
+     "cited": [],
+     "supported": "partial",
+     "evidence": "Head of household 23,625 ... multiply $2,000 ... by the number in the box above.",
+     "citation_ok": false
+    },
+    {
+     "text": "So your standard deduction is $27,625.",
+     "cited": [],
+     "supported": "partial",
+     "evidence": "",
+     "citation_ok": false
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "22beebfbb81869d18c8a": {
+  "text": "You must file a return if your gross income was at least **$25,625** for the year, because you are filing as head of household and are 65 or older at the end of 2025. This threshold is shown in Table 1 of the publication【5】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "a988f63100869c84d219": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "You must file a return if your gross income was at least $25,625 for the year.",
+     "cited": [
+      5
+     ],
+     "supported": "yes",
+     "evidence": "head of household ... 65 or older ... $25,625",
+     "citation_ok": true
+    },
+    {
+     "text": "You are filing as head of household and are 65 or older at the end of 2025.",
+     "cited": [
+      5
+     ],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false
+    },
+    {
+     "text": "This threshold is shown in Table 1 of the publication.",
+     "cited": [
+      5
+     ],
+     "supported": "yes",
+     "evidence": "Table 1. 2025 Filing Requirements Chart for Most Taxpayers ... head of household ... 65 or older ... $25,625",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "d1d2691f6bc6af892b92": {
+  "text": "You must file a return if your gross income was at least **$25,625** for 2025.  \nThis threshold applies to a head‑of‑household filer who is 65 or older at the end of the year. [1]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "ef89a6bce45729209ae3": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "You must file a return if your gross income was at least $25,625 for 2025.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "head of household · AND at the end of 2025 you were...: 65 or older · THEN file a return if your gross income was at least...**: $25,625",
+     "citation_ok": true
+    },
+    {
+     "text": "This threshold applies to a head‑of‑household filer who is 65 or older at the end of the year.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "head of household · AND at the end of 2025 you were...: 65 or older · THEN file a return if your gross income was at least...**: $25,625",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "4629efee891bd18efea2": {
+  "text": "For a head‑of‑household filer who is 65 or older at the end of 2025, the gross‑income threshold for filing a federal income tax return is **$25,625**. This means if your gross income is at least $25,625, you must file a return.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "a4155fa9f2e0aa65a607": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "For a head‑of‑household filer who is 65 or older at the end of 2025, the gross‑income threshold for filing a federal income tax return is $25,625.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "head of household ... 65 or older $25,625",
+     "citation_ok": false
+    },
+    {
+     "text": "If your gross income is at least $25,625, you must file a return.",
+     "cited": [],
+     "supported": "yes",
+     "evidence": "THEN file a return if your gross ...",
+     "citation_ok": false
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "1101dc63aa4071118ac0": {
+  "text": "You must file a return if your gross income is **at least $25,625**.  \nThis threshold applies to a head‑of‑household filer who is 65 or older at the end of 2025【1】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "64a169c6825cdb113535": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "You must file a return if your gross income is at least $25,625.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "head of household ... 65 or older $25,625 ... THEN file a return",
+     "citation_ok": true
+    },
+    {
+     "text": "This threshold applies to a head‑of‑household filer who is 65 or older at the end of 2025.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "IF your filing status is... head of household ... AND at the end of 2025 you were... 65 or older ... THEN file a return if your gross income was at least... $25,625",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "bf8cf93cbecd88cb6dab": {
+  "text": "For a married couple filing jointly where at least one spouse is 65 or older, the gross‑income threshold to file a 2025 return is **$33,100**【2】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "4a1bfde150bfc028df59": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "For a married couple filing jointly where at least one spouse is 65 or older, the gross‑income threshold to file a 2025 return is $33,100.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "married filing jointly*** ... 65 or older (one spouse) $33,100",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "caaf0df8698b29f10361": {
+  "text": "For a married couple filing jointly where **one spouse is 65 or older**, the 2025 filing threshold is **$33,100** in gross income. This is the amount shown in Table 1 for that filing status and age condition【1】【4】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "194d5fc5cd47069978ec": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "For a married couple filing jointly where one spouse is 65 or older, the 2025 filing threshold is $33,100 in gross income.",
+     "cited": [
+      1,
+      4
+     ],
+     "supported": "yes",
+     "evidence": "married filing jointly ... 65 or older (one spouse) ... $33,100",
+     "citation_ok": true
+    },
+    {
+     "text": "This is the amount shown in Table 1 for that filing status and age condition.",
+     "cited": [
+      1,
+      4
+     ],
+     "supported": "yes",
+     "evidence": "Table 1 ... married filing jointly ... 65 or older (one spouse) ... $33,100",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "f026b0a3d8ef44c3754b": {
+  "text": "For a married couple filing jointly in 2025, the gross‑income threshold that requires filing a return is:\n\n- **$33,100** if at least one spouse is 65 or older at the end of 2025.  \n\nThis figure is listed in the income‑threshold table for married filing jointly, one spouse 65 or older [1].",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "f43196744e7744538234": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "For a married couple filing jointly in 2025, the gross‑income threshold that requires filing a return is $33,100 if at least one spouse is 65 or older at the end of 2025.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "married filing jointly* ... 65 or older (one spouse) $33,100",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "8c7b4609087e6c603c52": {
+  "text": "For a married couple filing jointly where **one spouse is 65 or older**, you must file a 2025 return if your gross income is **at least $33,100**.  \n\nThis threshold is listed in the filing‑requirements table for that filing status and age group【2】【1】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "14383c3ee8aa490a307a": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "For a married couple filing jointly where one spouse is 65 or older, you must file a 2025 return if your gross income is at least $33,100.",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "married filing jointly ... 65 or older (one spouse) ... THEN file a return if your gross income was at least... $33,100",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "5df8cc453ca39dbe1a63": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "1ebf15ead07a29cf029d": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "b4d7ea3a26c6c805384f": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "RS.MA-03 Incidents are categorized and High prioritized",
+     "citation_ok": true
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "cae0983ea692768bbadb": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "d6854acf303fdfd98c23": {
+  "text": "The NIST SP 800‑61r3 document assigns a **Low** priority to GV.RM‑02 (risk appetite and risk tolerance statements). [5]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "dc0a96036e5eab76088a": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "NIST SP 800-61r3 assigns a Low priority to GV.RM-02 (risk appetite and risk tolerance statements).",
+     "cited": [
+      5
+     ],
+     "supported": "yes",
+     "evidence": "GV.RM-02 Risk appetite and risk tolerance statements are established, communicated, and maintained Low",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "d9b432cc649abfb0055d": {
+  "text": "The NIST SP 800‑61r3 assigns a **Low** priority to GV.RM‑02 (risk appetite and risk tolerance statements). [5]",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "1e368d71afd92f7257f9": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The NIST SP 800‑61r3 assigns a Low priority to GV.RM‑02 (risk appetite and risk tolerance statements).",
+     "cited": [
+      5
+     ],
+     "supported": "yes",
+     "evidence": "CSF Element: GV.RM-02 … Priority: Low …",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "61eb602a978ce3a9b5bd": {
+  "text": "I cannot find this information in the provided document.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "23473baa2fc251fe84a8": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "I cannot find this information in the provided document.",
+     "cited": [],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false
+    }
+   ],
+   "abstained": true,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "1143a7c57e4c69f51792": {
+  "text": "The NIST SP 800‑61r3 document assigns a **low** priority to the CSF element **GV.RM‑02** (risk appetite and risk tolerance statements)【2】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "94672d3bdc1a0370bea4": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "GV.RM-02 is about risk appetite and risk tolerance statements",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Risk appetite and risk tolerance statements are established, communicated, and maintained",
+     "citation_ok": true
+    },
+    {
+     "text": "GV.RM-02 has a low priority in NIST SP 800-61r3",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Priority: Low",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "4ee274d033d757615d43": {
+  "text": "The median price‑to‑earnings ratio marked in Figure 1.4 is **15.72**【1】【2】【3】【4】【5】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "a04845fb5f8d06f139e1": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The median price‑to‑earnings ratio marked in Figure 1.4 is 15.72.",
+     "cited": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "supported": "yes",
+     "evidence": "the horizontal median line, which is explicitly labeled at 15.72.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "563d3346d56c5650c3a8": {
+  "text": "The median price‑to‑earnings ratio shown in Figure 1.4 is **15.72**【2】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "0f5c4630ec9a6423e791": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The median price‑to‑earnings ratio shown in Figure 1.4 is 15.72.",
+     "cited": [
+      2
+     ],
+     "supported": "yes",
+     "evidence": "Median = 15.72",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "f70b7af6539b49164a2a": {
+  "text": "The median price‑to‑earnings ratio marked in Figure 1.4 is **15.72**【1】【2】【3】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "9322d84d9e1ea7b29852": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The median price‑to‑earnings ratio marked in Figure 1.4 is 15.72.",
+     "cited": [
+      1,
+      2,
+      3
+     ],
+     "supported": "yes",
+     "evidence": "the horizontal median line, which is explicitly labeled at 15.72.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "833c8bd8c2b44617ef64": {
+  "text": "The median interest rate volatility marked in Figure 1.3 is **81.62 basis points**【1】【2】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "0f6d0d157dafd199eff7": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The median interest rate volatility marked in Figure 1.3 is 81.62 basis points.",
+     "cited": [
+      1,
+      2
+     ],
+     "supported": "yes",
+     "evidence": "the horizontal red line marking the median is explicitly labeled 81.62 basis points",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "ad3bb523421ec06c81d2": {
+  "text": "The median interest‑rate volatility shown in Figure 1.3 is **81.62 basis points**【1】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "c3d5b988f83d262a28a8": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The median interest‑rate volatility shown in Figure 1.3 is 81.62 basis points.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "Median = 81.62",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "yes"
+  },
+  "model": "groq:openai/gpt-oss-120b"
  }
 }

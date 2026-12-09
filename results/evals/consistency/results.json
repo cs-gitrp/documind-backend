@@ -1,0 +1,98 @@
+{
+ "documents": 4,
+ "confirm_step": false,
+ "findings": 12,
+ "seeded_found": 12,
+ "unseeded_findings": 0,
+ "missed": 0,
+ "precision": 1.0,
+ "recall": 1.0,
+ "statement_candidate_recall": 0.875,
+ "note": "Unseeded findings are listed for review: some may be real inconsistencies in the source.",
+ "rows": [
+  {
+   "doc": "NIST.SP.800-61r3.pdf",
+   "kind": "numbers",
+   "summary": "Says Three issues, then lists 4",
+   "detail": "Three issues were identified during the review. First, staffing was short. Second, tooling was outdated. Third, reporting was slow. Fourth, budgets were unclear. Lessons learned from performing all activities in all Functions are fed into Improvement, and those lessons are analyzed, prioritized, and",
+   "seeded": true
+  },
+  {
+   "doc": "NIST.SP.800-61r3.pdf",
+   "kind": "numbers",
+   "summary": "Shares in one statement add up to 113%",
+   "detail": "Of total spending, 62% went to operations and 51% went to capital projects.",
+   "seeded": true
+  },
+  {
+   "doc": "NIST.SP.800-61r3.pdf",
+   "kind": "gap",
+   "summary": "Refers to appendix Q, which the document doesn't contain",
+   "detail": "pacts and likelihoods of threats exploiting vulnerabilities is necessary for determining risk. The full procedure is described in Appendix Q. N2: See the notes for ID.RA. ID.RA-05 Threats, vulnerabilities, likelihoods, and impacts are used to understand inh",
+   "seeded": true
+  },
+  {
+   "doc": "p970.pdf",
+   "kind": "numbers",
+   "summary": "Says Three issues, then lists 4",
+   "detail": "Three issues were identified during the review. First, staffing was short. Second, tooling was outdated. Third, reporting was slow. Fourth, budgets were unclear. Individual Income Tax Return 1040-NR U.S. Nonresident Alien Income Tax Return 1040-SR U.S. Income Tax Return for Seniors 2106 Employee Bus",
+   "seeded": true
+  },
+  {
+   "doc": "p970.pdf",
+   "kind": "numbers",
+   "summary": "Shares in one statement add up to 113%",
+   "detail": "Of total spending, 62% went to operations and 51% went to capital projects.",
+   "seeded": true
+  },
+  {
+   "doc": "p970.pdf",
+   "kind": "gap",
+   "summary": "Refers to appendix Q, which the document doesn't contain",
+   "detail": "larship of $2,500. The scholarship wasn\u2019t received under any of the exceptions mentioned above. The full procedure is described in Appendix Q. As a condition for receiving the scholar- ship, you must serve as a part-time teaching assistant. Of the $2,500 schol",
+   "seeded": true
+  },
+  {
+   "doc": "financial-stability-report-20241122.pdf",
+   "kind": "numbers",
+   "summary": "Shares in one statement add up to 113%",
+   "detail": "Of total spending, 62% went to operations and 51% went to capital projects.",
+   "seeded": true
+  },
+  {
+   "doc": "financial-stability-report-20241122.pdf",
+   "kind": "numbers",
+   "summary": "Says Three issues, then lists 4",
+   "detail": "Three issues were identified during the review. First, staffing was short. Second, tooling was outdated. Third, reporting was slow. Fourth, budgets were unclear. However, credit performance across securitized products backed by riskier loan collateral generally showed signs of further deterioration.",
+   "seeded": true
+  },
+  {
+   "doc": "financial-stability-report-20241122.pdf",
+   "kind": "gap",
+   "summary": "Refers to appendix Q, which the document doesn't contain",
+   "detail": "in the first quarter of 2024, despite having declined in the most recent reading (figure 3.12). The full procedure is described in Appendix Q. Leverage for the group of hedge funds ranked 15 to 50 increased notably in the first quarter of 2024, with their rati",
+   "seeded": true
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "kind": "numbers",
+   "summary": "Shares in one statement add up to 113%",
+   "detail": "Of total spending, 62% went to operations and 51% went to capital projects.",
+   "seeded": true
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "kind": "numbers",
+   "summary": "Says Three issues, then lists 4",
+   "detail": "Three issues were identified during the review. First, staffing was short. Second, tooling was outdated. Third, reporting was slow. Fourth, budgets were unclear. If you sign up for other coverage, you could lose your employer or union health and drug coverage for you and your dependents. If this hap",
+   "seeded": true
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "kind": "gap",
+   "summary": "Refers to appendix Q, which the document doesn't contain",
+   "detail": "ge Plans may also waive the 3-day minimum hospital stay. Contact your plan for more information. The full procedure is described in Appendix Q. What does Part B cover? Medicare Part B (Medical Insurance) helps cover medically necessary doctor\u2019s services, outpat",
+   "seeded": true
+  }
+ ]
+}
