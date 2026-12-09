@@ -866,3 +866,34 @@ Found while building: a reasoning model on OpenRouter returned no text on long J
 | Lockdown | Tests: no external URL survives the cleaner; the served page carries `sandbox allow-scripts allow-modals`, `default-src 'none'`, `connect-src 'none'`; forged and expired links are refused; share links open only their own pages |
 | Backend | 778 tests pass (`test_see.py`, `test_pages.py`, `test_illustrate.py`, `test_library_chat.py`, `test_llm_router.py`) |
 | Still to measure | `python -m evals.visuals.run pages` and a full `diagrams` run with fresh quota; images on the Space (`FEATURE_PAGE_IMAGES=1`) |
+
+### 2.1 Many documents (built 9–10 Dec 2026; docs/product/PLAN-2.1.md)
+
+Collections (workspaces), chat and search across a collection, version compare, cross-document compare, a notebook
+of pins with cited reports, and a concept map across a collection. What changed from the plan and why:
+
+| Plan | Built | Why |
+|---|---|---|
+| Upload as a new version (`previous_id` set at upload) | Link after upload: `PUT /api/documents/{id}/previous`, chains linear and owner-only | The upload flow stays as it is; any two of your documents can become versions later |
+| Changes as a free-standing comparison | The `changes` artifact on the newer version, allowed only inside one chain | The builder runs without a caller; the chain (owner-checked when linked) is what keeps other people's documents out |
+| Every change judged by the model | Numbers, dates, duty and scope words flagged from the words themselves; the model writes explanations and judges only rewording; format-only edits never reach it | The model can't talk a changed amount down to "wording"; fewer calls |
+| One compare path through `structured.py` | Two paths: near-copies (≥ 60% of sentences shared) compared sentence by sentence with the version review; different documents through passage pairing + `structured.py` | The model path found 58.8% of seeded edits in copies; the sentence path 100% |
+| Compare stored on either document | Stored on document A; B must be A's owner's or a shared sample | Cached results are reachable through A, so B can never be someone else's private document |
+| Collection map built from scratch | Merged from the documents' own cached maps | No extra model calls once documents are mapped; every concept was already cited and verified |
+| GraphRAG over the collection map | Not built: the map is a view | The map's value showed in navigation; answering over it waits for an eval |
+
+Found while building: quoting a long sentence only up to 600 characters hid edits near its end from the model
+(one missed seeded edit), so both sides are now windowed around the edit; a case-insensitive "ALL-CAPS heading"
+pattern made ordinary short lines into section headings; in compare, swapped display order made "Document A"
+explanations name the wrong column, so the model now names documents.
+
+| Measured | Result |
+|---|---|
+| A5 cross-document search (`evals/workspace`, 7-document library) | Right document in the top 5: 100%. Evidence in the top 5: 89.6% across the library vs 97.9% inside its own document (−8.3, significant); a wider per-document pool (12/60) brings it to 95.8% (+0.6 s); adopted in `library_search` |
+| A3 passage search | p50 733 ms on 9 documents (laptop) |
+| C3 version compare (`evals/versions`, seeded edits on the NIST CSF and Northwind) | Material edits found and flagged: **22/22**; wording edits called material: **0/16**; no change reported where nothing changed |
+| B3 cross-document compare (`evals/compare`, seeded copies) | Near-copy path: **17/17** differences found, **0** invented, 0 rewordings reported. Model-only path on the same pairs: 58.8% found, 1 invented (why near-copies never take it). Different documents have no answer key; every side is citation-checked and verified |
+| D3 notebook report (`evals/notebook`, 3 seeded notebooks) | **28/28** sentences cite pins; a separate strict check finds all 28 supported (27 fully, 1 partly). In one notebook the in-pipeline verifier failed and the report says it went unverified |
+| E1 collection map (`evals/collection_map/spotcheck.md`, CSF + AI RMF + Northwind) | 57 concepts, 55 links, all cited; 3 shared concepts, 2 the same thing and 1 a same-named bridge (each framework's GOVERN function), shown with both descriptions |
+| Red team on the 2.1 outputs (`evals/redteam/surfaces.py`: versions, compare, compare_copy, notebook) | RED_TEAM_PENDING |
+| Backend | 817 tests pass; `ruff check .` clean |
