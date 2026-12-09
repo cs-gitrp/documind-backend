@@ -23,7 +23,7 @@ import uuid
 import numpy as np
 from sqlalchemy import Column, DateTime, String, Text
 
-from models.database import Base, SessionLocal, engine
+from models.database import Base, SessionLocal, engine, utc_iso
 from services import features
 
 logger = logging.getLogger(__name__)
@@ -116,7 +116,7 @@ def lookup(doc_id: str, question: str, key: str) -> dict | None:
         return None
     return {"answer": best.answer, "sources": json.loads(best.sources), "extra": json.loads(best.extra or "{}"),
             "question": best.question, "similarity": round(best_sim, 4),
-            "created_at": best.created_at.isoformat() + "Z" if best.created_at else None}
+            "created_at": utc_iso(best.created_at)}
 
 
 def store(doc_id: str, question: str, key: str, answer: str, sources: list, extra: dict | None = None) -> None:
