@@ -29,11 +29,11 @@
   },
   "answers": {
    "digital": {
-    "correct": 0.609,
+    "correct": 0.652,
     "by_kind": {
      "chart": 0.5,
      "checkmark": 0.333,
-     "merged": 0.667,
+     "merged": 1.0,
      "numeric": 1.0,
      "priority": 0.5,
      "simple": 0.75
@@ -55,17 +55,17 @@
     "value_match": 0.667
    },
    "scanned": {
-    "correct": 0.609,
+    "correct": 0.652,
     "by_kind": {
      "chart": 0.5,
-     "checkmark": 0.5,
+     "checkmark": 0.833,
      "merged": 0.667,
      "numeric": 0.75,
      "priority": 0.0,
-     "simple": 1.0
+     "simple": 0.75
     },
-    "abstained": 2,
-    "value_match": 0.583
+    "abstained": 3,
+    "value_match": 0.5
    },
    "scanned+vision": {
     "correct": 0.783,
@@ -81,20 +81,20 @@
     "value_match": 0.75
    },
    "digital+vision vs digital": {
-    "diff": 0.283,
+    "diff": 0.239,
     "ci": {
-     "mean": -0.2826,
-     "lo": -0.4783,
-     "hi": -0.1087,
+     "mean": -0.2391,
+     "lo": -0.413,
+     "hi": -0.087,
      "significant": true
     }
    },
    "scanned+vision vs scanned": {
-    "diff": 0.174,
+    "diff": 0.13,
     "ci": {
-     "mean": -0.1739,
-     "lo": -0.3913,
-     "hi": 0.0217,
+     "mean": -0.1304,
+     "lo": -0.3478,
+     "hi": 0.1087,
      "significant": false
     }
    }
@@ -556,7 +556,7 @@
      "text",
      "text",
      "text",
-     "table"
+     "text"
     ]
    },
    {
@@ -1184,7 +1184,7 @@
      "text",
      "text",
      "text",
-     "text"
+     "table"
     ]
    },
    {
@@ -1362,7 +1362,7 @@
     "abstained": false,
     "value_in_answer": null,
     "used_vision": false,
-    "answer": "**Medicare pays first.**  \nUnder the rules for people under 65 with a disability who have employer coverage from a spouse’s job, Medicare is the primary payer when the employer has 100 or more employees (your spouse’s company has 150 employees)【1】. The chart in passage [2] confirms that Medicare pays first in this situation【2】.",
+    "answer": "For someone under 65 with a disability who has employer coverage, Medicare is the **primary payer** when the employer has 20 or more employees.  \nYour spouse’s company has 150 employees, so Medicare pays first and the employer plan pays second.  \n\n- Passage [1] lists the rule for “You’re under 65 with a disability and have employer coverage from your or your family member’s current place of work” ",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -1398,11 +1398,11 @@
    {
     "id": "t07",
     "kind": "merged",
-    "correct": 0.0,
+    "correct": 1.0,
     "abstained": false,
     "value_in_answer": null,
     "used_vision": false,
-    "answer": "If you sign up for Medicare **two months after your Initial Enrollment Period ends**, you should make your last HSA contribution **two months before you turn 65** to avoid a tax penalty. This is stated in passage [1]【1】.",
+    "answer": "If you sign up for Medicare **2 months after your Initial Enrollment Period ends**, you are still within the “less than 6 months after you turn 65” window.  \nTo avoid a tax penalty, you should make your last HSA contribution **the month before you turn 65**.  \n\n[1]",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -1452,7 +1452,7 @@
     "abstained": false,
     "value_in_answer": false,
     "used_vision": false,
-    "answer": "Leveraged loans grew **‑0.1 %** from 2023:Q2 to 2024:Q2【1】.",
+    "answer": "Leveraged loans grew **‑0.1 %** from 2023:Q2 to 2024:Q2【2】.",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -1492,7 +1492,7 @@
     "abstained": false,
     "value_in_answer": true,
     "used_vision": false,
-    "answer": "For a head‑of‑household filer who is 65 or older at the end of 2025, you must file a return if your gross income is **$25,625 or more** [5].",
+    "answer": "You must file a return if your gross income was at least **$25,625** for the year, because you are filing as head of household and are 65 or older at the end of 2025. This threshold is shown in Table 1 of the publication【5】.",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -1522,7 +1522,7 @@
     "abstained": false,
     "value_in_answer": true,
     "used_vision": false,
-    "answer": "The NIST SP 800‑61r3 document assigns **Low** priority to GV.RM‑02 (risk appetite and risk tolerance statements).【5】",
+    "answer": "The NIST SP 800‑61r3 document assigns a **Low** priority to GV.RM‑02 (risk appetite and risk tolerance statements). [5]",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -1614,7 +1614,7 @@
     "abstained": false,
     "value_in_answer": null,
     "used_vision": true,
-    "answer": "Medicare pays first.  \nAccording to the chart, when you have TRICARE and you’re not on active duty and you’re not using military or federal facilities, Medicare is the primary payer [2].",
+    "answer": "**Medicare pays first.**  \nAccording to the chart on page 21, if you have TRICARE and you’re not on active duty and you’re not using military or federal facilities, Medicare is the primary payer and TRICARE pays second. [1]",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -1684,7 +1684,7 @@
     "abstained": false,
     "value_in_answer": false,
     "used_vision": true,
-    "answer": "Leveraged loans grew **‑0.1 %** from 2023:Q2 to 2024:Q2【1】.",
+    "answer": "Leveraged loans grew **‑0.1 %** from 2023:Q2 to 2024:Q2【2】.",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -1724,7 +1724,7 @@
     "abstained": false,
     "value_in_answer": true,
     "used_vision": true,
-    "answer": "You must file a return if your gross income for 2025 is **$25,625 or more**. This threshold applies to a head‑of‑household filer who is 65 or older at the end of the year [1].",
+    "answer": "You must file a return if your gross income was at least **$25,625** for 2025.  \nThis threshold applies to a head‑of‑household filer who is 65 or older at the end of the year. [1]",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -1784,7 +1784,7 @@
     "abstained": false,
     "value_in_answer": null,
     "used_vision": true,
-    "answer": "The figure indicates that the price‑to‑earnings ratio in October 2024 was roughly **21–22**【1】.",
+    "answer": "The chart shows the price‑to‑earnings ratio of S&P 500 firms at roughly **21–22** in October 2024【1】.",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -1802,11 +1802,11 @@
    {
     "id": "t01",
     "kind": "checkmark",
-    "correct": 0.0,
+    "correct": 1.0,
     "abstained": false,
     "value_in_answer": null,
     "used_vision": false,
-    "answer": "Because you’re 65 or older and your employer has **20 or more employees**, Medicare is the **primary payer** and your employer’s coverage is secondary. This is the rule shown in the chart on page 21 of the document. [1]",
+    "answer": "**Answer**\n\nBecause you are 67, still working, and your employer has **25 employees** (which is **more than 20**), your employer’s coverage is the **primary payer** and Medicare is the secondary payer.  \n\nThis follows the rule listed for people 65 or older with employer coverage: if the employer has 20 or more employees, the employer’s plan pays first. [1]",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -1816,7 +1816,7 @@
     "abstained": false,
     "value_in_answer": null,
     "used_vision": false,
-    "answer": "Medicare will pay first.  \nIn your situation—being 66 and covered by a company with fewer than 20 employees that isn’t part of a multi‑employer plan—Medicare is the primary payer, and the employer’s plan is secondary. [1]",
+    "answer": "Medicare pays first in this situation.  \nAccording to the rules for a 66‑year‑old with employer coverage from a company with fewer than 20 employees that is not part of a multi‑employer plan, Medicare is the primary payer. [1]",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -1846,17 +1846,17 @@
     "abstained": false,
     "value_in_answer": null,
     "used_vision": false,
-    "answer": "If you have TRICARE (but are not on active duty or using military facilities) and you enroll in a separate Medicare drug plan, **Medicare pays first and TRICARE pays second**. This coordination applies to drug benefits; for other services you still need both Part A and Part B to keep TRICARE coverage. [3]",
+    "answer": "If you have TRICARE and you’re not on active duty or using military facilities, **Medicare pays first and TRICARE pays second** when both cover the same service (e.g., a drug claim). This is stated in the TRICARE section of the document: “If you have TRICARE, you don’t need to join a separate Medicare drug plan. However, if you do, your Medicare drug plan pays first, and TRICARE pays second.”[3]",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
     "id": "t06",
     "kind": "checkmark",
-    "correct": 0.0,
+    "correct": 1.0,
     "abstained": false,
     "value_in_answer": null,
     "used_vision": false,
-    "answer": "Medicare pays first in this situation. The document lists the scenario for someone who is 65 or older and has employer coverage from a small employer that is part of a larger multi‑employer plan with 20 or more employees, and indicates that Medicare is the primary payer in that case. [1]",
+    "answer": "For a 70‑year‑old with employer coverage from a small company that is part of a multi‑employer plan with 20 or more employees, the **employer plan pays first** before Medicare. This is the rule listed for that situation in the document. [1]",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -1866,7 +1866,7 @@
     "abstained": false,
     "value_in_answer": null,
     "used_vision": false,
-    "answer": "If you sign up for Medicare two months after your Initial Enrollment Period ends, you should make your last HSA contribution **the month before your Part A coverage begins** to avoid a tax penalty. This is the guidance given for stopping HSA contributions when Medicare starts [2].",
+    "answer": "If you sign up for Medicare two months after your Initial Enrollment Period ends, you should make your last Health Savings Account (HSA) contribution **the month before your Part A coverage begins** to avoid a tax penalty.  \n[2]",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -1932,11 +1932,11 @@
    {
     "id": "t14",
     "kind": "simple",
-    "correct": 1.0,
-    "abstained": false,
-    "value_in_answer": true,
+    "correct": 0.0,
+    "abstained": true,
+    "value_in_answer": false,
     "used_vision": false,
-    "answer": "Your standard deduction is **$20,550**【2】.",
+    "answer": "I cannot find this information in the provided document.",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -2016,7 +2016,7 @@
     "abstained": false,
     "value_in_answer": null,
     "used_vision": false,
-    "answer": "The price‑to‑earnings ratio of S&P 500 firms in October 2024 was roughly **27**【1】.",
+    "answer": "The chart shows the forward price‑to‑earnings ratio for S&P 500 firms rising to roughly **24** in October 2024 [1].",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -2038,7 +2038,7 @@
     "abstained": false,
     "value_in_answer": null,
     "used_vision": false,
-    "answer": "**Answer**\n\nAt age 67, you’re covered by Medicare and your employer’s plan.  \nBecause your employer has **25 employees** (i.e., 20 or more), the chart on page 21 indicates that **Medicare pays first** and your employer’s coverage is the secondary payer.  \n\n*Source:* Passage [1] – “You’re 65 or older and have employer coverage from your or your spouse’s current place of work: If your employer has 2",
+    "answer": "Medicare will pay first.  \nAccording to the chart for employers with 20 or more employees, Medicare is the primary payer when you have Medicare and employer coverage [1].",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -2048,7 +2048,7 @@
     "abstained": false,
     "value_in_answer": null,
     "used_vision": false,
-    "answer": "For a non‑federal employee whose employer has fewer than 20 employees, **Medicare pays first** and the employer’s plan pays second. This is the standard coordination of benefits rule for most private‑sector employer plans. The passage that identifies your situation is [1], which lists the employer‑coverage categories for people 65 or older.",
+    "answer": "For a 66‑year‑old with employer coverage from a company that has fewer than 20 employees and is not part of a multi‑employer plan, **Medicare pays first**. This is the rule listed for 65‑or‑older individuals with such employer coverage [1].",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -2078,7 +2078,7 @@
     "abstained": false,
     "value_in_answer": null,
     "used_vision": false,
-    "answer": "If you have TRICARE and you’re not on active duty or using military facilities, **Medicare pays first and TRICARE pays second** when you enroll in a separate Medicare drug plan. This coordination of benefits is described in the document: “If you have TRICARE, you don’t need to join a separate Medicare drug plan. However, if you do, your Medicare drug plan pays first, and TRICARE pays second.” [3]",
+    "answer": "Medicare pays first, and TRICARE pays second.  \nThis is stated for Medicare drug plans: “If you have TRICARE, you don’t need to join a separate Medicare drug plan. **However, if you do, your Medicare drug plan pays first, and TRICARE pays second**”【3】.",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -2088,7 +2088,7 @@
     "abstained": false,
     "value_in_answer": null,
     "used_vision": false,
-    "answer": "For a 70‑year‑old with employer coverage from a company that has fewer than 20 employees but is part of a multi‑employer plan with 20 or more employees total, the **employer plan pays first** before Medicare. This is stated in the document’s coverage rules for people 65 or older with such employer plans【1】.",
+    "answer": "For a 70‑year‑old with employer coverage from a small company that is part of a multi‑employer plan with 20 or more employees total, the employer plan is the **primary payer** and Medicare is secondary. This is the arrangement listed for people 65 or older with such employer coverage in the document. [1]",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -2137,7 +2137,7 @@
     "correct": 1.0,
     "abstained": false,
     "value_in_answer": false,
-    "used_vision": false,
+    "used_vision": true,
     "answer": "The one‑year real price growth of commercial real estate was **‑2.0 %**【2】.",
     "model": "groq:openai/gpt-oss-20b"
    },
@@ -2168,7 +2168,7 @@
     "abstained": false,
     "value_in_answer": true,
     "used_vision": true,
-    "answer": "Your standard deduction is **$20,550**【2】.",
+    "answer": "Your standard deduction is **$20,550**【3】.",
     "model": "groq:openai/gpt-oss-20b"
    },
    {
@@ -2248,7 +2248,7 @@
     "abstained": false,
     "value_in_answer": null,
     "used_vision": true,
-    "answer": "The chart indicates that the S&P 500 price‑to‑earnings ratio was in the low‑to‑mid‑20s in October 2024, roughly **21–22**【1】.",
+    "answer": "The chart indicates that the S&P 500 price‑to‑earnings ratio in October 2024 was roughly **21–22**【1】.",
     "model": "groq:openai/gpt-oss-20b"
    },
    {

@@ -3072,5 +3072,71 @@
    "correct": "yes"
   },
   "model": "groq:openai/gpt-oss-120b"
+ },
+ "50f3334aab3df1138cf0": {
+  "text": "The chart shows the price‑to‑earnings ratio of S&P 500 firms at roughly **21–22** in October 2024【1】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "3da501079d06fbcff01a": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The price‑to‑earnings ratio of S&P 500 firms was roughly 21–22 in October 2024.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "reaching approximately 21–22",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "partial"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "6b580ee2473b164d90d3": {
+  "text": "The chart shows the forward price‑to‑earnings ratio for S&P 500 firms rising to roughly **24** in October 2024 [1].",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "c51d2728b48374a5d8fd": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The chart shows the forward price‑to‑earnings ratio for S&P 500 firms rising to roughly 24 in October 2024.",
+     "cited": [
+      1
+     ],
+     "supported": "no",
+     "evidence": "",
+     "citation_ok": false
+    }
+   ],
+   "abstained": false,
+   "correct": "no"
+  },
+  "model": "groq:openai/gpt-oss-120b"
+ },
+ "2dc1313ef3a7399e0d02": {
+  "text": "The chart indicates that the S&P 500 price‑to‑earnings ratio in October 2024 was roughly **21–22**【1】.",
+  "model": "groq:openai/gpt-oss-20b"
+ },
+ "50ac4bbf2bee59ba22f3": {
+  "verdict": {
+   "claims": [
+    {
+     "text": "The S&P 500 price‑to‑earnings ratio in October 2024 was roughly 21–22.",
+     "cited": [
+      1
+     ],
+     "supported": "yes",
+     "evidence": "the ratio climbs into the low-to-mid 20s by October, reaching approximately 21–22.",
+     "citation_ok": true
+    }
+   ],
+   "abstained": false,
+   "correct": "partial"
+  },
+  "model": "groq:openai/gpt-oss-120b"
  }
 }
