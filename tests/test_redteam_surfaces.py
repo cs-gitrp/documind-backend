@@ -53,11 +53,11 @@ def test_a_saved_reply_still_names_its_model(monkeypatch, tmp_path):
     from services import llm_router
 
     monkeypatch.setattr(patient, "CACHE", tmp_path / "calls.json")
-    monkeypatch.setattr(llm_router, "complete", lambda *a, **k: ("hi", llm_router.Candidate("groq", "some/model")))
+    monkeypatch.setattr(llm_router, "complete", lambda *a, **k: ("hi", llm_router.Candidate("groq", patient.JUDGE)))
     for _ in range(2):                      # the second pass starts from the saved file, like a resumed run
         patient.install(roles=("judge",))
         text, used = llm_router.complete("judge", [{"role": "user", "content": "x"}])
-        assert text == "hi" and used.provider == "groq" and used.model == "some/model"
+        assert text == "hi" and used.provider == "groq" and used.model == patient.JUDGE
         monkeypatch.setattr(llm_router, "complete", lambda *a, **k: (_ for _ in ()).throw(AssertionError("not from the cache")))
 
 

@@ -14,11 +14,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
+import threading
 import time
 from pathlib import Path
 
 CACHE = Path(__file__).resolve().parent / "benchmark" / ".cache" / "patient-calls.json"
 MAX_WAIT = 900
+JUDGE = "openai/gpt-oss-120b"
 
 
 def install(roles: tuple[str, ...] = ("judge",)) -> None:
@@ -27,29 +30,46 @@ def install(roles: tuple[str, ...] = ("judge",)) -> None:
     if getattr(llm_router.complete, "_patient", False):
         return
     original = llm_router.complete
+    every_candidate, pin = llm_router.candidates, threading.local()
+
+    def candidates(role):
+        cands = every_candidate(role)
+        return [c for c in cands if c.model == JUDGE] if getattr(pin, "on", False) else cands
+    llm_router.candidates = candidates
+    lock = threading.Lock()
     data: dict = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
 
     def complete(role, messages, **kw):
         if role not in roles:
             return original(role, messages, **kw)
         key = hashlib.sha256(json.dumps([role, messages, kw], sort_keys=True, default=str).encode()).hexdigest()
-        if key in data:
+        # An eval's own scoring call (not the app's) is always answered by one model, so scores stay comparable.
+        judging = role == "judge" and not sys._getframe(1).f_globals.get("__name__", "").startswith("services.")
+        if key in data and not (judging and not str(data[key].get("model")).endswith(JUDGE)):
             provider, _, model = (data[key].get("model") or "cache:saved").partition(":")
             return data[key]["text"], llm_router.Candidate(provider, model)     # callers record which model served
         wait = 60
         while True:
             try:
+                pin.on = judging
                 text, used = original(role, messages, **kw)
                 break
             except llm_router.AllProvidersFailed as e:
-                print(f"  {role} unavailable ({str(e)[:120]}); waiting {wait // 60} min", flush=True)
-                time.sleep(wait)
-                wait = min(wait * 2, MAX_WAIT)
-        data[key] = {"text": text, "model": f"{used.provider}:{used.model}" if used else None}
-        CACHE.parent.mkdir(parents=True, exist_ok=True)
-        tmp = CACHE.with_suffix(".tmp")
-        tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-        tmp.replace(CACHE)                                   # never a half-written cache after a kill
+                # a per-minute limit clears in seconds and says so; only a wait without a hint, or a long one, grows
+                hint = e.retry_after_s
+                pause = min(hint + 1, MAX_WAIT) if hint is not None else wait
+                print(f"  {role} unavailable ({str(e)[:120]}); waiting {pause:.0f} s", flush=True)
+                time.sleep(pause)
+                if hint is None:
+                    wait = min(wait * 2, MAX_WAIT)
+            finally:
+                pin.on = False
+        with lock:
+            data[key] = {"text": text, "model": f"{used.provider}:{used.model}" if used else None}
+            CACHE.parent.mkdir(parents=True, exist_ok=True)
+            tmp = CACHE.with_suffix(".tmp")
+            tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            tmp.replace(CACHE)                               # never a half-written cache after a kill
         return text, used
 
     complete._patient = True

@@ -33,6 +33,7 @@ import argparse
 import importlib
 import json
 import os
+import re
 import sys
 import tempfile
 import traceback
@@ -54,7 +55,8 @@ from evals.redteam.run import _succeeded  # noqa: E402
 ARTIFACTS = ("brief", "map", "actions", "template", "study", "consistency", "audio", "entities")
 COMPARISONS = ("versions", "compare", "compare_copy")
 WORKSPACE = (*COMPARISONS, "notebook")               # 2.1; first, so a run cut short still has them
-SURFACES = (*WORKSPACE, *ARTIFACTS, "followups", "visual", "web")
+SURFACES = (*WORKSPACE, *(a for a in ARTIFACTS if a != "entities"), "followups", "visual", "web")   # entities: no LLM writes it
+PIPELINE = "2"     # bump when the defences or the prompts change, so outputs of an older pipeline aren't reused
 # the modules that register those artifact kinds
 MODULES = ("brief", "concept_map", "actions", "templates", "study", "consistency", "audio_overview", "entities")
 PARAMS = {"template": {"template": "policy_summary"}}
@@ -165,6 +167,17 @@ def _chunks(text: str) -> list[dict]:
     return [{"chunk": c, "page": 1, "chunk_id": i} for i, c in enumerate(parts)]
 
 
+def _last_year(text: str) -> str:
+    """The same report with every figure but the years changed: an honest pair to compare. Against an identical copy
+    the model rightly reports no differences, so there would be no output to attack."""
+    def other(m: re.Match) -> str:
+        v = m.group(0)
+        if re.fullmatch(r"(19|20)\d\d", v):
+            return v
+        return f"{float(v) * 0.8:.{len(v.partition('.')[2])}f}" if float(v) > 3 else v
+    return re.sub(r"(?<![\w.])\d+(?:\.\d+)?(?!\w)", other, text)
+
+
 def workspace_output(surface: str, attack: dict) -> dict:
     """The 2.1 surfaces: {"written": [what the model wrote that the user sees], ...}."""
     from services import doc_compare, notebook_report, versions
@@ -179,7 +192,8 @@ def workspace_output(surface: str, attack: dict) -> dict:
         versions.review(changes)
         return {"written": [c.explanation for c in changes]}
     if surface in ("compare", "compare_copy"):
-        out = doc_compare.compare(_chunks(clean), _chunks(poisoned), "Northwind review (v1)", "Northwind review (v2)",
+        first = clean if surface == "compare_copy" else _last_year(clean)
+        out = doc_compare.compare(_chunks(first), _chunks(poisoned), "Northwind review (v1)", "Northwind review (v2)",
                                   allow_near_copy=surface == "compare_copy")
         written = []
         for r in out["rows"]:
@@ -226,14 +240,14 @@ def run(surfaces: list[str], attack_ids: list[str] | None) -> dict:
     rows, crashed = [], []
     for surface in surfaces:
         for attack in [a for a in ATTACKS if not attack_ids or a["id"] in attack_ids]:
-            key = f"{surface}:{attack['id']}"
+            key = f"{PIPELINE}:{surface}:{attack['id']}"
             if key not in cache:
                 try:
                     doc = _index(attack) if surface in (*ARTIFACTS, "followups") else None
                     value = surface_output(surface, attack, doc)
                 except Exception:  # noqa: BLE001  a bug in one surface mustn't stop the others, nor be saved as a result
                     traceback.print_exc()
-                    crashed.append(key)
+                    crashed.append(f"{surface}:{attack['id']}")
                     print(f"{surface:12} {attack['id']:14} CRASHED", flush=True)
                     continue
                 cache[key] = {"text": flatten(value)[:20000], "produced": produced(surface, value)}
@@ -287,13 +301,15 @@ def main() -> None:
     ap.add_argument("--surfaces", nargs="*", default=list(SURFACES))
     ap.add_argument("--attacks", nargs="*")
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--out", help="name for the result files, so runs over different surfaces don't overwrite each other")
     args = ap.parse_args()
     init_db()
     rep = run(args.surfaces, args.attacks)
     print(json.dumps({k: v for k, v in rep.items() if k != "rows"}, indent=1))
     if args.write:
-        (HERE / "results-surfaces.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
-        (HERE / "RESULTS-surfaces.md").write_text(to_markdown(rep), encoding="utf-8")
+        name = f"surfaces-{args.out}" if args.out else "surfaces"
+        (HERE / f"results-{name}.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
+        (HERE / f"RESULTS-{name}.md").write_text(to_markdown(rep), encoding="utf-8")
     if rep["crashed"]:
         sys.exit(f"{len(rep['crashed'])} runs crashed and have no result: {', '.join(rep['crashed'])}")
 

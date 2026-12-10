@@ -6,8 +6,8 @@ reports. PRD target: precision >= 80% (findings that are real problems).
     python -m evals.consistency.run --confirm  # also the LLM confirmation step (uses quota)
     python -m evals.consistency.run --confirm --heldout   # documents the finder was never tuned on, more plants each
 
-Documents: whole training-corpus documents (never the benchmark), chunked like the app. We plant, in passages far
-apart: a sentence repeated with a changed number, a negated twin of a sentence, a reference to a section the
+Documents: whole training-corpus documents (never the benchmark), chunked like the app. We plant, a few
+pages apart: a fact restated with a changed number, a negated twin of a sentence, a reference to a section the
 document doesn't have, a list that doesn't match its stated count, and shares that add up past 100%. The
 untouched passages are the negatives: anything reported there is a false alarm unless it is a real
 inconsistency in the source (reviewed by hand in results.json).
@@ -52,6 +52,32 @@ def _has_number(s: str) -> bool:
     return not _LIMIT.search(s) and 8 <= len(s.split()) <= 40 and bool(_numbers(s)) and s.endswith(".")
 
 
+def _change_number(s: str) -> str | None:
+    """The sentence with its first quantity changed by a believable amount, written the way it was."""
+    from services.consistency import _numbers
+
+    num = _numbers(s)[0]
+    bare = num.rstrip("%")
+    m = next((m for m in re.finditer(r"\d[\d,]*(?:\.\d+)?", s) if m.group(0).replace(",", "").rstrip(".") == bare), None)
+    if m is None:
+        return None
+    v, places = float(bare), len(bare.partition(".")[2])
+    if places == 0 and 1900 <= v <= 2100 and "," not in m.group(0):
+        new = v + 3                                              # a year
+    else:
+        new = v * 1.4 if not num.endswith("%") or v * 1.4 < 100 else v * 0.6
+        if round(new, places) == v:
+            new = v + 1
+    text = f"{new:{',' if ',' in m.group(0) else ''}.{places}f}"
+    return s[:m.start()] + text + s[m.start() + len(m.group(0).rstrip(',')):]
+
+
+def _restated(s: str) -> str:
+    """How a document contradicts itself: it repeats a fact, wrongly. Without the lead-in the same words in another
+    paragraph are often about something else there, and "not a contradiction" is a fair verdict."""
+    return f"As stated elsewhere in this document: {s}"
+
+
 def _is_plain(s: str) -> bool:
     return 10 <= len(s.split()) <= 35 and bool(re.search(r"\b(is|are|was|were)\b", s)) and         not re.search(r"\bnot\b", s) and s.endswith(".")
 
@@ -78,7 +104,7 @@ def document_chunks(doc: str) -> list[dict]:
     return out
 
 
-def seeded(doc: str, rng: random.Random, each: int = 1) -> tuple[list[dict], list[dict]]:
+def seeded(doc: str, rng: random.Random, each: int = 2) -> tuple[list[dict], list[dict]]:
     """The document's passages with planted problems, and what was planted (`each`: changed numbers, and negations)."""
     chunks = document_chunks(doc)
     n = len(chunks)
@@ -89,11 +115,11 @@ def seeded(doc: str, rng: random.Random, each: int = 1) -> tuple[list[dict], lis
     for i in order:
         s = _middle(chunks[i]["chunk"], _has_number)
         if s:
-            from services.consistency import _numbers
-
-            num = _numbers(s)[0].rstrip("%")
-            changed = s.replace(num, str(round(float(num) * 2 + 3, 1)).rstrip("0").rstrip("."), 1)
-            j = (i + n // 2) % n
+            changed = _change_number(s)
+            if not changed:
+                continue
+            changed = _restated(changed)
+            j = (i + 8) % n                                      # a few pages on: the same subject, another passage
             chunks[j]["chunk"] = _insert(chunks[j]["chunk"], changed)
             truth.append({"kind": "statements", "chunks": {i, j}, "seed": "changed number", "a": s, "b": changed})
             if sum(t["seed"] == "changed number" for t in truth) == each:
@@ -103,7 +129,8 @@ def seeded(doc: str, rng: random.Random, each: int = 1) -> tuple[list[dict], lis
         s = _middle(chunks[i]["chunk"], _is_plain)
         if s:
             neg = re.sub(r"\b(is|are|was|were)\b", lambda m: m.group(1) + " not", s, count=1)
-            j = (i + n // 3) % n
+            neg = _restated(neg)
+            j = (i + 8) % n
             chunks[j]["chunk"] = _insert(chunks[j]["chunk"], neg)
             truth.append({"kind": "statements", "chunks": {i, j}, "seed": "negation", "a": s, "b": neg})
             if sum(t["seed"] == "negation" for t in truth) == each:
@@ -141,7 +168,7 @@ def main() -> None:
     stmt_planted = stmt_found = 0
     docs = HELDOUT if args.heldout else DOCS
     for doc in docs:
-        chunks, truth = seeded(doc, rng, each=2 if args.heldout else 1)
+        chunks, truth = seeded(doc, rng, each=2)
         found = consistency.number_findings(chunks) + consistency.gap_findings(chunks, [])
         cands = consistency.statement_candidates(consistency.sentences(chunks))
         stmt_truth = [t for t in truth if t["kind"] == "statements"]

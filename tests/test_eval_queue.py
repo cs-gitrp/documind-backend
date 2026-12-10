@@ -1,0 +1,33 @@
+"""The unattended eval queue (evals/queue.py): what counts as done, and one judge for every score."""
+
+from evals import patient
+from evals import queue as Q
+from evals.consistency.run import _change_number
+from services import llm_router
+
+
+def test_only_the_pinned_judge_scores_an_eval(monkeypatch, tmp_path):
+    monkeypatch.setattr(patient, "CACHE", tmp_path / "calls.json")
+    both = [llm_router.Candidate("groq", patient.JUDGE), llm_router.Candidate("gemini", "gemini-3.5-flash-lite")]
+    monkeypatch.setattr(llm_router, "candidates", lambda role: both)
+    asked = []
+    monkeypatch.setattr(llm_router, "complete", lambda role, messages, **kw: (asked.append(llm_router.candidates(role)), ("{}", both[0]))[1])
+    patient.install(roles=("judge", "answer"))
+    llm_router.complete("judge", [{"role": "user", "content": "score this"}])        # called by an eval, not by services/
+    llm_router.complete("answer", [{"role": "user", "content": "answer this"}])
+    assert asked == [both[:1], both]
+
+
+def test_a_planted_number_really_changes_and_keeps_its_format():
+    assert _change_number("Revenue was 1,200 dollars in total.") == "Revenue was 1,680 dollars in total."
+    assert _change_number("It grew 72% last year.") == "It grew 43% last year."
+    assert _change_number("The plan started in 2019.") == "The plan started in 2022."
+
+
+def test_the_queue_remembers_finished_jobs_and_gives_up_on_broken_ones(tmp_path):
+    state, (one, two) = Q.State(tmp_path), Q.JOBS[:2]
+    state.set(one, "done")
+    for _ in range(Q.MAX_CRASHES):
+        state.set(two, "crashed", "boom")
+    again = Q.State(tmp_path)
+    assert again.done(one) and not again.done(two) and again.given_up(two) and "boom" in (tmp_path / "STATUS.md").read_text(encoding="utf-8")
