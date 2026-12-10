@@ -1,0 +1,402 @@
+{
+ "maps": {
+  "nist-ai-rmf-1.0.pdf": {
+   "nodes": 52,
+   "edges": 57,
+   "communities": 10,
+   "nodes_cited": 1.0,
+   "judged": 40,
+   "supported": 1.0,
+   "fully_supported": 0.925,
+   "stats": {
+    "windows": 12,
+    "passages": 136,
+    "dropped_uncited": 0,
+    "dropped_unsupported": 82,
+    "windows_verified": 12
+   }
+  },
+  "nist-csf-2.0.pdf": {
+   "nodes": 32,
+   "edges": 20,
+   "communities": 14,
+   "nodes_cited": 1.0,
+   "judged": 40,
+   "supported": 0.975,
+   "fully_supported": 0.975,
+   "stats": {
+    "windows": 10,
+    "passages": 92,
+    "dropped_uncited": 0,
+    "dropped_unsupported": 17,
+    "windows_verified": 10
+   }
+  },
+  "northwind-q3-2026.txt": {
+   "nodes": 4,
+   "edges": 2,
+   "communities": 2,
+   "nodes_cited": 1.0,
+   "judged": 6,
+   "supported": 1.0,
+   "fully_supported": 1.0,
+   "stats": {
+    "windows": 1,
+    "passages": 2,
+    "dropped_uncited": 0,
+    "dropped_unsupported": 0,
+    "windows_verified": 1
+   }
+  }
+ },
+ "study": {
+  "nist-ai-rmf-1.0.pdf": {
+   "questions": 8,
+   "cards": 8,
+   "judged": 8,
+   "answers_supported": 1.0,
+   "stats": {
+    "passages": 24,
+    "of": 136,
+    "dropped_uncited": 0,
+    "dropped_unsupported": 0,
+    "dropped_malformed": 0
+   }
+  },
+  "nist-csf-2.0.pdf": {
+   "questions": 6,
+   "cards": 12,
+   "judged": 6,
+   "answers_supported": 0.8333,
+   "stats": {
+    "passages": 24,
+    "of": 92,
+    "dropped_uncited": 0,
+    "dropped_unsupported": 2,
+    "dropped_malformed": 0
+   }
+  },
+  "northwind-q3-2026.txt": {
+   "questions": 8,
+   "cards": 10,
+   "judged": 8,
+   "answers_supported": 1.0,
+   "stats": {
+    "passages": 2,
+    "of": 2,
+    "dropped_uncited": 0,
+    "dropped_unsupported": 0,
+    "dropped_malformed": 0
+   }
+  }
+ },
+ "levels": {
+  "questions": 15,
+  "grade": {
+   "simple": 13.57,
+   "standard": 18.2,
+   "expert": 18.51
+  },
+  "grounded": {
+   "simple": 0.9533,
+   "standard": 0.9889,
+   "expert": 0.9571
+  },
+  "simple_vs_standard": {
+   "grade": {
+    "mean": -4.623,
+    "lo": -7.549,
+    "hi": -2.259
+   },
+   "grounded": {
+    "mean": -0.036,
+    "lo": -0.113,
+    "hi": 0.022
+   }
+  },
+  "expert_vs_standard": {
+   "grade": {
+    "mean": 0.315,
+    "lo": -1.499,
+    "hi": 2.168
+   },
+   "grounded": {
+    "mean": -0.032,
+    "lo": -0.11,
+    "hi": 0.024
+   }
+  },
+  "rows": [
+   {
+    "id": "q001",
+    "simple": {
+     "grade": 15.14,
+     "words": 127,
+     "grounded": 1.0
+    },
+    "standard": {
+     "grade": 14.06,
+     "words": 105,
+     "grounded": 0.8333
+    },
+    "expert": {
+     "grade": 18.48,
+     "words": 104,
+     "grounded": 1.0
+    }
+   },
+   {
+    "id": "q004",
+    "simple": {
+     "grade": 16.47,
+     "words": 145,
+     "grounded": 1.0
+    },
+    "standard": {
+     "grade": 17.75,
+     "words": 92,
+     "grounded": 1.0
+    },
+    "expert": {
+     "grade": 24.56,
+     "words": 95,
+     "grounded": 0.5
+    }
+   },
+   {
+    "id": "q007",
+    "simple": {
+     "grade": 9.3,
+     "words": 92,
+     "grounded": 1.0
+    },
+    "standard": {
+     "grade": 30.32,
+     "words": 69,
+     "grounded": 1.0
+    },
+    "expert": {
+     "grade": 31.32,
+     "words": 69,
+     "grounded": 0.8571
+    }
+   },
+   {
+    "id": "q010",
+    "simple": {
+     "grade": 10.42,
+     "words": 102,
+     "grounded": 1.0
+    },
+    "standard": {
+     "grade": 12.35,
+     "words": 39,
+     "grounded": 1.0
+    },
+    "expert": {
+     "grade": 11.34,
+     "words": 27,
+     "grounded": 1.0
+    }
+   },
+   {
+    "id": "q013",
+    "simple": {
+     "grade": 15.43,
+     "words": 28,
+     "grounded": 1.0
+    },
+    "standard": {
+     "grade": 23.01,
+     "words": 36,
+     "grounded": 1.0
+    },
+    "expert": {
+     "grade": 21.88,
+     "words": 47,
+     "grounded": 1.0
+    }
+   },
+   {
+    "id": "q016",
+    "simple": {
+     "grade": 8.18,
+     "words": 75,
+     "grounded": 0.8
+    },
+    "standard": {
+     "grade": 14.51,
+     "words": 44,
+     "grounded": 1.0
+    },
+    "expert": {
+     "grade": 18.17,
+     "words": 22,
+     "grounded": 1.0
+    }
+   },
+   {
+    "id": "q019",
+    "simple": {
+     "grade": 11.94,
+     "words": 60,
+     "grounded": 1.0
+    },
+    "standard": {
+     "grade": 20.13,
+     "words": 30,
+     "grounded": 1.0
+    },
+    "expert": {
+     "grade": 20.13,
+     "words": 30,
+     "grounded": 1.0
+    }
+   },
+   {
+    "id": "q022",
+    "simple": {
+     "grade": 13.45,
+     "words": 21,
+     "grounded": 1.0
+    },
+    "standard": {
+     "grade": 16.79,
+     "words": 28,
+     "grounded": 1.0
+    },
+    "expert": {
+     "grade": 6.73,
+     "words": 14,
+     "grounded": 1.0
+    }
+   },
+   {
+    "id": "q025",
+    "simple": {
+     "grade": 18.96,
+     "words": 53,
+     "grounded": 1.0
+    },
+    "standard": {
+     "grade": 23.8,
+     "words": 30,
+     "grounded": 1.0
+    },
+    "expert": {
+     "grade": 23.53,
+     "words": 32,
+     "grounded": 1.0
+    }
+   },
+   {
+    "id": "q028",
+    "simple": {
+     "grade": 16.2,
+     "words": 22,
+     "grounded": 0.5
+    },
+    "standard": {
+     "grade": 20.7,
+     "words": 10,
+     "grounded": 1.0
+    },
+    "expert": {
+     "grade": 20.7,
+     "words": 10,
+     "grounded": 1.0
+    }
+   },
+   {
+    "id": "q031",
+    "simple": {
+     "grade": 18.07,
+     "words": 28,
+     "grounded": 1.0
+    },
+    "standard": {
+     "grade": 22.69,
+     "words": 27,
+     "grounded": 1.0
+    },
+    "expert": {
+     "grade": 22.69,
+     "words": 27,
+     "grounded": 1.0
+    }
+   },
+   {
+    "id": "q034",
+    "simple": {
+     "grade": 13.72,
+     "words": 18,
+     "grounded": 1.0
+    },
+    "standard": {
+     "grade": 15.95,
+     "words": 23,
+     "grounded": 1.0
+    },
+    "expert": {
+     "grade": 13.95,
+     "words": 17,
+     "grounded": 1.0
+    }
+   },
+   {
+    "id": "q037",
+    "simple": {
+     "grade": 15.64,
+     "words": 13,
+     "grounded": 1.0
+    },
+    "standard": {
+     "grade": 13.07,
+     "words": 15,
+     "grounded": 1.0
+    },
+    "expert": {
+     "grade": 15.64,
+     "words": 13,
+     "grounded": 1.0
+    }
+   },
+   {
+    "id": "q040",
+    "simple": {
+     "grade": 13.41,
+     "words": 104,
+     "grounded": 1.0
+    },
+    "standard": {
+     "grade": 18.38,
+     "words": 94,
+     "grounded": 1.0
+    },
+    "expert": {
+     "grade": 16.79,
+     "words": 82,
+     "grounded": 1.0
+    }
+   },
+   {
+    "id": "q043",
+    "simple": {
+     "grade": 7.28,
+     "words": 29,
+     "grounded": 1.0
+    },
+    "standard": {
+     "grade": 9.45,
+     "words": 17,
+     "grounded": 1.0
+    },
+    "expert": {
+     "grade": 11.78,
+     "words": 18,
+     "grounded": 1.0
+    }
+   }
+  ]
+ }
+}
