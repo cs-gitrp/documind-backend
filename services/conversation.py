@@ -190,6 +190,7 @@ class Turn:
     search: str = ""         # what to retrieve with: the question minus how-to-answer phrases
     spoken: bool = False     # asked by voice: the answer is read aloud (T1), so it's short and plain
     language: str = "en"     # T4: 'en' | 'hi' | 'hinglish'; non-English answers in that language, search in English
+    visual: bool = False     # C2 auto mode routed a visual request: lay the answer out as a table or steps
 
     def __post_init__(self) -> None:
         if not self.search:
@@ -266,7 +267,7 @@ are shown on screen, not read out."""
 
 
 def extra_rules(turn: Turn | None) -> str:
-    """Rules added to the answer prompt for follow-ups, opinion and voice questions; '' for a plain typed first turn."""
+    """Rules added to the answer prompt for follow-ups, opinion, voice and visual questions; '' for a plain typed first turn."""
     if turn is None:
         return ""
     parts = []
@@ -276,6 +277,10 @@ def extra_rules(turn: Turn | None) -> str:
         parts.append(REASONING_RULE)
     if turn.spoken:
         parts.append(SPOKEN_RULE)
+    if turn.visual:
+        from services.routing import VISUAL_RULE
+
+        parts.append(VISUAL_RULE)
     if turn.language != "en":
         from services.language import rule
 

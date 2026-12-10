@@ -30,13 +30,14 @@ from models.database import (
     get_db,
     utc_iso,
 )
-from services import (  # followups: registers its feature flag at startup
+from services import (  # some modules register their feature flags at startup
     admission,
     followups,
     rag_settings,
+    routing,
     tracing,
 )
-from services.conversation import prepare_turn, smalltalk_kind, smalltalk_reply
+from services.conversation import prepare_turn, search_text, smalltalk_kind, smalltalk_reply
 from services.demo import visible_to
 from services.graph_agent import run_graph_agent
 from services.injection import GuardedStream, passage_flags
@@ -55,7 +56,7 @@ class ChatRequest(BaseModel):
     query:       str
     document_id: str
     session_id:  str | None = None
-    mode:        str = "rag"       # "rag" | "agent"
+    mode:        str = "rag"       # "rag" | "agent" | "auto" (C2: DocuMind picks, see services/routing.py)
     # HyDE is off by default: the retrieval benchmark (evals/benchmark) showed no gain once
     # results are reranked, and it costs one LLM call per question.
     use_hyde:    bool = False      # enable HyDE query rewriting
@@ -144,12 +145,31 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
     # and opinion questions may end with a labelled reasoning section (services/conversation.py).
     turn = prepare_turn(req.query, history, req.language)
     turn.spoken = req.voice
+
+    # C2 auto mode: M1 decides how to answer; the choice and its reason go to the UI as a chip.
+    route = None
+    if req.mode == "auto":
+        route = routing.decide(req.query, turn, _brief_ready(db, doc))
+        if route.intent == "opinion" and not turn.reasoning:
+            turn.reasoning = True
+            turn.search = search_text(turn.search)
+        elif route.intent == "visual":
+            turn.visual = True
+            turn.search = routing.search_text_for_visual(turn.search)
+        if route.intent in ("summary", "visual") and not req.voice:
+            response_mode = "detailed"
+        trace.annotate({"route": route.route, "intent": route.intent, "intent_source": route.source})
+    mode = route.route if route else req.mode
+    pre = route.marker() if route else ""
+    route_json = route.to_json() if route else None
+
     if turn.smalltalk:
         reply = smalltalk_reply(turn.smalltalk, doc.filename, turn.language)
 
         def smalltalk_generate():
-            yield reply
-            mid = _save_assistant_message(session_id, reply, [], mode="smalltalk", trace_id=trace.trace_id)
+            yield pre + reply
+            mid = _save_assistant_message(session_id, reply, [], mode="smalltalk", trace_id=trace.trace_id,
+                                          route=route_json)
             yield f"\n⟦trace {_dumps({**trace.finish(output=reply), 'message_id': mid})}⟧\n"
             yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
 
@@ -166,10 +186,38 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
     db.commit()
 
     # ─────────────────────────────────────────
+    #  BRIEF (auto mode, whole-document summary)
+    # ─────────────────────────────────────────
+    if mode == "brief":
+        from config import INDEX_DIR
+        from services import artifacts
+
+        row = artifacts.find(db, doc.id, "brief")
+        answer = routing.brief_answer(json.loads(row.payload), doc.id, str(INDEX_DIR)) if row and row.payload else None
+        if answer is None:
+            mode = "rag"
+            if route:
+                route.route, route.reason = "rag", routing.REASONS["summary"]
+                pre, route_json = route.marker(), route.to_json()
+        else:
+            text, brief_sources = answer
+
+            def brief_generate():
+                yield pre + text
+                mid = _save_assistant_message(session_id, text, brief_sources, mode="brief", trace_id=trace.trace_id,
+                                              route=route_json)
+                yield f"\n⟦trace {_dumps({**trace.finish(output=text), 'message_id': mid})}⟧\n"
+                yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(brief_sources)}"
+
+            return StreamingResponse(tracing.iterate_with_trace(trace, brief_generate()), media_type="text/plain")
+
+    # ─────────────────────────────────────────
     #  AGENT MODE
     # ─────────────────────────────────────────
-    if req.mode == "agent":
+    if mode == "agent":
         def agent_generate():
+            if pre:
+                yield pre
             # LangGraph research agent (services/graph_agent.py). Answer tokens stream as plain
             # text; progress and self-check results travel as ⟦step …⟧ / ⟦claims …⟧ markers that
             # the UI renders live and strips from the saved answer.
@@ -209,7 +257,8 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
             trace.score_guard(guard_notice)
             if agent_sources:
                 trace.score("top_relevance", max(s.get("rerank_score", 0) for s in agent_sources))
-            mid = _save_assistant_message(session_id, final, agent_sources, mode="agent", trace_id=trace.trace_id)
+            mid = _save_assistant_message(session_id, final, agent_sources, mode="agent", trace_id=trace.trace_id,
+                                          route=route_json)
             yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
             yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(agent_sources)}"
 
@@ -261,6 +310,8 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
     ]
 
     def rag_generate():
+        if pre:
+            yield pre
         guarded = GuardedStream(stream_response(messages, temperature), chunks, fence)
         try:
             yield from guarded
@@ -278,7 +329,7 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
             trace.score_guard(guarded.notice())
         if chunks:
             trace.score("top_relevance", max(c.get("rerank_score", 0) for c in chunks))
-        mid = _save_assistant_message(session_id, final, sources, mode="rag", trace_id=trace.trace_id)
+        mid = _save_assistant_message(session_id, final, sources, mode="rag", trace_id=trace.trace_id, route=route_json)
         yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
         yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
 
@@ -318,8 +369,18 @@ def _recent_history(db: Session, session_id: str) -> list[dict]:
     ]
 
 
+def _brief_ready(db: Session, doc: Document) -> bool:
+    from services import artifacts
+
+    try:
+        row = artifacts.find(db, doc.id, "brief")
+    except artifacts.ArtifactError:          # brief feature turned off
+        return False
+    return bool(row and row.status == "ready")
+
+
 def _save_assistant_message(session_id: str, content: str, sources: list, mode: str | None = None,
-                            trace_id: str | None = None) -> str:
+                            trace_id: str | None = None, route: str | None = None) -> str:
     """Store the answer; returns its id (sent to the client in the trace marker, used for feedback)."""
     message_id = str(uuid.uuid4())
     db = SessionLocal()
@@ -332,6 +393,7 @@ def _save_assistant_message(session_id: str, content: str, sources: list, mode: 
             sources=_dumps(sources),
             mode=mode,
             trace_id=trace_id,
+            route=route,
         ))
         session = db.query(ChatSession).filter(ChatSession.id == session_id).first()
         if session:
@@ -409,6 +471,7 @@ def get_session(
             "sources": json.loads(m.sources) if m.sources else [],
             "created_at": utc_iso(m.created_at),
             "mode": m.mode,
+            "route": json.loads(m.route) if m.route else None,
             "feedback": {"rating": votes[m.id].rating, "reason": votes[m.id].reason} if m.id in votes else None,
         }
         for m in messages

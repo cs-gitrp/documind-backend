@@ -81,6 +81,14 @@ class RequestTrace:
             except Exception as e:  # noqa: BLE001
                 logger.warning("Langfuse trace start failed: %s", e)
 
+    def annotate(self, metadata: dict) -> None:
+        """Attach decisions made after the trace started (e.g. the C2 route) to the trace in Langfuse."""
+        if self.root is not None:
+            try:
+                self.root.update(metadata=metadata)
+            except Exception as e:  # noqa: BLE001
+                logger.debug("Langfuse annotate failed: %s", e)
+
     # ── recording ──
     def _parent(self):
         return self._stack[-1] if self._stack else None
