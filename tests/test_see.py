@@ -215,3 +215,37 @@ def test_timeline_events_are_sorted_in_time():
           ["July", "31 March 2027", "12 August 2026", "end of September", "15 December 2026", "Q4 2026"]]
     assert [e.date for e in visual.chronological(ev)] == \
         ["July", "12 August 2026", "end of September", "Q4 2026", "15 December 2026", "31 March 2027"]
+
+
+# ── S5 charts from the document's numbers ──
+
+R = [{"chunk": "Revenue was 41.0 million dollars in Q1 2026, 44,5 in nothing, 45.1 million dollars in Q2 2026.", "page": 1, "chunk_id": 0},
+     {"chunk": "Q3 2026 revenue reached 48.2 million dollars.", "page": 2, "chunk_id": 1}]
+
+
+def test_chart_kind_and_number_check():
+    assert visual.kind_for("Chart the revenue by quarter") == "chart"
+    assert visual.kind_for("Draw a flowchart of the process") == "flow"
+    assert visual.number_in_passages("48.2 million dollars", [2], R) == 48.2
+    assert visual.number_in_passages("48.5 million dollars", [2], R) is None          # not written there
+    assert visual.number_in_passages("48.2 million dollars", [1], R) is None          # written, but not in the cited passage
+
+
+def test_chart_keeps_only_verbatim_numbers_and_orders_periods(monkeypatch):
+    data = visual.Chart(title="Revenue", measure="Revenue", unit="million dollars", points=[
+        visual.Point(label="Q3 2026", value="48.2 million dollars", cites=[2]),
+        visual.Point(label="Q1 2026", value="41.0 million dollars", cites=[1]),
+        visual.Point(label="Q2 2026", value="45.1 million dollars", cites=[1]),
+        visual.Point(label="Q4 2026", value="52 million dollars", cites=[2])])          # invented: dropped
+    monkeypatch.setattr(structured, "generate", _gen(data))
+    v = visual.build("Chart the revenue by quarter", R)
+    assert v["chart"] == "line" and [p["label"] for p in v["points"]] == ["Q1 2026", "Q2 2026", "Q3 2026"]
+    assert [p["value"] for p in v["points"]] == [41.0, 45.1, 48.2] and v["dropped"] == 1
+    assert "| Q3 2026 | 48.2 million dollars [2] |" in v["markdown"]
+
+
+def test_chart_refuses_mixed_scales(monkeypatch):
+    data = visual.Chart(title="x", measure="Revenue", unit="dollars", points=[
+        visual.Point(label="A", value="41.0 million", cites=[1]), visual.Point(label="B", value="48.2 billion", cites=[2])])
+    monkeypatch.setattr(structured, "generate", _gen(data))
+    assert visual.build("chart revenue by segment", [R[0], {"chunk": "B made 48.2 billion.", "page": 2, "chunk_id": 1}]) is None
