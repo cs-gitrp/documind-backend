@@ -30,7 +30,7 @@ import sys
 import tempfile
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -112,7 +112,13 @@ def execute(job: Job, fake: bool) -> None:
         patient.CACHE = CACHE / "smoke-calls.json"
         time.sleep = lambda s: None
     else:
-        os.environ.update(MODELS)
+        if url := os.getenv("EVAL_LOCAL_LLM"):       # e.g. a Kaggle GPU serving gpt-oss-20b: no daily limit (kaggle_run.py)
+            groq, model = llm_router.PROVIDERS["groq"], os.environ["EVAL_LOCAL_MODEL"]
+            llm_router.PROVIDERS["local"] = replace(groq, name="local", base_url=url, key_env="EVAL_LOCAL_LLM",
+                                                    models={role: [model] for role in llm_router.ROLES})
+            os.environ.update(LLM_PROVIDERS="local", LLM_TIMEOUT_S="1500")
+        else:
+            os.environ.update(MODELS)
         from evals import patient
 
         if job.lane != "judged":
@@ -231,7 +237,9 @@ def main() -> None:
     ap.add_argument("--minutes", type=float, default=315)
     ap.add_argument("--fake", action="store_true")
     args = ap.parse_args()
-    jobs = [j for j in JOBS if not args.names or j.name in args.names]
+    # The red team needs no judge and some thousand calls: it runs on a free GPU (kaggle_run.py), or here when named.
+    named = args.names or [j.name for j in JOBS if j.lane == "judged" or args.command in ("smoke", "status")]
+    jobs = [j for j in JOBS if j.name in named]
     unknown = set(args.names) - {j.name for j in JOBS}
     if unknown:
         sys.exit(f"no such eval: {', '.join(sorted(unknown))}")

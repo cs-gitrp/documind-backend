@@ -49,7 +49,7 @@ def test_the_red_team_runs_beside_the_judged_evals_and_one_crash_stops_nothing(m
         return ("crashed", "boom") if job.name == "consistency" else ("done", "")
     monkeypatch.setattr(Q, "launch", launch)
     monkeypatch.setattr(Q, "CACHE", tmp_path / "cache")
-    monkeypatch.setattr(sys, "argv", ["queue", "run", "--state", str(tmp_path / "state")])
+    monkeypatch.setattr(sys, "argv", ["queue", "run", *[j.name for j in Q.JOBS], "--state", str(tmp_path / "state")])
     with pytest.raises(SystemExit) as e:
         Q.main()
     assert e.value.code == 1 and sorted(ran) == sorted(j.name for j in Q.JOBS)

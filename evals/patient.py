@@ -60,8 +60,8 @@ def install(roles: tuple[str, ...] = ("judge",)) -> None:
                 hint = e.retry_after_s
                 pause = min(hint + 1, MAX_WAIT) if hint is not None else wait
                 if not judging and any(c.provider == "gemini" for c in every_candidate(role)):
-                    # Gemini refuses at random when busy (bare 429s, half of calls on 10 Dec 2026) and answers the next
-                    # moment; the hint is usually Groq's, about its daily limit. Ask Gemini again soon instead.
+                    # Gemini's refusals carry no hint (a per-minute limit, or its daily 500, past which some calls still
+                    # get through); the hint is Groq's, about its own daily limit. Ask again sooner than that.
                     pause, hint = min(pause, gemini_pause.get(key, 35)), hint if hint is not None else 0.0
                     gemini_pause[key] = min(gemini_pause.get(key, 35) * 1.3, 300)      # it may really be out for the day
                 print(f"  {role} unavailable ({str(e)[:120]}); waiting {pause:.0f} s", flush=True)
