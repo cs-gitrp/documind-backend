@@ -2,37 +2,33 @@
  "runs": 6,
  "sections_scored": 31,
  "sections_unavailable": 0,
- "status_accuracy": 0.9355,
- "fact_recall": 0.8776,
+ "status_accuracy": 0.9032,
+ "fact_recall": 0.7551,
  "facts": 49,
  "false_fills": 0,
  "negatives": 11,
  "models": [
   "gemini:gemini-3.5-flash-lite",
-  "groq:openai/gpt-oss-20b",
-  "openrouter:nvidia/nemotron-3.5-super-vl:free"
+  "groq:openai/gpt-oss-20b"
  ],
  "judge_labels": {
-  "yes": 67,
+  "yes": 66,
   "no": 1
  },
- "item_precision": 0.9853,
+ "item_precision": 0.9851,
  "rows": [
   {
    "doc": "lease.txt",
    "template": "contract_review",
    "section": "parties",
    "want": "found",
-   "status": "found",
-   "missing_facts": [],
-   "items": [
-    "Harbor Lane Properties LLC, the Landlord",
-    "Mira Okafor, the Tenant"
+   "status": "not_found",
+   "missing_facts": [
+    "Harbor Lane Properties",
+    "Mira Okafor"
    ],
-   "judged": [
-    "yes",
-    "yes"
-   ]
+   "items": [],
+   "judged": []
   },
   {
    "doc": "lease.txt",
@@ -45,7 +41,7 @@
     "The lease begins on 1 April 2026",
     "The lease ends on 31 March 2027",
     "The lease renews automatically for successive one-year terms",
-    "Either party may give written notice of non-renewal at least 60 days before the end of the current term"
+    "unless either party gives written notice of non-renewal at least 60 days before the end of the current term"
    ],
    "judged": [
     "yes",
@@ -59,27 +55,52 @@
    "template": "contract_review",
    "section": "payment",
    "want": "found",
-   "status": "not_found",
-   "missing_facts": [
-    "2,150",
-    "75",
-    "3,225"
+   "status": "found",
+   "missing_facts": [],
+   "items": [
+    "Monthly rent of $2,150, due on the first day of each month.",
+    "Rent paid after the fifth day of the month incurs a late fee of $75.",
+    "The Landlord may increase the rent at renewal by no more than 4% per year, with 90 days' written notice.",
+    "On signing, the Tenant shall pay a security deposit of $3,225.",
+    "Non-refundable pet fee of $300.",
+    "Early-termination fee equal to one month's rent."
    ],
-   "items": [],
-   "judged": []
+   "judged": [
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ]
   },
   {
    "doc": "lease.txt",
    "template": "contract_review",
    "section": "obligations",
    "want": "found",
-   "status": "not_found",
-   "missing_facts": [
-    "7 days",
-    "24 hours"
+   "status": "found",
+   "missing_facts": [],
+   "items": [
+    "The Tenant shall pay monthly rent of $2,150, due on the first day of each month.",
+    "The Landlord shall return the deposit, less any lawful deductions for damage beyond normal wear and tear, within 21 days after the Tenant moves out.",
+    "The Landlord shall keep the heating, plumbing and electrical systems in good working order and shall begin repairs within 7 days of a written request.",
+    "The Tenant shall keep the apartment clean, replace light bulbs and smoke-alarm batteries, and report any water leak to the Landlord within 24 hours.",
+    "The Tenant shall not sublet the apartment or any part of it without the Landlord's written consent.",
+    "The Tenant shall return all keys and leave the apartment in the condition it was received, apart from normal wear and tear, on termination.",
+    "The Tenant shall carry renters' insurance with at least $100,000 of liability coverage.",
+    "The Tenant shall indemnify the Landlord against claims arising from the Tenant's negligence or that of the Tenant's guests."
    ],
-   "items": [],
-   "judged": []
+   "judged": [
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ]
   },
   {
    "doc": "lease.txt",
@@ -110,8 +131,8 @@
    "missing_facts": [],
    "items": [
     "Rent paid after the fifth day of the month incurs a late fee of $75.",
-    "The Landlord may increase the rent at renewal by no more than 4% per year, with 90 days' written notice.",
-    "No more than one pet under 25 pounds is permitted, with a non-refundable pet fee of $300.",
+    "The lease renews automatically for successive one-year terms unless either party gives written notice of non-renewal at least 60 days before the end of the current term.",
+    "A non-refundable pet fee of $300 is permitted for one pet under 25 pounds.",
     "The Tenant may end this lease early by giving 60 days' written notice and paying an early-termination fee equal to one month's rent.",
     "The Landlord may end this lease if rent is more than 30 days late, after giving 14 days' written notice to pay or leave.",
     "The Tenant shall carry renters' insurance with at least $100,000 of liability coverage.",
@@ -135,13 +156,13 @@
    "section": "decisions",
    "want": "found",
    "status": "found",
-   "missing_facts": [
-    "20 November"
-   ],
+   "missing_facts": [],
    "items": [
-    "Adopt the two-step onboarding flow for the January release."
+    "release 3.2 ships on 20 November",
+    "adopt the two-step onboarding flow for the January release"
    ],
    "judged": [
+    "yes",
     "yes"
    ]
   },
@@ -153,13 +174,11 @@
    "status": "found",
    "missing_facts": [],
    "items": [
-    "Sofia will deliver final designs by 27 November.",
-    "Arjun will add a self-service password reset by 4 December.",
-    "Tom will publish a help-centre article on password resets by 18 November.",
-    "Dana will ask marketing for the conversion data by the next sync."
+    "Sofia will deliver final designs by 27 November",
+    "Arjun will add a self-service password reset by 4 December",
+    "Tom will publish a help‑centre article on password resets by 18 November"
    ],
    "judged": [
-    "yes",
     "yes",
     "yes",
     "yes"
@@ -187,14 +206,10 @@
    "status": "found",
    "missing_facts": [],
    "items": [
-    "two flaky payment tests",
-    "support backlog grew from 140 to 210 tickets in two weeks, mostly password-reset requests",
-    "the payments provider deprecates its old API on 31 December, and the migration is not yet scheduled",
-    "the design team is one person short until a new hire starts in January, which could delay the onboarding work"
+    "Payments provider deprecates its old API on 31 December, migration not yet scheduled",
+    "Design team is one person short until a new hire starts in January, which could delay the onboarding work"
    ],
    "judged": [
-    "yes",
-    "yes",
     "yes",
     "yes"
    ]
@@ -207,8 +222,8 @@
    "status": "found",
    "missing_facts": [],
    "items": [
-    "The study asks whether switching to a four-day week changes attendance and mathematics test scores.",
-    "Many rural school districts moved to a four-day week to save money and attract teachers, but its effect on students is unclear."
+    "The study asks whether switching to a four‑day week changes attendance and mathematics test scores.",
+    "It is motivated by the unclear effect of the four‑day week on students, with supporters citing cost savings and teacher recruitment and critics fearing reduced instructional time."
    ],
    "judged": [
     "yes",
@@ -220,20 +235,15 @@
    "template": "paper_digest",
    "section": "method",
    "want": "found",
-   "status": "found",
-   "missing_facts": [],
-   "items": [
-    "Used administrative records from 42 rural districts in three states that switched to a four-day week between 2015 and 2019, and 118 similar districts that kept a five-day week.",
-    "The sample covers 61,400 students in grades 3 to 8.",
-    "Employed a difference-in-differences design comparing changes before and after the switch in switching districts with changes in comparison districts over the same years.",
-    "Measured outcomes are the attendance rate and standardised mathematics scores."
+   "status": "not_found",
+   "missing_facts": [
+    "42",
+    "118",
+    "61,400",
+    "difference-in-differences"
    ],
-   "judged": [
-    "yes",
-    "yes",
-    "yes",
-    "yes"
-   ]
+   "items": [],
+   "judged": []
   },
   {
    "doc": "paper.txt",
@@ -241,17 +251,15 @@
    "section": "results",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "1.2 percentage points",
+    "0.07",
+    "0.11"
+   ],
    "items": [
-    "Attendance rose by 1.2 percentage points in switching districts relative to comparison districts.",
-    "Mathematics scores fell by 0.07 standard deviations on average three years after the switch.",
-    "The decline was larger, 0.11 standard deviations, in districts that cut total instructional hours by more than 10 percent.",
-    "Districts that kept total hours roughly unchanged by lengthening the remaining days showed no significant decline."
+    "Districts that kept total hours roughly unchanged by lengthening the remaining days showed no significant decline"
    ],
    "judged": [
-    "yes",
-    "yes",
-    "yes",
     "yes"
    ]
   },
@@ -263,10 +271,10 @@
    "status": "found",
    "missing_facts": [],
    "items": [
-    "Districts chose whether to switch, so unobserved differences between switching and comparison districts may bias the estimates.",
-    "The data include only mathematics scores, not reading.",
-    "The authors cannot observe what students did on the fifth day.",
-    "The results may not generalise to urban districts."
+    "Districts chose whether to switch, so unobserved differences between switching and comparison districts may bias the estimates",
+    "Our data include only mathematics scores, not reading",
+    "We cannot observe what students did on the fifth day",
+    "The results may not generalise to urban districts"
    ],
    "judged": [
     "yes",
@@ -280,18 +288,12 @@
    "template": "paper_digest",
    "section": "implications",
    "want": "found",
-   "status": "found",
-   "missing_facts": [],
-   "items": [
-    "A four-day week modestly improves attendance but lowers mathematics achievement when it reduces instructional time.",
-    "Districts considering the change should keep total instructional hours constant.",
-    "States should track outcomes for districts that switch."
+   "status": "not_found",
+   "missing_facts": [
+    "instructional hours"
    ],
-   "judged": [
-    "yes",
-    "yes",
-    "yes"
-   ]
+   "items": [],
+   "judged": []
   },
   {
    "doc": "policy.txt",
@@ -301,14 +303,10 @@
    "status": "found",
    "missing_facts": [],
    "items": [
-    "This policy applies to all full-time and part-time employees.",
-    "It does not apply to contractors.",
-    "It does not apply to interns.",
-    "It does not apply to employees in roles that require on-site equipment, such as laboratory and facilities staff."
+    "all full-time and part-time employees",
+    "does not apply to contractors, interns, or employees in roles that require on-site equipment, such as laboratory and facilities staff"
    ],
    "judged": [
-    "yes",
-    "yes",
     "yes",
     "yes"
    ]
@@ -319,19 +317,20 @@
    "section": "requirements",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "90-day",
+    "30 days"
+   ],
    "items": [
-    "Employees may work remotely after completing their 90-day probation period.",
-    "Remote employees must be reachable by chat and phone between 10:00 and 15:00 in their local time zone.",
-    "Employees must work from a private space.",
-    "Employees must use the company VPN for all work systems.",
-    "Company data must not be stored on personal devices.",
-    "Employees must not work remotely from outside the country for more than 30 days in a calendar year without approval from HR.",
-    "Remote work requests must be submitted to the manager at least two weeks before the planned start.",
-    "Expense claims for internet costs must be filed within 60 days."
+    "Employees may work remotely after completing their 90‑day probation period",
+    "Remote employees must be reachable by chat and phone between 10:00 and 15:00 in their local time zone",
+    "Remote employees must work from a private space and must use the company VPN for all work systems",
+    "Company data must not be stored on personal devices",
+    "Remote work requests must be submitted to the manager at least two weeks before the planned start",
+    "Expense claims for internet costs must be filed within 60 days",
+    "Breaking the data or VPN rules may lead to remote work privileges being withdrawn and to disciplinary action, up to termination of employment"
    ],
    "judged": [
-    "yes",
     "yes",
     "yes",
     "yes",
@@ -349,13 +348,19 @@
    "status": "found",
    "missing_facts": [],
    "items": [
-    "Employees may work remotely after completing their 90-day probation period.",
-    "The company provides a laptop and a one-time home-office allowance of $500 for a desk, chair or monitor.",
-    "Remote employees may claim up to $40 per month toward internet costs.",
-    "Employees may work remotely up to four days a week; full-time remote work is allowed with their manager's approval.",
-    "Employees with a documented medical need may request full-time remote work through HR, regardless of probation status."
+    "Employees may work remotely after completing their 90‑day probation period",
+    "Remote employees must be reachable by chat and phone between 10:00 and 15:00 in their local time zone",
+    "Employees must work from a private space and must use the company VPN for all work systems",
+    "Company data must not be stored on personal devices",
+    "The company provides a laptop",
+    "The company provides a one‑time home‑office allowance of $500 for a desk, chair or monitor",
+    "Remote employees may claim up to $40 per month toward internet costs",
+    "Employees may work remotely up to four days a week; full‑time remote work is allowed with their manager's approval"
    ],
    "judged": [
+    "yes",
+    "yes",
+    "yes",
     "yes",
     "yes",
     "yes",
@@ -371,12 +376,10 @@
    "status": "found",
    "missing_facts": [],
    "items": [
-    "The policy does not apply to contractors, interns, or employees in roles that require on-site equipment, such as laboratory and facilities staff.",
-    "Managers may require on-site attendance for onboarding, quarterly planning and client visits, with at least five working days' notice.",
-    "Employees with a documented medical need may request full-time remote work through HR, regardless of probation status."
+    "Managers may require on-site attendance for onboarding, quarterly planning and client visits, with at least five working days' notice",
+    "Employees with a documented medical need may request full-time remote work through HR, regardless of probation status"
    ],
    "judged": [
-    "yes",
     "yes",
     "yes"
    ]

@@ -5,7 +5,7 @@
 | consistency | done | 3 | 2026-12-10 14:12 UTC | 3 min |
 | consistency_heldout | done | 1 | 2026-12-10 14:21 UTC | 9 min |
 | actions | done | 2 | 2026-12-10 15:31 UTC | 70 min |
-| templates | running | 2 | 2026-12-10 19:13 UTC |  |
+| templates | done | 2 | 2026-12-10 21:58 UTC | 165 min |
 | pages | waiting | 0 |  |  |
 | diagrams | waiting | 0 |  |  |
 | compare | waiting | 0 |  |  |

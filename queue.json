@@ -43,9 +43,9 @@
  },
  "templates@2": {
   "runs": 2,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-10 19:13 UTC",
+  "state": "done",
+  "detail": "165 min",
+  "at": "2026-12-10 21:58 UTC",
   "crashes": 0
  }
 }
