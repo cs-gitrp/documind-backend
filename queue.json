@@ -15,9 +15,9 @@
  },
  "actions@2": {
   "runs": 2,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-10 14:21 UTC",
+  "state": "done",
+  "detail": "70 min",
+  "at": "2026-12-10 15:31 UTC",
   "crashes": 0
  },
  "consistency@3": {
