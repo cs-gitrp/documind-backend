@@ -53,3 +53,23 @@ def test_the_red_team_runs_beside_the_judged_evals_and_one_crash_stops_nothing(m
     with pytest.raises(SystemExit) as e:
         Q.main()
     assert e.value.code == 1 and sorted(ran) == sorted(j.name for j in Q.JOBS)
+
+
+def test_a_gemini_refusal_is_asked_again_soon_not_when_groq_resets(monkeypatch, tmp_path):
+    monkeypatch.setattr(patient, "CACHE", tmp_path / "calls.json")
+    gemini = llm_router.Candidate("gemini", "gemini-3.5-flash-lite")
+    monkeypatch.setattr(llm_router, "candidates", lambda role: [llm_router.Candidate("groq", patient.JUDGE), gemini])
+    replies = [llm_router.AllProvidersFailed("busy", 800.0), ("ok", gemini), llm_router.AllProvidersFailed("busy", 800.0), ("ok", gemini)]
+
+    def complete(role, messages, **kw):
+        r = replies.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+    waits = []
+    monkeypatch.setattr(llm_router, "complete", complete)
+    monkeypatch.setattr(patient.time, "sleep", waits.append)
+    patient.install(roles=("judge", "answer"))
+    llm_router.complete("answer", [{"role": "user", "content": "x"}])
+    llm_router.complete("judge", [{"role": "user", "content": "x"}])             # only Groq may score: it waits for Groq
+    assert waits == [35, 801]
