@@ -156,7 +156,34 @@ VERIFY_BATCH = 30
 
 
 def verify_statements(items: list[tuple[str, list[int]]], passages: list[dict]) -> list[str] | None:
-    """Label each (text, cites) as yes/partial/no. None if the checker is unavailable."""
+    """
+    Label each (text, cites) as yes/partial/no. The trained verifier (M2) decides the items it is sure about;
+    the rest go to the LLM in one call. None if nothing could be checked; "unverified" for items the model
+    was unsure about when the LLM is unavailable (kept, without a support badge).
+    """
+    from services import verifier
+
+    texts = [sanitize(p.get("chunk", p.get("text", ""))) for p in passages]
+    fast = verifier.verify_items(items, texts)
+    todo = [i for i, v in enumerate(fast) if v is None]
+    labels: list[str | None] = [v.label if v else None for v in fast]
+    if todo:
+        llm = llm_verify_statements([items[i] for i in todo], passages)
+        if llm is None and len(todo) == len(items):
+            return None
+        for i, lab in zip(todo, llm or ["unverified"] * len(todo), strict=False):
+            labels[i] = lab
+    if any(v is not None for v in fast):
+        # Model verdicts still need their evidence sentence to be really in the passages.
+        passages_text = "\n".join(texts)
+        for i, v in enumerate(fast):
+            if v is not None and v.label in ("yes", "partial"):
+                labels[i] = verify_claims([{"supported": v.label, "evidence": v.evidence}], passages_text)[0]["supported"]
+    return [lab or "unverified" for lab in labels]
+
+
+def llm_verify_statements(items: list[tuple[str, list[int]]], passages: list[dict]) -> list[str] | None:
+    """The LLM verifier: label each (text, cites) as yes/partial/no. None if it is unavailable."""
     labels: list[str] = []
     passages_text = "\n".join(sanitize(p.get("chunk", p.get("text", ""))) for p in passages)
     for start in range(0, len(items), VERIFY_BATCH):

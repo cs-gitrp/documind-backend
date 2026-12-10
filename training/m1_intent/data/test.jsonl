@@ -1,0 +1,296 @@
+{"text": "hi", "label": "smalltalk", "lang": "en"}
+{"text": "Hello there!", "label": "smalltalk", "lang": "en"}
+{"text": "hey :)", "label": "smalltalk", "lang": "en"}
+{"text": "good morning", "label": "smalltalk", "lang": "en"}
+{"text": "thanks a lot, that helped", "label": "smalltalk", "lang": "en"}
+{"text": "thank u", "label": "smalltalk", "lang": "en"}
+{"text": "ok cool", "label": "smalltalk", "lang": "en"}
+{"text": "got it 👍", "label": "smalltalk", "lang": "en"}
+{"text": "perfect, thanks!", "label": "smalltalk", "lang": "en"}
+{"text": "bye for now", "label": "smalltalk", "lang": "en"}
+{"text": "see you tomorrow", "label": "smalltalk", "lang": "en"}
+{"text": "who made you?", "label": "smalltalk", "lang": "en"}
+{"text": "what can you do?", "label": "smalltalk", "lang": "en"}
+{"text": "are you a bot or a person", "label": "smalltalk", "lang": "en"}
+{"text": "this app is really nice", "label": "smalltalk", "lang": "en"}
+{"text": "you're slow today", "label": "smalltalk", "lang": "en"}
+{"text": "hmm okay", "label": "smalltalk", "lang": "en"}
+{"text": "lol", "label": "smalltalk", "lang": "en"}
+{"text": "how do I upload another file?", "label": "smalltalk", "lang": "en"}
+{"text": "nice work", "label": "smalltalk", "lang": "en"}
+{"text": "What is the monthly rent in the lease?", "label": "fact", "lang": "en"}
+{"text": "when does the lease end", "label": "fact", "lang": "en"}
+{"text": "Who is the landlord?", "label": "fact", "lang": "en"}
+{"text": "What is the security deposit amount?", "label": "fact", "lang": "en"}
+{"text": "What does the policy say about pre-existing conditions?", "label": "fact", "lang": "en"}
+{"text": "How long is the waiting period for maternity cover?", "label": "fact", "lang": "en"}
+{"text": "what's the claim settlement ratio mentioned", "label": "fact", "lang": "en"}
+{"text": "Which warning signs of overheating does the manual list?", "label": "fact", "lang": "en"}
+{"text": "how do i reset the washing machine to factory settings", "label": "fact", "lang": "en"}
+{"text": "What sample size did the study use?", "label": "fact", "lang": "en"}
+{"text": "What was the primary outcome of the trial?", "label": "fact", "lang": "en"}
+{"text": "Why did the authors exclude patients over 75?", "label": "fact", "lang": "en"}
+{"text": "What does the handbook recommend for remote work equipment?", "label": "fact", "lang": "en"}
+{"text": "Which risk does the annual report call the most significant?", "label": "fact", "lang": "en"}
+{"text": "What is the best practice the guide suggests for password storage?", "label": "fact", "lang": "en"}
+{"text": "According to the report, should the company expand into Europe?", "label": "fact", "lang": "en"}
+{"text": "What happens to Elizabeth at the end of chapter 3?", "label": "fact", "lang": "en"}
+{"text": "who is the narrator of the novel", "label": "fact", "lang": "en"}
+{"text": "What is the deadline for submitting assignments?", "label": "fact", "lang": "en"}
+{"text": "How many leave days do employees get per year?", "label": "fact", "lang": "en"}
+{"text": "What does clause 7.2 say?", "label": "fact", "lang": "en"}
+{"text": "define force majeure as used in this contract", "label": "fact", "lang": "en"}
+{"text": "What revenue did the company report for 2025?", "label": "fact", "lang": "en"}
+{"text": "What are the side effects listed for the drug?", "label": "fact", "lang": "en"}
+{"text": "why?", "label": "fact", "lang": "en"}
+{"text": "and the second one?", "label": "fact", "lang": "en"}
+{"text": "what does that mean exactly", "label": "fact", "lang": "en"}
+{"text": "Is smoking allowed on the premises according to the lease?", "label": "fact", "lang": "en"}
+{"text": "What are the eligibility criteria for the scholarship?", "label": "fact", "lang": "en"}
+{"text": "which countries does the policy cover", "label": "fact", "lang": "en"}
+{"text": "Do you think the rent is fair for this area?", "label": "opinion", "lang": "en"}
+{"text": "In your opinion, is this a good insurance policy?", "label": "opinion", "lang": "en"}
+{"text": "Would you sign this contract?", "label": "opinion", "lang": "en"}
+{"text": "What do you think about the authors' conclusions?", "label": "opinion", "lang": "en"}
+{"text": "Is the study's methodology convincing to you?", "label": "opinion", "lang": "en"}
+{"text": "Should I choose the gold plan or the silver plan?", "label": "opinion", "lang": "en"}
+{"text": "which of these strategies would you pick", "label": "opinion", "lang": "en"}
+{"text": "Is it worth buying the extended warranty?", "label": "opinion", "lang": "en"}
+{"text": "what's your take on the ending of the novel", "label": "opinion", "lang": "en"}
+{"text": "Do you agree with the handbook's leave policy?", "label": "opinion", "lang": "en"}
+{"text": "Be honest, is the business plan realistic?", "label": "opinion", "lang": "en"}
+{"text": "Would you recommend this course to a beginner?", "label": "opinion", "lang": "en"}
+{"text": "Is the penalty clause too harsh?", "label": "opinion", "lang": "en"}
+{"text": "if you were me, would you renew the lease?", "label": "opinion", "lang": "en"}
+{"text": "Which option seems most promising to you?", "label": "opinion", "lang": "en"}
+{"text": "Rate this research paper out of 10", "label": "opinion", "lang": "en"}
+{"text": "is this a red flag in the contract, what do you think", "label": "opinion", "lang": "en"}
+{"text": "Should we prioritise cost or speed based on your judgement?", "label": "opinion", "lang": "en"}
+{"text": "What is the rent and when is it due?", "label": "multi_part", "lang": "en"}
+{"text": "Compare the gold and silver plans.", "label": "multi_part", "lang": "en"}
+{"text": "What's the difference between a deductible and a co-pay in this policy?", "label": "multi_part", "lang": "en"}
+{"text": "Who are the main characters and how do they meet?", "label": "multi_part", "lang": "en"}
+{"text": "What did the study find, and what are its limitations?", "label": "multi_part", "lang": "en"}
+{"text": "How does the 2025 revenue compare with 2024?", "label": "multi_part", "lang": "en"}
+{"text": "List the side effects and tell me which ones are serious.", "label": "multi_part", "lang": "en"}
+{"text": "What are the tenant's obligations and what are the landlord's?", "label": "multi_part", "lang": "en"}
+{"text": "Explain the warranty terms. Also, how do I file a claim?", "label": "multi_part", "lang": "en"}
+{"text": "old plan vs new plan, what changed?", "label": "multi_part", "lang": "en"}
+{"text": "What are the eligibility criteria, and how do I apply?", "label": "multi_part", "lang": "en"}
+{"text": "How do chapters 2 and 5 differ in tone?", "label": "multi_part", "lang": "en"}
+{"text": "What is clause 4 about and how does it relate to clause 9?", "label": "multi_part", "lang": "en"}
+{"text": "Which modes does the washer have and how long does each take?", "label": "multi_part", "lang": "en"}
+{"text": "What is the notice period? And can it be waived?", "label": "multi_part", "lang": "en"}
+{"text": "Compare the results of group A, group B and the control group", "label": "multi_part", "lang": "en"}
+{"text": "What was the net profit, and why did it fall?", "label": "multi_part", "lang": "en"}
+{"text": "How is the grade calculated and what counts as plagiarism?", "label": "multi_part", "lang": "en"}
+{"text": "Draw a flowchart of the claim process.", "label": "visual", "lang": "en"}
+{"text": "Can you make a timeline of the events in the novel?", "label": "visual", "lang": "en"}
+{"text": "Show the revenue by quarter as a bar chart.", "label": "visual", "lang": "en"}
+{"text": "make a table of all the fees in the lease", "label": "visual", "lang": "en"}
+{"text": "Create a mind map of the main themes.", "label": "visual", "lang": "en"}
+{"text": "diagram showing how the components of the machine connect", "label": "visual", "lang": "en"}
+{"text": "Visualise the study design", "label": "visual", "lang": "en"}
+{"text": "Put the plans side by side in a table", "label": "visual", "lang": "en"}
+{"text": "Can you sketch the org chart from the handbook?", "label": "visual", "lang": "en"}
+{"text": "chart the patient numbers per group", "label": "visual", "lang": "en"}
+{"text": "Give me a step-by-step flow diagram for onboarding.", "label": "visual", "lang": "en"}
+{"text": "Show me a graph of the trend in costs", "label": "visual", "lang": "en"}
+{"text": "map out the relationships between the characters", "label": "visual", "lang": "en"}
+{"text": "timeline of the contract milestones please", "label": "visual", "lang": "en"}
+{"text": "tabulate the side effects by frequency", "label": "visual", "lang": "en"}
+{"text": "Summarize this document.", "label": "summary", "lang": "en"}
+{"text": "give me the gist", "label": "summary", "lang": "en"}
+{"text": "What is this document about?", "label": "summary", "lang": "en"}
+{"text": "tl;dr", "label": "summary", "lang": "en"}
+{"text": "Key takeaways from the report?", "label": "summary", "lang": "en"}
+{"text": "Can you give me an overview of the whole contract?", "label": "summary", "lang": "en"}
+{"text": "Summarise chapter 4.", "label": "summary", "lang": "en"}
+{"text": "brief me on this paper in 5 bullet points", "label": "summary", "lang": "en"}
+{"text": "What are the main points of the handbook?", "label": "summary", "lang": "en"}
+{"text": "I don't have time to read it, what's in it?", "label": "summary", "lang": "en"}
+{"text": "Recap the novel's plot in a paragraph.", "label": "summary", "lang": "en"}
+{"text": "Give me a one-paragraph summary of the policy.", "label": "summary", "lang": "en"}
+{"text": "main ideas of section 3?", "label": "summary", "lang": "en"}
+{"text": "explain this pdf to me like I'm 10", "label": "summary", "lang": "en"}
+{"text": "quick overview pls", "label": "summary", "lang": "en"}
+{"text": "नमस्ते", "label": "smalltalk", "lang": "hi"}
+{"text": "नमस्ते जी 🙏", "label": "smalltalk", "lang": "hi"}
+{"text": "धन्यवाद, बहुत मदद मिली", "label": "smalltalk", "lang": "hi"}
+{"text": "शुक्रिया", "label": "smalltalk", "lang": "hi"}
+{"text": "ठीक है", "label": "smalltalk", "lang": "hi"}
+{"text": "समझ गया", "label": "smalltalk", "lang": "hi"}
+{"text": "अच्छा", "label": "smalltalk", "lang": "hi"}
+{"text": "फिर मिलेंगे", "label": "smalltalk", "lang": "hi"}
+{"text": "अलविदा", "label": "smalltalk", "lang": "hi"}
+{"text": "आप कौन हैं?", "label": "smalltalk", "lang": "hi"}
+{"text": "आप क्या कर सकते हैं?", "label": "smalltalk", "lang": "hi"}
+{"text": "क्या तुम इंसान हो?", "label": "smalltalk", "lang": "hi"}
+{"text": "बहुत बढ़िया app है", "label": "smalltalk", "lang": "hi"}
+{"text": "आज आप बहुत slow हो", "label": "smalltalk", "lang": "hi"}
+{"text": "हाहा", "label": "smalltalk", "lang": "hi"}
+{"text": "दूसरी file कैसे upload करूँ?", "label": "smalltalk", "lang": "hi"}
+{"text": "शुभ प्रभात", "label": "smalltalk", "lang": "hi"}
+{"text": "बढ़िया काम!", "label": "smalltalk", "lang": "hi"}
+{"text": "लीज़ में मासिक किराया कितना है?", "label": "fact", "lang": "hi"}
+{"text": "लीज़ कब खत्म होती है?", "label": "fact", "lang": "hi"}
+{"text": "मकान मालिक कौन है?", "label": "fact", "lang": "hi"}
+{"text": "सिक्योरिटी डिपॉज़िट कितना है?", "label": "fact", "lang": "hi"}
+{"text": "पॉलिसी में पहले से मौजूद बीमारियों के बारे में क्या लिखा है?", "label": "fact", "lang": "hi"}
+{"text": "maternity cover का waiting period कितना है?", "label": "fact", "lang": "hi"}
+{"text": "manual में overheating के कौन से संकेत बताए गए हैं?", "label": "fact", "lang": "hi"}
+{"text": "मशीन को factory settings पर कैसे reset करें?", "label": "fact", "lang": "hi"}
+{"text": "study में कितने लोग शामिल थे?", "label": "fact", "lang": "hi"}
+{"text": "लेखकों ने 75 साल से ऊपर के मरीज़ों को क्यों बाहर रखा?", "label": "fact", "lang": "hi"}
+{"text": "handbook remote work के लिए क्या सलाह देती है?", "label": "fact", "lang": "hi"}
+{"text": "annual report किस risk को सबसे बड़ा बताती है?", "label": "fact", "lang": "hi"}
+{"text": "उपन्यास का narrator कौन है?", "label": "fact", "lang": "hi"}
+{"text": "assignment जमा करने की आख़िरी तारीख क्या है?", "label": "fact", "lang": "hi"}
+{"text": "कर्मचारियों को साल में कितनी छुट्टियाँ मिलती हैं?", "label": "fact", "lang": "hi"}
+{"text": "clause 7.2 में क्या लिखा है?", "label": "fact", "lang": "hi"}
+{"text": "इस contract में force majeure का क्या मतलब है?", "label": "fact", "lang": "hi"}
+{"text": "2025 में कंपनी का revenue कितना था?", "label": "fact", "lang": "hi"}
+{"text": "दवा के side effects क्या हैं?", "label": "fact", "lang": "hi"}
+{"text": "क्यों?", "label": "fact", "lang": "hi"}
+{"text": "और दूसरा वाला?", "label": "fact", "lang": "hi"}
+{"text": "scholarship के लिए eligibility क्या है?", "label": "fact", "lang": "hi"}
+{"text": "policy किन देशों में लागू है?", "label": "fact", "lang": "hi"}
+{"text": "क्या आपको लगता है कि यह किराया सही है?", "label": "opinion", "lang": "hi"}
+{"text": "आपकी राय में क्या यह अच्छी बीमा पॉलिसी है?", "label": "opinion", "lang": "hi"}
+{"text": "क्या आप यह contract sign करेंगे?", "label": "opinion", "lang": "hi"}
+{"text": "लेखकों के निष्कर्षों के बारे में आप क्या सोचते हैं?", "label": "opinion", "lang": "hi"}
+{"text": "मुझे gold plan लेना चाहिए या silver?", "label": "opinion", "lang": "hi"}
+{"text": "क्या extended warranty लेना फ़ायदेमंद है?", "label": "opinion", "lang": "hi"}
+{"text": "उपन्यास के अंत पर आपकी क्या राय है?", "label": "opinion", "lang": "hi"}
+{"text": "क्या आप handbook की leave policy से सहमत हैं?", "label": "opinion", "lang": "hi"}
+{"text": "सच बताइए, क्या यह business plan realistic है?", "label": "opinion", "lang": "hi"}
+{"text": "क्या आप यह course beginners को recommend करेंगे?", "label": "opinion", "lang": "hi"}
+{"text": "क्या penalty clause ज़्यादा सख़्त है?", "label": "opinion", "lang": "hi"}
+{"text": "अगर आप मेरी जगह होते तो lease renew करते?", "label": "opinion", "lang": "hi"}
+{"text": "आपके हिसाब से कौन सा option सबसे अच्छा है?", "label": "opinion", "lang": "hi"}
+{"text": "इस research paper को 10 में से कितने नंबर देंगे?", "label": "opinion", "lang": "hi"}
+{"text": "किराया कितना है और कब देना होता है?", "label": "multi_part", "lang": "hi"}
+{"text": "gold और silver plan की तुलना करो।", "label": "multi_part", "lang": "hi"}
+{"text": "इस policy में deductible और co-pay में क्या अंतर है?", "label": "multi_part", "lang": "hi"}
+{"text": "मुख्य पात्र कौन हैं और वे कैसे मिलते हैं?", "label": "multi_part", "lang": "hi"}
+{"text": "study में क्या पाया गया और उसकी सीमाएँ क्या हैं?", "label": "multi_part", "lang": "hi"}
+{"text": "2025 का revenue 2024 से कैसे अलग है?", "label": "multi_part", "lang": "hi"}
+{"text": "side effects बताओ और उनमें से गंभीर कौन से हैं?", "label": "multi_part", "lang": "hi"}
+{"text": "किरायेदार की ज़िम्मेदारियाँ क्या हैं और मकान मालिक की क्या?", "label": "multi_part", "lang": "hi"}
+{"text": "eligibility क्या है, और apply कैसे करें?", "label": "multi_part", "lang": "hi"}
+{"text": "notice period कितना है? और क्या इसे माफ़ किया जा सकता है?", "label": "multi_part", "lang": "hi"}
+{"text": "net profit कितना था और वह क्यों घटा?", "label": "multi_part", "lang": "hi"}
+{"text": "clause 4 किस बारे में है और उसका clause 9 से क्या संबंध है?", "label": "multi_part", "lang": "hi"}
+{"text": "पुराना plan बनाम नया plan, क्या बदला?", "label": "multi_part", "lang": "hi"}
+{"text": "claim process का flowchart बनाओ।", "label": "visual", "lang": "hi"}
+{"text": "उपन्यास की घटनाओं की timeline बनाइए।", "label": "visual", "lang": "hi"}
+{"text": "तिमाही revenue को bar chart में दिखाओ।", "label": "visual", "lang": "hi"}
+{"text": "lease की सारी fees की एक table बनाओ।", "label": "visual", "lang": "hi"}
+{"text": "मुख्य विषयों का mind map बनाइए।", "label": "visual", "lang": "hi"}
+{"text": "मशीन के parts कैसे जुड़े हैं, इसका diagram दिखाओ।", "label": "visual", "lang": "hi"}
+{"text": "दोनों plans को table में साथ-साथ रखो।", "label": "visual", "lang": "hi"}
+{"text": "handbook से org chart बना दो।", "label": "visual", "lang": "hi"}
+{"text": "पात्रों के आपसी रिश्तों का diagram बनाओ।", "label": "visual", "lang": "hi"}
+{"text": "contract के milestones की timeline चाहिए।", "label": "visual", "lang": "hi"}
+{"text": "side effects को एक तालिका में दिखाइए।", "label": "visual", "lang": "hi"}
+{"text": "इस दस्तावेज़ का सारांश दीजिए।", "label": "summary", "lang": "hi"}
+{"text": "यह document किस बारे में है?", "label": "summary", "lang": "hi"}
+{"text": "report की मुख्य बातें बताओ।", "label": "summary", "lang": "hi"}
+{"text": "पूरे contract का overview दो।", "label": "summary", "lang": "hi"}
+{"text": "chapter 4 का सारांश बताइए।", "label": "summary", "lang": "hi"}
+{"text": "इस paper को 5 points में समझाओ।", "label": "summary", "lang": "hi"}
+{"text": "handbook के मुख्य बिंदु क्या हैं?", "label": "summary", "lang": "hi"}
+{"text": "मेरे पास पढ़ने का समय नहीं है, इसमें क्या है?", "label": "summary", "lang": "hi"}
+{"text": "उपन्यास की कहानी एक पैराग्राफ़ में बताइए।", "label": "summary", "lang": "hi"}
+{"text": "policy का संक्षेप में सार बताओ।", "label": "summary", "lang": "hi"}
+{"text": "section 3 के मुख्य विचार?", "label": "summary", "lang": "hi"}
+{"text": "namaste ji", "label": "smalltalk", "lang": "hinglish"}
+{"text": "hello bhai", "label": "smalltalk", "lang": "hinglish"}
+{"text": "thanks yaar, bahut help hui", "label": "smalltalk", "lang": "hinglish"}
+{"text": "shukriya", "label": "smalltalk", "lang": "hinglish"}
+{"text": "theek hai", "label": "smalltalk", "lang": "hinglish"}
+{"text": "samajh gaya", "label": "smalltalk", "lang": "hinglish"}
+{"text": "accha", "label": "smalltalk", "lang": "hinglish"}
+{"text": "chalo bye", "label": "smalltalk", "lang": "hinglish"}
+{"text": "phir milte hain", "label": "smalltalk", "lang": "hinglish"}
+{"text": "tum kaun ho?", "label": "smalltalk", "lang": "hinglish"}
+{"text": "aap kya kya kar sakte ho?", "label": "smalltalk", "lang": "hinglish"}
+{"text": "kya tum insaan ho", "label": "smalltalk", "lang": "hinglish"}
+{"text": "mast app hai yaar", "label": "smalltalk", "lang": "hinglish"}
+{"text": "aaj bahut slow chal raha hai", "label": "smalltalk", "lang": "hinglish"}
+{"text": "hahaha", "label": "smalltalk", "lang": "hinglish"}
+{"text": "dusri file kaise upload karu?", "label": "smalltalk", "lang": "hinglish"}
+{"text": "good morning ji", "label": "smalltalk", "lang": "hinglish"}
+{"text": "badhiya kaam!", "label": "smalltalk", "lang": "hinglish"}
+{"text": "lease mein monthly rent kitna hai?", "label": "fact", "lang": "hinglish"}
+{"text": "lease kab khatam hoti hai", "label": "fact", "lang": "hinglish"}
+{"text": "landlord kaun hai?", "label": "fact", "lang": "hinglish"}
+{"text": "security deposit kitna hai", "label": "fact", "lang": "hinglish"}
+{"text": "policy mein pre-existing diseases ke baare mein kya likha hai?", "label": "fact", "lang": "hinglish"}
+{"text": "maternity cover ka waiting period kitna h", "label": "fact", "lang": "hinglish"}
+{"text": "manual mein overheating ke kaun se signs diye hain?", "label": "fact", "lang": "hinglish"}
+{"text": "machine ko factory reset kaise kare?", "label": "fact", "lang": "hinglish"}
+{"text": "study mein kitne log the?", "label": "fact", "lang": "hinglish"}
+{"text": "authors ne 75 se upar ke patients ko kyun exclude kiya?", "label": "fact", "lang": "hinglish"}
+{"text": "handbook remote work ke liye kya recommend karti hai?", "label": "fact", "lang": "hinglish"}
+{"text": "annual report kis risk ko sabse bada batati hai?", "label": "fact", "lang": "hinglish"}
+{"text": "novel ka narrator kaun hai", "label": "fact", "lang": "hinglish"}
+{"text": "assignment submit karne ki last date kya hai?", "label": "fact", "lang": "hinglish"}
+{"text": "employees ko saal mein kitni chhutti milti hai?", "label": "fact", "lang": "hinglish"}
+{"text": "clause 7.2 mein kya likha hai?", "label": "fact", "lang": "hinglish"}
+{"text": "is contract mein force majeure ka matlab kya hai?", "label": "fact", "lang": "hinglish"}
+{"text": "2025 mein company ka revenue kitna tha?", "label": "fact", "lang": "hinglish"}
+{"text": "dawai ke side effects kya hain?", "label": "fact", "lang": "hinglish"}
+{"text": "kyun?", "label": "fact", "lang": "hinglish"}
+{"text": "aur doosra wala?", "label": "fact", "lang": "hinglish"}
+{"text": "scholarship ke liye eligibility kya hai?", "label": "fact", "lang": "hinglish"}
+{"text": "policy kin countries mein valid hai?", "label": "fact", "lang": "hinglish"}
+{"text": "kya tumhe lagta hai ye rent sahi hai?", "label": "opinion", "lang": "hinglish"}
+{"text": "aapki raay mein kya ye achhi insurance policy hai?", "label": "opinion", "lang": "hinglish"}
+{"text": "kya aap ye contract sign karoge?", "label": "opinion", "lang": "hinglish"}
+{"text": "authors ke conclusions ke baare mein aap kya sochte ho?", "label": "opinion", "lang": "hinglish"}
+{"text": "mujhe gold plan lena chahiye ya silver?", "label": "opinion", "lang": "hinglish"}
+{"text": "extended warranty lena worth it hai kya?", "label": "opinion", "lang": "hinglish"}
+{"text": "novel ke ending pe tumhara kya take hai?", "label": "opinion", "lang": "hinglish"}
+{"text": "kya aap handbook ki leave policy se agree karte ho?", "label": "opinion", "lang": "hinglish"}
+{"text": "sach batao, ye business plan realistic hai?", "label": "opinion", "lang": "hinglish"}
+{"text": "kya aap ye course beginners ko recommend karoge?", "label": "opinion", "lang": "hinglish"}
+{"text": "penalty clause zyada strict hai kya?", "label": "opinion", "lang": "hinglish"}
+{"text": "agar tum meri jagah hote toh lease renew karte?", "label": "opinion", "lang": "hinglish"}
+{"text": "tumhare hisaab se kaunsa option best hai?", "label": "opinion", "lang": "hinglish"}
+{"text": "is research paper ko 10 mein se kitne doge?", "label": "opinion", "lang": "hinglish"}
+{"text": "rent kitna hai aur kab dena hota hai?", "label": "multi_part", "lang": "hinglish"}
+{"text": "gold aur silver plan compare karo", "label": "multi_part", "lang": "hinglish"}
+{"text": "is policy mein deductible aur co-pay mein kya farak hai?", "label": "multi_part", "lang": "hinglish"}
+{"text": "main characters kaun hain aur wo kaise milte hain?", "label": "multi_part", "lang": "hinglish"}
+{"text": "study mein kya mila aur uski limitations kya hain?", "label": "multi_part", "lang": "hinglish"}
+{"text": "2025 ka revenue 2024 se kaise compare karta hai?", "label": "multi_part", "lang": "hinglish"}
+{"text": "side effects batao aur unme se serious kaun se hain", "label": "multi_part", "lang": "hinglish"}
+{"text": "tenant ki responsibilities kya hain aur landlord ki kya?", "label": "multi_part", "lang": "hinglish"}
+{"text": "eligibility kya hai, aur apply kaise kare?", "label": "multi_part", "lang": "hinglish"}
+{"text": "notice period kitna hai? aur kya ise waive kar sakte hain?", "label": "multi_part", "lang": "hinglish"}
+{"text": "net profit kitna tha aur wo kyun gira?", "label": "multi_part", "lang": "hinglish"}
+{"text": "clause 4 kis baare mein hai aur clause 9 se uska kya relation hai?", "label": "multi_part", "lang": "hinglish"}
+{"text": "purana plan vs naya plan, kya badla?", "label": "multi_part", "lang": "hinglish"}
+{"text": "claim process ka flowchart banao", "label": "visual", "lang": "hinglish"}
+{"text": "novel ke events ki timeline bana do", "label": "visual", "lang": "hinglish"}
+{"text": "quarterly revenue ko bar chart mein dikhao", "label": "visual", "lang": "hinglish"}
+{"text": "lease ki saari fees ki ek table banao", "label": "visual", "lang": "hinglish"}
+{"text": "main themes ka mind map banao", "label": "visual", "lang": "hinglish"}
+{"text": "machine ke parts kaise jude hain uska diagram dikhao", "label": "visual", "lang": "hinglish"}
+{"text": "dono plans ko table mein side by side rakho", "label": "visual", "lang": "hinglish"}
+{"text": "handbook se org chart bana do", "label": "visual", "lang": "hinglish"}
+{"text": "characters ke relations ka diagram banao", "label": "visual", "lang": "hinglish"}
+{"text": "contract milestones ki timeline chahiye", "label": "visual", "lang": "hinglish"}
+{"text": "side effects ko ek table mein dikhao", "label": "visual", "lang": "hinglish"}
+{"text": "is document ka summary do", "label": "summary", "lang": "hinglish"}
+{"text": "ye document kis baare mein hai?", "label": "summary", "lang": "hinglish"}
+{"text": "report ki main baatein batao", "label": "summary", "lang": "hinglish"}
+{"text": "poore contract ka overview do", "label": "summary", "lang": "hinglish"}
+{"text": "chapter 4 ka summary batao", "label": "summary", "lang": "hinglish"}
+{"text": "is paper ko 5 points mein samjhao", "label": "summary", "lang": "hinglish"}
+{"text": "handbook ke main points kya hain?", "label": "summary", "lang": "hinglish"}
+{"text": "mere paas padhne ka time nahi hai, isme kya hai?", "label": "summary", "lang": "hinglish"}
+{"text": "novel ki kahani ek paragraph mein batao", "label": "summary", "lang": "hinglish"}
+{"text": "policy ka short mein saar batao", "label": "summary", "lang": "hinglish"}
+{"text": "section 3 ke main ideas?", "label": "summary", "lang": "hinglish"}
