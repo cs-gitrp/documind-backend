@@ -268,8 +268,84 @@ def test_confirmation_keeps_only_confirmed_pairs(monkeypatch):
     reply = json.dumps({"results": [{"id": 1, "contradiction": True, "explanation": "Two growth rates for the same quarter."},
                                     {"id": 2, "contradiction": False, "explanation": "Different tiers."}]})
     monkeypatch.setattr(router, "complete", lambda *a, **k: (reply, None))
-    out = consistency.confirm(cands)
+    out, unchecked = consistency.confirm(cands)
     assert len(out) == 1 and out[0]["summary"] == "Two growth rates for the same quarter." and len(out[0]["cites"]) == 2
+    assert unchecked == 0
+
+
+def _pairs(n):
+    return [{"a": {"text": f"The fee is {i} euros.", "chunk_id": i, "page": 1, "before": "If you join early.", "after": ""},
+             "b": {"text": f"The fee is {i}0 euros.", "chunk_id": i + 100, "page": 9, "before": "If you join late.", "after": ""},
+             "similarity": 0.9, "rule": "different numbers for the same thing"} for i in range(n)]
+
+
+def test_a_reply_cut_off_is_asked_again_in_smaller_batches(monkeypatch):
+    import re
+
+    import services.llm_router as router
+
+    sizes = []
+
+    def complete(role, messages, **k):
+        ids = [int(x) for x in re.findall(r"^Pair (\d+)$", messages[0]["content"], re.M)]
+        sizes.append(len(ids))
+        full = json.dumps({"results": [{"id": i, "same_situation": True, "contradiction": i == 7, "explanation": "x"} for i in ids]})
+        return (full if len(ids) <= 2 else full[:-30]), None          # long replies are cut off, as happened live
+    monkeypatch.setattr(router, "complete", complete)
+    out, unchecked = consistency.confirm(_pairs(12))
+    assert max(sizes) == consistency.BATCH and unchecked == 0
+    assert [f["cites"][0]["chunk_id"] for f in out] == [6]
+
+
+def test_pairs_without_a_readable_verdict_are_unchecked_not_fine(monkeypatch):
+    import services.llm_router as router
+
+    monkeypatch.setattr(router, "complete", lambda *a, **k: ('{"results": [{"id": 1, "contr', None))
+    assert consistency.confirm(_pairs(3)) == ([], 3)
+    calls = []
+
+    def runs_out(*a, **k):
+        calls.append(1)
+        if len(calls) > 1:
+            raise router.AllProvidersFailed("busy")
+        return json.dumps({"results": [{"id": i, "contradiction": False} for i in range(1, 6)]}), None
+    monkeypatch.setattr(router, "complete", runs_out)
+    assert consistency.confirm(_pairs(8)) == ([], 3)                  # the first batch of five was read
+
+
+def test_the_judge_sees_the_text_around_a_statement_and_different_situations_are_dropped(monkeypatch):
+    import services.llm_router as router
+
+    seen = []
+
+    def complete(role, messages, **k):
+        seen.append(messages[0]["content"])
+        return json.dumps({"results": [{"id": 1, "same_situation": False, "contradiction": True, "explanation": "x"}]}), None
+    monkeypatch.setattr(router, "complete", complete)
+    assert consistency.confirm(_pairs(1)) == ([], 0)
+    assert "...If you join early. >>>The fee is 0 euros.<<<" in seen[0]
+
+
+def test_sentences_carry_the_text_around_them():
+    ch = _chunks(["If Jane includes all of it in income, the tax is higher. In total Jane would receive a refund of $6,025.",
+                  "cut off here. If Jane includes only part of it, the tax is lower. In total Jane would receive a refund of $6,345."])
+    s = {x["text"]: x for x in consistency.sentences(ch)}
+    assert "includes only part of it" in s["In total Jane would receive a refund of $6,345."]["before"]
+
+
+def test_contents_lines_are_not_statements():
+    ch = _chunks(["1 5 4 Senators shall receive a compensation fixed by law ................ 12. Cloud costs fell sharply after the July migration."])
+    assert [s["text"] for s in consistency.sentences(ch)] == ["Cloud costs fell sharply after the July migration."]
+
+
+def test_one_crowded_place_does_not_take_every_slot():
+    def pair(a, b, sim):
+        return {"a": {"chunk_id": a}, "b": {"chunk_id": b}, "similarity": sim, "rule": "r"}
+
+    crowded = [pair(50, 52, 0.99 - i / 1000) for i in range(30)]
+    kept = consistency._spread([*crowded, pair(3, 300, 0.8)])
+    assert len(kept) == consistency.MAX_CONFIRM and pair(3, 300, 0.8) in kept
+    assert consistency._spread(crowded[:4]) == crowded[:4]            # nothing else waiting: none are dropped
 
 
 # ── D2 templates ──
