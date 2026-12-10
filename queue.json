@@ -26,5 +26,12 @@
   "detail": "",
   "at": "2026-12-10 13:17 UTC",
   "crashes": 0
+ },
+ "redteam_views@2": {
+  "runs": 1,
+  "state": "running",
+  "detail": "",
+  "at": "2026-12-10 13:17 UTC",
+  "crashes": 0
  }
 }
