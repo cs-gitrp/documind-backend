@@ -1,23 +1,21 @@
 # Long LLM-judged evals on GitHub's runners, so no PC has to stay on (like answer-eval.yml, for a queue of evals).
 #
-# The judge is Groq's gpt-oss-120b (pinned, never swapped: results stay comparable), whose free tier allows
-# ~200K tokens a day, so the queue takes a few days. Runs start every 30 min (one at a time), each works up to ~5.3 h; every judge reply is cached the
-# moment it arrives (evals/patient.py, evals/benchmark answers cache) and saved to the `eval-queue-state` branch,
-# so the next run continues where this one stopped. An eval is marked done only when it exits 0, which the patient
-# evals do only after every call succeeded. When all are done, later runs exit at once.
+# What runs, in what order, and what counts as finished is evals/queue.py on the `eval-runner` branch (the stack under
+# development, not main). Free tiers give a few hundred LLM calls a day, so the queue takes days: each run works up to
+# ~5 h, replies are saved to the `eval-queue-state` branch every 10 min, and the next run continues from there.
+# When everything is done, runs exit in seconds. A crashed eval doesn't hold up the others, but fails the run.
+# Progress: STATUS.md on the eval-queue-state branch, and each run's summary.
 #
-# The code comes from the `eval-runner` branch (the stack under development), not from main.
-# Secrets: GROQ_API_KEY (judge + answers), GEMINI_API_KEY and OPENROUTER_API_KEY (fallbacks for the answer role).
+# Secrets: GROQ_API_KEY (judge + answers), GEMINI_API_KEY (the app's own calls when Groq is busy).
 name: Eval queue
 
 on:
   schedule:
-    - cron: "7,37 * * * *"      # every 30 min: a run picks up soon after the last stopped (quota or time limit);
-                                # while one runs, the next waits (concurrency below); when all are done, runs exit in seconds
+    - cron: "7,37 * * * *"      # every 30 min; while one runs the next waits (concurrency below)
   workflow_dispatch:
     inputs:
       evals:
-        description: Evals to run, in order (names below); empty = the whole queue
+        description: Evals to run (names in evals/queue.py); empty = the whole queue
         required: false
 
 concurrency:
@@ -26,141 +24,105 @@ concurrency:
 
 permissions:
   contents: write                # push progress to the eval-queue-state branch only
+  actions: write                 # start the next run (GitHub skips many scheduled starts)
 
 jobs:
   queue:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 355
     env:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       HF_HOME: /home/runner/.cache/huggingface
       TRAINING_CORPUS: /home/runner/corpus
       PYTHONIOENCODING: utf-8
       PYTHONUNBUFFERED: "1"
-      VERIFIER_MODEL: "0"
-      INTENT_MODEL: "0"
-      ENTITY_MODEL: "0"
-      QUEUE: ${{ inputs.evals || 'tables_answers consistency_confirm see_maps see_study see_levels redteam_surfaces' }}
+      EVALS: ${{ inputs.evals }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: eval-runner
           fetch-depth: 0
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Restore progress
         id: state
         run: |
-          mkdir -p evals/benchmark/.cache
-          if git ls-remote --exit-code --heads origin eval-queue-state >/dev/null; then
-            git fetch -q origin eval-queue-state
-            git worktree add -q /tmp/state origin/eval-queue-state
-            cp /tmp/state/eval-state/*.json evals/benchmark/.cache/ 2>/dev/null || true
-            # results written by earlier runs (evals/see/results.json collects one part per run)
-            [ -d /tmp/state/results ] && cp -r /tmp/state/results/. . || true
-          fi
-          todo=""
-          for e in $QUEUE; do [ -f "/tmp/state/done/$e" ] || todo="$todo $e"; done
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch -q origin eval-queue-state
+          git worktree add -q --detach /tmp/state origin/eval-queue-state
+          todo=$(python -m evals.queue todo $EVALS --state /tmp/state)
           echo "todo=$todo" >> "$GITHUB_OUTPUT"
-          echo "Still to run:${todo:- nothing}"
-          ls -la evals/benchmark/.cache
-
-      - name: Check setup
-        id: ready
-        if: steps.state.outputs.todo != ''
-        run: |
-          if [ -z "$GROQ_API_KEY" ]; then
-            echo "::error::GROQ_API_KEY secret is not set"; exit 1
+          echo "Still to run: ${todo:-nothing}"
+          if [ -n "$todo" ] && { [ -z "$GROQ_API_KEY" ] || [ -z "$GEMINI_API_KEY" ]; }; then
+            echo "::error::GROQ_API_KEY or GEMINI_API_KEY secret is not set"; exit 1
           fi
-          echo "go=true" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/setup-python@v5
-        if: steps.ready.outputs.go == 'true'
-        with:
-          python-version: "3.11"
-          cache: pip
 
       - name: Cache models
-        if: steps.ready.outputs.go == 'true'
+        if: steps.state.outputs.todo != ''
         uses: actions/cache@v4
         with:
           path: |
             /home/runner/.cache/huggingface
             /tmp/flashrank_cache
-          key: eval-queue-models-v1
+          key: eval-queue-models-v2
+          restore-keys: eval-queue-models-
 
-      - name: Cache corpus, scans and indexes (rebuilt from public sources if missing)
-        if: steps.ready.outputs.go == 'true'
+      - name: Cache corpus and indexes (rebuilt from public sources if missing)
+        if: steps.state.outputs.todo != ''
         uses: actions/cache@v4
         with:
           path: |
             /home/runner/corpus
-            evals/tables/.scans
-            evals/tables/.index
             evals/benchmark/.index
-          key: eval-queue-build-v1
+          key: eval-queue-build-v2
+          restore-keys: eval-queue-build-
 
       - name: Install
-        if: steps.ready.outputs.go == 'true'
+        if: steps.state.outputs.todo != ''
         run: pip install -q -r requirements.txt
 
       - name: Fetch the training corpus (public documents; skips files already cached)
-        if: steps.ready.outputs.go == 'true'
+        if: steps.state.outputs.todo != ''
         run: python -m training.corpus fetch
 
-      - name: Run the queue (resumes from the cache; stops cleanly before the job limit)
+      - name: Dry run on a fake model (once per version of the code)
+        id: smoke
+        if: steps.state.outputs.todo != ''
+        continue-on-error: true      # the evals that do work still run; the last step fails the run
+        timeout-minutes: 30
+        run: |
+          sha=$(git rev-parse HEAD)
+          [ "$(cat /tmp/state/smoke-passed 2>/dev/null)" = "$sha" ] && { echo "already passed"; exit 0; }
+          git worktree add -q --detach /tmp/smoke HEAD
+          (cd /tmp/smoke && env -u GROQ_API_KEY -u GEMINI_API_KEY python -m evals.queue smoke)
+          echo "$sha" > /tmp/state/smoke-passed
+
+      - name: Run the queue
         id: run
-        if: steps.ready.outputs.go == 'true'
+        if: steps.state.outputs.todo != ''
         run: |
-          mkdir -p /tmp/done
-          declare -A CMD=(
-            [tables_answers]="python -m evals.tables.run --retrieval --answers"
-            [consistency_confirm]="python -m evals.consistency.run --confirm"
-            [see_maps]="python -m evals.see.run maps"
-            [see_study]="python -m evals.see.run study"
-            [see_levels]="python -m evals.see.run levels"
-            [redteam_surfaces]="python -m evals.redteam.surfaces --write"
-          )
-          end=$(( $(date +%s) + 320*60 ))
-          for e in ${{ steps.state.outputs.todo }}; do
-            left=$(( end - $(date +%s) ))
-            [ $left -gt 300 ] || { echo "::notice::Time budget used; the next run continues with $e."; break; }
-            echo "::group::$e"
-            set +e
-            timeout $left bash -c "${CMD[$e]}"
-            code=$?
-            set -e
-            echo "::endgroup::"
-            if [ $code -eq 0 ]; then
-              echo "$e finished"; touch "/tmp/done/$e"
-            elif [ $code -eq 124 ]; then
-              echo "::notice::$e ran out of time; progress saved, the next run continues it."; break
-            else
-              echo "::error::$e failed (exit $code); progress saved."; echo "failed=$e" >> "$GITHUB_OUTPUT"; break
-            fi
-          done
+          code=0
+          python -m evals.queue run ${{ steps.state.outputs.todo }} --state /tmp/state --minutes 300 || code=$?
+          cat /tmp/state/STATUS.md >> "$GITHUB_STEP_SUMMARY"
+          [ $code -eq 3 ] && { echo "::notice::More to do; the next run continues."; exit 0; }
+          exit $code
 
-      - name: Save progress
-        if: always() && steps.ready.outputs.go == 'true'
+      - name: Start the next run if there is more to do
+        # Can't loop: a run either uses its 5 hours or finishes or crashes an eval, and 3 crashes retire that eval.
+        if: ${{ !cancelled() && steps.run.outcome != 'skipped' && steps.run.outcome != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ ! -d /tmp/state ]; then
-            git worktree add -q --orphan -b eval-queue-state /tmp/state
-          fi
-          mkdir -p /tmp/state/eval-state /tmp/state/done /tmp/state/results
-          cp evals/benchmark/.cache/*.json /tmp/state/eval-state/ 2>/dev/null || true
-          cp /tmp/done/* /tmp/state/done/ 2>/dev/null || true
-          for f in evals/tables/results.json evals/tables/RESULTS.md evals/consistency/results.json evals/see/results.json \
-                   evals/redteam/results-surfaces.json evals/redteam/RESULTS-surfaces.md; do
-            [ -f "$f" ] && mkdir -p "/tmp/state/results/$(dirname "$f")" && cp "$f" "/tmp/state/results/$f"
-          done
-          cd /tmp/state
-          git add -A
-          git commit -q -m "chore(evals): save eval-queue progress" || { echo "no changes"; exit 0; }
-          git push -q origin HEAD:eval-queue-state
+          left=$(python -m evals.queue todo $EVALS --state /tmp/state)
+          [ -z "$left" ] || gh workflow run eval-queue.yml --ref "$GITHUB_REF_NAME" -f evals="$EVALS"
 
-      - name: Fail if an eval failed
-        if: steps.run.outputs.failed != ''
-        run: exit 1
+      - name: Fail if the dry run failed
+        if: always() && steps.smoke.outcome == 'failure'
+        run: |
+          echo "::error::An eval doesn't run start to finish; see the dry run step."
+          exit 1
