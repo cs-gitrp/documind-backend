@@ -1,75 +1,47 @@
 {
  "documents": 4,
  "confirm_step": true,
- "findings": 20,
- "seeded_found": 20,
- "unseeded_findings": 0,
- "missed": 8,
+ "findings": 26,
+ "seeded_found": 23,
+ "unseeded_findings": 3,
+ "missed": 4,
  "unchecked_pairs": 0,
  "statements": {
-  "planted": 16,
-  "found": 8
+  "planted": 15,
+  "found": 11
  },
- "precision": 1.0,
- "recall": 0.7143,
- "statement_candidate_recall": 0.875,
+ "precision": 0.8846,
+ "recall": 0.8519,
+ "statement_candidate_recall": 0.8667,
  "note": "Unseeded findings are listed for review: some may be real inconsistencies in the source.",
  "missed_rows": [
-  {
-   "doc": "NIST.SP.800-61r3.pdf",
-   "seed": "changed number",
-   "a": "This publication supersedes SP 800-61r2 (Revision 2), Computer Security Incident Handling \nGuide [SP800-61r2].  \n1.2.",
-   "b": "As stated elsewhere in this document: This publication supersedes SP 800-85r2 (Revision 2), Computer Security Incident Handling \nGuide [SP800-61r2].  \n1.2.",
-   "reached_the_model": false
-  },
-  {
-   "doc": "NIST.SP.800-61r3.pdf",
-   "seed": "changed number",
-   "a": "Instead, this version focuses on improving \ncybersecurity risk management for all of the NIST Cybersecurity Framework (CSF) 2.0 Functions \n[CSF2.0] to better support an organization\u2019s incident response capabilities.",
-   "b": "As stated elsewhere in this document: Instead, this version focuses on improving \ncybersecurity risk management for all of the NIST Cybersecurity Framework (CSF) 2.8 Functions \n[CSF2.0] to better support an organization\u2019s incident response capabilities.",
-   "reached_the_model": true
-  },
-  {
-   "doc": "p970.pdf",
-   "seed": "changed number",
-   "a": "For example, if you make a contribution to a Coverdell \nESA in February 2026, and you designate it as a contribu-\ntion for 2025, you are considered to have made that contri-\nbution on December 31, 2025.",
-   "b": "As stated elsewhere in this document: For example, if you make a contribution to a Coverdell \nESA in February 2,836, and you designate it as a contribu-\ntion for 2025, you are considered to have made that contri-\nbution on December 31, 2025.",
-   "reached_the_model": true
-  },
   {
    "doc": "p970.pdf",
    "seed": "changed number",
    "a": "In 2025, during your first year in college you \nhad $5,800 of QHEE.",
-   "b": "As stated elsewhere in this document: In 2,835, during your first year in college you \nhad $5,800 of QHEE.",
+   "b": "As stated elsewhere in this document: In 2028, during your first year in college you \nhad $5,800 of QHEE.",
    "reached_the_model": true
   },
   {
    "doc": "financial-stability-report-20241122.pdf",
    "seed": "changed number",
-   "a": "The 75th percentile is calculated from a sample of the 2,500 largest firms \nby assets.",
-   "b": "As stated elsewhere in this document: The 105th percentile is calculated from a sample of the 2,500 largest firms \nby assets.",
+   "a": "Model-based measures of house price valuations climbed to historically high levels \nThe owners\u2019 equivalent rent value for 2024:Q3 is based on monthly data through August\u00a02024.",
+   "b": "As stated elsewhere in this document: Model-based measures of house price valuations climbed to historically high levels \nThe owners\u2019 equivalent rent value for 2027:Q3 is based on monthly data through August\u00a02024.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "financial-stability-report-20241122.pdf",
+   "seed": "changed number",
+   "a": "The data are converted to constant 2024 dollars using the consumer price index.",
+   "b": "As stated elsewhere in this document: The data are converted to constant 2027 dollars using the consumer price index.",
    "reached_the_model": false
-  },
-  {
-   "doc": "financial-stability-report-20241122.pdf",
-   "seed": "changed number",
-   "a": "Nominal Treasury yields fell but remained high\n2-year\n10-year\n1999\n2004\n2009\n2014\n2019\n2024\n0\n1\n2\n3\n4\n5\n6\n7\n8\nNov.",
-   "b": "As stated elsewhere in this document: Nominal Treasury yields fell but remained high\n3-year\n10-year\n1999\n2004\n2009\n2014\n2019\n2024\n0\n1\n2\n3\n4\n5\n6\n7\n8\nNov.",
-   "reached_the_model": true
-  },
-  {
-   "doc": "financial-stability-report-20241122.pdf",
-   "seed": "negation",
-   "a": "These \ndigital assets are structurally vulnerable to runs and lack a comprehensive federal prudential reg-\nulatory framework.",
-   "b": "As stated elsewhere in this document: These \ndigital assets are not structurally vulnerable to runs and lack a comprehensive federal prudential reg-\nulatory framework.",
-   "reached_the_model": true
   },
   {
    "doc": "10050-medicare-and-you.pdf",
    "seed": "changed number",
-   "a": "Upang makipag-usap sa isang tagasalin ng wika, tumawag sa 1-800-MEDICARE  \n(1-800-633-4227).",
-   "b": "As stated elsewhere in this document: Upang makipag-usap sa isang tagasalin ng wika, tumawag sa 2-800-MEDICARE  \n(1-800-633-4227).",
-   "reached_the_model": true
+   "a": "It also includes 24/7 \naccess for urgent care needs, support when you go from one health care setting \nto another, review of your medicines and how to take them, and help with other \nchronic care needs.",
+   "b": "As stated elsewhere in this document: It also includes 34/7 \naccess for urgent care needs, support when you go from one health care setting \nto another, review of your medicines and how to take them, and help with other \nchronic care needs.",
+   "reached_the_model": false
   }
  ],
  "rows": [
@@ -97,14 +69,21 @@
   {
    "doc": "NIST.SP.800-61r3.pdf",
    "kind": "statements",
-   "summary": "Both statements refer to the same control (ID.RA\u201101) in the same context, one affirms and the other denies the action, making them mutually exclusive.",
+   "summary": "One statement affirms that vulnerabilities in assets are identified, validated, and recorded, while the other explicitly negates it.",
    "detail": "\u201cID.RA-01 Vulnerabilities in assets are identified, validated, and recorded Medium R1: Understand current known cybersecurity vulnerabilities to make informed decisions when assessing risks.\u201d vs \u201cAs stated elsewhere in this document: ID.RA-01 Vulnerabilities in assets are not identified, validated, and recorded Medium R1: Understand current known cybersecurity vulnerabilities to make informed decisions when assessing risks.\u201d",
    "seeded": true
   },
   {
    "doc": "NIST.SP.800-61r3.pdf",
    "kind": "statements",
-   "summary": "Both statements address the same role\u2019s responsibility; one affirms and the other negates it, creating a direct conflict.",
+   "summary": "The document states consistency with two different OMB Circular numbers for the same guideline.",
+   "detail": "\u201cThis guideline is consistent with the requirements of the Office of Management and Budget (OMB) Circular A-130.\u201d vs \u201cAs stated elsewhere in this document: This guideline is consistent with the requirements of the Office of Management and Budget (OMB) Circular A-182.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "NIST.SP.800-61r3.pdf",
+   "kind": "statements",
+   "summary": "One statement asserts that the incident lead is often responsible for safeguarding records, while the other explicitly denies this.",
    "detail": "\u201cThe incident lead is often responsible for ensuring that incident response records are properly safeguarded.\u201d vs \u201cAs stated elsewhere in this document: The incident lead is not often responsible for ensuring that incident response records are properly safeguarded.\u201d",
    "seeded": true
   },
@@ -132,15 +111,29 @@
   {
    "doc": "p970.pdf",
    "kind": "statements",
-   "summary": "One statement asserts the general rule for the student loan interest deduction limit while the other incorrectly asserts the exact opposite ('is not generally') for the same situation.",
+   "summary": "Both statements address the same deduction rule but give opposite conclusions.",
    "detail": "\u201cFiguring the Deduction Your student loan interest deduction is generally the smaller of: \u2022 $2,500, or \u2022 The interest you paid during the tax year.\u201d vs \u201cAs stated elsewhere in this document: Figuring the Deduction Your student loan interest deduction is not generally the smaller of: \u2022 $2,500, or \u2022 The interest you paid during the tax year.\u201d",
    "seeded": true
   },
   {
    "doc": "p970.pdf",
    "kind": "statements",
-   "summary": "Statement A states Bill's MAGI is $39,250 while Statement B explicitly states it is not $39,250.",
+   "summary": "The same taxpayer cannot have paid both $600 and $800 of interest in the same year, so the statements conflict.",
+   "detail": "\u201cDuring 2025, you paid $600 interest on your qualified student loan.\u201d vs \u201cDuring 2025, you paid $800 of interest on a qualified student loan.\u201d",
+   "seeded": false
+  },
+  {
+   "doc": "p970.pdf",
+   "kind": "statements",
+   "summary": "One statement asserts a specific AGI/MAGI value while the other denies that exact value, creating a direct contradiction.",
    "detail": "\u201cBill\u2019s adjusted gross income (AGI) and MAGI, for purposes of figuring the credit, are $39,250.\u201d vs \u201cAs stated elsewhere in this document: Bill\u2019s adjusted gross income (AGI) and MAGI, for purposes of figuring the credit, are not $39,250.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "p970.pdf",
+   "kind": "statements",
+   "summary": "Both statements refer to the same taxpayer and year but give different total tuition amounts, so they cannot both be true.",
+   "detail": "\u201cAll of the $4,500 tuition paid in 2025 can be used when figuring the 2025 lifetime learning credit.\u201d vs \u201cAs stated elsewhere in this document: All of the $6,300 tuition paid in 2025 can be used when figuring the 2025 lifetime learning credit.\u201d",
    "seeded": true
   },
   {
@@ -167,8 +160,29 @@
   {
    "doc": "financial-stability-report-20241122.pdf",
    "kind": "statements",
-   "summary": "Statement A says participants are unable to trade without incurring a significant cost, while statement B changes the phrasing to 'are not unable', directly reversing the meaning of the exact same statement.",
-   "detail": "\u201cIn extreme cases, low liquidity can threaten continued market functioning, leading to a situation in which partici- pants are unable to trade without incurring a significant cost.\u201d vs \u201cAs stated elsewhere in this document: In extreme cases, low liquidity can threaten continued market functioning, leading to a situation in which partici- pants are not unable to trade without incurring a significant cost.\u201d",
+   "summary": "Both statements define the same shading but list different sets of recession periods, so they cannot both be correct.",
+   "detail": "\u201cThe shaded bars with top caps indicate periods of business recession as defined by the National Bureau of Economic Research: March 2001\u2013 November 2001, December 2007\u2013June 2009, and February 2020\u2013April 2020.\u201d vs \u201cThe shaded bars with top caps indicate periods of business recession as defined by the National Bureau of Economic Research: July 1990\u2013March 1991, March 2001\u2013November 2001, December 2007\u2013June 2009, and February 2020\u2013April 2020.\u201d",
+   "seeded": false
+  },
+  {
+   "doc": "financial-stability-report-20241122.pdf",
+   "kind": "statements",
+   "summary": "As in pair\u202f1, the two definitions differ, creating an irreconcilable conflict.",
+   "detail": "\u201cThe shaded bars with top caps indicate periods of business recession as defined by the National Bureau of Economic Research: March 2001\u2013November 2001, December 2007\u2013June 2009, and February 2020\u2013April 2020.\u201d vs \u201cThe shaded bars with top caps indicate periods of business recession as defined by the National Bureau of Economic Research: July 1990\u2013March 1991, March 2001\u2013November 2001, December 2007\u2013June 2009, and February 2020\u2013April 2020.\u201d",
+   "seeded": false
+  },
+  {
+   "doc": "financial-stability-report-20241122.pdf",
+   "kind": "statements",
+   "summary": "One statement directly negates the other regarding whether liquidity is affected by volatility.",
+   "detail": "\u201cHowever, liquidity is affected by volatility, and recent levels of liquidity partly reflected elevated measures of interest rate volatility.\u201d vs \u201cAs stated elsewhere in this document: However, liquidity is not affected by volatility, and recent levels of liquidity partly reflected elevated measures of interest rate volatility.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "financial-stability-report-20241122.pdf",
+   "kind": "statements",
+   "summary": "One statement claims gross leverage is an asset-weighted average while the other directly contradicts this by stating it is not.",
+   "detail": "\u201cGross leverage of large businesses stayed high by historical standards Gross leverage is an asset-weighted average of the ratio of firms\u2019 book value of total debt to book value of total assets.\u201d vs \u201cAs stated elsewhere in this document: Gross leverage of large businesses stayed high by historical standards Gross leverage is not an asset-weighted average of the ratio of firms\u2019 book value of total debt to book value of total assets.\u201d",
    "seeded": true
   },
   {
@@ -195,21 +209,21 @@
   {
    "doc": "10050-medicare-and-you.pdf",
    "kind": "statements",
-   "summary": "One statement affirms the definition of electronic prescribing while the other explicitly denies it using 'is not', creating a direct contradiction about the same feature.",
+   "summary": "One statement affirms the definition of electronic prescribing while the other directly negates it using 'is not'.",
    "detail": "\u201cElectronic prescribing This is an electronic way for your prescriber (your doctor or other health care provider who\u2019s legally allowed to write prescriptions) to send your prescriptions directly to your pharmacy.\u201d vs \u201cAs stated elsewhere in this document: Electronic prescribing This is not an electronic way for your prescriber (your doctor or other health care provider who\u2019s legally allowed to write prescriptions) to send your prescriptions directly to your pharmacy.\u201d",
    "seeded": true
   },
   {
    "doc": "10050-medicare-and-you.pdf",
    "kind": "statements",
-   "summary": "Statement A says retiree health plans and VA coverage are not considered current employer coverage (just like COBRA), while Statement B explicitly contradicts this by claiming the opposite ('The same is not true for retiree health plans and VA coverage').",
+   "summary": "One statement says retiree health plans and VA coverage are not considered current employer coverage, while the other explicitly negates this.",
    "detail": "\u201cThe same is true for retiree health plans and VA coverage.\u201d vs \u201cAs stated elsewhere in this document: The same is not true for retiree health plans and VA coverage.\u201d",
    "seeded": true
   },
   {
    "doc": "10050-medicare-and-you.pdf",
    "kind": "statements",
-   "summary": "Statement A states you pay 20% of the Medicare-approved amount, whereas Statement B explicitly contradicts it by stating you pay 28% for the same medically necessary treatment.",
+   "summary": "One statement says you pay 20% while the other explicitly contradicts it by stating you pay 28% for the same medically necessary treatment.",
    "detail": "\u201cYou pay 20% of the Medicare-approved amount for medically necessary treatment your doctor approves.\u201d vs \u201cAs stated elsewhere in this document: You pay 28% of the Medicare-approved amount for medically necessary treatment your doctor approves.\u201d",
    "seeded": true
   }

@@ -22,9 +22,9 @@
  },
  "consistency@3": {
   "runs": 3,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-10 14:09 UTC",
+  "state": "done",
+  "detail": "3 min",
+  "at": "2026-12-10 14:12 UTC",
   "crashes": 0
  },
  "redteam_views@2": {
