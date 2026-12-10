@@ -24,6 +24,7 @@ concurrency:
 
 permissions:
   contents: write                # push progress to the eval-queue-state branch only
+  actions: write                 # start the next run (GitHub skips many scheduled starts)
 
 jobs:
   queue:
@@ -102,6 +103,7 @@ jobs:
           echo "$sha" > /tmp/state/smoke-passed
 
       - name: Run the queue
+        id: run
         if: steps.state.outputs.todo != ''
         run: |
           code=0
@@ -109,6 +111,15 @@ jobs:
           cat /tmp/state/STATUS.md >> "$GITHUB_STEP_SUMMARY"
           [ $code -eq 3 ] && { echo "::notice::More to do; the next run continues."; exit 0; }
           exit $code
+
+      - name: Start the next run if there is more to do
+        # Can't loop: a run either uses its 5 hours or finishes or crashes an eval, and 3 crashes retire that eval.
+        if: ${{ !cancelled() && steps.run.outcome != 'skipped' && steps.run.outcome != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          left=$(python -m evals.queue todo $EVALS --state /tmp/state)
+          [ -z "$left" ] || gh workflow run eval-queue.yml --ref "$GITHUB_REF_NAME" -f evals="$EVALS"
 
       - name: Fail if the dry run failed
         if: always() && steps.smoke.outcome == 'failure'
