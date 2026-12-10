@@ -1,0 +1,9 @@
+{
+ "consistency@2": {
+  "runs": 1,
+  "state": "running",
+  "detail": "",
+  "at": "2026-12-10 13:00 UTC",
+  "crashes": 0
+ }
+}

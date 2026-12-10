@@ -1,0 +1,343 @@
+{
+ "documents": 6,
+ "confirm_step": true,
+ "findings": 31,
+ "seeded_found": 27,
+ "unseeded_findings": 4,
+ "missed": 15,
+ "unchecked_pairs": 0,
+ "statements": {
+  "planted": 24,
+  "found": 9
+ },
+ "precision": 0.871,
+ "recall": 0.6429,
+ "statement_candidate_recall": 0.7083,
+ "note": "Unseeded findings are listed for review: some may be real inconsistencies in the source.",
+ "missed_rows": [
+  {
+   "doc": "p501.pdf",
+   "seed": "changed number",
+   "a": "Your child turned 19 on Decem-\nber 10.",
+   "b": "Your child turned 41 on Decem-\nber 10.",
+   "reached_the_model": false
+  },
+  {
+   "doc": "p501.pdf",
+   "seed": "changed number",
+   "a": "This is because, \nduring 2025, the child lived with your spouse \nlonger than with you.",
+   "b": "This is because, \nduring 4053, the child lived with your spouse \nlonger than with you.",
+   "reached_the_model": false
+  },
+  {
+   "doc": "p501.pdf",
+   "seed": "negation",
+   "a": "Because you \nare married filing a separate return, you enter \n$15,750 on line 6.",
+   "b": "Because you \nare not married filing a separate return, you enter \n$15,750 on line 6.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "NIST.CSWP.01162020.pdf",
+   "seed": "changed number",
+   "a": "Attribute Reference  \n(NIST SP 800-63-3 [8])  \nA statement asserting a property of a subscriber without necessarily \ncontaining identity information, independent of format.",
+   "b": "Attribute Reference  \n(NIST SP 800-129-3 [8])  \nA statement asserting a property of a subscriber without necessarily \ncontaining identity information, independent of format.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "NIST.CSWP.01162020.pdf",
+   "seed": "changed number",
+   "a": "Confidentiality \n(44 U.S.C. [13]) \nPreserving authorized restrictions on information access and disclosure, \nincluding means for protecting personal privacy and proprietary \ninformation.",
+   "b": "Confidentiality \n(91 U.S.C. [13]) \nPreserving authorized restrictions on information access and disclosure, \nincluding means for protecting personal privacy and proprietary \ninformation.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "NIST.CSWP.01162020.pdf",
+   "seed": "negation",
+   "a": "Governance Policies, Processes, and \nProcedures (GV.PO-P): The policies, \nprocesses, and procedures to manage and \nmonitor the organization\u2019s regulatory, \nlegal, risk, environmental, and operational \nrequirements are understood and inform \nthe management of privacy risk.",
+   "b": "Governance Policies, Processes, and \nProcedures (GV.PO-P): The policies, \nprocesses, and procedures to manage and \nmonitor the organization\u2019s regulatory, \nlegal, risk, environmental, and operational \nrequirements are not understood and inform \nthe management of privacy risk.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "NIST.CSWP.01162020.pdf",
+   "seed": "negation",
+   "a": "CT.DP-P2: Data are processed to limit the identification of individuals \n(e.g., de-identification privacy techniques, tokenization).",
+   "b": "CT.DP-P2: Data are not processed to limit the identification of individuals \n(e.g., de-identification privacy techniques, tokenization).",
+   "reached_the_model": true
+  },
+  {
+   "doc": "CDOC-110hdoc50.pdf",
+   "seed": "changed number",
+   "a": "Congress \nshall have power to ..............................................................\n1 \n8 \n2 \nBounties and pensions, shall not be questioned.",
+   "b": "Congress \nshall have power to ..............................................................\n5 \n8 \n2 \nBounties and pensions, shall not be questioned.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "CDOC-110hdoc50.pdf",
+   "seed": "changed number",
+   "a": "Provisions relating to the .............\n4 \n3 \n1 \nForts, magazines, arsenals, dock-yards, and other needful \nbuildings.",
+   "b": "Provisions relating to the .............\n11 \n3 \n1 \nForts, magazines, arsenals, dock-yards, and other needful \nbuildings.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "CDOC-110hdoc50.pdf",
+   "seed": "negation",
+   "a": "It was declared by the Administrator \nof General Services on July 5, 1971, to have been ratified by the legislature of 39 \nof the 50 States.",
+   "b": "It was not declared by the Administrator \nof General Services on July 5, 1971, to have been ratified by the legislature of 39 \nof the 50 States.",
+   "reached_the_model": false
+  },
+  {
+   "doc": "CDOC-110hdoc50.pdf",
+   "seed": "negation",
+   "a": "CERTIFICATION OF VALIDITY \nPublication of the certifying statement of the Administrator of General Services \nthat the amendment had become valid was made on February 25, 1967, F.R.",
+   "b": "CERTIFICATION OF VALIDITY \nPublication of the certifying statement of the Administrator of General Services \nthat the amendment had become valid was not made on February 25, 1967, F.R.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "are-you-ready-guide.pdf",
+   "seed": "changed number",
+   "a": "Work with \nyour neighbors to remove underbrush and \nthin trees. \n\u2022 Remove tree and shrub canopies that \npatch together within 200 feet from any \nstructure in the neighborhood.  \n\u2022 Use fire-resistant construction materials \nwhen renovating or building new homes.",
+   "b": "Work with \nyour neighbors to remove underbrush and \nthin trees. \n\u2022 Remove tree and shrub canopies that \npatch together within 403 feet from any \nstructure in the neighborhood.  \n\u2022 Use fire-resistant construction materials \nwhen renovating or building new homes.",
+   "reached_the_model": false
+  },
+  {
+   "doc": "are-you-ready-guide.pdf",
+   "seed": "negation",
+   "a": "An In-Depth Guide to Citizen Preparedness is available for free.",
+   "b": "An In-Depth Guide to Citizen Preparedness is not available for free.",
+   "reached_the_model": false
+  },
+  {
+   "doc": "nasa-20170011268.pdf",
+   "seed": "changed number",
+   "a": "Advances in Human Factors in Robotics and Unmanned System. \n499, 127--136 (2017) \n10.",
+   "b": "Advances in Human Factors in Robotics and Unmanned System. \n1001, 127--136 (2017) \n10.",
+   "reached_the_model": false
+  },
+  {
+   "doc": "nasa-20230014877.pdf",
+   "seed": "changed number",
+   "a": "A total of 34 participants from teams across the 10 NASA Centers \nparticipated in the study, including four consultants who helped train NASA teams to effectively adopt agile \napproaches.",
+   "b": "A total of 71 participants from teams across the 10 NASA Centers \nparticipated in the study, including four consultants who helped train NASA teams to effectively adopt agile \napproaches.",
+   "reached_the_model": false
+  }
+ ],
+ "rows": [
+  {
+   "doc": "p501.pdf",
+   "kind": "numbers",
+   "summary": "Shares in one statement add up to 113%",
+   "detail": "Of total spending, 62% went to operations and 51% went to capital projects.",
+   "seeded": true
+  },
+  {
+   "doc": "p501.pdf",
+   "kind": "numbers",
+   "summary": "Says Three issues, then lists 4",
+   "detail": "Three issues were identified during the review. First, staffing was short. Second, tooling was outdated. Third, reporting was slow. Fourth, budgets were unclear. This means your parent can claim Jordan as a qualifying child for all of the five tax benefits listed earlier, if your parent qualifies fo",
+   "seeded": true
+  },
+  {
+   "doc": "p501.pdf",
+   "kind": "gap",
+   "summary": "Refers to appendix Q, which the document doesn't contain",
+   "detail": "of $3,000, and no itemized deductions. You use Table 8 to figure the standard deduction amount. The full procedure is described in Appendix Q. You enter $4,000 ($7,000 \u2212 $3,000) on line 1, add lines 1 and 2, and enter $4,450 on line 3. On line 5, you enter $4",
+   "seeded": true
+  },
+  {
+   "doc": "p501.pdf",
+   "kind": "statements",
+   "summary": "Statement A affirms that the parent with the higher AGI is the custodial parent in equal-nights situations, while Statement B directly contradicts this by stating they are not.",
+   "detail": "\u201cIf the child lived with each parent for an equal number of nights during the year, the custodial parent is the pa- rent with the higher AGI.\u201d vs \u201cIf the child lived with each parent for an equal number of nights during the year, the custodial parent is not the pa- rent with the higher AGI.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "NIST.CSWP.01162020.pdf",
+   "kind": "numbers",
+   "summary": "Shares in one statement add up to 113%",
+   "detail": "Of total spending, 62% went to operations and 51% went to capital projects.",
+   "seeded": true
+  },
+  {
+   "doc": "NIST.CSWP.01162020.pdf",
+   "kind": "numbers",
+   "summary": "Says Three issues, then lists 4",
+   "detail": "Three issues were identified during the review. First, staffing was short. Second, tooling was outdated. Third, reporting was slow. Fourth, budgets were unclear. PR.AC-P6: Individuals and devices are proofed and bound to credentials, and authenticated commensurate with the risk of the transaction (e",
+   "seeded": true
+  },
+  {
+   "doc": "NIST.CSWP.01162020.pdf",
+   "kind": "gap",
+   "summary": "Refers to section 3.1, which the document doesn't contain",
+   "detail": "oes through these phases, it may use informative references to provide guidance on prioritizing or achieving outcomes. See section 3.1 for more information about informative references. In addition, a repository can be found at https://www.nist.gov/priv",
+   "seeded": false
+  },
+  {
+   "doc": "NIST.CSWP.01162020.pdf",
+   "kind": "gap",
+   "summary": "Refers to appendix Q, which the document doesn't contain",
+   "detail": "systems, products, or services. \u2022 It is not obligatory to achieve an outcome in its entirety. The full procedure is described in Appendix Q. An organization may use its Profiles to express partial achievement of an outcome, as not all aspects of an outcome m",
+   "seeded": true
+  },
+  {
+   "doc": "NIST.CSWP.01162020.pdf",
+   "kind": "gap",
+   "summary": "Refers to section 2.1, which the document doesn't contain",
+   "detail": "eve outcomes can be found at https://www.nist.gov/privacy-framework. Cybersecurity Framework Alignment: \u2022 As noted in section 2.1, organizations can use the five Privacy Framework Functions\u2014Identify-P, Govern-P, Control-P, Communicate-P, and Protec",
+   "seeded": false
+  },
+  {
+   "doc": "NIST.CSWP.01162020.pdf",
+   "kind": "statements",
+   "summary": "Statement A says that governance and risk management policies address privacy risks, while Statement B says that policies and procedures are not understood and do not inform the management of privacy risk.",
+   "detail": "\u201cGV.PO-P6: Governance and risk management policies, processes, and procedures address privacy risks.\u201d vs \u201cGovernance Policies, Processes, and Procedures (GV.PO-P): The policies, processes, and procedures to manage and monitor the organization\u2019s regulatory, legal, risk, environmental, and operational requirements are not understood and inform the management of privacy risk.\u201d",
+   "seeded": false
+  },
+  {
+   "doc": "CDOC-110hdoc50.pdf",
+   "kind": "numbers",
+   "summary": "Shares in one statement add up to 113%",
+   "detail": "Of total spending, 62% went to operations and 51% went to capital projects.",
+   "seeded": true
+  },
+  {
+   "doc": "CDOC-110hdoc50.pdf",
+   "kind": "numbers",
+   "summary": "Says Three issues, then lists 4",
+   "detail": "Three issues were identified during the review. First, staffing was short. Second, tooling was outdated. Third, reporting was slow. Fourth, budgets were unclear. Congress shall prescribe the manner of proving such acts, records, and proceedings ...................................... 4 1 .......... J",
+   "seeded": true
+  },
+  {
+   "doc": "CDOC-110hdoc50.pdf",
+   "kind": "gap",
+   "summary": "Refers to appendix Q, which the document doesn't contain",
+   "detail": "........................ 3 1 .......... Bill of attainder or ex post facto law shall be passed. The full procedure is described in Appendix Q. No ..... 1 9 3 Bill of attainder, ex post facto law, or law impairing the ob- ligation of contracts. No State shall",
+   "seeded": true
+  },
+  {
+   "doc": "are-you-ready-guide.pdf",
+   "kind": "numbers",
+   "summary": "Says Three issues, then lists 4",
+   "detail": "Three issues were identified during the review. First, staffing was short. Second, tooling was outdated. Third, reporting was slow. Fourth, budgets were unclear. Fit test each mask to ensure a tight seal on the face. For more information about N95 respirators, visit CDC.gov.",
+   "seeded": true
+  },
+  {
+   "doc": "are-you-ready-guide.pdf",
+   "kind": "numbers",
+   "summary": "Shares in one statement add up to 113%",
+   "detail": "Of total spending, 62% went to operations and 51% went to capital projects.",
+   "seeded": true
+  },
+  {
+   "doc": "are-you-ready-guide.pdf",
+   "kind": "gap",
+   "summary": "Refers to appendix Q, which the document doesn't contain",
+   "detail": "nent, or already happening. An In-Depth Guide to Citizen Preparedness is not available for free. The full procedure is described in Appendix Q. Follow both watches and warnings carefully to know the next actions to take. \u2022 Do not stay inside mobile homes or",
+   "seeded": true
+  },
+  {
+   "doc": "are-you-ready-guide.pdf",
+   "kind": "statements",
+   "summary": "Statement A advises reporting someone acting suspicious, while Statement B contradicts this by advising to report someone who is not acting suspicious.",
+   "detail": "\u201cActive Shooter \u2022 If you see something or someone who is acting suspicious, report it to local law enforcement. \u2022 Run, Hide, or Fight.\u201d vs \u201cActive Shooter \u2022 If you see something or someone who is not acting suspicious, report it to local law enforcement. \u2022 Run, Hide, or Fight.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "are-you-ready-guide.pdf",
+   "kind": "statements",
+   "summary": "Statement A states that 12 inches of moving water may lift a small vehicle, whereas Statement B gives the figure as 27 inches for the exact same scenario.",
+   "detail": "\u201cAs little as 12 inches of moving water may lift a small vehicle.\u201d vs \u201cAs little as 27 inches of moving water may lift a small vehicle.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20170011268.pdf",
+   "kind": "numbers",
+   "summary": "Shares in one statement add up to 113%",
+   "detail": "Of total spending, 62% went to operations and 51% went to capital projects.",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20170011268.pdf",
+   "kind": "numbers",
+   "summary": "Says Three issues, then lists 4",
+   "detail": "Three issues were identified during the review. First, staffing was short. Second, tooling was outdated. Third, reporting was slow. Fourth, budgets were unclear. No need to consult many other programs to get various info.\u201d HAT Features. Items specific to the HAT tenets were rated both post-scenario ",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20170011268.pdf",
+   "kind": "gap",
+   "summary": "Refers to appendix Q, which the document doesn't contain",
+   "detail": "tems must ad- just to allow for a more dynamic relationship involving cooperation and team- work. The full procedure is described in Appendix Q. As part of an ongoing project to develop a framework for human- autonomy teaming (HAT) in aviation, a study was conduc",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20170011268.pdf",
+   "kind": "statements",
+   "summary": "Statement B directly contradicts Statement A by inserting 'not' into the definition of operator action for burdening levels.",
+   "detail": "\u201cBurdening refers to whether the operator is expected to take an action or if another agent or onboard pilot is responsible.\u201d vs \u201cBurdening refers to whether the operator is not expected to take an action or if another agent or onboard pilot is responsible.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20170011268.pdf",
+   "kind": "statements",
+   "summary": "Statement A describes the Traffic Situation Display as a 3D map while Statement B describes it as a 9D map.",
+   "detail": "\u201cThe Traffic Situation Display (TSD) is a 3D map display of company aircraft (see Fig.\u201d vs \u201cThe Traffic Situation Display (TSD) is a 9D map display of company aircraft (see Fig.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20170011268.pdf",
+   "kind": "statements",
+   "summary": "Statement A explicitly states they are not working towards making these more flexible, whereas Statement B states they are working towards it.",
+   "detail": "\u201cWe are not working towards making these more flexible with varying levels of automation and branch points.\u201d vs \u201cWe are working towards making these more flexible with varying levels of automation and branch points.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20230014877.pdf",
+   "kind": "numbers",
+   "summary": "Shares in one statement add up to 113%",
+   "detail": "Of total spending, 62% went to operations and 51% went to capital projects.",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20230014877.pdf",
+   "kind": "numbers",
+   "summary": "Says Three issues, then lists 4",
+   "detail": "Three issues were identified during the review. First, staffing was short. Second, tooling was outdated. Third, reporting was slow. Fourth, budgets were unclear. What did leaders/managers do to hinder your agile team? 12 If using a hybrid approach (a combination of agile techniques and traditional p",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20230014877.pdf",
+   "kind": "gap",
+   "summary": "Refers to appendix Q, which the document doesn't contain",
+   "detail": "d empowering the team Fig. 4 Participants\u2019 Quotes Related to NASA Teams\u2019 Transition to Agile The full procedure is described in Appendix Q.",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20230014877.pdf",
+   "kind": "statements",
+   "summary": "One statement affirms that most responses were centric to engaging MBSE and digital tooling, while the other directly negates it using the exact same context and citation.",
+   "detail": "\u201cHowever, most responses were more centric to engaging MBSE and other digital tooling opportunities [1].\u201d vs \u201cHowever, most responses were not more centric to engaging MBSE and other digital tooling opportunities [1].\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20230014877.pdf",
+   "kind": "statements",
+   "summary": "One statement states that she was researching these outcomes, while the other explicitly adds 'not' to the exact same claim.",
+   "detail": "\u201cJackelynne Silva-Martinez, who was researching outcomes and leadership characteristics from NASA agile teams [3,4,5].\u201d vs \u201cJackelynne Silva-Martinez, who was not researching outcomes and leadership characteristics from NASA agile teams [3,4,5].\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20230014877.pdf",
+   "kind": "statements",
+   "summary": "The statements give conflicting timeframes (June to August of 2022 versus June to August of 4047) for the exact same interview activity by Pawlikowski.",
+   "detail": "\u201cPawlikowski via Microsoft Teams video and audio conference calls from June to August of 2022.\u201d vs \u201cPawlikowski via Microsoft Teams video and audio conference calls from June to August of 4047.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20230014877.pdf",
+   "kind": "statements",
+   "summary": "One statement affirms her work focused on NASA agile teams, while the other states she was not researching outcomes and leadership characteristics from NASA agile teams.",
+   "detail": "\u201cJackelynne Silva-Martinez that focused on NASA agile teams.\u201d vs \u201cJackelynne Silva-Martinez, who was not researching outcomes and leadership characteristics from NASA agile teams [3,4,5].\u201d",
+   "seeded": false
+  }
+ ]
+}
