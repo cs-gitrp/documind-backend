@@ -2,8 +2,8 @@
 
 | Eval | State | Runs | Updated | Detail |
 |---|---|---|---|---|
-| consistency | done | 1 | 2026-12-10 13:03 UTC | 3 min |
-| consistency_heldout | done | 1 | 2026-12-10 13:04 UTC | 1 min |
+| consistency | running | 1 | 2026-12-10 13:17 UTC |  |
+| consistency_heldout | waiting | 0 |  |  |
 | actions | running | 1 | 2026-12-10 13:04 UTC |  |
 | templates | waiting | 0 |  |  |
 | pages | waiting | 0 |  |  |

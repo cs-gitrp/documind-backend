@@ -19,5 +19,12 @@
   "detail": "",
   "at": "2026-12-10 13:04 UTC",
   "crashes": 0
+ },
+ "consistency@3": {
+  "runs": 1,
+  "state": "running",
+  "detail": "",
+  "at": "2026-12-10 13:17 UTC",
+  "crashes": 0
  }
 }
