@@ -12,5 +12,5 @@
 | notebook | waiting | 0 |  |  |
 | maps | waiting | 0 |  |  |
 | study | waiting | 0 |  |  |
-| redteam_views | running | 1 | 2026-12-10 13:17 UTC |  |
+| redteam_views | running | 2 | 2026-12-10 13:50 UTC |  |
 | redteam_2_1 | waiting | 0 |  |  |
