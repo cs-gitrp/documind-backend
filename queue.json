@@ -8,9 +8,9 @@
  },
  "consistency_heldout@2": {
   "runs": 1,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-10 13:03 UTC",
+  "state": "done",
+  "detail": "1 min",
+  "at": "2026-12-10 13:04 UTC",
   "crashes": 0
  }
 }
