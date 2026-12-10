@@ -6,7 +6,7 @@
 | consistency_heldout | done | 1 | 2026-12-10 14:21 UTC | 9 min |
 | actions | done | 2 | 2026-12-10 15:31 UTC | 70 min |
 | templates | done | 2 | 2026-12-10 21:58 UTC | 165 min |
-| pages | waiting | 0 |  |  |
+| pages | running | 1 | 2026-12-10 21:58 UTC |  |
 | diagrams | waiting | 0 |  |  |
 | compare | waiting | 0 |  |  |
 | notebook | waiting | 0 |  |  |
