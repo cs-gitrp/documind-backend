@@ -115,7 +115,10 @@ def execute(job: Job, fake: bool) -> None:
         if url := os.getenv("EVAL_LOCAL_LLM"):       # e.g. a Kaggle GPU serving gpt-oss-20b: no daily limit (kaggle_run.py)
             groq, model = llm_router.PROVIDERS["groq"], os.environ["EVAL_LOCAL_MODEL"]
             llm_router.PROVIDERS["local"] = replace(groq, name="local", base_url=url, key_env="EVAL_LOCAL_LLM",
-                                                    models={role: [model] for role in llm_router.ROLES})
+                                                    models={role: [model] for role in llm_router.ROLES},
+                                                    # thinking longer can use up the reply's whole token limit and leave
+                                                    # no text; the app then asks the next model, but here there is none
+                                                    extra={role: {"reasoning_effort": "low"} for role in llm_router.ROLES})
             os.environ.update(LLM_PROVIDERS="local", LLM_TIMEOUT_S="1500")
         else:
             os.environ.update(MODELS)
