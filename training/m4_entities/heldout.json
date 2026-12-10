@@ -1,0 +1,1112 @@
+{
+ "passages": [
+  "NIST Privacy Framework January 16, 2020 14 notable when the data processing ecosystem crosses national boundaries, such as with international data transfers. Organizational practices that support communication may include: • Determining privacy requirements; • Enacting privacy requirements through formal agreement (e.g., contracts, multi-party frameworks); • Communicating how those privacy requirements will be verified and validated; • Verifying that privacy requirements are met through a variety of assessment methodologies; and • Governing and managing the above activities. Informing Buying Decisions Since either a Current or Target Profile can be used to generate a prioritized list of privacy requirements, these Profiles can also be used to inform decisions about buying products and services. By first selecting outcomes that are relevant to its privacy goals, an organization then can evaluate partners’ systems,",
+  "NIST Privacy Framework January 16, 2020 4 operating as intended, but the data processing could lead to people feeling surveilled. In an increasingly connected world, some problems can arise simply from individuals’ interactions with systems, products, and services, even when the data being processed is not directly linked to identifiable individuals. For example, smart cities technologies could be used to alter or influence people’s behavior such as where or how they move through the city.9 Problems also can arise where there is a loss of confidentiality, integrity, or availability at some point in the data processing, such as data theft by external attackers or the unauthorized access or use of data by employees. Figure 2 shows these types of cybersecurity-related privacy events as the overlap between privacy and cybersecurity risks. Once an organization can identify the likelihood of any given problem arising from the data processing,",
+  "organizational budget is based on an understanding of the current and predicted risk environment and risk tolerance. Business units implement executive vision and analyze system- level risks in the context of the organizational risk tolerances. Privacy risk management is part of the organizational culture and evolves from lessons learned and continuous awareness of data processing and resulting privacy risks. The organization can quickly and efficiently account for changes to business/mission objectives in how risk is approached and communicated. • Data Processing Ecosystem Relationships – The organization understands its role(s), dependencies, and dependents in the larger ecosystem and contributes to the community’s broader understanding of risks. The organization uses real-time or near-real-time information to understand and consistently act upon privacy ecosystem risks associated with the products and",
+  "All six Functions have vital roles in incident response. Govern, Identify, and Protect help organizations prevent some incidents, prepare to handle incidents that do occur, reduce the impact of those incidents, and improve incident response and cybersecurity risk management practices based on lessons learned. Detect, Respond, and Recover help organizations discover, manage, prioritize, contain, eradicate, and recover from cybersecurity incidents, as well as perform incident reporting, notification, and other incident-related communications. Fig. 2. Incident response life cycle model based on CSF 2.0 Functions The bottom level reflects that the preparation activities of Govern, Identify, and Protect are not part of the incident response itself. Rather, they are much broader cybersecurity risk management activities that also support incident response. Incident response is shown in the top level of the figure: Detect, Respond, and Recover. Additionally, the need for continuous",
+  "NIST SP 800-61r3 Incident Response Recommendations and April 2025 Considerations for Cyber Risk Management 31 CSF Element CSF Element Description Priority Recommendations, Considerations, Notes R4: Notify affected third parties of data breaches and other cybersecurity incidents in accordance with regulatory, legal, and contractual requirements. R5: Notify law enforcement agencies and regulatory bodies of incidents based on criteria in the incident response plan and management approval. Designated individuals should contact these parties in a manner consistent with the requirements of the law and the organization’s policies and procedures. RS.CO-03 Information is shared with designated internal and external stakeholders High N1: Voluntary incident information sharing is often mutually beneficial because the same threats and attacks simultaneously affect multiple organizations. An example is sharing information about observed TTPs with a sector-specific Information Sharing",
+  "NIST SP 800-61r3 Incident Response Recommendations and April 2025 Considerations for Cyber Risk Management 21 CSF Element CSF Element Description Priority Recommendations, Considerations, Notes N3: It is outside of the scope of this Profile to provide recommendations and considerations on protecting assets, other than a few notes of practices that specifically benefit incident response activities. PR.AA (Identity Management, Authentication, and Access Control) Access to physical and logical assets is limited to authorized users, services, and hardware and managed commensurate with the assessed risk of unauthorized access Medium N1: See the notes for PR. PR.AA-01 Identities and credentials for authorized users, services, and hardware are managed by the organization Medium N1: See the notes for PR. PR.AA-02 Identities are proofed and bound to credentials based on the context of interactions Medium N1: See the notes for PR. PR.AA-03 Users, services, and hardware",
+  "You can’t claim the higher standard de- duction for an individual other than yourself and your spouse. Examples The following examples illustrate how to deter- mine your standard deduction using Table 6 and Table 7. Example 1. A married couple is filing a joint return for 2025. Both are under age 65. Neither is blind, and neither can be claimed as a de- pendent. They decide not to itemize their de- ductions. They use Table 6. Their standard de- duction is $31,500. Example 2. The facts are the same as in Example 1, except that one of the spouses is blind at the end of 2025. They use Table 7. Their standard deduction is $33,100. Example 3. A married couple is filing a joint return for 2025. Both are over age 65. Neither is blind, and neither can be claimed as a depend- ent. If they don’t itemize deductions, they use Table 7. Their standard deduction is $34,700. Standard Deduction for Dependents The standard deduction for an individual who can be claimed as a dependent on another per-",
+  "shortened links), telephone calls, or social media channels to request or verify per- sonal or financial information. This includes requests for personal identification num- bers (PINs), passwords, or similar informa- tion for credit cards, banks, or other finan- cial accounts. • Go to IRS.gov/IdentityTheft, the IRS Iden- tity Theft Central webpage, for information on identity theft and data security protec- tion for taxpayers, tax professionals, and businesses. If your SSN has been lost or stolen or you suspect you’re a victim of tax-related identity theft, you can learn what steps you should take. • Get an Identity Protection PIN (IP PIN). IP PINs are six-digit numbers assigned to tax- payers to help prevent the misuse of their SSNs on fraudulent federal income tax re- turns. When you have an IP PIN, it pre- vents someone else from filing a tax return with your SSN. To learn more, go to IRS.gov/IPPIN. Ways to check on the status of your refund. • Go to IRS.gov/Refunds. •",
+  "account. It’s free and secure, and no sign-in is required. You can change or can- cel within 2 days of scheduled payment. • Debit Card, Credit Card, or Digital Wallet: Choose an approved payment processor to pay online or by phone. • Electronic Funds Withdrawal: Schedule a payment when filing your federal taxes us- ing tax return preparation software or through a tax professional. • Electronic Federal Tax Payment System: This is the best option for businesses. En- rollment is required. • Check or Money Order: Mail your payment to the address listed on the notice or in- structions. • Cash: You may be able to pay your taxes with cash at a participating retail store. • Same-Day Wire: You may be able to do same-day wire from your financial institu- tion. Contact your financial institution for availability, cost, and time frames. Note: The IRS uses the latest encryption technology to ensure that the electronic pay- ments you make online, by phone, or from a mobile device using the IRS2Go app are safe",
+  "figure the deduction until you have figured this interest ex- clusion. Therefore, if you had interest expenses attributa- ble to royalties and deductible on Schedule E (Form 1040), Supplemental Income and Loss, you must make a special computation of your deductible interest without re- gard to this exclusion to figure the net royalty income inclu- ded in your MAGI. See Form 8815 and its instructions for more information. TIP CAUTION ! Publication 970 (2025) Chapter 9 Education Savings Bond Program 57",
+  "on sabbatical leave granted for travel, you traveled through France to improve your knowledge of the French language. You chose your itinerary and most of your activi- ties to improve your French language skills. You can’t de- duct your travel expenses as education expenses. This is true even if you spent most of your time learning French by visiting French schools and families, attending movies or plays, and engaging in similar activities. No Double Benefit Allowed You can’t do the following. • Deduct work-related education expenses as business expenses if you benefit from these expenses under any other provision of the law. • Deduct work-related education expenses paid with tax-free scholarship, grant, or employer-provided edu- cational assistance. 64 Chapter 11 Business Deduction for Work-Related Education Publication 970 (2025)",
+  "Contrast to the lifetime learning credits 73 Coordination with Coverdell ESA distributions 45 Coordination with qualified tuition program (QTP) distributions 52 Eligible educational institution 13 Eligible student 17 Requirements (Figure 2-2) 18 Expenses qualifying for 11, 15 Figuring the credit 19 Income level, effect on amount of credit 20 Income limits 20 Modified adjusted gross income (MAGI) 20 Modified adjusted gross income (MAGI) Worksheet 2-1 20 Overview of American opportunity credit (Table 2-1) 10 Phaseout 20 Qualified education expenses 13 Tax benefit of 9 AQEE: Adjusted qualified education expenses 44 AQHEE: Adjusted qualified higher education expenses 45 Armed Forces Health Professions Scholarship and Financial Assistance Program 8 Assistance (See Tax help) Athletic scholarships 6 B Bar review course 62 Bonds, education savings (See Education savings bond program) Business deduction for work-related education 59-67 Accountable plans 65, 66 Adjustments to qualifying work-related",
+  "Concerns over u.S. fi scal debt sustainability was the top-cited risk. It was noted that increased Trea- sury issuance could begin to crowd out private investment or constrain policy responses in an eco- nomic downturn. Middle East tensions respondents noted the most immediate risk in Middle East tensions would be a widening of the con- ﬂ ict within the region, with some highlighting a tail risk that it could become a global conﬂ ict. Disrup- tions to energy supplies, and potentially broader commodity markets, are seen as the main channels impacting fi nancial stability. Policy uncertainty respondents continued to see policy uncertainty as a risk, though it was cited less often relative to the last survey. Contacts noted elevated policy uncertainty can depress sentiment. The need to raise the federal debt limit next year was specifi cally cited by respondents as a potential watchpoint. U.S. recession Contacts cited the potential for a u.S. economic downturn more often than in the previous survey.",
+  "56 Financial Stability Report Figure 3.15. Growth of bank credit commitments to nonbank financial institutions slowed in recent quarters Committed amounts on credit lines and term loans extended to nonbank financial institutions by a balanced panel of 24 bank holding companies that have filed Form FR Y-14Q in every quarter since 2018:Q1. Nonbank financial institutions are identified based on reported North American Industry Classification System (NAICS) codes. In addition to NAICS codes, a name-matching algorithm is applied to identify specific entities such as real estate investment trusts (REITs), spe- cial purpose entities, collateralized loan obligations (CLOs), and asset-backed securities (ABS). BDC is business development company. REITs incorporate both mortgage (trading) REITs and equity REITs. Broker-dealers also include commodity contracts dealers and brokerages and other securities and commodity exchanges. Other financial vehicles include closed-end investment and mutual funds.",
+  "(see Section 1, Asset Valuations). 2. Borrowing by businesses and households. Vulnerabilities from business and household debt remained moderate. Total debt of households and businesses as a fraction of gross domestic product (GDP) continued to trend down to a level that is very low relative to the past two decades. Household debt relative to GDP is especially subdued relative to recent history, and most household debt is owed by prime-rated borrowers who are well positioned to meet their payment obligations. That said, delinquency rates on credit cards and auto loans among borrowers with nonprime credit ratings are above pre-pandemic levels. Indicators of business leverage remained elevated relative to historical levels, and private credit arrangements have been growing rapidly. Nonetheless, measures of the ability of businesses to service their debt have been stable within typical ranges, in part reflecting robust corporate earnings (see Section 2, Borrowing by Businesses and Households).",
+  "and such Officer shall act accordingly, until the Disability be re- moved, or a President shall be elected. 7 The President shall, at stated Times, receive for his Services, a Compensation, which shall neither be encreased nor diminished during the Period for which he shall have been elected, and he shall not receive within that Period any other Emolument from the United States, or any of them. 8 Before he enter on the Execution of his Office, he shall take the following Oath or Affirmation:—‘‘I do solemnly swear (or affirm) that I will faithfully execute the Office of President of the United States, and will to the best of my Ability, preserve, protect and de- fend the Constitution of the United States.’’ SECTION 2. 1 The President shall be Commander in Chief of the Army and Navy of the United States, and of the Militia of the sev- eral States, when called into the actual Service of the United States; he may require the Opinion, in writing, of the principal Of-",
+  "Hampshire, June 21, 1788; Virginia, June 25, 1788; and New York, July 26, 1788. The President informed Congress, on the 28th of January, 1790, that North Carolina had rati- fied the Constitution November 21, 1789; and he informed Congress on the 1st of June, 1790, that Rhode Island had ratified the Constitution May 29, 1790. Vermont, in convention, ratified the Constitution January 10, 1791, and was, by an act of Congress approved February 18, 1791, ‘‘received and admitted into this Union as a new and entire member of the United States.’’ 2 The part of this clause relating to the mode of apportionment of representatives among the several States has been affected by section 2 of amendment XIV, and as to taxes on incomes without apportionment by amendment XVI. 3 This clause has been affected by clause 1 of amendment XVII. SECTION 2. 1 The House of Representatives shall be composed of Members chosen every second Year by the People of the several",
+  "and naval Forces; 15 To provide for calling forth the Militia to execute the Laws of the Union, suppress Insurrections and repel Invasions; 16 To provide for organizing, arming, and disciplining, the Militia, and for governing such Part of them as may be employed in the Service of the United States, reserving to the States respectively, the Appointment of the Officers, and the Authority of training the Militia according to the discipline prescribed by Congress; 17 To exercise exclusive Legislation in all Cases whatsoever, over such District (not exceeding ten Miles square) as may, by Cession of particular States, and the Acceptance of Congress, become the Seat of the Government of the United States, and to exercise like Authority over all Places purchased by the Consent of the Legisla- ture of the State in which the Same shall be, for the Erection of Forts, Magazines, Arsenals, dock-Yards, and other needful build- ings;—And 18 To make all Laws which shall be necessary and proper for car-",
+  "3. Identify and describe functional and subsystem interfaces. The process involves analyzing each system requirement to identify all of the functions that need to be performed to meet the requirement. Each function identified is described in terms of inputs, outputs, failure modes, consequence of failure, and interface requirements. The process is repeated from the top down so that sub-functions are recognized as part of larger functional areas. Functions are arranged in a logical sequence so that any specified operational usage of the system can be traced in an end-to-end path. The process is recursive and iterative and continues until all desired levels of the architecture/system have been analyzed, defined, and baselined. There will almost certainly be",
+  "NASA Systems Engineering Handbook Rev 2 4 project’s systems engineering activities as performed by the technical team and directs, communicates, monitors, and coordinates tasks. The systems engineer reviews and evaluates the technical aspects of the project to ensure that the systems/subsystems engineering processes are functioning properly and evolves the system from concept to product. The entire technical team is involved in the systems engineering process. The systems engineer usually plays the key role in leading the development of the concept of operations (ConOps) and resulting system architecture, defining boundaries, defining and allocating requirements, evaluating design tradeoffs, balancing technical risk between systems, defining and assessing interfaces, and providing oversight of verification and validation activities, as well as many other tasks. The systems engineer typically leads the technical",
+  "observatories should be designed to demise or deorbit in a controlled manner so that they can be safely targeted for impact in a remote area of the ocean. The Geostationary (GEO) satellites at 35,790 km above the Earth cannot be practically deorbited, so they are boosted to a higher orbit well beyond the crowded operational GEO orbit. In addition to uncertainty about when this part of the phase begins, the activities associated with safe closeout of a system may be long and complex and may affect the system design. Phase F: Closeout Purpose To implement the systems decommissioning/disposal plan developed in Phase E and perform analyses of the returned data and any returned samples. Typical Activities and Their Products  Dispose of the system and supporting processes  Document lessons learned  Baseline mission final report  Archive data  Capture lessons learned  Perform required Phase F technical activities from NPR 7120.5 "
+ ],
+ "predictions": [
+  {
+   "pid": 0,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "NIST Privacy Framework",
+   "label": "standard or framework",
+   "score": 0.5941,
+   "correct": true
+  },
+  {
+   "pid": 0,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "January 16, 2020",
+   "label": "date",
+   "score": 0.9501,
+   "correct": true
+  },
+  {
+   "pid": 1,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "January 16, 2020",
+   "label": "date",
+   "score": 0.9504,
+   "correct": true
+  },
+  {
+   "pid": 1,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "people",
+   "label": "person",
+   "score": 0.5955,
+   "correct": false
+  },
+  {
+   "pid": 1,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "individuals",
+   "label": "person",
+   "score": 0.6062,
+   "correct": false
+  },
+  {
+   "pid": 1,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "people",
+   "label": "person",
+   "score": 0.678,
+   "correct": false
+  },
+  {
+   "pid": 1,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "data theft",
+   "label": "event",
+   "score": 0.6469,
+   "correct": false
+  },
+  {
+   "pid": 1,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "external attackers",
+   "label": "person",
+   "score": 0.5045,
+   "correct": false
+  },
+  {
+   "pid": 1,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "employees",
+   "label": "person",
+   "score": 0.7023,
+   "correct": false
+  },
+  {
+   "pid": 1,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "organization",
+   "label": "organization",
+   "score": 0.6496,
+   "correct": false
+  },
+  {
+   "pid": 2,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "The organization",
+   "label": "organization",
+   "score": 0.8938,
+   "correct": false
+  },
+  {
+   "pid": 2,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "The organization",
+   "label": "organization",
+   "score": 0.8821,
+   "correct": false
+  },
+  {
+   "pid": 2,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "The organization",
+   "label": "organization",
+   "score": 0.9255,
+   "correct": false
+  },
+  {
+   "pid": 2,
+   "doc": "NIST.CSWP.01162020.pdf",
+   "text": "products",
+   "label": "product",
+   "score": 0.5274,
+   "correct": false
+  },
+  {
+   "pid": 3,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "incident response",
+   "label": "event",
+   "score": 0.7945,
+   "correct": false
+  },
+  {
+   "pid": 3,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "organizations",
+   "label": "organization",
+   "score": 0.776,
+   "correct": false
+  },
+  {
+   "pid": 3,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "incidents",
+   "label": "event",
+   "score": 0.5873,
+   "correct": false
+  },
+  {
+   "pid": 3,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "incidents",
+   "label": "event",
+   "score": 0.6963,
+   "correct": false
+  },
+  {
+   "pid": 3,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "incident response",
+   "label": "event",
+   "score": 0.5835,
+   "correct": false
+  },
+  {
+   "pid": 3,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "organizations",
+   "label": "organization",
+   "score": 0.8095,
+   "correct": false
+  },
+  {
+   "pid": 3,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "incidents",
+   "label": "event",
+   "score": 0.6133,
+   "correct": false
+  },
+  {
+   "pid": 3,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "Incident response",
+   "label": "event",
+   "score": 0.6254,
+   "correct": false
+  },
+  {
+   "pid": 3,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "incident response",
+   "label": "event",
+   "score": 0.7365,
+   "correct": false
+  },
+  {
+   "pid": 3,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "incident response",
+   "label": "event",
+   "score": 0.7023,
+   "correct": false
+  },
+  {
+   "pid": 3,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "Incident response",
+   "label": "event",
+   "score": 0.7,
+   "correct": false
+  },
+  {
+   "pid": 4,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "April 2025",
+   "label": "date",
+   "score": 0.739,
+   "correct": true
+  },
+  {
+   "pid": 4,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "law enforcement agencies",
+   "label": "organization",
+   "score": 0.6312,
+   "correct": false
+  },
+  {
+   "pid": 4,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "Designated individuals",
+   "label": "person",
+   "score": 0.7362,
+   "correct": false
+  },
+  {
+   "pid": 5,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "April 2025",
+   "label": "date",
+   "score": 0.8794,
+   "correct": true
+  },
+  {
+   "pid": 5,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "authorized users",
+   "label": "person",
+   "score": 0.7126,
+   "correct": false
+  },
+  {
+   "pid": 5,
+   "doc": "NIST.SP.800-61r3.pdf",
+   "text": "authorized users",
+   "label": "person",
+   "score": 0.701,
+   "correct": false
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "individual",
+   "label": "person",
+   "score": 0.5239,
+   "correct": false
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "married couple",
+   "label": "person",
+   "score": 0.5223,
+   "correct": false
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "2025",
+   "label": "date",
+   "score": 0.9514,
+   "correct": true
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "$31,500",
+   "label": "money",
+   "score": 0.9074,
+   "correct": true
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "2025",
+   "label": "date",
+   "score": 0.8995,
+   "correct": true
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "$33,100",
+   "label": "money",
+   "score": 0.8223,
+   "correct": true
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "A married couple",
+   "label": "person",
+   "score": 0.5459,
+   "correct": false
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "2025",
+   "label": "date",
+   "score": 0.9021,
+   "correct": true
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "$34,700",
+   "label": "money",
+   "score": 0.8306,
+   "correct": true
+  },
+  {
+   "pid": 6,
+   "doc": "p501.pdf",
+   "text": "individual",
+   "label": "person",
+   "score": 0.5766,
+   "correct": false
+  },
+  {
+   "pid": 7,
+   "doc": "p501.pdf",
+   "text": "credit cards",
+   "label": "product",
+   "score": 0.5822,
+   "correct": false
+  },
+  {
+   "pid": 7,
+   "doc": "p501.pdf",
+   "text": "banks",
+   "label": "organization",
+   "score": 0.5536,
+   "correct": false
+  },
+  {
+   "pid": 7,
+   "doc": "p501.pdf",
+   "text": "IRS",
+   "label": "organization",
+   "score": 0.9828,
+   "correct": true
+  },
+  {
+   "pid": 7,
+   "doc": "p501.pdf",
+   "text": "IRS",
+   "label": "organization",
+   "score": 0.9783,
+   "correct": true
+  },
+  {
+   "pid": 7,
+   "doc": "p501.pdf",
+   "text": "taxpayers",
+   "label": "person",
+   "score": 0.5731,
+   "correct": false
+  },
+  {
+   "pid": 7,
+   "doc": "p501.pdf",
+   "text": "IRS",
+   "label": "organization",
+   "score": 0.9799,
+   "correct": true
+  },
+  {
+   "pid": 7,
+   "doc": "p501.pdf",
+   "text": "IRS",
+   "label": "organization",
+   "score": 0.985,
+   "correct": true
+  },
+  {
+   "pid": 8,
+   "doc": "p501.pdf",
+   "text": "Debit Card",
+   "label": "product",
+   "score": 0.7279,
+   "correct": false
+  },
+  {
+   "pid": 8,
+   "doc": "p501.pdf",
+   "text": "Credit Card",
+   "label": "product",
+   "score": 0.6516,
+   "correct": false
+  },
+  {
+   "pid": 8,
+   "doc": "p501.pdf",
+   "text": "Digital Wallet",
+   "label": "product",
+   "score": 0.682,
+   "correct": false
+  },
+  {
+   "pid": 8,
+   "doc": "p501.pdf",
+   "text": "Cash",
+   "label": "money",
+   "score": 0.8252,
+   "correct": false
+  },
+  {
+   "pid": 8,
+   "doc": "p501.pdf",
+   "text": "cash",
+   "label": "money",
+   "score": 0.7526,
+   "correct": false
+  },
+  {
+   "pid": 8,
+   "doc": "p501.pdf",
+   "text": "Same-Day Wire",
+   "label": "money",
+   "score": 0.5346,
+   "correct": false
+  },
+  {
+   "pid": 8,
+   "doc": "p501.pdf",
+   "text": "IRS",
+   "label": "organization",
+   "score": 0.8988,
+   "correct": true
+  },
+  {
+   "pid": 8,
+   "doc": "p501.pdf",
+   "text": "IRS2Go",
+   "label": "organization",
+   "score": 0.6177,
+   "correct": false
+  },
+  {
+   "pid": 9,
+   "doc": "p970.pdf",
+   "text": "you",
+   "label": "person",
+   "score": 0.5678,
+   "correct": false
+  },
+  {
+   "pid": 9,
+   "doc": "p970.pdf",
+   "text": "you",
+   "label": "person",
+   "score": 0.5151,
+   "correct": false
+  },
+  {
+   "pid": 9,
+   "doc": "p970.pdf",
+   "text": "2025",
+   "label": "date",
+   "score": 0.5876,
+   "correct": true
+  },
+  {
+   "pid": 9,
+   "doc": "p970.pdf",
+   "text": "Education Savings Bond Program",
+   "label": "organization",
+   "score": 0.6847,
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "you",
+   "label": "person",
+   "score": 0.9505,
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "France",
+   "label": "location",
+   "score": 0.8911,
+   "correct": true
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "You",
+   "label": "person",
+   "score": 0.9575,
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "You",
+   "label": "person",
+   "score": 0.9581,
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "travel expenses",
+   "label": "money",
+   "score": 0.5416,
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "you",
+   "label": "person",
+   "score": 0.9639,
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "You",
+   "label": "person",
+   "score": 0.9264,
+   "correct": false
+  },
+  {
+   "pid": 10,
+   "doc": "p970.pdf",
+   "text": "you",
+   "label": "person",
+   "score": 0.957,
+   "correct": false
+  },
+  {
+   "pid": 11,
+   "doc": "p970.pdf",
+   "text": "Modified adjusted gross income",
+   "label": "money",
+   "score": 0.5513,
+   "correct": false
+  },
+  {
+   "pid": 12,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "u.S.",
+   "label": "location",
+   "score": 0.8978,
+   "correct": true
+  },
+  {
+   "pid": 12,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "Middle East tensions",
+   "label": "event",
+   "score": 0.8296,
+   "correct": true
+  },
+  {
+   "pid": 12,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "respondents",
+   "label": "person",
+   "score": 0.7649,
+   "correct": false
+  },
+  {
+   "pid": 12,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "Middle East",
+   "label": "location",
+   "score": 0.8033,
+   "correct": true
+  },
+  {
+   "pid": 12,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "respondents",
+   "label": "person",
+   "score": 0.6629,
+   "correct": false
+  },
+  {
+   "pid": 12,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "Contacts",
+   "label": "organization",
+   "score": 0.9254,
+   "correct": false
+  },
+  {
+   "pid": 12,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "respondents",
+   "label": "person",
+   "score": 0.7359,
+   "correct": false
+  },
+  {
+   "pid": 12,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "U.S.",
+   "label": "location",
+   "score": 0.9375,
+   "correct": true
+  },
+  {
+   "pid": 12,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "Contacts",
+   "label": "organization",
+   "score": 0.9406,
+   "correct": false
+  },
+  {
+   "pid": 12,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "u.S.",
+   "label": "location",
+   "score": 0.9461,
+   "correct": true
+  },
+  {
+   "pid": 13,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "nonbank financial institutions",
+   "label": "organization",
+   "score": 0.8094,
+   "correct": false
+  },
+  {
+   "pid": 13,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "nonbank financial institutions",
+   "label": "organization",
+   "score": 0.8269,
+   "correct": false
+  },
+  {
+   "pid": 13,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "Nonbank financial institutions",
+   "label": "organization",
+   "score": 0.8252,
+   "correct": false
+  },
+  {
+   "pid": 13,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "BDC",
+   "label": "organization",
+   "score": 0.7856,
+   "correct": false
+  },
+  {
+   "pid": 13,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "equity REITs",
+   "label": "product",
+   "score": 0.5531,
+   "correct": false
+  },
+  {
+   "pid": 13,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "Broker-dealers",
+   "label": "organization",
+   "score": 0.7121,
+   "correct": false
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "businesses and households",
+   "label": "organization",
+   "score": 0.8721,
+   "correct": false
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "businesses",
+   "label": "organization",
+   "score": 0.8677,
+   "correct": false
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "gross domestic product",
+   "label": "money",
+   "score": 0.57,
+   "correct": false
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "GDP",
+   "label": "money",
+   "score": 0.5387,
+   "correct": false
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "delinquency rates",
+   "label": "percentage",
+   "score": 0.6996,
+   "correct": false
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "credit cards",
+   "label": "product",
+   "score": 0.7464,
+   "correct": false
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "auto loans",
+   "label": "product",
+   "score": 0.6909,
+   "correct": false
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "businesses",
+   "label": "organization",
+   "score": 0.8551,
+   "correct": false
+  },
+  {
+   "pid": 14,
+   "doc": "financial-stability-report-20241122.pdf",
+   "text": "Businesses and Households",
+   "label": "organization",
+   "score": 0.7569,
+   "correct": false
+  },
+  {
+   "pid": 15,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "President",
+   "label": "person",
+   "score": 0.9306,
+   "correct": false
+  },
+  {
+   "pid": 15,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "The President",
+   "label": "person",
+   "score": 0.9719,
+   "correct": false
+  },
+  {
+   "pid": 15,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Compensation",
+   "label": "money",
+   "score": 0.8676,
+   "correct": false
+  },
+  {
+   "pid": 15,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Emolument",
+   "label": "money",
+   "score": 0.5447,
+   "correct": false
+  },
+  {
+   "pid": 15,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "President",
+   "label": "person",
+   "score": 0.946,
+   "correct": false
+  },
+  {
+   "pid": 15,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "The President",
+   "label": "person",
+   "score": 0.9747,
+   "correct": false
+  },
+  {
+   "pid": 15,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Army and Navy of the United States",
+   "label": "organization",
+   "score": 0.6705,
+   "correct": true
+  },
+  {
+   "pid": 15,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Militia of the sev- eral States",
+   "label": "organization",
+   "score": 0.5222,
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Hampshire",
+   "label": "location",
+   "score": 0.7145,
+   "correct": false
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "June 21, 1788",
+   "label": "date",
+   "score": 0.8022,
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Virginia",
+   "label": "location",
+   "score": 0.9505,
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "June 25, 1788",
+   "label": "date",
+   "score": 0.6829,
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "New York",
+   "label": "location",
+   "score": 0.9252,
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "July 26, 1788",
+   "label": "date",
+   "score": 0.7617,
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "President",
+   "label": "person",
+   "score": 0.8215,
+   "correct": false
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Congress",
+   "label": "organization",
+   "score": 0.6025,
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "North Carolina",
+   "label": "location",
+   "score": 0.9378,
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "November 21, 1789",
+   "label": "date",
+   "score": 0.589,
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Congress",
+   "label": "organization",
+   "score": 0.6174,
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "1st of June, 1790",
+   "label": "date",
+   "score": 0.5285,
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Rhode Island",
+   "label": "location",
+   "score": 0.9444,
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "May 29, 1790",
+   "label": "date",
+   "score": 0.6988,
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Vermont",
+   "label": "location",
+   "score": 0.9511,
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "January 10, 1791",
+   "label": "date",
+   "score": 0.7504,
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Congress",
+   "label": "organization",
+   "score": 0.5133,
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "February 18, 1791",
+   "label": "date",
+   "score": 0.7459,
+   "correct": true
+  },
+  {
+   "pid": 16,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "House of Representatives",
+   "label": "organization",
+   "score": 0.5411,
+   "correct": true
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Militia",
+   "label": "organization",
+   "score": 0.9298,
+   "correct": false
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Insurrections",
+   "label": "event",
+   "score": 0.5039,
+   "correct": false
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Militia",
+   "label": "organization",
+   "score": 0.9153,
+   "correct": false
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Militia",
+   "label": "organization",
+   "score": 0.9217,
+   "correct": false
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Congress",
+   "label": "organization",
+   "score": 0.7181,
+   "correct": true
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Congress",
+   "label": "organization",
+   "score": 0.5289,
+   "correct": true
+  },
+  {
+   "pid": 17,
+   "doc": "CDOC-110hdoc50.pdf",
+   "text": "Government of the United States",
+   "label": "organization",
+   "score": 0.5508,
+   "correct": true
+  },
+  {
+   "pid": 19,
+   "doc": "20170001761.pdf",
+   "text": "NASA",
+   "label": "organization",
+   "score": 0.7635,
+   "correct": true
+  },
+  {
+   "pid": 19,
+   "doc": "20170001761.pdf",
+   "text": "technical team",
+   "label": "organization",
+   "score": 0.6058,
+   "correct": false
+  },
+  {
+   "pid": 19,
+   "doc": "20170001761.pdf",
+   "text": "systems engineer",
+   "label": "person",
+   "score": 0.9535,
+   "correct": false
+  },
+  {
+   "pid": 19,
+   "doc": "20170001761.pdf",
+   "text": "technical team",
+   "label": "organization",
+   "score": 0.6777,
+   "correct": false
+  },
+  {
+   "pid": 19,
+   "doc": "20170001761.pdf",
+   "text": "systems engineer",
+   "label": "person",
+   "score": 0.9675,
+   "correct": false
+  },
+  {
+   "pid": 19,
+   "doc": "20170001761.pdf",
+   "text": "systems engineer",
+   "label": "person",
+   "score": 0.9563,
+   "correct": false
+  }
+ ],
+ "judgement": {
+  "rule": "same as sample.json",
+  "judged_by": "Claude (assistant), by hand, before applying the frozen filter",
+  "predictions": 134,
+  "correct": 46
+ },
+ "result": {
+  "raw_precision": 0.343,
+  "filtered_precision": 0.677,
+  "kept": 65,
+  "correct_kept": 44,
+  "correct_total": 46
+ }
+}
