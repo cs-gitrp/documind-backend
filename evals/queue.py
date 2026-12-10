@@ -53,6 +53,12 @@ class Job:
     also: tuple[str, ...] = ()  # other files worth keeping
 
     @property
+    def lane(self) -> str:
+        """Jobs of different lanes run side by side: the red team needs no judge, so it needn't wait while the judge is
+        out of quota. Each lane saves its replies in its own file, as two processes can't share one."""
+        return "redteam" if self.name.startswith("redteam") else "judged"
+
+    @property
     def mark(self) -> str:
         return f"{self.name}@{self.version}"
 
@@ -109,6 +115,8 @@ def execute(job: Job, fake: bool) -> None:
         os.environ.update(MODELS)
         from evals import patient
 
+        if job.lane != "judged":
+            patient.CACHE = patient.CACHE.with_name(f"patient-calls-{job.lane}.json")
         patient.install(roles=llm_router.ROLES)
     sys.argv = [job.module, *job.args]
     runpy.run_module(job.module, run_name="__main__", alter_sys=True)
@@ -132,10 +140,11 @@ class State:
         return self.jobs.get(job.mark, {}).get("crashes", 0) >= MAX_CRASHES
 
     def set(self, job: Job, state: str, detail: str = "") -> None:
-        row = self.jobs.setdefault(job.mark, {"runs": 0})
-        row.update(state=state, detail=detail, at=time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()))
-        row["runs"] += state == "running"
-        row["crashes"] = row.get("crashes", 0) + (state == "crashed")
+        with self.lock:
+            row = self.jobs.setdefault(job.mark, {"runs": 0})
+            row.update(state=state, detail=detail, at=time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()))
+            row["runs"] += state == "running"
+            row["crashes"] = row.get("crashes", 0) + (state == "crashed")
         self.save()
 
     def status(self) -> str:
@@ -197,7 +206,7 @@ def launch(job: Job, fake: bool, timeout: float | None) -> tuple[str, str]:
         log.append(line.rstrip())
         del log[:-60]
         if not fake and "HTTP Request" not in line:
-            print(line, end="", flush=True)
+            print(f"[{job.name}] {line}", end="", flush=True)
     code = proc.wait()
     if timer:
         timer.cancel()
@@ -251,19 +260,25 @@ def main() -> None:
             state.save()
     threading.Thread(target=saver, daemon=True).start()
     end = time.time() + args.minutes * 60
-    try:
-        for job in todo:
+
+    def work(lane: str) -> None:
+        for job in (j for j in todo if j.lane == lane):
             left = end - time.time()
             if left < 300:
                 break
-            print(f"::group::{job.name}", flush=True)
             state.set(job, "running")
             result, detail = launch(job, fake=False, timeout=left)
-            print("::endgroup::", flush=True)
             print(f"{job.name}: {result} ({detail})", flush=True)
             if result == "crashed":
                 print(f"::error::{job.name}: {detail}", flush=True)
             state.set(job, result, detail)
+
+    lanes = [threading.Thread(target=work, args=(lane,)) for lane in dict.fromkeys(j.lane for j in todo)]
+    try:
+        for t in lanes:
+            t.start()
+        for t in lanes:
+            t.join()
     finally:
         stop.set()
         state.save()

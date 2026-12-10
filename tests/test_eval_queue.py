@@ -31,3 +31,25 @@ def test_the_queue_remembers_finished_jobs_and_gives_up_on_broken_ones(tmp_path)
         state.set(two, "crashed", "boom")
     again = Q.State(tmp_path)
     assert again.done(one) and not again.done(two) and again.given_up(two) and "boom" in (tmp_path / "STATUS.md").read_text(encoding="utf-8")
+
+
+def test_the_red_team_runs_beside_the_judged_evals_and_one_crash_stops_nothing(monkeypatch, tmp_path):
+    import sys
+    import threading
+
+    import pytest
+
+    both = threading.Barrier(2, timeout=10)                 # breaks unless one job of each lane runs at the same time
+    ran = []
+
+    def launch(job, fake, timeout):
+        if job.name in ("consistency", "redteam_views"):
+            both.wait()
+        ran.append(job.name)
+        return ("crashed", "boom") if job.name == "consistency" else ("done", "")
+    monkeypatch.setattr(Q, "launch", launch)
+    monkeypatch.setattr(Q, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(sys, "argv", ["queue", "run", "--state", str(tmp_path / "state")])
+    with pytest.raises(SystemExit) as e:
+        Q.main()
+    assert e.value.code == 1 and sorted(ran) == sorted(j.name for j in Q.JOBS)
