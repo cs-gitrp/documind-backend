@@ -31,6 +31,7 @@ langchain-text-splitters==1.1.2
 numpy==2.4.6
 faiss-cpu==1.14.3
 rank-bm25==0.2.2
+networkx==3.6.1            # concept map communities (Louvain), pure Python
 flashrank==0.2.10
 onnxruntime==1.32.0        # MiniLM embeddings + FlashRank reranker
 tokenizers==0.23.3

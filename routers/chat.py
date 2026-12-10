@@ -32,10 +32,12 @@ from models.database import (
 )
 from services import (  # some modules register their feature flags at startup
     admission,
+    features,
     followups,
     rag_settings,
     routing,
     tracing,
+    visual,
 )
 from services.conversation import prepare_turn, search_text, smalltalk_kind, smalltalk_reply
 from services.demo import visible_to
@@ -63,6 +65,7 @@ class ChatRequest(BaseModel):
     use_multi_query: bool = False  # enable multi-query expansion (slower, higher recall)
     voice:       bool = False      # asked by voice (T1): a short, plain answer that reads well aloud
     language:    str | None = None # T4: from speech-to-text ('hi', 'en'); typed questions are detected
+    level:       str = "standard"  # U2 reading level: simple | standard | expert
 
 
 @router.post("/")
@@ -145,6 +148,7 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
     # and opinion questions may end with a labelled reasoning section (services/conversation.py).
     turn = prepare_turn(req.query, history, req.language)
     turn.spoken = req.voice
+    turn.level = req.level if req.level in ("simple", "standard", "expert") else "standard"
 
     # C2 auto mode: M1 decides how to answer; the choice and its reason go to the UI as a chip.
     route = None
@@ -233,6 +237,7 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
                 answer_question=question,
                 spoken=turn.spoken,
                 language=turn.language,
+                level=turn.level,
             ):
                 kind = event["type"]
                 if kind == "token":
@@ -309,9 +314,38 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
         for c in chunks
     ]
 
+    def visual_generate():
+        """S4: a cited flowchart / timeline / table, or None (then the text answer below)."""
+        from services.injection import guard_output
+
+        rule = ""
+        if turn.language != "en":
+            from services.language import rule as language_rule
+
+            rule = language_rule(turn.language)
+        v = visual.build(question, chunks, rule)
+        if v is None:
+            return None
+        report = guard_output(v["markdown"], chunks)
+        if report.get("leaked"):
+            return None
+        return v, report
+
     def rag_generate():
         if pre:
             yield pre
+        if turn.visual and features.enabled("visual_answers") and chunks:
+            made = visual_generate()
+            if made is not None:
+                v, report = made
+                final = report["text"]
+                yield f"\n⟦visual {_dumps({k: v[k] for k in v if k != 'markdown'})}⟧\n"
+                yield final
+                mid = _save_assistant_message(session_id, final, sources, mode="rag", trace_id=trace.trace_id,
+                                              route=route_json, visual=_dumps({k: v[k] for k in v if k != "markdown"}))
+                yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
+                yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
+                return
         guarded = GuardedStream(stream_response(messages, temperature), chunks, fence)
         try:
             yield from guarded
@@ -380,7 +414,7 @@ def _brief_ready(db: Session, doc: Document) -> bool:
 
 
 def _save_assistant_message(session_id: str, content: str, sources: list, mode: str | None = None,
-                            trace_id: str | None = None, route: str | None = None) -> str:
+                            trace_id: str | None = None, route: str | None = None, visual: str | None = None) -> str:
     """Store the answer; returns its id (sent to the client in the trace marker, used for feedback)."""
     message_id = str(uuid.uuid4())
     db = SessionLocal()
@@ -394,6 +428,7 @@ def _save_assistant_message(session_id: str, content: str, sources: list, mode: 
             mode=mode,
             trace_id=trace_id,
             route=route,
+            visual=visual,
         ))
         session = db.query(ChatSession).filter(ChatSession.id == session_id).first()
         if session:
@@ -472,6 +507,7 @@ def get_session(
             "created_at": utc_iso(m.created_at),
             "mode": m.mode,
             "route": json.loads(m.route) if m.route else None,
+            "visual": json.loads(m.visual) if m.visual else None,
             "feedback": {"rating": votes[m.id].rating, "reason": votes[m.id].reason} if m.id in votes else None,
         }
         for m in messages
