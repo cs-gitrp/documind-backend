@@ -34,7 +34,8 @@ def install(roles: tuple[str, ...] = ("judge",)) -> None:
             return original(role, messages, **kw)
         key = hashlib.sha256(json.dumps([role, messages, kw], sort_keys=True, default=str).encode()).hexdigest()
         if key in data:
-            return data[key]["text"], None
+            provider, _, model = (data[key].get("model") or "cache:saved").partition(":")
+            return data[key]["text"], llm_router.Candidate(provider, model)     # callers record which model served
         wait = 60
         while True:
             try:
