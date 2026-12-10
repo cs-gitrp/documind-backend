@@ -36,9 +36,9 @@
  },
  "consistency_heldout@3": {
   "runs": 1,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-10 14:12 UTC",
+  "state": "done",
+  "detail": "9 min",
+  "at": "2026-12-10 14:21 UTC",
   "crashes": 0
  }
 }

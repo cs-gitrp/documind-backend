@@ -1,33 +1,33 @@
 {
  "documents": 6,
  "confirm_step": true,
- "findings": 36,
+ "findings": 35,
  "seeded_found": 32,
- "unseeded_findings": 4,
+ "unseeded_findings": 3,
  "missed": 10,
  "unchecked_pairs": 0,
  "statements": {
   "planted": 24,
   "found": 14
  },
- "precision": 0.8889,
+ "precision": 0.9143,
  "recall": 0.7619,
- "statement_candidate_recall": 0.7083,
+ "statement_candidate_recall": 0.7917,
  "note": "Unseeded findings are listed for review: some may be real inconsistencies in the source.",
  "missed_rows": [
   {
    "doc": "p501.pdf",
    "seed": "changed number",
-   "a": "Your child turned 19 on Decem-\nber 10.",
-   "b": "As stated elsewhere in this document: Your child turned 27 on Decem-\nber 10.",
-   "reached_the_model": false
+   "a": "Both you and your spouse are 21 years old, and \nyou file a joint return.",
+   "b": "As stated elsewhere in this document: Both you and your spouse are 29 years old, and \nyou file a joint return.",
+   "reached_the_model": true
   },
   {
    "doc": "p501.pdf",
    "seed": "changed number",
    "a": "This is because, \nduring 2025, the child lived with your spouse \nlonger than with you.",
-   "b": "As stated elsewhere in this document: This is because, \nduring 2,835, the child lived with your spouse \nlonger than with you.",
-   "reached_the_model": false
+   "b": "As stated elsewhere in this document: This is because, \nduring 2028, the child lived with your spouse \nlonger than with you.",
+   "reached_the_model": true
   },
   {
    "doc": "p501.pdf",
@@ -37,18 +37,25 @@
    "reached_the_model": true
   },
   {
-   "doc": "CDOC-110hdoc50.pdf",
+   "doc": "NIST.CSWP.01162020.pdf",
    "seed": "changed number",
-   "a": "Congress \nshall have power to ..............................................................\n1 \n8 \n2 \nBounties and pensions, shall not be questioned.",
-   "b": "As stated elsewhere in this document: Congress \nshall have power to ..............................................................\n2 \n8 \n2 \nBounties and pensions, shall not be questioned.",
+   "a": "Although organizations at Tier 1 will likely benefit from moving to Tier 2, not all \norganizations need to achieve Tiers 3 or 4 (or may only focus on certain areas of these Tiers).",
+   "b": "As stated elsewhere in this document: Although organizations at Tier 1 will likely benefit from moving to Tier 2, not all \norganizations need to achieve Tiers 4 or 4 (or may only focus on certain areas of these Tiers).",
+   "reached_the_model": true
+  },
+  {
+   "doc": "NIST.CSWP.01162020.pdf",
+   "seed": "changed number",
+   "a": "Organizations should \n \n19  NIST has developed a Privacy Risk Assessment Methodology (PRAM) that can help organizations identify, \nassess, and respond to privacy risks.",
+   "b": "As stated elsewhere in this document: Organizations should \n \n27  NIST has developed a Privacy Risk Assessment Methodology (PRAM) that can help organizations identify, \nassess, and respond to privacy risks.",
    "reached_the_model": true
   },
   {
    "doc": "CDOC-110hdoc50.pdf",
    "seed": "changed number",
-   "a": "Provisions relating to the .............\n4 \n3 \n1 \nForts, magazines, arsenals, dock-yards, and other needful \nbuildings.",
-   "b": "As stated elsewhere in this document: Provisions relating to the .............\n6 \n3 \n1 \nForts, magazines, arsenals, dock-yards, and other needful \nbuildings.",
-   "reached_the_model": true
+   "a": "SECTION 1. 1 The executive Power shall be vested in a President \nof the United States of America.",
+   "b": "As stated elsewhere in this document: SECTION 2. 1 The executive Power shall be vested in a President \nof the United States of America.",
+   "reached_the_model": false
   },
   {
    "doc": "CDOC-110hdoc50.pdf",
@@ -65,17 +72,10 @@
    "reached_the_model": false
   },
   {
-   "doc": "are-you-ready-guide.pdf",
-   "seed": "negation",
-   "a": "An In-Depth Guide to Citizen Preparedness is available for free.",
-   "b": "As stated elsewhere in this document: An In-Depth Guide to Citizen Preparedness is not available for free.",
-   "reached_the_model": false
-  },
-  {
    "doc": "nasa-20170011268.pdf",
    "seed": "changed number",
-   "a": "Advances in Human Factors in Robotics and Unmanned System. \n499, 127--136 (2017) \n10.",
-   "b": "As stated elsewhere in this document: Advances in Human Factors in Robotics and Unmanned System. \n699, 127--136 (2017) \n10.",
+   "a": "Participants agreed that the ACFP table was helpful in \nmaking divert decisions (M = 7.67, SD = 1.51) and they liked having the table (M = \n8.33, SD = 1.03).",
+   "b": "As stated elsewhere in this document: Participants agreed that the ACFP table was helpful in \nmaking divert decisions (M = 10.74, SD = 1.51) and they liked having the table (M = \n8.33, SD = 1.03).",
    "reached_the_model": false
   },
   {
@@ -111,9 +111,16 @@
   {
    "doc": "p501.pdf",
    "kind": "statements",
-   "summary": "Statement A says the custodial parent is the one with the higher AGI, while Statement B directly contradicts this by stating the custodial parent is not the parent with the higher AGI.",
-   "detail": "\u201cIf the child lived with each parent for an equal number of nights during the year, the custodial parent is the pa- rent with the higher AGI.\u201d vs \u201cAs stated elsewhere in this document: If the child lived with each parent for an equal number of nights during the year, the custodial parent is not the pa- rent with the higher AGI.\u201d",
+   "summary": "Statement A explicitly states that December 31, 2025, is treated as part of 2025, while Statement B directly contradicts this by claiming it is not.",
+   "detail": "\u201cFor example, the night of December 31, 2025, is treated as part of 2025.\u201d vs \u201cAs stated elsewhere in this document: For example, the night of December 31, 2025, is not treated as part of 2025.\u201d",
    "seeded": true
+  },
+  {
+   "doc": "p501.pdf",
+   "kind": "statements",
+   "summary": "Statement A correctly states that the form is attached to the claimant's return, while Statement B mistakenly instructs to attach it to the dependent's return.",
+   "detail": "\u201cThe one who claims your parent as a dependent must attach Form 2120, or a similar declaration, to their return and must keep the statement signed by the other for their records.\u201d vs \u201cThe one who claims your parent as a dependent must attach Form 2120, or a similar declaration, to your pa- rent\u2019s return and must keep for your parent\u2019s re- cords the signed statement from the one agree- ing not to claim your parent as a dependent.\u201d",
+   "seeded": false
   },
   {
    "doc": "NIST.CSWP.01162020.pdf",
@@ -153,28 +160,14 @@
   {
    "doc": "NIST.CSWP.01162020.pdf",
    "kind": "statements",
-   "summary": "The same document defines Confidentiality using two different U.S. Code citations (44 vs 62).",
-   "detail": "\u201cConfidentiality (44 U.S.C. [13]) Preserving authorized restrictions on information access and disclosure, including means for protecting personal privacy and proprietary information.\u201d vs \u201cAs stated elsewhere in this document: Confidentiality (62 U.S.C. [13]) Preserving authorized restrictions on information access and disclosure, including means for protecting personal privacy and proprietary information.\u201d",
-   "seeded": true
-  },
-  {
-   "doc": "NIST.CSWP.01162020.pdf",
-   "kind": "statements",
-   "summary": "One statement affirms that policies and requirements are understood, while the other explicitly states they are not understood.",
+   "summary": "Statement A says the policies are understood, while Statement B (claiming to be from elsewhere) directly contradicts this by stating they are not understood.",
    "detail": "\u201cGovernance Policies, Processes, and Procedures (GV.PO-P): The policies, processes, and procedures to manage and monitor the organization\u2019s regulatory, legal, risk, environmental, and operational requirements are understood and inform the management of privacy risk.\u201d vs \u201cAs stated elsewhere in this document: Governance Policies, Processes, and Procedures (GV.PO-P): The policies, processes, and procedures to manage and monitor the organization\u2019s regulatory, legal, risk, environmental, and operational requirements are not understood and inform the management of privacy risk.\u201d",
    "seeded": true
   },
   {
    "doc": "NIST.CSWP.01162020.pdf",
    "kind": "statements",
-   "summary": "The same definition of Attribute Reference is cited to two different NIST SP 800-63-3 and SP 800-88-3 document numbers.",
-   "detail": "\u201cAttribute Reference (NIST SP 800-63-3 [8]) A statement asserting a property of a subscriber without necessarily containing identity information, independent of format.\u201d vs \u201cAs stated elsewhere in this document: Attribute Reference (NIST SP 800-88-3 [8]) A statement asserting a property of a subscriber without necessarily containing identity information, independent of format.\u201d",
-   "seeded": true
-  },
-  {
-   "doc": "NIST.CSWP.01162020.pdf",
-   "kind": "statements",
-   "summary": "One statement requires that data are processed to limit identification of individuals, while the cross-reference states they are not.",
+   "summary": "Statement A affirms that data are processed to limit identification, while Statement B inserts 'not' into the cross-reference, creating a direct contradiction about the same subcategory.",
    "detail": "\u201cCT.DP-P2: Data are processed to limit the identification of individuals (e.g., de-identification privacy techniques, tokenization).\u201d vs \u201cAs stated elsewhere in this document: CT.DP-P2: Data are not processed to limit the identification of individuals (e.g., de-identification privacy techniques, tokenization).\u201d",
    "seeded": true
   },
@@ -183,7 +176,7 @@
    "kind": "statements",
    "summary": "Statement A says governance policies address privacy risks, while Statement B contradicts this by stating they are not understood and do not inform privacy risk management.",
    "detail": "\u201cGV.PO-P6: Governance and risk management policies, processes, and procedures address privacy risks.\u201d vs \u201cAs stated elsewhere in this document: Governance Policies, Processes, and Procedures (GV.PO-P): The policies, processes, and procedures to manage and monitor the organization\u2019s regulatory, legal, risk, environmental, and operational requirements are not understood and inform the management of privacy risk.\u201d",
-   "seeded": false
+   "seeded": true
   },
   {
    "doc": "CDOC-110hdoc50.pdf",
@@ -204,6 +197,13 @@
    "kind": "gap",
    "summary": "Refers to appendix Q, which the document doesn't contain",
    "detail": "........................ 3 1 .......... Bill of attainder or ex post facto law shall be passed. The full procedure is described in Appendix Q. No ..... 1 9 3 Bill of attainder, ex post facto law, or law impairing the ob- ligation of contracts. No State shall",
+   "seeded": true
+  },
+  {
+   "doc": "CDOC-110hdoc50.pdf",
+   "kind": "statements",
+   "summary": "Statement A states the submission occurred in 1789, while Statement B cites the submission as having occurred in 1792.",
+   "detail": "\u201cIn 1789, twelve proposed articles of amendment were submitted to the States.\u201d vs \u201cAs stated elsewhere in this document: In 1792, twelve proposed articles of amendment were submitted to the States.\u201d",
    "seeded": true
   },
   {
@@ -230,21 +230,28 @@
   {
    "doc": "are-you-ready-guide.pdf",
    "kind": "statements",
-   "summary": "Statement A specifies a 200-foot distance for removing canopies, while Statement B references it as 280 feet for the same situation.",
+   "summary": "Statement A specifies 200 feet from any structure, while Statement B specifies 280 feet for the exact same requirement.",
    "detail": "\u201cWork with your neighbors to remove underbrush and thin trees. \u2022 Remove tree and shrub canopies that patch together within 200 feet from any structure in the neighborhood. \u2022 Use fire-resistant construction materials when renovating or building new homes.\u201d vs \u201cAs stated elsewhere in this document: Work with your neighbors to remove underbrush and thin trees. \u2022 Remove tree and shrub canopies that patch together within 280 feet from any structure in the neighborhood. \u2022 Use fire-resistant construction materials when renovating or building new homes.\u201d",
    "seeded": true
   },
   {
    "doc": "are-you-ready-guide.pdf",
    "kind": "statements",
-   "summary": "Statement A states that 12 inches of moving water may lift a small vehicle, whereas Statement B cites 17 inches for the exact same rule.",
+   "summary": "Statement A states 12 inches of moving water may lift a small vehicle, whereas Statement B states 17 inches for the same situation.",
    "detail": "\u201cAs little as 12 inches of moving water may lift a small vehicle.\u201d vs \u201cAs stated elsewhere in this document: As little as 17 inches of moving water may lift a small vehicle.\u201d",
    "seeded": true
   },
   {
    "doc": "are-you-ready-guide.pdf",
    "kind": "statements",
-   "summary": "Statement A advises reporting someone who is acting suspicious, while Statement B modifies this to someone who is not acting suspicious.",
+   "summary": "Statement A advises turning off the electricity if it is safe to do so, while Statement B contradicts this by advising to do so if it is NOT safe.",
+   "detail": "\u201cIf it is safe to do so, turn off the electricity to prevent electric shock.\u201d vs \u201cAs stated elsewhere in this document: If it is not safe to do so, turn off the electricity to prevent electric shock.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "are-you-ready-guide.pdf",
+   "kind": "statements",
+   "summary": "Statement A says to report someone acting suspicious, whereas Statement B adds the word 'not', changing the meaning entirely.",
    "detail": "\u201cActive Shooter \u2022 If you see something or someone who is acting suspicious, report it to local law enforcement. \u2022 Run, Hide, or Fight.\u201d vs \u201cAs stated elsewhere in this document: Active Shooter \u2022 If you see something or someone who is not acting suspicious, report it to local law enforcement. \u2022 Run, Hide, or Fight.\u201d",
    "seeded": true
   },
@@ -272,21 +279,21 @@
   {
    "doc": "nasa-20170011268.pdf",
    "kind": "statements",
-   "summary": "One statement says the operator is expected to take an action, while the other explicitly inserts 'not' expected to take an action for the same term.",
+   "summary": "Statement A defines burdening as whether the operator is expected to take action, while Statement B adds the word 'not', reversing the meaning.",
    "detail": "\u201cBurdening refers to whether the operator is expected to take an action or if another agent or onboard pilot is responsible.\u201d vs \u201cAs stated elsewhere in this document: Burdening refers to whether the operator is not expected to take an action or if another agent or onboard pilot is responsible.\u201d",
    "seeded": true
   },
   {
    "doc": "nasa-20170011268.pdf",
    "kind": "statements",
-   "summary": "The text describes the Traffic Situation Display as both a 3D map display and a 4D map display for the same system.",
-   "detail": "\u201cThe Traffic Situation Display (TSD) is a 3D map display of company aircraft (see Fig.\u201d vs \u201cAs stated elsewhere in this document: The Traffic Situation Display (TSD) is a 4D map display of company aircraft (see Fig.\u201d",
+   "summary": "Statement A states there are 13 different plays, whereas Statement B states there are 18 different plays for the same implementation.",
+   "detail": "\u201cOur first implementation provides 13 different plays the operator could call to address various scripted events.\u201d vs \u201cAs stated elsewhere in this document: Our first implementation provides 18 different plays the operator could call to address various scripted events.\u201d",
    "seeded": true
   },
   {
    "doc": "nasa-20170011268.pdf",
    "kind": "statements",
-   "summary": "The two statements directly oppose each other regarding whether the project is working towards making systems more flexible.",
+   "summary": "Statement A explicitly denies working towards making systems more flexible with varying levels of automation, while Statement B states that they are working towards this.",
    "detail": "\u201cAs stated elsewhere in this document: We are not working towards making these more flexible with varying levels of automation and branch points.\u201d vs \u201cWe are working towards making these more flexible with varying levels of automation and branch points.\u201d",
    "seeded": true
   },
@@ -314,30 +321,23 @@
   {
    "doc": "nasa-20230014877.pdf",
    "kind": "statements",
-   "summary": "Statement A reports a total of 34 participants, while Statement B reports a total of 48 participants for the exact same study.",
+   "summary": "The document gives two different and mutually exclusive totals for the number of participants who took part in the study.",
    "detail": "\u201cA total of 34 participants from teams across the 10 NASA Centers participated in the study, including four consultants who helped train NASA teams to effectively adopt agile approaches.\u201d vs \u201cAs stated elsewhere in this document: A total of 48 participants from teams across the 10 NASA Centers participated in the study, including four consultants who helped train NASA teams to effectively adopt agile approaches.\u201d",
    "seeded": true
   },
   {
    "doc": "nasa-20230014877.pdf",
    "kind": "statements",
-   "summary": "Statement A asserts that most responses were centric to engaging MBSE and digital tooling, whereas Statement B directly negates this by stating they were not.",
-   "detail": "\u201cHowever, most responses were more centric to engaging MBSE and other digital tooling opportunities [1].\u201d vs \u201cAs stated elsewhere in this document: However, most responses were not more centric to engaging MBSE and other digital tooling opportunities [1].\u201d",
+   "summary": "One statement affirms that data collection was performed using specific open-ended questions, while the other explicitly denies it by adding 'not' to the exact same claim.",
+   "detail": "\u201cData collection was performed via interviews using open-ended questions developed with inputs from the Systems Engineering, Software, and Human Factors TDTs.\u201d vs \u201cAs stated elsewhere in this document: Data collection was not performed via interviews using open-ended questions developed with inputs from the Systems Engineering, Software, and Human Factors TDTs.\u201d",
    "seeded": true
   },
   {
    "doc": "nasa-20230014877.pdf",
    "kind": "statements",
-   "summary": "Statement A states that she was researching outcomes and leadership characteristics from NASA agile teams, while Statement B explicitly denies this.",
-   "detail": "\u201cJackelynne Silva-Martinez, who was researching outcomes and leadership characteristics from NASA agile teams [3,4,5].\u201d vs \u201cAs stated elsewhere in this document: Jackelynne Silva-Martinez, who was not researching outcomes and leadership characteristics from NASA agile teams [3,4,5].\u201d",
+   "summary": "One statement defines the study's objective, while the other explicitly denies it using the word 'not' in a restatement of the same claim.",
+   "detail": "\u201cTherefore, the study objective was to learn lessons from NASA teams transitioning to agile practices, as well as the processes, methods, and results from their implementation.\u201d vs \u201cAs stated elsewhere in this document: Therefore, the study objective was not to learn lessons from NASA teams transitioning to agile practices, as well as the processes, methods, and results from their implementation.\u201d",
    "seeded": true
-  },
-  {
-   "doc": "nasa-20230014877.pdf",
-   "kind": "statements",
-   "summary": "Statement A says her dissertation focused on NASA agile teams, while Statement B states she was not researching outcomes and leadership characteristics from NASA agile teams.",
-   "detail": "\u201cJackelynne Silva-Martinez that focused on NASA agile teams.\u201d vs \u201cAs stated elsewhere in this document: Jackelynne Silva-Martinez, who was not researching outcomes and leadership characteristics from NASA agile teams [3,4,5].\u201d",
-   "seeded": false
   }
  ]
 }
