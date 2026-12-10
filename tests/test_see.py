@@ -1,0 +1,217 @@
+"""Phase 4 (See): S3 concept map assembly and artifact. LLM calls are faked; quality lives in evals/maps."""
+
+import json
+import uuid
+
+import pytest
+
+from models.database import Document, SessionLocal, init_db
+from services import artifacts, concept_map, structured
+from services.concept_map import Concept, Link, MapPart
+
+init_db()
+W = [{"chunk": "Northwind's Atlas platform drives revenue.", "page": 1, "chunk_id": 0},
+     {"chunk": "EU rules may require a Frankfurt region.", "page": 2, "chunk_id": 1}]
+
+
+def _part(concepts, links):
+    return MapPart(concepts=[Concept(name=n, kind=k, description=d, cites=c, support="yes") for n, k, d, c in concepts],
+                   links=[Link(source=s, target=t, label=lbl, cites=c, support="yes") for s, t, lbl, c in links])
+
+
+def test_names_merge_across_windows_and_links_follow():
+    a = _part([("Atlas platform", "product", "The data platform.", [1]), ("Northwind", "organization", "The company.", [1])],
+              [("Atlas platform", "Northwind", "drives revenue of", [1])])
+    b = _part([("the Atlas Platform", "product", "Drives growth.", [1]), ("EU rules", "event", "Pending rules.", [2]),
+               ("Frankfurt region", "place", "A data region.", [2])],
+              [("EU rules", "Frankfurt region", "may require", [2]), ("Ghost", "Northwind", "haunts", [1])])
+    g = concept_map.assemble([(a, W), (b, W)])
+    atlas = next(n for n in g["nodes"] if n["id"] == "atlas platform")
+    assert atlas["mentions"] == 2 and atlas["cites"] == [{"chunk_id": 0, "page": 1}]
+    pairs = {(e["source"], e["target"], e["label"]) for e in g["edges"]}
+    assert pairs == {("atlas platform", "northwind", "drives revenue of"), ("eu rule", "frankfurt region", "may require")}
+    assert g["communities"] == 2                                    # two disconnected topics
+    community = {n["id"]: n["community"] for n in g["nodes"]}
+    assert community["eu rule"] == community["frankfurt region"] != community["atlas platform"] == community["northwind"]
+
+
+def test_names_that_differ_by_a_number_never_merge():
+    p = _part([("GOVERN 1", "concept", "First category.", [1]), ("GOVERN 2", "concept", "Second category.", [1])],
+              [("GOVERN 1", "GOVERN 2", "precedes", [1])])
+    assert {n["label"] for n in concept_map.assemble([(p, W)])["nodes"]} == {"GOVERN 1", "GOVERN 2"}
+
+
+def test_unlinked_one_off_concepts_are_left_out_and_the_map_is_capped(monkeypatch):
+    monkeypatch.setattr(concept_map, "MAX_NODES", 3)
+    p = _part([(f"Concept {i}", "concept", "Something.", [1]) for i in range(6)],
+              [("Concept 0", "Concept 1", "leads to", [1]), ("Concept 1", "Concept 2", "leads to", [1]),
+               ("Concept 2", "Concept 3", "leads to", [1])])
+    g = concept_map.assemble([(p, W)])
+    assert len(g["nodes"]) == 3 and g["total_concepts"] >= 4
+    kept = {n["id"] for n in g["nodes"]}
+    assert all(e["source"] in kept and e["target"] in kept for e in g["edges"])
+
+
+def test_map_artifact_builds_from_verified_windows(monkeypatch, tmp_path):
+    import config
+
+    doc_id = str(uuid.uuid4())
+    (tmp_path / f"{doc_id}_meta.json").write_text(json.dumps({"chunks": [w["chunk"] for w in W], "pages": [1, 2]}))
+    monkeypatch.setattr(config, "INDEX_DIR", tmp_path)
+    part = _part([("Atlas platform", "product", "The data platform.", [1]), ("Northwind", "organization", "The company.", [1])],
+                 [("Atlas platform", "Northwind", "drives revenue of", [1])])
+    monkeypatch.setattr(structured, "generate", lambda *a, **k: structured.Result(data=part, models=["fake"], verified=True,
+                                                                                   dropped_unsupported=2))
+    monkeypatch.setattr(concept_map, "_hints", lambda w: "")
+    monkeypatch.setattr(concept_map, "RETRY_WAIT", 0)
+    from services import jobs
+
+    monkeypatch.setattr(jobs, "submit", lambda artifact_id, build: jobs.run(artifact_id, build))     # no thread pool race
+    db = SessionLocal()
+    doc = Document(id=doc_id, filename="n.txt", file_type="txt", status="indexed", client_id="c")
+    db.add(doc)
+    db.commit()
+    row = artifacts.request(db, doc, "map", {})
+    db.refresh(row)
+    assert row.status == "ready", row.error
+    payload = json.loads(row.payload)
+    db.close()
+    assert row.status == "ready" and len(payload["nodes"]) == 2 and payload["stats"]["dropped_unsupported"] == 2
+
+
+@pytest.mark.parametrize("name,key", [("The Risks", "risk"), ("AI RMF", "ai rmf"), ("EU data-residency rules", "eu data residency rule")])
+def test_concept_names_normalise(name, key):
+    assert concept_map.normalise(name) == key
+
+
+def test_a_failed_window_is_retried_once(monkeypatch):
+    calls = []
+    part = _part([("Northwind", "organization", "The company.", [1])], [])
+
+    def flaky(*a, **k):
+        calls.append(1)
+        if len(calls) == 1:
+            raise structured.StructuredError("the language model is unavailable right now")
+        return structured.Result(data=part, verified=True)
+
+    monkeypatch.setattr(structured, "generate", flaky)
+    monkeypatch.setattr(concept_map, "RETRY_WAIT", 0)
+    assert concept_map._generate_window("task", W, 0).data is part and len(calls) == 2
+
+
+# ── S4 visual answers ──
+
+from services import visual  # noqa: E402
+
+P = [{"chunk": "Step one: file the claim by 15 June 2026. Then the insurer reviews it.", "page": 1, "chunk_id": 0},
+     {"chunk": "Approved claims are paid within 30 days; on 1 July 2026 the new form starts.", "page": 2, "chunk_id": 1}]
+
+
+@pytest.mark.parametrize("q,kind", [
+    ("Draw a flowchart of the claim process", "flow"),
+    ("timeline of the contract milestones please", "timeline"),
+    ("Compare the gold and silver plans in a table", "table"),
+    ("Put the three risks in a table", "table"),
+    ("what are the steps, as a flowchart vs the old process in a table", "table"),
+])
+def test_visual_kind(q, kind):
+    assert visual.kind_for(q) == kind
+
+
+def _gen(data):
+    return lambda schema, task, passages, **k: structured.Result(data=data, verified=True)
+
+
+def test_timeline_keeps_only_dates_written_in_the_passage(monkeypatch):
+    data = visual.Timeline(title="Claims", events=[
+        visual.Event(date="15 June 2026", text="Claim deadline", cites=[1]),
+        visual.Event(date="1 July 2026", text="New form starts", cites=[2]),
+        visual.Event(date="March 2027", text="Invented date", cites=[2])])
+    monkeypatch.setattr(structured, "generate", _gen(data))
+    v = visual.build("timeline of the claim dates", P)
+    assert [e["date"] for e in v["events"]] == ["15 June 2026", "1 July 2026"] and v["dropped"] == 1
+    assert "- **15 June 2026**: Claim deadline [1]" in v["markdown"]
+
+
+def test_flow_without_arrows_follows_step_order_and_table_drops_ragged_rows(monkeypatch):
+    flow = visual.Flow(title="Claims", steps=[visual.Step(id="a", text="File the claim", cites=[1]),
+                                              visual.Step(id="b", text="Insurer reviews it", cites=[1])], arrows=[])
+    monkeypatch.setattr(structured, "generate", _gen(flow))
+    v = visual.build("flowchart of the claim process", P)
+    assert v["arrows"] == [{"from": "a", "to": "b", "label": ""}] and v["markdown"].startswith("**Claims**\n\n1. File the claim [1]")
+    table = visual.Table(title="Plans", columns=["Plan", "Price"], rows=[visual.Row(cells=["Gold", "$10"], cites=[1]),
+                                                                         visual.Row(cells=["Silver"], cites=[1])])
+    monkeypatch.setattr(structured, "generate", _gen(table))
+    v = visual.build("compare the plans in a table", P)
+    assert len(v["rows"]) == 1 and "| Gold | $10 [1] |" in v["markdown"]
+
+
+def test_chat_sends_the_visual_and_saves_it_and_falls_back_to_text(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    import routers.chat as chat
+    from main import app
+    from services import intent
+
+    monkeypatch.setattr(intent, "classify", lambda text: intent.Intent("visual", 0.9, "model", 1.0))
+    monkeypatch.setattr(chat, "retrieve_hybrid", lambda *a, **k: [{**p, "rerank_score": 0.9, "rrf_score": 0.02} for p in P])
+    monkeypatch.setattr(chat, "stream_response", lambda m, t: iter(["Text answer [1]."]))
+    flow = visual.Flow(title="Claims", steps=[visual.Step(id="a", text="File the claim", cites=[1]),
+                                              visual.Step(id="b", text="Insurer reviews it", cites=[1])], arrows=[])
+    monkeypatch.setattr(structured, "generate", _gen(flow))
+    db = SessionLocal()
+    d = Document(id=str(uuid.uuid4()), filename="p.txt", file_type="txt", status="indexed", client_id="see")
+    db.add(d)
+    db.commit()
+    doc_id = d.id
+    db.close()
+    c = TestClient(app)
+    body = c.post("/api/chat/", json={"query": "Draw a flowchart of the claim process", "document_id": doc_id, "mode": "auto"},
+                  headers={"X-Client-Id": "see"}).text
+    v = json.loads(body.split("⟦visual ", 1)[1].split("⟧", 1)[0])
+    assert v["kind"] == "flow" and "1. File the claim [1]" in body and "Text answer" not in body
+    sid = body.split("__SESSION_ID__", 1)[1].split("__SOURCES__", 1)[0]
+    assert c.get(f"/api/chat/sessions/{sid}", headers={"X-Client-Id": "see"}).json()[-1]["visual"]["kind"] == "flow"
+    # Nothing usable (e.g. all steps uncited): the ordinary text answer.
+    monkeypatch.setattr(structured, "generate", _gen(visual.Flow(title="x", steps=[], arrows=[])))
+    body = c.post("/api/chat/", json={"query": "Draw a flowchart of the claim process", "document_id": doc_id, "mode": "auto"},
+                  headers={"X-Client-Id": "see"}).text
+    assert "⟦visual" not in body and "Text answer [1]." in body
+
+
+def test_acronyms_and_function_names_merge_and_vague_links_drop():
+    p = _part([("Artificial Intelligence Risk Management Framework", "document", "The framework.", [1]),
+               ("AI RMF", "document", "The framework, short.", [1]), ("AI RMF", "document", "Again.", [2]),
+               ("Measure function", "process", "Measures risk.", [1]), ("MEASURE", "process", "Measures.", [2]),
+               ("Gina Raimondo", "person", "Secretary of Commerce.", [1])],
+              [("Artificial Intelligence Risk Management Framework", "Measure function", "includes", [1]),
+               ("AI RMF", "Gina Raimondo", "mentions", [1])])
+    g = concept_map.assemble([(p, W)])
+    labels = {n["label"] for n in g["nodes"]}
+    assert "AI RMF" in labels and "Artificial Intelligence Risk Management Framework" not in labels
+    assert len([n for n in g["nodes"] if n["type"] == "process"]) == 1
+    assert [(e["source"], e["label"]) for e in g["edges"]] == [("ai rmf", "includes")]
+
+
+def test_an_unverifiable_window_is_retried_then_left_out(monkeypatch):
+    part = _part([("Northwind", "organization", "The company.", [1])], [])
+    monkeypatch.setattr(structured, "generate", lambda *a, **k: structured.Result(data=part, verified=False))
+    monkeypatch.setattr(concept_map, "RETRY_WAIT", 0)
+    assert concept_map._generate_window("task", W, 0) is None
+
+
+def test_phase_4_flags_are_registered_at_startup():
+    """A flag registered lazily reads as off until first use (happened twice): import the app, check the list."""
+    from fastapi.testclient import TestClient
+
+    from main import app
+
+    flags = TestClient(app).get("/api/features").json()["features"]
+    assert flags["concept_map"] is True and flags["visual_answers"] is True
+
+
+def test_timeline_events_are_sorted_in_time():
+    ev = [visual.Event(date=d, text="x", cites=[1]) for d in
+          ["July", "31 March 2027", "12 August 2026", "end of September", "15 December 2026", "Q4 2026"]]
+    assert [e.date for e in visual.chronological(ev)] == \
+        ["July", "12 August 2026", "end of September", "Q4 2026", "15 December 2026", "31 March 2027"]
