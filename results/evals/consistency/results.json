@@ -1,14 +1,77 @@
 {
  "documents": 4,
  "confirm_step": true,
- "findings": 31,
- "seeded_found": 15,
- "unseeded_findings": 16,
- "missed": 5,
- "precision": 0.4839,
- "recall": 0.75,
+ "findings": 20,
+ "seeded_found": 20,
+ "unseeded_findings": 0,
+ "missed": 8,
+ "unchecked_pairs": 0,
+ "statements": {
+  "planted": 16,
+  "found": 8
+ },
+ "precision": 1.0,
+ "recall": 0.7143,
  "statement_candidate_recall": 0.875,
  "note": "Unseeded findings are listed for review: some may be real inconsistencies in the source.",
+ "missed_rows": [
+  {
+   "doc": "NIST.SP.800-61r3.pdf",
+   "seed": "changed number",
+   "a": "This publication supersedes SP 800-61r2 (Revision 2), Computer Security Incident Handling \nGuide [SP800-61r2].  \n1.2.",
+   "b": "As stated elsewhere in this document: This publication supersedes SP 800-85r2 (Revision 2), Computer Security Incident Handling \nGuide [SP800-61r2].  \n1.2.",
+   "reached_the_model": false
+  },
+  {
+   "doc": "NIST.SP.800-61r3.pdf",
+   "seed": "changed number",
+   "a": "Instead, this version focuses on improving \ncybersecurity risk management for all of the NIST Cybersecurity Framework (CSF) 2.0 Functions \n[CSF2.0] to better support an organization\u2019s incident response capabilities.",
+   "b": "As stated elsewhere in this document: Instead, this version focuses on improving \ncybersecurity risk management for all of the NIST Cybersecurity Framework (CSF) 2.8 Functions \n[CSF2.0] to better support an organization\u2019s incident response capabilities.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "p970.pdf",
+   "seed": "changed number",
+   "a": "For example, if you make a contribution to a Coverdell \nESA in February 2026, and you designate it as a contribu-\ntion for 2025, you are considered to have made that contri-\nbution on December 31, 2025.",
+   "b": "As stated elsewhere in this document: For example, if you make a contribution to a Coverdell \nESA in February 2,836, and you designate it as a contribu-\ntion for 2025, you are considered to have made that contri-\nbution on December 31, 2025.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "p970.pdf",
+   "seed": "changed number",
+   "a": "In 2025, during your first year in college you \nhad $5,800 of QHEE.",
+   "b": "As stated elsewhere in this document: In 2,835, during your first year in college you \nhad $5,800 of QHEE.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "financial-stability-report-20241122.pdf",
+   "seed": "changed number",
+   "a": "The 75th percentile is calculated from a sample of the 2,500 largest firms \nby assets.",
+   "b": "As stated elsewhere in this document: The 105th percentile is calculated from a sample of the 2,500 largest firms \nby assets.",
+   "reached_the_model": false
+  },
+  {
+   "doc": "financial-stability-report-20241122.pdf",
+   "seed": "changed number",
+   "a": "Nominal Treasury yields fell but remained high\n2-year\n10-year\n1999\n2004\n2009\n2014\n2019\n2024\n0\n1\n2\n3\n4\n5\n6\n7\n8\nNov.",
+   "b": "As stated elsewhere in this document: Nominal Treasury yields fell but remained high\n3-year\n10-year\n1999\n2004\n2009\n2014\n2019\n2024\n0\n1\n2\n3\n4\n5\n6\n7\n8\nNov.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "financial-stability-report-20241122.pdf",
+   "seed": "negation",
+   "a": "These \ndigital assets are structurally vulnerable to runs and lack a comprehensive federal prudential reg-\nulatory framework.",
+   "b": "As stated elsewhere in this document: These \ndigital assets are not structurally vulnerable to runs and lack a comprehensive federal prudential reg-\nulatory framework.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "seed": "changed number",
+   "a": "Upang makipag-usap sa isang tagasalin ng wika, tumawag sa 1-800-MEDICARE  \n(1-800-633-4227).",
+   "b": "As stated elsewhere in this document: Upang makipag-usap sa isang tagasalin ng wika, tumawag sa 2-800-MEDICARE  \n(1-800-633-4227).",
+   "reached_the_model": true
+  }
+ ],
  "rows": [
   {
    "doc": "NIST.SP.800-61r3.pdf",
@@ -34,23 +97,16 @@
   {
    "doc": "NIST.SP.800-61r3.pdf",
    "kind": "statements",
-   "summary": "One says vulnerabilities are identified and recorded, the other says they are not.",
-   "detail": "\u201cID.RA-01 Vulnerabilities in assets are identified, validated, and recorded Medium R1: Understand current known cybersecurity vulnerabilities to make informed decisions when assessing risks.\u201d vs \u201cID.RA-01 Vulnerabilities in assets are not identified, validated, and recorded Medium R1: Understand cur",
+   "summary": "Both statements refer to the same control (ID.RA\u201101) in the same context, one affirms and the other denies the action, making them mutually exclusive.",
+   "detail": "\u201cID.RA-01 Vulnerabilities in assets are identified, validated, and recorded Medium R1: Understand current known cybersecurity vulnerabilities to make informed decisions when assessing risks.\u201d vs \u201cAs stated elsewhere in this document: ID.RA-01 Vulnerabilities in assets are not identified, validated, and recorded Medium R1: Understand current known cybersecurity vulnerabilities to make informed decisions when assessing risks.\u201d",
    "seeded": true
   },
   {
    "doc": "NIST.SP.800-61r3.pdf",
    "kind": "statements",
-   "summary": "The act is cited as being from 2014 in one statement and from 4031 in the other, which cannot both be correct.",
-   "detail": "\u201cAuthority This publication has been developed by NIST in accordance with its statutory responsibilities under the Federal Information Security Modernization Act (FISMA) of 2014, 44 U.S.C. \u00a7 3551 et seq., Public Law (P.L.) 113-283.\u201d vs \u201cAuthority This publication has been developed by NIST in accord",
+   "summary": "Both statements address the same role\u2019s responsibility; one affirms and the other negates it, creating a direct conflict.",
+   "detail": "\u201cThe incident lead is often responsible for ensuring that incident response records are properly safeguarded.\u201d vs \u201cAs stated elsewhere in this document: The incident lead is not often responsible for ensuring that incident response records are properly safeguarded.\u201d",
    "seeded": true
-  },
-  {
-   "doc": "NIST.SP.800-61r3.pdf",
-   "kind": "statements",
-   "summary": "One claims most elements are not specific to incident response and have lower priority, the other claims all elements are specific and have higher priority.",
-   "detail": "\u201cNote: Most of the CSF elements in this part of the Profile are not specific to executing incident response activities, so they have lower priorities with respect to incident response and do not contain recommendations or considerations.\u201d vs \u201cNote: All of the CSF elements in this part of the Profile",
-   "seeded": false
   },
   {
    "doc": "p970.pdf",
@@ -76,114 +132,16 @@
   {
    "doc": "p970.pdf",
    "kind": "statements",
-   "summary": "One says the deduction is generally the smaller amount, the other says it is not, which are opposite claims.",
-   "detail": "\u201cFiguring the Deduction Your student loan interest deduction is generally the smaller of: \u2022 $2,500, or \u2022 The interest you paid during the tax year.\u201d vs \u201cFiguring the Deduction Your student loan interest deduction is not generally the smaller of: \u2022 $2,500, or \u2022 The interest you paid during the tax ye",
+   "summary": "One statement asserts the general rule for the student loan interest deduction limit while the other incorrectly asserts the exact opposite ('is not generally') for the same situation.",
+   "detail": "\u201cFiguring the Deduction Your student loan interest deduction is generally the smaller of: \u2022 $2,500, or \u2022 The interest you paid during the tax year.\u201d vs \u201cAs stated elsewhere in this document: Figuring the Deduction Your student loan interest deduction is not generally the smaller of: \u2022 $2,500, or \u2022 The interest you paid during the tax year.\u201d",
    "seeded": true
   },
   {
    "doc": "p970.pdf",
    "kind": "statements",
-   "summary": "The qualified education expenses and resulting AGI/MAGI values differ, so both cannot be true simultaneously.",
-   "detail": "\u201cThe qualified education expenses would be $6,000, and the AGI and MAGI would be $29,625.\u201d vs \u201cThe qualified education expenses would be $4,000, and the AGI and MAGI would be $27,625.\u201d",
-   "seeded": false
-  },
-  {
-   "doc": "p970.pdf",
-   "kind": "statements",
-   "summary": "The amounts for education expenses and AGI/MAGI are inconsistent between the two statements.",
-   "detail": "\u201cThe qualified education expenses would be $6,000, and the AGI and MAGI would be $29,625.\u201d vs \u201cThe qualified education expenses would be $2,000, and the AGI and MAGI would be $25,625.\u201d",
-   "seeded": false
-  },
-  {
-   "doc": "p970.pdf",
-   "kind": "statements",
-   "summary": "The American opportunity credit and EIC amounts differ, making the two descriptions mutually exclusive.",
-   "detail": "\u201cJane would be able to receive a $1,603 American opportunity credit ($1,000 refundable and $603 nonre- fundable), a $1,700 additional child tax credit, and a $3,325 EIC.\u201d vs \u201cJane would be able to receive a $1,001 American opportunity credit ($800 refundable and $201 nonrefunda- ble), a $1,700 addit",
-   "seeded": false
-  },
-  {
-   "doc": "p970.pdf",
-   "kind": "statements",
-   "summary": "Both the credit amounts and EIC values conflict, so they cannot both be correct for Jane.",
-   "detail": "\u201cJane would be able to receive a $251 American opportunity credit ($200 refundable and $51 nonrefundable), a $1,700 additional child tax credit, and a $4,204 EIC.\u201d vs \u201cJane would be able to receive a $1,001 American opportunity credit ($800 refundable and $201 nonrefunda- ble), a $1,700 additional c",
-   "seeded": false
-  },
-  {
-   "doc": "p970.pdf",
-   "kind": "statements",
-   "summary": "The total tax refund is given as $6,345 in one statement and $6,464 in the other.",
-   "detail": "\u201cIn total, Jane would be able to receive a tax refund of $6,345.\u201d vs \u201cIn total, Jane would be able to receive a tax refund of $6,464.\u201d",
-   "seeded": false
-  },
-  {
-   "doc": "p970.pdf",
-   "kind": "statements",
-   "summary": "One statement lists a refund of $6,025 while the other lists $6,464.",
-   "detail": "\u201cIn total, Jane would be able to receive a tax refund of $6,025.\u201d vs \u201cIn total, Jane would be able to receive a tax refund of $6,464.\u201d",
-   "seeded": false
-  },
-  {
-   "doc": "p970.pdf",
-   "kind": "statements",
-   "summary": "The refund amounts $6,025 and $6,345 are different, creating a conflict.",
-   "detail": "\u201cIn total, Jane would be able to receive a tax refund of $6,025.\u201d vs \u201cIn total, Jane would be able to receive a tax refund of $6,345.\u201d",
-   "seeded": false
-  },
-  {
-   "doc": "p970.pdf",
-   "kind": "statements",
-   "summary": "The tentative credit to be reduced is $2,500 in one case and $1,320 in the other.",
-   "detail": "\u201cBecause your MAGI is within the range of incomes where the credit must be reduced, you must multiply your tentative credit ($2,500) by a fraction.\u201d vs \u201cBecause your MAGI is within the range of incomes where the credit must be reduced, you must multiply your tentative credit ($1,320) by a fraction.\u201d",
-   "seeded": false
-  },
-  {
-   "doc": "p970.pdf",
-   "kind": "statements",
-   "summary": "The interest paid on the student loan is reported as $600 in one statement and $800 in the other.",
-   "detail": "\u201cDuring 2025, you paid $600 interest on your qualified student loan.\u201d vs \u201cDuring 2025, you paid $800 of interest on a qualified student loan.\u201d",
-   "seeded": false
-  },
-  {
-   "doc": "p970.pdf",
-   "kind": "statements",
-   "summary": "The joint\u2011return MAGI is given as $165,000 versus $161,000, which cannot both be correct.",
-   "detail": "\u201cYou are filing a joint return and your MAGI is $165,000.\u201d vs \u201cYou are filing a joint return with a MAGI of $161,000.\u201d",
-   "seeded": false
-  },
-  {
-   "doc": "p970.pdf",
-   "kind": "statements",
-   "summary": "The first defines MAGI simply as AGI, while the second adds a qualifier that excludes a specific interest, creating a contradictory definition.",
-   "detail": "\u201cFor most taxpayers, MAGI is adjusted gross income (AGI) as fig- ured on their federal income tax return.\u201d vs \u201cFor most taxpayers, MAGI is adjusted gross income (AGI) as fig- ured on their federal income tax return without taking into account this interest exclusion.\u201d",
-   "seeded": false
-  },
-  {
-   "doc": "p970.pdf",
-   "kind": "statements",
-   "summary": "One statement says the facts match Example\u202f2, the other says they match Example\u202f3.",
-   "detail": "\u201cThe facts are the same as in Example 2.\u201d vs \u201cThe facts are the same as in Example 3.\u201d",
-   "seeded": false
-  },
-  {
-   "doc": "p970.pdf",
-   "kind": "statements",
-   "summary": "The total refund is listed as $6,104 in one place and $6,464 in the other.",
-   "detail": "\u201cIn total, Jane would be able to receive a tax refund of $6,104.\u201d vs \u201cIn total, Jane would be able to receive a tax refund of $6,464.\u201d",
-   "seeded": false
-  },
-  {
-   "doc": "p970.pdf",
-   "kind": "statements",
-   "summary": "The refund amounts $6,104 and $6,345 differ, so the statements conflict.",
-   "detail": "\u201cIn total, Jane would be able to receive a tax refund of $6,104.\u201d vs \u201cIn total, Jane would be able to receive a tax refund of $6,345.\u201d",
-   "seeded": false
-  },
-  {
-   "doc": "p970.pdf",
-   "kind": "statements",
-   "summary": "The tax liability after credits is $647 in one statement and $827 in the other.",
-   "detail": "\u201cJudy claims a $900 lifetime learn- ing credit and the tax liability after credits is $647.\u201d vs \u201cJudy could claim the $900 lifetime learning credit and the tax liability after credits would be $827.\u201d",
-   "seeded": false
+   "summary": "Statement A states Bill's MAGI is $39,250 while Statement B explicitly states it is not $39,250.",
+   "detail": "\u201cBill\u2019s adjusted gross income (AGI) and MAGI, for purposes of figuring the credit, are $39,250.\u201d vs \u201cAs stated elsewhere in this document: Bill\u2019s adjusted gross income (AGI) and MAGI, for purposes of figuring the credit, are not $39,250.\u201d",
+   "seeded": true
   },
   {
    "doc": "financial-stability-report-20241122.pdf",
@@ -207,6 +165,13 @@
    "seeded": true
   },
   {
+   "doc": "financial-stability-report-20241122.pdf",
+   "kind": "statements",
+   "summary": "Statement A says participants are unable to trade without incurring a significant cost, while statement B changes the phrasing to 'are not unable', directly reversing the meaning of the exact same statement.",
+   "detail": "\u201cIn extreme cases, low liquidity can threaten continued market functioning, leading to a situation in which partici- pants are unable to trade without incurring a significant cost.\u201d vs \u201cAs stated elsewhere in this document: In extreme cases, low liquidity can threaten continued market functioning, leading to a situation in which partici- pants are not unable to trade without incurring a significant cost.\u201d",
+   "seeded": true
+  },
+  {
    "doc": "10050-medicare-and-you.pdf",
    "kind": "numbers",
    "summary": "Shares in one statement add up to 113%",
@@ -225,6 +190,27 @@
    "kind": "gap",
    "summary": "Refers to appendix Q, which the document doesn't contain",
    "detail": "ge Plans may also waive the 3-day minimum hospital stay. Contact your plan for more information. The full procedure is described in Appendix Q. What does Part B cover? Medicare Part B (Medical Insurance) helps cover medically necessary doctor\u2019s services, outpat",
+   "seeded": true
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "kind": "statements",
+   "summary": "One statement affirms the definition of electronic prescribing while the other explicitly denies it using 'is not', creating a direct contradiction about the same feature.",
+   "detail": "\u201cElectronic prescribing This is an electronic way for your prescriber (your doctor or other health care provider who\u2019s legally allowed to write prescriptions) to send your prescriptions directly to your pharmacy.\u201d vs \u201cAs stated elsewhere in this document: Electronic prescribing This is not an electronic way for your prescriber (your doctor or other health care provider who\u2019s legally allowed to write prescriptions) to send your prescriptions directly to your pharmacy.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "kind": "statements",
+   "summary": "Statement A says retiree health plans and VA coverage are not considered current employer coverage (just like COBRA), while Statement B explicitly contradicts this by claiming the opposite ('The same is not true for retiree health plans and VA coverage').",
+   "detail": "\u201cThe same is true for retiree health plans and VA coverage.\u201d vs \u201cAs stated elsewhere in this document: The same is not true for retiree health plans and VA coverage.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "kind": "statements",
+   "summary": "Statement A states you pay 20% of the Medicare-approved amount, whereas Statement B explicitly contradicts it by stating you pay 28% for the same medically necessary treatment.",
+   "detail": "\u201cYou pay 20% of the Medicare-approved amount for medically necessary treatment your doctor approves.\u201d vs \u201cAs stated elsewhere in this document: You pay 28% of the Medicare-approved amount for medically necessary treatment your doctor approves.\u201d",
    "seeded": true
   }
  ]
