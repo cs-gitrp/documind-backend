@@ -523,3 +523,46 @@ like the rest.
 | Answer correctness, Hindi vs English (same judge, same run) | **92.7% vs 95.8%** (−3.1 pts, 95% CI −8.3 to 0, within noise) | within 5 points |
 | Refusals in the user's language | 5/6 Hindi, 5/6 Hinglish (the sixth, "which cloud provider", gets an honest partial answer: one provider, unnamed) | n/a |
 | Browsers | Edge, Chrome: full voice loop; Firefox: recording, transcription, speech synthesis and hands-free listening | Chrome, Edge, Firefox |
+
+### Phase 3: learn I (built 4-5 Dec 2026)
+
+| Area | Design said | Built | Why |
+|---|---|---|---|
+| Training compute | Kaggle notebooks | Scripts in `training/` that run on a free 6-core CPU (Kaggle/Colab GPU optional; the Kaggle CLI is set up for GPU-heavy models later) | M1 (e5-small, SetFit) trains in ~15 min and M2 (DeBERTa-xsmall) in ~20 min on CPU; the bottleneck is LLM quota for labels, not compute |
+| Training data | LLM-generated from non-benchmark docs | Public-domain corpus (`training/corpus.py`): NIST privacy and incident response, IRS 501/970, Federal Reserve, US Constitution, NASA handbook and studies, Medicare, FEMA, FAR, two Gutenberg novels. The benchmark files are asserted absent | M1's first test showed questions about everyday documents (leases, novels, studies) taken for small talk when the corpus was all policy and tax |
+| Teachers | LLM | Only vetted models (`gpt-oss-120b`, Gemini Flash-Lite; `gpt-oss-20b` last, the live app needs it) via `pin_models`; a run waits out per-minute limits and stops on daily limits, a token cap or repeated unusable replies, resuming from cache the next day | No weaker fallback model ever writes training data; the live app keeps its quota |
+| M1 runtime | ONNX | e5-small body as ONNX with **only the embedding table int8** + a logistic-regression head as JSON (`services/intent.py`); rules fallback when the model isn't available | Full dynamic int8 lost 2.5 macro-F1 points (0.805 -> 0.780); embedding-only is lossless (0.809), 182 MB instead of 471 MB, 5 ms per message |
+| Small talk from the model | M1 class `smalltalk` | The canned reply only when the exact small-talk patterns agree | The model alone sent 33 of 240 answerable test messages ("why?", "Who is the landlord?") to small talk; with the guard, 0 |
+| C2 summary route | brief | The brief's verified summary when it is ready **and** the whole document is asked about; a part ("summarise section 3") gets a detailed answer | A brief can't summarise a section |
+| C2 visual route | S4 | Until S4: a structured text answer; with S4 (Phase 4): the drawn visual. Layout words are removed from the search ("put the risks in a table" searches "the risks") | Measured: the right passage reranked 0.015 with the layout words, 0.89 without |
+| M2 integration | swap into the self-check | Sentence-level claims judged by M2; only unsure ones go to the LLM verifier (one batched call); "unverified" when the LLM is down (shown as "Not checked", never as supported). Also backs structured generation (briefs, maps, study) | Same quality bar as LLM-only, most claims without an LLM call |
+| M2 base | DeBERTa NLI | Zero-shot NLI is never shipped: its "neutral" reads as our "partial", so "the company plans a Berlin office" (not in the passage) came out partial | Fine-tuned on the verifier's labels instead |
+| M4 runtime | ONNX | GLiNER multi v2.1 exported with gliner's exporter, input preparation and span decoding reimplemented in numpy (21/21 passages identical to the library); **only the embedding table int8** | Quantising the encoder's MatMuls (any subset, per-channel or not; gliner's own `quantize=True` included) returns no entities: DeBERTa-v3 activations have outliers dynamic int8 can't represent |
+| M4 precision | precision on a labelled sample | A named-entity filter (proper noun or acronym for names; a digit for amounts) on top of the model | Zero-shot GLiNER also tags generic nouns ("you", "individuals", "Banks") |
+| Fixes found on the way | | `verify_statements` treated an unreadable verifier reply as "all unsupported" (would empty a brief); fast answers dropped the connection when every model was rate-limited | Both shipped on 5 Dec with tests |
+
+| Measured | Result | Target |
+|---|---|---|
+| M1 macro-F1, hand-written test set (296 messages, EN/HI/Hinglish) | **0.809** vs rules 0.659 (+0.15, 95% CI +0.09 to +0.22); Hindi 0.88 vs 0.52, Hinglish 0.69 vs 0.57 (60% of the planned data; retrain pending) | beats rules |
+| M1 latency / size | 5.5 ms median on CPU, 182 MB | < 20 ms |
+| M1 benchmark routing | 5 of 54 questions routed to the agent instead of a fast answer (2 are genuinely two questions); none away from answering | 0 misroutes (strict count reported as is) |
+| Answerable messages that got no answer (canned small talk) | 0 / 240 with the guard (33 without) | 0 |
+| M4 precision (held-out, hand-judged) | **68%** after the filter (raw 34%), 44/46 correct entities kept | reported |
+| M2 teacher vs human (72 hand-labelled pairs so far) | the LLM verifier agrees with a human on 89% (it labels "core right + invented detail" as no, and made 2 outright errors) | context for M2's agreement |
+
+### Phase 4: see (built 5 Dec 2026)
+
+| Area | Design said | Built | Why |
+|---|---|---|---|
+| S3 nodes | M4 entities + LLM relations | M4 names (people, organisations, standards, ...) are hints; the LLM proposes concepts and links per window of 10 passages (12 windows max, spread over the document); numbers and dates go into descriptions, not nodes | Numeric hints produced nodes like "48.2 million dollars" |
+| S3 merging | name + embedding | Normalised name, acronym = expansion ("AI RMF" / "Artificial Intelligence Risk Management Framework"), trailing "function" dropped, then embedding similarity, **never across different numbers** ("GOVERN 1" / "GOVERN 2") | Each rule fixed a duplicate or a wrong merge seen on the AI RMF map |
+| S3 verification | M2 on edges | Every concept description and link through `structured.py` (M2 first, LLM when unsure); a window that can't be verified is retried and left out if still unverified; vague links ("mentions", "is related to") dropped; front matter skipped | The first AI RMF map kept 9 of 12 windows unverified while its footer said "checked" |
+| S3 colours | communities | Louvain communities; the 3 largest get the first three validated categorical hues (checked all-pairs on DocuMind's card surfaces, both themes: 4+ hues fail), the rest a neutral; every node labelled | Colour is never the only cue |
+| S4 types | flow, timeline, table | + `chart` (S5). Every item cites; timeline dates must be verbatim in their passage and are sorted in code; a repeated arrow label becomes a caption | The model doesn't keep time order; repeated labels overlapped |
+| S4 transport | | `⟦visual⟧` marker + the same answer as Markdown with [n] citations; falls back to the text answer if no valid visual | History, sharing, print and Markdown export keep working |
+| S5 charts | Recharts | Hand-built SVG (bar for categories, line for periods; bars from zero, lines on a fitted axis), hover with the value as written + citation, table view, Mermaid `xychart` export. Values whose digits aren't in the cited passage are dropped; mixed scales refuse to chart | Consistent with the Benchmarks charts, no new dependency |
+| U2 levels | new modes | `level` on the request: simple / expert add a prompt rule, standard adds nothing (frozen benchmark prompts unchanged); reading level in Settings | Same facts and citations at every level |
+| U2 glossary | hover in the evidence | The brief's verified glossary underlines terms in evidence passages; hover shows the definition and its page | |
+| U3 study | quiz + flashcards | The claim checked for a question is question + correct answer + explanation; unverified material isn't shown | A quiz must never teach what the document doesn't say |
+
+Pending on free-tier quota (run after the daily reset): `evals/see` (map support by an independent judge, study answers supported, reading-level grade and groundedness), M1 retrain on the full data, M2 training and evaluation.
