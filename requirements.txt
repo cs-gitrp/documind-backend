@@ -3,38 +3,38 @@
 # so the server fits a 1 GB VM (see services/embeddings.py).
 
 # API
-fastapi==0.137.0
-uvicorn==0.49.0
-python-multipart==0.0.32
-pydantic==2.13.4
-SQLAlchemy==2.0.50
-python-dotenv==1.2.2
+fastapi==0.165.2
+uvicorn==0.55.0
+python-multipart==0.0.34
+pydantic==2.14.4
+SQLAlchemy==2.1.10
+python-dotenv==1.2.4
 
 # LLM (OpenAI-compatible SDK; talks to Groq, Gemini and OpenRouter)
-openai==3.60.0
+openai==3.65.0
 
 # Agent orchestration
-langgraph==1.2.24
+langgraph==1.2.25
 
 # MCP server (stdio: python -m mcp_server; Streamable HTTP: /mcp)
 mcp==2.3.0
 
 # Observability (optional: enabled when LANGFUSE_* keys are set)
-langfuse==5.2.0
+langfuse==5.3.0
 
 # Ingestion
-PyMuPDF==1.27.2.3
+PyMuPDF==1.28.2
 python-docx==1.2.0
-langchain-text-splitters==1.1.2
+langchain-text-splitters==1.2.0
 
 # Retrieval
 numpy==2.4.6
-faiss-cpu==1.14.3
+faiss-cpu==1.16.1
 rank-bm25==0.2.2
 networkx==3.6.1            # concept map communities (Louvain), pure Python
 flashrank==0.2.10
 onnxruntime==1.32.0        # MiniLM embeddings + FlashRank reranker
 tokenizers==0.23.3
-huggingface_hub==2.5.0     # model downloads
+huggingface_hub==2.6.0     # model downloads
 cryptography==50.0.2       # encrypts dataset snapshots when DATA_ENCRYPTION_KEY is set (services/persistence.py)
 
