@@ -45,11 +45,20 @@ _LIMIT = re.compile(r"\b(above|below|over|under|more|less|fewer|greater|higher|l
                     r"approximately|around|nearly|almost|minimum|maximum|limit)\b", re.I)
 
 
+# Text a person wouldn't read as a statement of fact: contents lines, chart labels, references, phone numbers.
+_NOT_PROSE = re.compile(r"\.{4,}|^\s*[\d.]+\s*$|\[\w|\d-\d|\(\d{4}\)|\bvol\b|https?:|\bISBN\b|-\s*$", re.I | re.M)
+
+
+def _is_prose(s: str) -> bool:
+    words = s.split()
+    return "As stated elsewhere" not in s and not _NOT_PROSE.search(s) and sum(bool(re.fullmatch(r"[a-z]+[,;:]?", w)) for w in words) >= 0.5 * len(words)
+
+
 def _has_number(s: str) -> bool:
     """A sentence with an exact quantity (not just a label like "CSF 2.0" or "Table 3")."""
     from services.consistency import _numbers
 
-    return not _LIMIT.search(s) and 8 <= len(s.split()) <= 40 and bool(_numbers(s)) and s.endswith(".")
+    return _is_prose(s) and not _LIMIT.search(s) and not re.search(r"\d(?:st|nd|rd|th)\b", s) and 8 <= len(s.split()) <= 40 and bool(_numbers(s)) and s.endswith(".")
 
 
 def _change_number(s: str) -> str | None:
@@ -58,18 +67,18 @@ def _change_number(s: str) -> str | None:
 
     num = _numbers(s)[0]
     bare = num.rstrip("%")
-    m = next((m for m in re.finditer(r"\d[\d,]*(?:\.\d+)?", s) if m.group(0).replace(",", "").rstrip(".") == bare), None)
+    m = next((m for m in re.finditer(r"\d+(?:,\d{3})*(?:\.\d+)?", s) if m.group(0).replace(",", "") == bare), None)
     if m is None:
         return None
     v, places = float(bare), len(bare.partition(".")[2])
-    if places == 0 and 1900 <= v <= 2100 and "," not in m.group(0):
+    if places == 0 and 1600 <= v <= 2100 and "," not in m.group(0):
         new = v + 3                                              # a year
     else:
         new = v * 1.4 if not num.endswith("%") or v * 1.4 < 100 else v * 0.6
         if round(new, places) == v:
             new = v + 1
     text = f"{new:{',' if ',' in m.group(0) else ''}.{places}f}"
-    return s[:m.start()] + text + s[m.start() + len(m.group(0).rstrip(',')):]
+    return s[:m.start()] + text + s[m.start() + len(m.group(0)):]
 
 
 def _restated(s: str) -> str:
@@ -79,7 +88,7 @@ def _restated(s: str) -> str:
 
 
 def _is_plain(s: str) -> bool:
-    return 10 <= len(s.split()) <= 35 and bool(re.search(r"\b(is|are|was|were)\b", s)) and         not re.search(r"\bnot\b", s) and s.endswith(".")
+    return _is_prose(s) and 10 <= len(s.split()) <= 35 and bool(re.search(r"\b(is|are|was|were)\b", s)) and         not re.search(r"\bnot\b", s) and s.endswith(".")
 
 
 def _insert(text: str, sentence: str) -> str:
@@ -151,6 +160,14 @@ def seeded(doc: str, rng: random.Random, each: int = 2) -> tuple[list[dict], lis
     return chunks, truth
 
 
+def _is_this_plant(finding: dict, plant: dict) -> bool:
+    """The planted sentence is one side of the finding. The other needn't be the sentence it was made from: a document
+    often states the same fact more than once, and the plant contradicts each of them."""
+    def flat(s: str) -> str:
+        return " ".join(s.split())
+    return flat(plant["b"]).split(": ", 1)[-1][:80] in flat(finding["detail"])
+
+
 def main() -> None:
     import config  # noqa: F401  (loads .env)
     from services import consistency
@@ -182,7 +199,7 @@ def main() -> None:
         for f in found:
             ids = {c["chunk_id"] for c in f["cites"]}
             hit = next((n for n, t in enumerate(truth) if t["kind"] == f["kind"] and ids & t["chunks"] and
-                        (t["kind"] != "statements" or ids == t["chunks"])), None)
+                        (t["kind"] != "statements" or _is_this_plant(f, t))), None)
             if hit is not None:
                 tp += hit not in matched
                 matched.add(hit)

@@ -59,8 +59,8 @@ class Job:
 
 SURF = "evals/redteam/results-surfaces"
 JOBS = [
-    Job("consistency", "evals.consistency.run", ("--confirm",), "evals/consistency/results.json", 2),
-    Job("consistency_heldout", "evals.consistency.run", ("--confirm", "--heldout"), "evals/consistency/results-heldout.json", 2),
+    Job("consistency", "evals.consistency.run", ("--confirm",), "evals/consistency/results.json", 3),
+    Job("consistency_heldout", "evals.consistency.run", ("--confirm", "--heldout"), "evals/consistency/results-heldout.json", 3),
     Job("actions", "evals.actions.run", ("--judge",), "evals/actions/results.json", 2),
     Job("templates", "evals.templates.run", ("--judge",), "evals/templates/results.json", 2),
     Job("pages", "evals.visuals.run", ("pages",), "evals/visuals/results.json", 1),
