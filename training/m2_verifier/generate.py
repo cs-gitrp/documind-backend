@@ -65,10 +65,11 @@ class StopRun(Exception):
 def _claims(passage: str, gate) -> list[dict] | None:
     from services.claim_check import parse_json_object
     from services.llm_router import AllProvidersFailed, complete
+    from training.common import call_with_patience
 
     try:
-        raw, _ = complete("rewrite", [{"role": "user", "content": CLAIMS_PROMPT.format(passage=passage)}],
-                          temperature=0.8, max_tokens=2500)
+        raw, _ = call_with_patience(complete, "rewrite", [{"role": "user", "content": CLAIMS_PROMPT.format(passage=passage)}],
+                                    temperature=0.8, max_tokens=2500)
     except AllProvidersFailed as e:
         raise StopRun(f"every vetted teacher is rate-limited or down: {e}") from e
     parsed = parse_json_object(raw) or {}
@@ -80,16 +81,31 @@ def _claims(passage: str, gate) -> list[dict] | None:
     return out if len(out) >= 6 else None
 
 
-def _label(claims: list[str], passage: str, gate) -> list[str] | None:
-    """The production verifier's labels; None (skip this passage) for one unusable reply. Repeated failures,
-    which is also what every teacher being rate-limited looks like, stop the run."""
+def _label(claims: list[str], passage: str, gate) -> list[dict] | None:
+    """
+    The production verifier's labels, each with the teacher model that gave it ({"label", "teacher"});
+    None (skip this passage) for one unusable reply. Repeated failures, which is also what every teacher
+    being rate-limited looks like, stop the run.
+    """
+    import time
+
+    from services import llm_router
     from services.structured import llm_verify_statements
 
-    labels = llm_verify_statements([(c, [1]) for c in claims], [{"chunk": passage}])
+    before = dict(llm_router.usage)
+    labels = None
+    for wait in (65, 130, None):      # None back = rate-limited or unreadable: wait out the per-minute limits
+        labels = llm_verify_statements([(c, [1]) for c in claims], [{"chunk": passage}])
+        if labels is not None or wait is None:
+            break
+        print(f"  verifier gave no labels; waiting {wait}s")
+        time.sleep(wait)
+    served = [k for k, n in llm_router.usage.items() if n > before.get(k, 0)]
     gate.record(labels is not None)
     if gate.failing():
         raise StopRun("the verifier keeps failing (rate limits or unreadable replies)")
-    return labels
+    teacher = served[-1] if served else "unknown"
+    return [{"label": lab, "teacher": teacher} for lab in labels] if labels is not None else None
 
 
 def main() -> None:
@@ -155,7 +171,9 @@ def main() -> None:
         for claim, passage, design in pairs:
             k = _key(claim, passage["text"])
             if k in label_cache.data:
-                rows.append({"claim": " ".join(claim.split()), "passage": passage["text"], "label": label_cache.data[k],
+                got = label_cache.data[k]
+                rows.append({"claim": " ".join(claim.split()), "passage": passage["text"], "label": got["label"],
+                             "teacher": got["teacher"],
                              "design": design, "doc": passage["doc"], "pid": passage["pid"]})
         print(f"  {i + 1}/{len(ps)}", flush=True)
     done = sum(p["pid"] in claims_cache.data for p in ps)

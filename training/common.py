@@ -53,8 +53,8 @@ tags: [documind, onnx]
 
 {summary}
 
-Part of [DocuMind](https://github.com/cs-gitrp/documind-backend), a document assistant. Trained on a free CPU
-or Kaggle/Colab GPU from `training/{folder}/` in that repo; runs on ONNX Runtime on a CPU.
+Part of [DocuMind](https://github.com/cs-gitrp/documind-backend), a document assistant. Built with the scripts
+in `training/{folder}/` of that repo (free CPU or Kaggle/Colab GPU); runs on ONNX Runtime on a CPU, no PyTorch.
 
 ## Data
 
@@ -174,3 +174,24 @@ class QualityGate:
             print(f"quality gate: {self.recent.count(False)} of the last {len(self.recent)} replies were unusable; stopping")
             return True
         return False
+
+
+def call_with_patience(fn, *args, waits: tuple[int, ...] = (65, 130), **kwargs):
+    """
+    Run an LLM call; if every vetted teacher is rate-limited, wait out the per-minute windows (65 s, then
+    130 s) and try again. A failure after that is a daily limit or an outage: the AllProvidersFailed is
+    raised so the run stops and resumes tomorrow.
+    """
+    import time
+
+    from services.llm_router import AllProvidersFailed
+
+    for wait in (*waits, None):
+        try:
+            return fn(*args, **kwargs)
+        except AllProvidersFailed as e:
+            if wait is None:
+                raise
+            print(f"  all teachers busy ({str(e)[:120]}); waiting {wait}s for the per-minute limits")
+            time.sleep(wait)
+    return None

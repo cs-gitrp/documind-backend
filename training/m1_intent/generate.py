@@ -47,6 +47,8 @@ Intents:
   procedure, who/when/where. HARD CASES to include as fact: questions about what the DOCUMENT recommends,
   considers best/most important, or says one should do ("What does the guide recommend for X?",
   "Which risk does the report call most serious?"), and "why" questions about the document's reasoning.
+  ALSO add a third "fact" message: a SHORT follow-up (1-6 words) a user types after an answer, referring
+  back to it ("why?", "and the second one?", "who is that?", "what does that mean?", "how much?", "kyun?").
 - "opinion": asks for the ASSISTANT'S OWN judgement, evaluation, recommendation or advice ("Do you think X is
   a good idea?", "Which option would you pick?", "Is this policy too strict in your view?", "should I ...?").
 - "multi_part": two or more separate questions in one message, or a comparison between two or more things
@@ -82,9 +84,10 @@ def _ask(prompt: str, keys: tuple[str, ...], gate) -> dict | None:
     """One call to the pinned teacher. A usable reply is JSON with at least one of `keys` as a list."""
     from services.claim_check import parse_json_object
     from services.llm_router import AllProvidersFailed, complete
+    from training.common import call_with_patience
 
     try:
-        raw, _ = complete("judge", [{"role": "user", "content": prompt}], temperature=0.9, max_tokens=2500)
+        raw, _ = call_with_patience(complete, "judge", [{"role": "user", "content": prompt}], temperature=0.9, max_tokens=2500)
     except AllProvidersFailed as e:
         raise StopRun(f"every vetted teacher is rate-limited or down: {e}") from e
     parsed = parse_json_object(raw)

@@ -17,7 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = Path(os.getenv("TRAINING_CORPUS", "G:/chandan/.cache/training-corpus"))
 
-# name -> (url, what it is). All are works of the US Government (not subject to copyright in the US).
+# name -> (url, what it is). Works of the US Government (not subject to copyright in the US) and
+# public-domain books.
 SOURCES: dict[str, tuple[str, str]] = {
     "NIST.CSWP.01162020.pdf": ("https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.01162020.pdf",
                                "NIST Privacy Framework 1.0 (privacy, policy)"),
@@ -32,6 +33,26 @@ SOURCES: dict[str, tuple[str, str]] = {
                            "US Constitution, House Doc 110-50 (law)"),
     "20170001761.pdf": ("https://ntrs.nasa.gov/api/citations/20170001761/downloads/20170001761.pdf",
                         "NASA Systems Engineering Handbook rev 2 (engineering, process)"),
+    # Added 5 Dec 2026: everyday documents (benefits, emergencies, contracts, studies, fiction). M1's first
+    # test showed questions about leases, novels and studies taken for small talk: the corpus was all
+    # policy, tax and finance.
+    "10050-medicare-and-you.pdf": ("https://www.medicare.gov/publications/10050-medicare-and-you.pdf",
+                                   "Medicare & You handbook (insurance and benefits, plans, costs)"),
+    "are-you-ready-guide.pdf": ("https://www.ready.gov/sites/default/files/2021-11/are-you-ready-guide.pdf",
+                                "FEMA Are You Ready? guide (how-to manual, checklists)"),
+    "FAR.pdf": ("https://www.acquisition.gov/sites/default/files/current/far/pdf/FAR.pdf",
+                "Federal Acquisition Regulation (contracts: clauses, obligations, terms)"),
+    "nasa-20170011268.pdf": ("https://ntrs.nasa.gov/api/citations/20170011268/downloads/20170011268.pdf",
+                             "NASA study: human-autonomy teaming for flight following (research: participants, results)"),
+    "nasa-20170005884.pdf": ("https://ntrs.nasa.gov/api/citations/20170005884/downloads/20170005884.pdf",
+                             "NASA study: retinal eccentricity and manual control (research: method, findings)"),
+    "nasa-20230014877.pdf": ("https://ntrs.nasa.gov/api/citations/20230014877/downloads/"
+                             "AIAA%20SciTech%20-%20Agile%20Teams%20Results_Revised.pdf",
+                             "NASA Agile Teams study results (research: survey, outcomes)"),
+    # Public-domain novels (Project Gutenberg; only the book text between its START/END markers is used).
+    "1342-0.txt": ("https://www.gutenberg.org/files/1342/1342-0.txt", "Pride and Prejudice, Jane Austen (fiction)"),
+    "pg1661.txt": ("https://www.gutenberg.org/cache/epub/1661/pg1661.txt",
+                   "The Adventures of Sherlock Holmes, Arthur Conan Doyle (fiction)"),
 }
 
 BENCHMARK_FILES = {p.name for p in (ROOT / "evals" / "benchmark" / "corpus").iterdir()}
@@ -59,19 +80,33 @@ def _prose(chunk: str) -> bool:
         not re.search(r"\.{5,}", chunk)
 
 
+def _pages(name: str) -> list[str]:
+    """A document's text per page; a .txt book is cut into 3,000-character pages after removing the
+    Project Gutenberg header and licence."""
+    path = CORPUS / name
+    if path.suffix.lower() == ".txt":
+        text = path.read_text(encoding="utf-8", errors="replace")
+        start = re.search(r"\*\*\* ?START OF (THE|THIS) PROJECT GUTENBERG EBOOK[^\n]*\n", text)
+        end = re.search(r"\*\*\* ?END OF (THE|THIS) PROJECT GUTENBERG EBOOK", text)
+        text = text[start.end() if start else 0:end.start() if end else len(text)]
+        text = re.sub(r"(?<!\n)\r?\n(?!\r?\n)", " ", text)            # unwrap hard-wrapped lines
+        return [text[i:i + 3000] for i in range(0, len(text), 3000)]
+    import fitz
+
+    return [page.get_text() for page in fitz.open(path)]
+
+
 def passages(per_doc: int, seed: int = 0, docs: list[str] | None = None) -> list[dict]:
     """
     Sample `per_doc` prose passages from each training document, chunked exactly like the app
     (RecursiveCharacterTextSplitter, 1024/128). Deterministic for a seed.
     """
-    import fitz
     from langchain_text_splitters import RecursiveCharacterTextSplitter
 
     splitter = RecursiveCharacterTextSplitter(chunk_size=1024, chunk_overlap=128)
     out = []
     for name in docs or SOURCES:
-        pdf = fitz.open(CORPUS / name)
-        chunks = [(i + 1, c) for i, page in enumerate(pdf) for c in splitter.split_text(page.get_text())]
+        chunks = [(i + 1, c) for i, page in enumerate(_pages(name)) for c in splitter.split_text(page)]
         good = [(p, c) for p, c in chunks if _prose(c)]
         rng = random.Random(f"{seed}-{name}")
         for page, chunk in rng.sample(good, min(per_doc, len(good))):
