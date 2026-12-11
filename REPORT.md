@@ -6,5 +6,8 @@
 | Contradiction finder: planted contradicting statements found | 25 of 36 (69%) | 53% to 82% | see the result file | 2026-12-11 | ccbca70 |
 | Contradiction finder: findings we did not plant (false alarms, or real ones in the source) (unseen documents) | 3 in 6 documents | | see the result file | 2026-12-11 | ccbca70 |
 | Contradiction finder: planted contradicting statements found (unseen documents) | 39 of 56 (70%) | 57% to 80% | see the result file | 2026-12-11 | ccbca70 |
+| Action list: expected items found | 18 of 20 (90%) | 70% to 97% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-11 | 6101e2f |
+| Action list: dates right | 10 of 11 (91%) | 62% to 98% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-11 | 6101e2f |
+| Action list: items backed by the document | 29 of 29 (100%) | 88% to 100% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-11 | 6101e2f |
 
 Statements are judged by gpt-oss-120b ("yes" or "partial" counts as backed). Not listed: evals still to run.

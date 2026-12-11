@@ -87,9 +87,10 @@
  },
  "actions@4": {
   "runs": 1,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-11 11:03 UTC",
-  "crashes": 0
+  "state": "done",
+  "detail": "183 min",
+  "at": "2026-12-11 14:06 UTC",
+  "crashes": 0,
+  "code": "6101e2f"
  }
 }
