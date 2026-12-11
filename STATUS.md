@@ -5,7 +5,7 @@
 | consistency | done | 1 | 2026-12-11 08:01 UTC | 108 min |
 | consistency_heldout | done | 1 | 2026-12-11 08:03 UTC | 2 min |
 | actions | done | 1 | 2026-12-11 14:06 UTC | 183 min |
-| templates | running | 1 | 2026-12-11 14:06 UTC |  |
+| templates | paused | 1 | 2026-12-11 16:03 UTC | time budget used; the next run continues it |
 | pages | waiting | 0 |  |  |
 | diagrams | waiting | 0 |  |  |
 | compare | waiting | 0 |  |  |
