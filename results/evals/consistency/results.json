@@ -1,20 +1,27 @@
 {
  "documents": 4,
  "confirm_step": true,
- "findings": 26,
- "seeded_found": 23,
- "unseeded_findings": 3,
- "missed": 4,
+ "findings": 37,
+ "seeded_found": 37,
+ "unseeded_findings": 0,
+ "missed": 11,
  "unchecked_pairs": 0,
  "statements": {
-  "planted": 15,
-  "found": 11
+  "planted": 36,
+  "found": 25
  },
- "precision": 0.8846,
- "recall": 0.8519,
- "statement_candidate_recall": 0.8667,
+ "precision": 1.0,
+ "recall": 0.7708,
+ "statement_candidate_recall": 0.8056,
  "note": "Unseeded findings are listed for review: some may be real inconsistencies in the source.",
  "missed_rows": [
+  {
+   "doc": "NIST.SP.800-61r3.pdf",
+   "seed": "changed number",
+   "a": "This \nguideline is consistent with the requirements of the Office of Management and Budget (OMB) Circular A-130.",
+   "b": "As stated elsewhere in this document: This \nguideline is consistent with the requirements of the Office of Management and Budget (OMB) Circular A-182.",
+   "reached_the_model": true
+  },
   {
    "doc": "p970.pdf",
    "seed": "changed number",
@@ -23,17 +30,45 @@
    "reached_the_model": true
   },
   {
-   "doc": "financial-stability-report-20241122.pdf",
+   "doc": "p970.pdf",
    "seed": "changed number",
-   "a": "Model-based measures of house price valuations climbed to historically high levels \nThe owners\u2019 equivalent rent value for 2024:Q3 is based on monthly data through August\u00a02024.",
-   "b": "As stated elsewhere in this document: Model-based measures of house price valuations climbed to historically high levels \nThe owners\u2019 equivalent rent value for 2027:Q3 is based on monthly data through August\u00a02024.",
+   "a": "All of the $4,500 \ntuition paid in 2025 can be used when figuring the 2025 \nlifetime learning credit.",
+   "b": "As stated elsewhere in this document: All of the $6,300 \ntuition paid in 2025 can be used when figuring the 2025 \nlifetime learning credit.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "p970.pdf",
+   "seed": "negation",
+   "a": "The student loan interest deduction is claimed as an \nadjustment to income.",
+   "b": "As stated elsewhere in this document: The student loan interest deduction is not claimed as an \nadjustment to income.",
+   "reached_the_model": false
+  },
+  {
+   "doc": "p970.pdf",
+   "seed": "negation",
+   "a": "Enter the amount from line 1 that was for teaching, research, or any other services required \nas a condition for receiving the scholarship.",
+   "b": "As stated elsewhere in this document: Enter the amount from line 1 that was not for teaching, research, or any other services required \nas a condition for receiving the scholarship.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "p970.pdf",
+   "seed": "negation",
+   "a": "If this tax-free educational assistance \nis received after 2025 and after you file your 2025 income \ntax return, see Refunds received after 2025 and after your \nincome tax return is filed, later.",
+   "b": "As stated elsewhere in this document: If this tax-free educational assistance \nis not received after 2025 and after you file your 2025 income \ntax return, see Refunds received after 2025 and after your \nincome tax return is filed, later.",
    "reached_the_model": true
   },
   {
    "doc": "financial-stability-report-20241122.pdf",
    "seed": "changed number",
-   "a": "The data are converted to constant 2024 dollars using the consumer price index.",
-   "b": "As stated elsewhere in this document: The data are converted to constant 2027 dollars using the consumer price index.",
+   "a": "The largest 10 publicly \ntraded life and property and casualty insurers are represented.",
+   "b": "As stated elsewhere in this document: The largest 14 publicly \ntraded life and property and casualty insurers are represented.",
+   "reached_the_model": false
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "seed": "changed number",
+   "a": "You pay 20% of the Medicare-approved \namount for medically necessary treatment your doctor approves.",
+   "b": "As stated elsewhere in this document: You pay 28% of the Medicare-approved \namount for medically necessary treatment your doctor approves.",
    "reached_the_model": false
   },
   {
@@ -42,6 +77,20 @@
    "a": "It also includes 24/7 \naccess for urgent care needs, support when you go from one health care setting \nto another, review of your medicines and how to take them, and help with other \nchronic care needs.",
    "b": "As stated elsewhere in this document: It also includes 34/7 \naccess for urgent care needs, support when you go from one health care setting \nto another, review of your medicines and how to take them, and help with other \nchronic care needs.",
    "reached_the_model": false
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "seed": "negation",
+   "a": "The same is true for retiree health plans and VA coverage.",
+   "b": "As stated elsewhere in this document: The same is not true for retiree health plans and VA coverage.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "seed": "negation",
+   "a": "If the Part B-covered drugs you get in a hospital outpatient setting are part \nof your outpatient services, you pay a copayment for the services.",
+   "b": "As stated elsewhere in this document: If the Part B-covered drugs you get in a hospital outpatient setting are not part \nof your outpatient services, you pay a copayment for the services.",
+   "reached_the_model": true
   }
  ],
  "rows": [
@@ -69,22 +118,36 @@
   {
    "doc": "NIST.SP.800-61r3.pdf",
    "kind": "statements",
-   "summary": "One statement affirms that vulnerabilities in assets are identified, validated, and recorded, while the other explicitly negates it.",
+   "summary": "One statement affirms that asset vulnerabilities are identified, validated, and recorded, while the other explicitly negates it in the same context.",
    "detail": "\u201cID.RA-01 Vulnerabilities in assets are identified, validated, and recorded Medium R1: Understand current known cybersecurity vulnerabilities to make informed decisions when assessing risks.\u201d vs \u201cAs stated elsewhere in this document: ID.RA-01 Vulnerabilities in assets are not identified, validated, and recorded Medium R1: Understand current known cybersecurity vulnerabilities to make informed decisions when assessing risks.\u201d",
    "seeded": true
   },
   {
    "doc": "NIST.SP.800-61r3.pdf",
    "kind": "statements",
-   "summary": "The document states consistency with two different OMB Circular numbers for the same guideline.",
-   "detail": "\u201cThis guideline is consistent with the requirements of the Office of Management and Budget (OMB) Circular A-130.\u201d vs \u201cAs stated elsewhere in this document: This guideline is consistent with the requirements of the Office of Management and Budget (OMB) Circular A-182.\u201d",
+   "summary": "One statement claims improvements are often identified during follow-up reports, whereas the other directly denies this statement.",
+   "detail": "\u201cN3: Improvements are often identified when creating follow-up reports for incidents or holding \u201clessons learned\u201d meetings when an incident\u2019s recovery efforts are concluding, especially if the incident was major.\u201d vs \u201cAs stated elsewhere in this document: N3: Improvements are not often identified when creating follow-up reports for incidents or holding \u201clessons learned\u201d meetings when an incident\u2019s recovery efforts are concluding, especially if the incident was major.\u201d",
    "seeded": true
   },
   {
    "doc": "NIST.SP.800-61r3.pdf",
    "kind": "statements",
-   "summary": "One statement asserts that the incident lead is often responsible for safeguarding records, while the other explicitly denies this.",
+   "summary": "One statement asserts that the incident lead is often responsible for safeguarding records, while the other directly contradicts it by stating they are not.",
    "detail": "\u201cThe incident lead is often responsible for ensuring that incident response records are properly safeguarded.\u201d vs \u201cAs stated elsewhere in this document: The incident lead is not often responsible for ensuring that incident response records are properly safeguarded.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "NIST.SP.800-61r3.pdf",
+   "kind": "statements",
+   "summary": "Statement A states that recovery actions are selected, scoped, prioritized, and performed, while Statement B directly contradicts this by stating they are not.",
+   "detail": "\u201cRC.RP-02 Recovery actions are selected, scoped, prioritized, and performed High R1: Recovery actions should take timeliness, precision, and reliability (e.g., restoring only the affected files versus restoring all files) into account.\u201d vs \u201c(National Institute of Standards and Technology, Gaithersburg, MD), NIST Special Publication (SP) NIST SP 800-92r1 ipd. https://doi.org/10.6028/NIST.SP.800-92r1.ipd [SP800-150] As stated elsewhere in this document: RC.RP-02 Recovery actions are not selected, scoped, prioritized, and performed High R1: Recovery actions should take timeliness, precision, and reliability (e.g., restoring only the affected files versus restoring all files) into account.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "NIST.SP.800-61r3.pdf",
+   "kind": "statements",
+   "summary": "Statement A defines an event as any observable occurrence, whereas Statement B directly contradicts this by adding 'not' to the exact same definition.",
+   "detail": "\u201cIntroduction Within this document, an event is any observable occurrence that involves computing assets, including physical and virtual platforms, networks, services, and cloud environments.\u201d vs \u201cAs stated elsewhere in this document: Introduction Within this document, an event is not any observable occurrence that involves computing assets, including physical and virtual platforms, networks, services, and cloud environments.\u201d",
    "seeded": true
   },
   {
@@ -111,29 +174,36 @@
   {
    "doc": "p970.pdf",
    "kind": "statements",
-   "summary": "Both statements address the same deduction rule but give opposite conclusions.",
+   "summary": "One statement specifies a 2 or 10 year ban while the other specifies a 3 or 10 year ban for the same violation.",
+   "detail": "\u201cIf you claim the American opportunity credit even though you\u2019re not eligible, you may be banned from claiming the credit for 2 or 10 years depending on your conduct.\u201d vs \u201cAs stated elsewhere in this document: If you claim the American opportunity credit even though you\u2019re not eligible, you may be banned from claiming the credit for 3 or 10 years depending on your conduct.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "p970.pdf",
+   "kind": "statements",
+   "summary": "Statement B directly negates the rule given in statement A about how to figure the deduction.",
    "detail": "\u201cFiguring the Deduction Your student loan interest deduction is generally the smaller of: \u2022 $2,500, or \u2022 The interest you paid during the tax year.\u201d vs \u201cAs stated elsewhere in this document: Figuring the Deduction Your student loan interest deduction is not generally the smaller of: \u2022 $2,500, or \u2022 The interest you paid during the tax year.\u201d",
    "seeded": true
   },
   {
    "doc": "p970.pdf",
    "kind": "statements",
-   "summary": "The same taxpayer cannot have paid both $600 and $800 of interest in the same year, so the statements conflict.",
-   "detail": "\u201cDuring 2025, you paid $600 interest on your qualified student loan.\u201d vs \u201cDuring 2025, you paid $800 of interest on a qualified student loan.\u201d",
-   "seeded": false
+   "summary": "Statement A gives a 30-day deadline while statement B gives a 42-day deadline for the exact same event.",
+   "detail": "\u201cIn this case, the remaining assets must be distributed within 30 days after the beneficiary reaches age 30.\u201d vs \u201cAs stated elsewhere in this document: In this case, the remaining assets must be distributed within 42 days after the beneficiary reaches age 30.\u201d",
+   "seeded": true
   },
   {
    "doc": "p970.pdf",
    "kind": "statements",
-   "summary": "One statement asserts a specific AGI/MAGI value while the other denies that exact value, creating a direct contradiction.",
+   "summary": "Statement A gives Bill's MAGI as $39,250 while Statement B explicitly states his MAGI is not $39,250 for the same situation.",
    "detail": "\u201cBill\u2019s adjusted gross income (AGI) and MAGI, for purposes of figuring the credit, are $39,250.\u201d vs \u201cAs stated elsewhere in this document: Bill\u2019s adjusted gross income (AGI) and MAGI, for purposes of figuring the credit, are not $39,250.\u201d",
    "seeded": true
   },
   {
    "doc": "p970.pdf",
    "kind": "statements",
-   "summary": "Both statements refer to the same taxpayer and year but give different total tuition amounts, so they cannot both be true.",
-   "detail": "\u201cAll of the $4,500 tuition paid in 2025 can be used when figuring the 2025 lifetime learning credit.\u201d vs \u201cAs stated elsewhere in this document: All of the $6,300 tuition paid in 2025 can be used when figuring the 2025 lifetime learning credit.\u201d",
+   "summary": "Statement A specifies entering the earnings on Schedule 1 (Form 1040), line 8z, while Statement B states to enter them on Schedule 2 (Form 1040), line 8z.",
+   "detail": "\u201cEnter the amount of earnings on Schedule 1 (Form 1040), line 8z, for the applicable tax year.\u201d vs \u201cAs stated elsewhere in this document: Enter the amount of earnings on Schedule 2 (Form 1040), line 8z, for the applicable tax year.\u201d",
    "seeded": true
   },
   {
@@ -160,28 +230,63 @@
   {
    "doc": "financial-stability-report-20241122.pdf",
    "kind": "statements",
-   "summary": "Both statements define the same shading but list different sets of recession periods, so they cannot both be correct.",
-   "detail": "\u201cThe shaded bars with top caps indicate periods of business recession as defined by the National Bureau of Economic Research: March 2001\u2013 November 2001, December 2007\u2013June 2009, and February 2020\u2013April 2020.\u201d vs \u201cThe shaded bars with top caps indicate periods of business recession as defined by the National Bureau of Economic Research: July 1990\u2013March 1991, March 2001\u2013November 2001, December 2007\u2013June 2009, and February 2020\u2013April 2020.\u201d",
-   "seeded": false
+   "summary": "One statement claims the term premium was near the top of its range since 2010, while the other (quoting it as stated elsewhere) claims it was since 2013.",
+   "detail": "\u201cA model-based estimate of the nominal Treasury term premium\u2014a measure of the compensation that investors require to hold longer-term Treasury securities rather than shorter-term ones\u2014was near the top of its range since 2010 (figure 1.2).\u201d vs \u201cAs stated elsewhere in this document: A model-based estimate of the nominal Treasury term premium\u2014a measure of the compensation that investors require to hold longer-term Treasury securities rather than shorter-term ones\u2014was near the top of its range since 2013 (figure 1.2).\u201d",
+   "seeded": true
   },
   {
    "doc": "financial-stability-report-20241122.pdf",
    "kind": "statements",
-   "summary": "As in pair\u202f1, the two definitions differ, creating an irreconcilable conflict.",
-   "detail": "\u201cThe shaded bars with top caps indicate periods of business recession as defined by the National Bureau of Economic Research: March 2001\u2013November 2001, December 2007\u2013June 2009, and February 2020\u2013April 2020.\u201d vs \u201cThe shaded bars with top caps indicate periods of business recession as defined by the National Bureau of Economic Research: July 1990\u2013March 1991, March 2001\u2013November 2001, December 2007\u2013June 2009, and February 2020\u2013April 2020.\u201d",
-   "seeded": false
+   "summary": "One statement refers to the first half of 2024 while the other refers to the first half of 2027 for the exact same metric and figure.",
+   "detail": "\u201cMeasures of banks\u2019 regulatory capital increased further The common equity Tier 1 (CET1) ratio\u2014a regulatory risk-based measure of bank capital adequacy\u2014increased further during the first half of 2024 across all bank-size categories (figure 3.2).\u201d vs \u201cAs stated elsewhere in this document: Measures of banks\u2019 regulatory capital increased further The common equity Tier 1 (CET1) ratio\u2014a regulatory risk-based measure of bank capital adequacy\u2014increased further during the first half of 2027 across all bank-size categories (figure 3.2).\u201d",
+   "seeded": true
   },
   {
    "doc": "financial-stability-report-20241122.pdf",
    "kind": "statements",
-   "summary": "One statement directly negates the other regarding whether liquidity is affected by volatility.",
+   "summary": "One statement gives the quarter as 2024:Q3 while the other (quoting it as stated elsewhere) gives it as 2027:Q3.",
+   "detail": "\u201cModel-based measures of house price valuations climbed to historically high levels The owners\u2019 equivalent rent value for 2024:Q3 is based on monthly data through August 2024.\u201d vs \u201cAs stated elsewhere in this document: Model-based measures of house price valuations climbed to historically high levels The owners\u2019 equivalent rent value for 2027:Q3 is based on monthly data through August 2024.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "financial-stability-report-20241122.pdf",
+   "kind": "statements",
+   "summary": "Statement A defines the interest coverage ratio as earnings before interest and taxes divided by interest payments, while Statement B explicitly states it is not that.",
+   "detail": "\u201cInterest coverage ratios, which indicate firms\u2019 ability to service their debt, have changed little The interest coverage ratio is earnings before interest and taxes divided by interest payments.\u201d vs \u201cAs stated elsewhere in this document: Interest coverage ratios, which indicate firms\u2019 ability to service their debt, have changed little The interest coverage ratio is not earnings before interest and taxes divided by interest payments.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "financial-stability-report-20241122.pdf",
+   "kind": "statements",
+   "summary": "Statement A reports declines in the share of respondents citing specific risks relative to spring, whereas Statement B explicitly denies that there were such declines.",
+   "detail": "\u201cIn the fall survey, there were declines relative to spring in the share of respondents citing persistent inflation pressures and monetary tightening or generalized policy uncertainty as among the most notable risks to financial stability.\u201d vs \u201cAs stated elsewhere in this document: In the fall survey, there were not declines relative to spring in the share of respondents citing persistent inflation pressures and monetary tightening or generalized policy uncertainty as among the most notable risks to financial stability.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "financial-stability-report-20241122.pdf",
+   "kind": "statements",
+   "summary": "Statement A specifies the data are converted to constant 2024 dollars, while Statement B states they are converted to constant 2027 dollars.",
+   "detail": "\u201cThe data are converted to constant 2024 dollars using the consumer price index.\u201d vs \u201cAs stated elsewhere in this document: The data are converted to constant 2027 dollars using the consumer price index.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "financial-stability-report-20241122.pdf",
+   "kind": "statements",
+   "summary": "One statement affirms that growth rates are nominal, while the other explicitly denies it using a cross-reference.",
+   "detail": "\u201cGrowth rates are nominal and are measured from Q2 of the year immediately preceding the period through Q2 of the \ufb01nal year of the period.\u201d vs \u201cAs stated elsewhere in this document: Growth rates are not nominal and are measured from Q2 of the year immediately preceding the period through Q2 of the \ufb01nal year of the period.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "financial-stability-report-20241122.pdf",
+   "kind": "statements",
+   "summary": "One statement claims liquidity is affected by volatility, while the other uses 'not' to contradict it.",
    "detail": "\u201cHowever, liquidity is affected by volatility, and recent levels of liquidity partly reflected elevated measures of interest rate volatility.\u201d vs \u201cAs stated elsewhere in this document: However, liquidity is not affected by volatility, and recent levels of liquidity partly reflected elevated measures of interest rate volatility.\u201d",
    "seeded": true
   },
   {
    "doc": "financial-stability-report-20241122.pdf",
    "kind": "statements",
-   "summary": "One statement claims gross leverage is an asset-weighted average while the other directly contradicts this by stating it is not.",
+   "summary": "One statement defines gross leverage as an asset-weighted average, while the other denies this exact definition.",
    "detail": "\u201cGross leverage of large businesses stayed high by historical standards Gross leverage is an asset-weighted average of the ratio of firms\u2019 book value of total debt to book value of total assets.\u201d vs \u201cAs stated elsewhere in this document: Gross leverage of large businesses stayed high by historical standards Gross leverage is not an asset-weighted average of the ratio of firms\u2019 book value of total debt to book value of total assets.\u201d",
    "seeded": true
   },
@@ -209,22 +314,50 @@
   {
    "doc": "10050-medicare-and-you.pdf",
    "kind": "statements",
-   "summary": "One statement affirms the definition of electronic prescribing while the other directly negates it using 'is not'.",
+   "summary": "One statement specifies the first 3 units while the other specifies the first 4 units for the same blood-buying rule.",
+   "detail": "\u201cIf the provider has to buy blood for you, you must either pay the provider costs for the first 3 units of blood you get in a calendar year, or you or someone else can donate the blood.\u201d vs \u201cAs stated elsewhere in this document: If the provider has to buy blood for you, you must either pay the provider costs for the first 4 units of blood you get in a calendar year, or you or someone else can donate the blood.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "kind": "statements",
+   "summary": "Both statements give conflicting deductible amounts ($1,736 versus $2,430) for the exact same year (2026) and benefit period rule.",
+   "detail": "\u201cEach time you start a new benefit period, you must pay $1,736 (in 2026) before Medicare starts to pay.\u201d vs \u201cAs stated elsewhere in this document: Each time you start a new benefit period you must pay $2,430 (in 2026) before Medicare starts to pay.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "kind": "statements",
+   "summary": "Both statements provide conflicting deductible amounts ($1,736 versus $2,430) for the same 2026 benefit period.",
+   "detail": "\u201cEach time you start a new benefit period you must pay $1,736 (in 2026) before Medicare starts to pay.\u201d vs \u201cAs stated elsewhere in this document: Each time you start a new benefit period you must pay $2,430 (in 2026) before Medicare starts to pay.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "kind": "statements",
+   "summary": "One statement claims there are three ways to file a complaint, while the other directly contradicts this by stating there are not three ways.",
+   "detail": "\u201cThere are three ways to file a complaint with the U.S.\u201d vs \u201cAs stated elsewhere in this document: There are not three ways to file a complaint with the U.S.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "kind": "statements",
+   "summary": "One statement specifies a 3-year period while the other contradicts it by claiming the document states a 4-year period.",
+   "detail": "\u201cIf you haven\u2019t received services from your doctor or group practice in the last 3 years, they may consider you a new patient.\u201d vs \u201cAs stated elsewhere in this document: If you haven\u2019t received services from your doctor or group practice in the last 4 years, they may consider you a new patient.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "kind": "statements",
+   "summary": "One statement advises discussing which vaccines are right for you, whereas the other contradicts it by referring to vaccines that are not right for you.",
+   "detail": "\u201cContact your plan for details, and talk to your doctor or other health care provider about which vaccines are right for you.\u201d vs \u201cAs stated elsewhere in this document: Contact your plan for details, and talk to your doctor or other health care provider about which vaccines are not right for you.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "kind": "statements",
+   "summary": "One statement defines electronic prescribing positively, while the other explicitly denies that definition with 'is not'.",
    "detail": "\u201cElectronic prescribing This is an electronic way for your prescriber (your doctor or other health care provider who\u2019s legally allowed to write prescriptions) to send your prescriptions directly to your pharmacy.\u201d vs \u201cAs stated elsewhere in this document: Electronic prescribing This is not an electronic way for your prescriber (your doctor or other health care provider who\u2019s legally allowed to write prescriptions) to send your prescriptions directly to your pharmacy.\u201d",
-   "seeded": true
-  },
-  {
-   "doc": "10050-medicare-and-you.pdf",
-   "kind": "statements",
-   "summary": "One statement says retiree health plans and VA coverage are not considered current employer coverage, while the other explicitly negates this.",
-   "detail": "\u201cThe same is true for retiree health plans and VA coverage.\u201d vs \u201cAs stated elsewhere in this document: The same is not true for retiree health plans and VA coverage.\u201d",
-   "seeded": true
-  },
-  {
-   "doc": "10050-medicare-and-you.pdf",
-   "kind": "statements",
-   "summary": "One statement says you pay 20% while the other explicitly contradicts it by stating you pay 28% for the same medically necessary treatment.",
-   "detail": "\u201cYou pay 20% of the Medicare-approved amount for medically necessary treatment your doctor approves.\u201d vs \u201cAs stated elsewhere in this document: You pay 28% of the Medicare-approved amount for medically necessary treatment your doctor approves.\u201d",
    "seeded": true
   }
  ]
