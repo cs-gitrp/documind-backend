@@ -158,21 +158,21 @@
         "title": "AI RMF Core Explainer",
         "stats": {
           "checked": 12,
-          "kept": 6,
-          "dropped_unsupported": 6,
+          "kept": 8,
+          "dropped_unsupported": 4,
           "dropped_uncited": 2,
           "illustration": "off"
         },
-        "kb": 6.6,
-        "judged": 6,
-        "supported": 0.8333,
+        "kb": 6.9,
+        "judged": 8,
+        "supported": 0.75,
         "audit": {
           "no_external": true,
           "csp": true,
           "bridge": true,
           "no_iframe": true
         },
-        "secs": 1767.7,
+        "secs": 4.9,
         "models": [
           "groq:openai/gpt-oss-120b"
         ]
@@ -198,7 +198,7 @@
           "bridge": true,
           "no_iframe": true
         },
-        "secs": 1767.9,
+        "secs": 2.5,
         "models": [
           "groq:openai/gpt-oss-120b"
         ]
@@ -226,7 +226,7 @@
           "bridge": true,
           "no_iframe": true
         },
-        "secs": 563.6,
+        "secs": 2.7,
         "models": [
           "groq:openai/gpt-oss-120b"
         ]
@@ -238,12 +238,12 @@
         "title": "CSF Profiles & Tiers Overview",
         "stats": {
           "checked": 16,
-          "kept": 12,
-          "dropped_unsupported": 4,
+          "kept": 13,
+          "dropped_unsupported": 3,
           "dropped_uncited": 0,
           "illustration": "off"
         },
-        "kb": 7.9,
+        "kb": 8.1,
         "judged": 8,
         "supported": 1.0,
         "audit": {
@@ -252,7 +252,7 @@
           "bridge": true,
           "no_iframe": true
         },
-        "secs": 1679.2,
+        "secs": 3.3,
         "models": [
           "groq:openai/gpt-oss-120b"
         ]
@@ -266,12 +266,12 @@
         "title": "Northwind Analytics Q3 2026 Briefing",
         "stats": {
           "checked": 29,
-          "kept": 21,
-          "dropped_unsupported": 8,
+          "kept": 18,
+          "dropped_unsupported": 11,
           "dropped_uncited": 5,
           "illustration": "off"
         },
-        "kb": 10.1,
+        "kb": 9.6,
         "judged": 8,
         "supported": 1.0,
         "audit": {
@@ -280,7 +280,7 @@
           "bridge": true,
           "no_iframe": true
         },
-        "secs": 8.7,
+        "secs": 3.8,
         "models": [
           "groq:openai/gpt-oss-120b"
         ]
@@ -306,7 +306,7 @@
           "bridge": true,
           "no_iframe": true
         },
-        "secs": 451.2,
+        "secs": 0.6,
         "models": [
           "groq:openai/gpt-oss-20b"
         ]
@@ -317,11 +317,12 @@
       "built": 6,
       "facts_kept_median": 10.5,
       "left_out_share": 0.4375,
-      "judged": 41,
-      "supported": 0.9512,
+      "judged": 43,
+      "unjudged": 0,
+      "supported": 0.9302,
       "lockdown_passed": "6/6",
-      "secs_median": 1121.4
+      "secs_median": null
     },
-    "ran_at": "2026-12-11 00:04"
+    "ran_at": "2026-12-11 20:09"
   }
 }

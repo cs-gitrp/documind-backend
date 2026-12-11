@@ -103,9 +103,10 @@
  },
  "pages@3": {
   "runs": 1,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-11 17:43 UTC",
-  "crashes": 0
+  "state": "done",
+  "detail": "146 min",
+  "at": "2026-12-11 20:09 UTC",
+  "crashes": 0,
+  "code": "6101e2f"
  }
 }

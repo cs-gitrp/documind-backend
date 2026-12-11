@@ -12,5 +12,7 @@
 | Templates: expected facts found | 47 of 49 (96%) | 86% to 99% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-11 | 6101e2f |
 | Templates: items backed by the document | 78 of 79 (99%) | 93% to 100% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-11 | 6101e2f |
 | Templates: empty sections left empty | 11 of 11 (100%) | 74% to 100% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-11 | 6101e2f |
+| Generated pages: built | 6 of 6 (100%) | 61% to 100% | see the result file | 2026-12-11 | 6101e2f |
+| Generated pages: statements backed by the document | 40 of 43 (93%) | 81% to 98% | see the result file | 2026-12-11 | 6101e2f |
 
 Statements are judged by gpt-oss-120b ("yes" or "partial" counts as backed). Not listed: evals still to run.
