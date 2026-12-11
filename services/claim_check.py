@@ -37,13 +37,53 @@ Return ONLY JSON: {{"claims": [{{"text": "...", "cited": [1], "supported": "yes"
 
 
 def parse_json_object(raw: str) -> dict | None:
+    """The JSON object in a model's reply, also when it lost a brace between two list items (gpt-oss does, at times)."""
     m = re.search(r"\{.*\}", raw or "", re.S)
     if not m:
         return None
-    try:
-        return json.loads(m.group(0))
-    except json.JSONDecodeError:
-        return None
+    text = m.group(0)
+    for attempt in (lambda: text, lambda: _add_braces(text), lambda: _add_braces(text.replace('\\"', '"'))):
+        try:
+            obj, _ = json.JSONDecoder().raw_decode(attempt())       # raw: a spare "}" at the end is harmless
+            return obj
+        except json.JSONDecodeError:
+            continue
+    return None
+
+
+_KEY = re.compile(r'\s*"(?:\s*\{\s*"?)?(\w+"\s*:)')
+_STRING = re.compile(r'"(?:[^"\\]|\\.)*"', re.S)
+_STRAY = re.compile(r'\s*"(?=\s*\])')
+
+
+def _add_braces(text: str) -> str:
+    """[{"a": 1},"a": 2}] and [{"a": 1},"{"a": 2}] -> [{"a": 1},{"a": 2}]"""
+    out, stack, i = [], [], 0
+    while i < len(text):
+        c = text[i]
+        if c == '"':                                                 # skip a string
+            m = _STRING.match(text, i)
+            if not m:
+                out.append(text[i:])
+                break
+            out.append(m.group(0))
+            i = m.end()
+            continue
+        out.append(c)
+        i += 1
+        if c in "{[":
+            stack.append(c)
+        elif c in "}]" and stack:
+            stack.pop()
+            if c == "}" and stack and stack[-1] == "[" and (m := _STRAY.match(text, i)):        # [{"a": 1}"]
+                i = m.end()
+        elif c == "," and stack and stack[-1] == "[" and "".join(out[-3:]).rstrip(", \n\t").endswith("}"):
+            m = _KEY.match(text, i)
+            if m:
+                out.append('{"' + m.group(1))
+                stack.append("{")
+                i = m.end()
+    return "".join(out)
 
 
 def verify_claims(claims: list[dict], passages_text: str) -> list[dict]:
