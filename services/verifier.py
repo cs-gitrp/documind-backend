@@ -2,9 +2,8 @@
 M2 claim verifier (PRD M2, TRD §7): does this passage support this claim? A small NLI cross-encoder
 (DeBERTa-v3-xsmall, fine-tuned on (claim, passage) pairs labelled by the LLM verifier) on ONNX Runtime.
 
-Used first by the agent's self-check and by structured generation (services/structured.py); claims it is
-unsure about still go to the LLM verifier, so quality never drops below the LLM-only check while most
-claims cost no LLM call. Every "yes"/"partial" carries a verbatim evidence sentence from the passage, which
+Used first by the agent's self-check and by structured generation (services/structured.py); claims it doesn't
+confidently support go to the LLM verifier, which alone decides that something is unsupported. Every "yes"/"partial" carries a verbatim evidence sentence from the passage, which
 services/claim_check.verify_claims checks exactly like an LLM's quote.
 """
 
@@ -141,8 +140,10 @@ def get_model() -> Verifier | None:
 
 def verify_items(items: list[tuple[str, list[int]]], passages: list[str]) -> list[Verdict | None]:
     """
-    One verdict per (claim, cited passage numbers), or None where the model isn't confident enough (the
-    caller asks the LLM for those). All None when the model isn't available.
+    One verdict per (claim, cited passage numbers), or None where the caller should ask the LLM: the model isn't
+    confident, or doesn't say "yes". Only its "yes" is dependable (wrong on 2 of 369 random pairs, 11 Dec 2026): it
+    confidently rejected 38 of 369 sentences copied word for word from their passage, and the app deletes what is
+    rejected. All None when the model isn't available.
     """
     model = get_model()
     if model is None:
@@ -151,5 +152,5 @@ def verify_items(items: list[tuple[str, list[int]]], passages: list[str]) -> lis
     for claim, cites in items:
         ctx = [passages[c - 1] for c in cites if 1 <= c <= len(passages)] or passages
         v = model.judge(claim, ctx)
-        out.append(v if v.confidence >= CONFIDENCE else None)
+        out.append(v if v.label == "yes" and v.confidence >= CONFIDENCE else None)
     return out

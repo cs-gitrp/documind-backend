@@ -71,3 +71,33 @@ def test_not_in_document_statements_are_not_scored_as_claims():
 
     c = verify_claims([{"text": "The document does not name the CEO", "supported": "n/a", "evidence": ""}], PASSAGES)[0]
     assert c["supported"] == "n/a" and "supported_raw" not in c
+
+
+@pytest.mark.parametrize("passage,quote", [
+    # a word the PDF broke across lines, read back as one word
+    ("whose primary function is the presenta- tion of formal instruction and that has a regu-\nlar faculty",
+     "primary function is the presentation of formal instruction and that has a regular faculty"),
+    # a list number in the middle of the sentence
+    ("if you: 1. Attend a primary or secondary school; or 2. Attend an educational institution that: a. Provides a program",
+     "Attend a primary or secondary school; or Attend an educational institution that..."),
+    # two bullets quoted together
+    ("• If you see someone suspicious, report it. • Run, hide, or fight. • Take a training course to learn first aid",
+     "If you see someone suspicious, report it. • Take a training course to learn first aid"),
+    ("Net sales | 12 | 34 | 56 |", "12 | 34 | 56"),
+])
+def test_a_true_quote_passes_whatever_pdf_extraction_did_to_the_page(passage, quote):
+    from services.claim_check import verify_claims
+
+    assert verify_claims([{"supported": "yes", "evidence": quote}], passage)[0]["supported"] == "yes"
+
+
+@pytest.mark.parametrize("quote", [
+    "The contracting officer may not offer Government financing in accordance with the policies and procedures in part 32",
+    "The contracting officer may offer Government financing in accordance with the policies and procedures in part 35",
+    "The finance director may offer Government financing in accordance with the policies and procedures in part 32",
+])
+def test_a_quote_with_a_changed_word_number_or_not_fails(quote):
+    from services.claim_check import verify_claims
+
+    passage = "The contracting officer may offer Government financing in accordance with the policies and procedures in part 32."
+    assert verify_claims([{"supported": "yes", "evidence": quote}], passage)[0]["supported"] == "no"
