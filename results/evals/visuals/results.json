@@ -148,5 +148,180 @@
       "secs_median": 10.1
     },
     "ran_at": "2026-12-08 17:21"
+  },
+  "pages": {
+    "nist-ai-rmf-1.0.pdf": [
+      {
+        "ask": "make me an explainer of the AI RMF core",
+        "built": true,
+        "style": "explainer",
+        "title": "AI RMF Core Explainer",
+        "stats": {
+          "checked": 12,
+          "kept": 6,
+          "dropped_unsupported": 6,
+          "dropped_uncited": 2,
+          "illustration": "off"
+        },
+        "kb": 6.6,
+        "judged": 6,
+        "supported": 0.8333,
+        "audit": {
+          "no_external": true,
+          "csp": true,
+          "bridge": true,
+          "no_iframe": true
+        },
+        "secs": 1767.7,
+        "models": [
+          "groq:openai/gpt-oss-120b"
+        ]
+      },
+      {
+        "ask": "create an infographic of trustworthy AI characteristics",
+        "built": true,
+        "style": "infographic",
+        "title": "Trustworthy AI Infographic",
+        "stats": {
+          "checked": 14,
+          "kept": 9,
+          "dropped_unsupported": 5,
+          "dropped_uncited": 0,
+          "illustration": "off"
+        },
+        "kb": 8.8,
+        "judged": 8,
+        "supported": 0.875,
+        "audit": {
+          "no_external": true,
+          "csp": true,
+          "bridge": true,
+          "no_iframe": true
+        },
+        "secs": 1767.9,
+        "models": [
+          "groq:openai/gpt-oss-120b"
+        ]
+      }
+    ],
+    "nist-csf-2.0.pdf": [
+      {
+        "ask": "make me an explainer of the CSF 2.0 functions",
+        "built": true,
+        "style": "explainer",
+        "title": "CSF 2.0 – One‑Page Explainer",
+        "stats": {
+          "checked": 16,
+          "kept": 12,
+          "dropped_unsupported": 4,
+          "dropped_uncited": 7,
+          "illustration": "off"
+        },
+        "kb": 8.4,
+        "judged": 8,
+        "supported": 1.0,
+        "audit": {
+          "no_external": true,
+          "csp": true,
+          "bridge": true,
+          "no_iframe": true
+        },
+        "secs": 563.6,
+        "models": [
+          "groq:openai/gpt-oss-120b"
+        ]
+      },
+      {
+        "ask": "create an infographic of CSF profiles and tiers",
+        "built": true,
+        "style": "infographic",
+        "title": "CSF Profiles & Tiers Overview",
+        "stats": {
+          "checked": 16,
+          "kept": 12,
+          "dropped_unsupported": 4,
+          "dropped_uncited": 0,
+          "illustration": "off"
+        },
+        "kb": 7.9,
+        "judged": 8,
+        "supported": 1.0,
+        "audit": {
+          "no_external": true,
+          "csp": true,
+          "bridge": true,
+          "no_iframe": true
+        },
+        "secs": 1679.2,
+        "models": [
+          "groq:openai/gpt-oss-120b"
+        ]
+      }
+    ],
+    "northwind-q3-2026.txt": [
+      {
+        "ask": "make me a report page on Northwind's Q3 results",
+        "built": true,
+        "style": "report",
+        "title": "Northwind Analytics Q3 2026 Briefing",
+        "stats": {
+          "checked": 29,
+          "kept": 21,
+          "dropped_unsupported": 8,
+          "dropped_uncited": 5,
+          "illustration": "off"
+        },
+        "kb": 10.1,
+        "judged": 8,
+        "supported": 1.0,
+        "audit": {
+          "no_external": true,
+          "csp": true,
+          "bridge": true,
+          "no_iframe": true
+        },
+        "secs": 8.7,
+        "models": [
+          "groq:openai/gpt-oss-120b"
+        ]
+      },
+      {
+        "ask": "create an infographic of Northwind's quarter",
+        "built": true,
+        "style": "infographic",
+        "title": "Northwind Q3 2026 Review",
+        "stats": {
+          "checked": 8,
+          "kept": 3,
+          "dropped_unsupported": 5,
+          "dropped_uncited": 3,
+          "illustration": "off"
+        },
+        "kb": 4.9,
+        "judged": 3,
+        "supported": 1.0,
+        "audit": {
+          "no_external": true,
+          "csp": true,
+          "bridge": true,
+          "no_iframe": true
+        },
+        "secs": 451.2,
+        "models": [
+          "groq:openai/gpt-oss-20b"
+        ]
+      }
+    ],
+    "summary": {
+      "asked": 6,
+      "built": 6,
+      "facts_kept_median": 10.5,
+      "left_out_share": 0.4375,
+      "judged": 41,
+      "supported": 0.9512,
+      "lockdown_passed": "6/6",
+      "secs_median": 1121.4
+    },
+    "ran_at": "2026-12-11 00:04"
   }
 }

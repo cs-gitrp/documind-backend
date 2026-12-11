@@ -50,9 +50,9 @@
  },
  "pages@1": {
   "runs": 1,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-10 21:58 UTC",
+  "state": "done",
+  "detail": "126 min",
+  "at": "2026-12-11 00:04 UTC",
   "crashes": 0
  }
 }
