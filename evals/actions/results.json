@@ -1,15 +1,15 @@
 {
  "documents": 4,
  "gold_items": 20,
- "recall": 0.0,
- "date_checks": 0,
- "date_accuracy": 0.0,
- "dates_not_in_gold": 0,
+ "recall": 0.9,
+ "date_checks": 11,
+ "date_accuracy": 1.0,
+ "dates_not_in_gold": 1,
  "models": [
-  "fake:fake"
+  "groq:openai/gpt-oss-20b"
  ],
  "judge_labels": {
-  "yes": 4
+  "yes": 33
  },
  "precision": 1.0,
  "rows": [
@@ -19,7 +19,12 @@
     "renewal application",
     "15 January 2027"
    ],
-   "found": false
+   "found": true,
+   "item": "Submit renewal application no later than 15 January 2027",
+   "due": "15 January 2027",
+   "date": "2027-01-15",
+   "date_status": "exact",
+   "date_ok": true
   },
   {
    "doc": "notice.txt",
@@ -27,7 +32,12 @@
     "fee",
     "31 January 2027"
    ],
-   "found": false
+   "found": true,
+   "item": "Pay renewal fee of $180 by 31 January 2027",
+   "due": "31 January 2027",
+   "date": "2027-01-31",
+   "date_status": "exact",
+   "date_ok": true
   },
   {
    "doc": "notice.txt",
@@ -49,12 +59,11 @@
    "gold": [
     "certificate"
    ],
-   "found": false
-  },
-  {
-   "doc": "notice.txt",
-   "extra": ": City of Ashford: Business Licence Renewal Notice Licence holder: Greenleaf Bakery Ltd. ()",
-   "date": null
+   "found": true,
+   "item": "Display inspection certificate at the premises",
+   "due": "",
+   "date": null,
+   "date_status": "none"
   },
   {
    "doc": "lease.txt",
@@ -62,7 +71,11 @@
     "rent",
     "2,150"
    ],
-   "found": false
+   "found": true,
+   "item": "Tenant shall pay monthly rent of $2,150",
+   "due": "",
+   "date": null,
+   "date_status": "none"
   },
   {
    "doc": "lease.txt",
@@ -70,7 +83,11 @@
     "security deposit",
     "3,225"
    ],
-   "found": false
+   "found": true,
+   "item": "Tenant shall pay a security deposit of $3,225 on signing",
+   "due": "",
+   "date": null,
+   "date_status": "none"
   },
   {
    "doc": "lease.txt",
@@ -79,7 +96,12 @@
     "deposit",
     "21 days"
    ],
-   "found": false
+   "found": true,
+   "item": "Landlord shall return the security deposit within 21 days after the Tenant moves out",
+   "due": "within 21 days after the Tenant moves out",
+   "date": null,
+   "date_status": "relative",
+   "date_ok": true
   },
   {
    "doc": "lease.txt",
@@ -87,7 +109,12 @@
     "repair",
     "7 days"
    ],
-   "found": false
+   "found": true,
+   "item": "Landlord shall begin repairs within 7 days of a written request",
+   "due": "within 7 days of a written request",
+   "date": null,
+   "date_status": "relative",
+   "date_ok": true
   },
   {
    "doc": "lease.txt",
@@ -95,7 +122,12 @@
     "leak",
     "24 hours"
    ],
-   "found": false
+   "found": true,
+   "item": "Tenant shall report any water leak to the Landlord within 24 hours",
+   "due": "within 24 hours",
+   "date": null,
+   "date_status": "relative",
+   "date_ok": true
   },
   {
    "doc": "lease.txt",
@@ -103,7 +135,12 @@
     "non-renewal",
     "60 days"
    ],
-   "found": false
+   "found": true,
+   "item": "give written notice of non-renewal at least 60 days before the end of the current term",
+   "due": "at least 60 days before the end of the current term",
+   "date": null,
+   "date_status": "relative",
+   "date_ok": true
   },
   {
    "doc": "lease.txt",
@@ -111,11 +148,60 @@
     "insurance",
     "100,000"
    ],
-   "found": false
+   "found": true,
+   "item": "Tenant shall carry renters' insurance with at least $100,000 of liability coverage",
+   "due": "",
+   "date": null,
+   "date_status": "none"
   },
   {
    "doc": "lease.txt",
-   "extra": ": RESIDENTIAL LEASE AGREEMENT This Residential Lease Agreement is made on 3 March ()",
+   "extra": "Tenant: Rent is due on the first day of each month (the first day of each month)",
+   "date": null
+  },
+  {
+   "doc": "lease.txt",
+   "extra": "Tenant: Tenant shall pay a late fee of $75 if rent is paid after the fifth day ()",
+   "date": null
+  },
+  {
+   "doc": "lease.txt",
+   "extra": "Landlord: Landlord shall keep the heating, plumbing and electrical systems in good working order ()",
+   "date": null
+  },
+  {
+   "doc": "lease.txt",
+   "extra": "Tenant: Tenant shall keep the apartment clean, replace light bulbs and smoke-alarm batteries ()",
+   "date": null
+  },
+  {
+   "doc": "lease.txt",
+   "extra": "Tenant: Tenant shall not sublet the apartment or any part of it without the Landlord's written consent ()",
+   "date": null
+  },
+  {
+   "doc": "lease.txt",
+   "extra": "Tenant: Tenant shall pay a non-refundable pet fee of $300 ()",
+   "date": null
+  },
+  {
+   "doc": "lease.txt",
+   "extra": "Tenant: Tenant may end this lease early by giving 60 days' written notice and paying an early-termination fee equal to one month's rent ()",
+   "date": null
+  },
+  {
+   "doc": "lease.txt",
+   "extra": "Landlord: Landlord may end this lease if rent is more than 30 days late, after giving 14 days' written notice to pay or leave (14 days' written notice to pay or leave)",
+   "date": null
+  },
+  {
+   "doc": "lease.txt",
+   "extra": "Tenant: On termination the Tenant shall return all keys and leave the apartment in the condition it was received, apart from normal wear and tear ()",
+   "date": null
+  },
+  {
+   "doc": "lease.txt",
+   "extra": "Tenant: Tenant shall indemnify the Landlord against claims arising from the Tenant's negligence or that of the Tenant's guests ()",
    "date": null
   },
   {
@@ -124,7 +210,12 @@
     "Sofia",
     "27 November"
    ],
-   "found": false
+   "found": true,
+   "item": "Sofia will deliver final designs by 27 November",
+   "due": "27 November",
+   "date": null,
+   "date_status": "no_year",
+   "date_ok": true
   },
   {
    "doc": "meeting.txt",
@@ -132,7 +223,12 @@
     "Arjun",
     "4 December"
    ],
-   "found": false
+   "found": true,
+   "item": "Arjun will add a self-service password reset by 4 December",
+   "due": "4 December",
+   "date": null,
+   "date_status": "no_year",
+   "date_ok": true
   },
   {
    "doc": "meeting.txt",
@@ -140,7 +236,12 @@
     "Tom",
     "18 November"
    ],
-   "found": false
+   "found": true,
+   "item": "Tom will publish a help‑centre article on password resets by 18 November",
+   "due": "18 November",
+   "date": null,
+   "date_status": "no_year",
+   "date_ok": true
   },
   {
    "doc": "meeting.txt",
@@ -148,11 +249,15 @@
     "Dana",
     "marketing"
    ],
-   "found": false
+   "found": true,
+   "item": "Dana will ask marketing for the conversion data by the next sync",
+   "due": "19 November 2026",
+   "date": "2026-11-19",
+   "date_status": "exact"
   },
   {
    "doc": "meeting.txt",
-   "extra": ": Product team weekly sync: minutes Date: 12 November 2026. Attendees: Dana Whitfield ()",
+   "extra": ": ship release 3.2 on 20 November (20 November)",
    "date": null
   },
   {
@@ -160,32 +265,65 @@
    "gold": [
     "VPN"
    ],
-   "found": false
+   "found": true,
+   "item": "Employees must use the company VPN for all work systems",
+   "due": "",
+   "date": null,
+   "date_status": "none"
   },
   {
    "doc": "policy.txt",
    "gold": [
     "two weeks"
    ],
-   "found": false
+   "found": true,
+   "item": "Remote work requests must be submitted to the manager at least two weeks before the planned start",
+   "due": "at least two weeks before the planned start",
+   "date": null,
+   "date_status": "relative",
+   "date_ok": true
   },
   {
    "doc": "policy.txt",
    "gold": [
     "60 days"
    ],
-   "found": false
+   "found": true,
+   "item": "Expense claims for internet costs must be filed within 60 days",
+   "due": "within 60 days",
+   "date": null,
+   "date_status": "relative",
+   "date_ok": true
   },
   {
    "doc": "policy.txt",
    "gold": [
     "personal devices"
    ],
-   "found": false
+   "found": true,
+   "item": "Company data must not be stored on personal devices",
+   "due": "",
+   "date": null,
+   "date_status": "none"
   },
   {
    "doc": "policy.txt",
-   "extra": ": Remote Work Policy (version 2.1, effective 1 February 2026) Purpose This policy ()",
+   "extra": "Employees: Employees must be reachable by chat and phone between 10:00 and 15:00 in their local time zone ()",
+   "date": null
+  },
+  {
+   "doc": "policy.txt",
+   "extra": "Employees: Employees must work from a private space ()",
+   "date": null
+  },
+  {
+   "doc": "policy.txt",
+   "extra": "Employees: Employees must not work remotely from outside the country for more than 30 days in a calendar year without approval from HR ()",
+   "date": null
+  },
+  {
+   "doc": "policy.txt",
+   "extra": "Managers: Managers may require on-site attendance with at least five working days' notice (at least five working days' notice)",
    "date": null
   }
  ]

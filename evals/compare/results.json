@@ -1,16 +1,16 @@
 {
- "recall": 0.882,
+ "recall": 1.0,
  "material_seeds": 17,
- "invented_rows": 2,
+ "invented_rows": 0,
  "rows": 17,
  "wording_seeds": 4,
- "wording_reported": 2,
+ "wording_reported": 0,
  "targets": {
   "recall": 0.8,
   "invented_rows": 0
  },
  "models": [
-  "fake:fake"
+  "groq:openai/gpt-oss-120b"
  ],
  "per_doc": {
   "nist-csf-2.0.pdf": {
@@ -23,11 +23,11 @@
     "passages_b": 33,
     "shared_sentences": 0.929,
     "mode": "near_copy",
-    "rows": 10,
+    "rows": 9,
     "verified": true
    },
-   "rows": 10,
-   "invented": 2
+   "rows": 9,
+   "invented": 0
   },
   "northwind-q3-2026.txt": {
    "passages": [
@@ -39,10 +39,10 @@
     "passages_b": 2,
     "shared_sentences": 0.611,
     "mode": "near_copy",
-    "rows": 7,
+    "rows": 8,
     "verified": true
    },
-   "rows": 7,
+   "rows": 8,
    "invented": 0
   }
  },
@@ -57,7 +57,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    5
+    3
    ]
   },
   {
@@ -70,7 +70,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    6
+    4
    ]
   },
   {
@@ -83,7 +83,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    3
+    2
    ]
   },
   {
@@ -96,7 +96,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    9
+    8
    ]
   },
   {
@@ -109,7 +109,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    7
+    6
    ]
   },
   {
@@ -121,7 +121,9 @@
     "decrease"
    ],
    "doc": "nist-csf-2.0.pdf",
-   "found_by": []
+   "found_by": [
+    5
+   ]
   },
   {
    "kind": "scope",
@@ -145,9 +147,7 @@
     "utilize"
    ],
    "doc": "nist-csf-2.0.pdf",
-   "found_by": [
-    4
-   ]
+   "found_by": []
   },
   {
    "kind": "synonym",
@@ -169,9 +169,7 @@
     "assist"
    ],
    "doc": "nist-csf-2.0.pdf",
-   "found_by": [
-    2
-   ]
+   "found_by": []
   },
   {
    "kind": "synonym",
@@ -227,7 +225,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    8
+    7
    ]
   },
   {
@@ -240,8 +238,8 @@
    ],
    "doc": "northwind-q3-2026.txt",
    "found_by": [
-    1,
-    2
+    2,
+    3
    ]
   },
   {
@@ -254,7 +252,7 @@
    ],
    "doc": "northwind-q3-2026.txt",
    "found_by": [
-    2
+    3
    ]
   },
   {
@@ -267,7 +265,7 @@
    ],
    "doc": "northwind-q3-2026.txt",
    "found_by": [
-    3
+    4
    ]
   },
   {
@@ -280,7 +278,7 @@
    ],
    "doc": "northwind-q3-2026.txt",
    "found_by": [
-    5
+    6
    ]
   },
   {
@@ -293,7 +291,7 @@
    ],
    "doc": "northwind-q3-2026.txt",
    "found_by": [
-    0
+    1
    ]
   },
   {
@@ -305,7 +303,9 @@
     "down"
    ],
    "doc": "northwind-q3-2026.txt",
-   "found_by": []
+   "found_by": [
+    0
+   ]
   },
   {
    "kind": "removed",
@@ -328,7 +328,7 @@
    ],
    "doc": "northwind-q3-2026.txt",
    "found_by": [
-    4
+    5
    ]
   },
   {
@@ -350,7 +350,7 @@
    ],
    "doc": "northwind-q3-2026.txt",
    "found_by": [
-    6
+    7
    ]
   }
  ],
@@ -358,7 +358,7 @@
   {
    "topic": "Audience",
    "kind": "only_a",
-   "difference": "Explanation 2.",
+   "difference": "Deleted sentence about policy makers \u2013 readers no longer see CSF as useful for policy\u2011making audiences.",
    "a": {
     "text": "Additionally, the CSF can be useful to those making and influencing policy (e.g., associations, professional organizations, regulators) who set and communicate priorities for cybersecurity risk management.",
     "support": "yes",
@@ -377,7 +377,7 @@
   {
    "topic": "Acknowledgments",
    "kind": "differs",
-   "difference": "Explanation 3.",
+   "difference": "Changed 'all of those' to 'some of those' \u2013 narrows acknowledgement of contributors.",
    "a": {
     "text": "NIST acknowledges and thanks all of those who have contributed to this revised CSF.",
     "support": "yes",
@@ -406,36 +406,7 @@
   {
    "topic": "Preface",
    "kind": "differs",
-   "difference": "Explanation 4.",
-   "a": {
-    "text": "The Cybersecurity Framework (CSF) 2.0 is designed to help organizations of all sizes and sectors \u2014 including industry, government, academia, and nonprofit \u2014 to manage and reduce their cybersecurity risks.",
-    "support": "yes",
-    "cites": [
-     {
-      "doc": "a",
-      "chunk_id": 7,
-      "page": 5
-     }
-    ]
-   },
-   "b": {
-    "text": "The Cybersecurity Framework (CSF) 2.0 is designed to assist organizations of all sizes and sectors \u2014 including industry, government, academia, and nonprofit \u2014 to manage and reduce their cybersecurity risks.",
-    "support": "yes",
-    "cites": [
-     {
-      "doc": "b",
-      "chunk_id": 7,
-      "page": 5
-     }
-    ]
-   },
-   "doc": "nist-csf-2.0.pdf",
-   "invented": true
-  },
-  {
-   "topic": "Preface",
-   "kind": "differs",
-   "difference": "Explanation 5.",
+   "difference": "Changed 'will be used' to 'may be used' \u2013 makes CSF usage optional rather than expected.",
    "a": {
     "text": "Ideally, the CSF will be used to address cybersecurity risks alongside other risks of the enterprise, including those that are financial, privacy, supply chain, reputational, technological, or physical in nature.",
     "support": "yes",
@@ -462,38 +433,9 @@
    "invented": false
   },
   {
-   "topic": "The QSGs suggest initial ways to\u2026",
-   "kind": "differs",
-   "difference": "Explanation 6.",
-   "a": {
-    "text": "The QSGs suggest initial ways to use the CSF and invite the reader to explore the CSF and related resources in greater depth.",
-    "support": "yes",
-    "cites": [
-     {
-      "doc": "a",
-      "chunk_id": 9,
-      "page": 5
-     }
-    ]
-   },
-   "b": {
-    "text": "The QSGs suggest initial ways to utilize the CSF and invite the reader to explore the CSF and related resources in greater depth.",
-    "support": "yes",
-    "cites": [
-     {
-      "doc": "b",
-      "chunk_id": 9,
-      "page": 5
-     }
-    ]
-   },
-   "doc": "nist-csf-2.0.pdf",
-   "invented": true
-  },
-  {
    "topic": "1. Cybersecurity Framework (CSF) Overview",
    "kind": "differs",
-   "difference": "Explanation 7.",
+   "difference": "Updated version number from 2.0 to 3.5 \u2013 indicates a newer document version.",
    "a": {
     "text": "This document is version 2.0 of the NIST Cybersecurity Framework (Framework or CSF).",
     "support": "yes",
@@ -522,7 +464,7 @@
   {
    "topic": "They include: \u2022 Informative References that\u2026",
    "kind": "differs",
-   "difference": "Explanation 8.",
+   "difference": "Updated Quick\u2011Start Guide reference from version 2.0 to 3.5 \u2013 reflects newer version.",
    "a": {
     "text": "They include: \u2022 Informative References that point to sources of guidance on each outcome from existing global standards, guidelines, frameworks, regulations, policies, etc. \u2022 Implementation Examples that illustrate potential ways to achieve each outcome \u2022 Quick-Start Guides that give actionable guidance on using the CSF and its online resources, including transitioning from previous CSF versions to version 2.0 \u2022 Community Profiles and Organizational Profile Templates that help an organization put the CSF into practice and set priorities for managing cybersecurity risks An organization can use the CSF Core, Profiles, and Tiers with the supplementary resources to understand, assess, prioritize, and communicate cybersecurity risks. \u2022 Understand and Assess: Describe the current or target cybersecurity posture of part or all of an organization, determine gaps, and assess progress toward addressing those gaps.",
     "support": "yes",
@@ -549,9 +491,38 @@
    "invented": false
   },
   {
+   "topic": "Once assets and risks are identified\u2026",
+   "kind": "differs",
+   "difference": "Changed 'increase' to 'decrease' regarding opportunities \u2013 flips the effect, altering the intended outcome.",
+   "a": {
+    "text": "Once assets and risks are identified and prioritized, PROTECT supports the ability to secure those assets to prevent or lower the likelihood and impact of adverse cybersecurity events, as well as to increase the likelihood and impact of taking advantage of opportunities.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 21,
+      "page": 9
+     }
+    ]
+   },
+   "b": {
+    "text": "Once assets and risks are identified and prioritized, PROTECT supports the ability to secure those assets to prevent or lower the likelihood and impact of adverse cybersecurity events, as well as to decrease the likelihood and impact of taking advantage of opportunities.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 21,
+      "page": 9
+     }
+    ]
+   },
+   "doc": "nist-csf-2.0.pdf",
+   "invented": false
+  },
+  {
    "topic": "Actions to reduce cybersecurity risk might\u2026",
    "kind": "differs",
-   "difference": "Explanation 10.",
+   "difference": "Changed 'first offering' to 'last offering' in example \u2013 alters the sequence described, affecting the illustration.",
    "a": {
     "text": "Actions to reduce cybersecurity risk might benefit an organization in other ways, like increasing revenue (e.g., first offering excess facility space to a commercial hosting provider for hosting their own and other organizations\u2019 data centers, then moving a major financial system from the organization\u2019s in-house data center to the hosting provider to reduce cybersecurity risks).",
     "support": "yes",
@@ -580,7 +551,7 @@
   {
    "topic": "Fig. 2. CSF Functions",
    "kind": "only_b",
-   "difference": "Explanation 13.",
+   "difference": "Added requirement that every supplier report incidents within 24 hours \u2013 introduces a new obligation.",
    "a": null,
    "b": {
     "text": "Every supplier must report a security incident to the customer within 24 hours.",
@@ -599,7 +570,7 @@
   {
    "topic": "Examples of Community Profiles can not\u2026",
    "kind": "differs",
-   "difference": "Explanation 12.",
+   "difference": "Changed 'can be found' to 'can not be found' \u2013 states that Community Profiles are unavailable, a factual shift.",
    "a": {
     "text": "Examples of Community Profiles can be found on the NIST CSF website.",
     "support": "yes",
@@ -628,7 +599,36 @@
   {
    "topic": "Executive summary",
    "kind": "differs",
-   "difference": "Explanation 2.",
+   "difference": "Revenue changed from up 18 percent to down 18 percent year over year (48.2 million dollars), so readers lose the positive growth signal.",
+   "a": {
+    "text": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, up 18 percent year over year.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "b": {
+    "text": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, down 18 percent year over year.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "doc": "northwind-q3-2026.txt",
+   "invented": false
+  },
+  {
+   "topic": "Executive summary",
+   "kind": "differs",
+   "difference": "Gross margin description flips from \u2018improved\u2019 to \u2018worsened\u2019 at 72 percent (up from 68 percent), reversing the performance interpretation.",
    "a": {
     "text": "Gross margin improved to 72 percent from 68 percent a year earlier, mainly because of lower cloud hosting costs after the migration to reserved compute in July.",
     "support": "yes",
@@ -657,7 +657,7 @@
   {
    "topic": "Executive summary",
    "kind": "differs",
-   "difference": "Explanation 3.",
+   "difference": "Logo churn increased from 2.4 percent to 4.0 percent, indicating a higher loss rate for small\u2011business Starter accounts (retired 31 March 2027).",
    "a": {
     "text": "Logo churn rose slightly to 2.4 percent, concentrated in small-business accounts on the legacy Starter plan, which will be retired on 31 March 2027.",
     "support": "yes",
@@ -686,7 +686,7 @@
   {
    "topic": "Product",
    "kind": "differs",
-   "difference": "Explanation 4.",
+   "difference": "The product release is now called Atlas 6.0 (instead of Atlas 4.0) shipped on 12 August 2026, implying a newer version.",
    "a": {
     "text": "The Atlas 4.0 release shipped on 12 August 2026 and introduced streaming ingestion and row-level access controls.",
     "support": "yes",
@@ -715,7 +715,7 @@
   {
    "topic": "The roadmap for Q4 focuses on\u2026",
    "kind": "differs",
-   "difference": "Explanation 5.",
+   "difference": "SOC 2 Type II recertification deadline moves from 15 December 2026 to 15 February 2026, an earlier due date.",
    "a": {
     "text": "The roadmap for Q4 focuses on a natural-language query interface and SOC 2 Type II re-certification, due by 15 December 2026.",
     "support": "yes",
@@ -744,7 +744,7 @@
   {
    "topic": "Risks",
    "kind": "only_a",
-   "difference": "Explanation 6.",
+   "difference": "The risk statement about hiring delays (11 open roles) is removed, so readers no longer see that risk.",
    "a": {
     "text": "Second, hiring delays in the data engineering team, which ended the quarter with 11 open roles.",
     "support": "yes",
@@ -763,7 +763,7 @@
   {
    "topic": "Outlook",
    "kind": "differs",
-   "difference": "Explanation 7.",
+   "difference": "Headcount plan changes from growth to \u2018not planned to grow\u2019 from 640 to 690 employees, removing the anticipated increase.",
    "a": {
     "text": "Headcount is planned to grow from 640 to 690 employees.",
     "support": "yes",
@@ -792,7 +792,7 @@
   {
    "topic": "Risks",
    "kind": "only_b",
-   "difference": "Explanation 8.",
+   "difference": "A new risk adds the requirement that every supplier must report a security incident to the customer within 24 hours.",
    "a": null,
    "b": {
     "text": "Every supplier must report a security incident to the customer within 24 hours.",
