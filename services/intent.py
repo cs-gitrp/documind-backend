@@ -67,6 +67,30 @@ def rules(text: str) -> str:
     return "fact"
 
 
+# Wording that asks for two things: a joiner followed by a second question or order, or a comparison. The model alone
+# calls some single questions multi-part ("Which measure deals with evaluation and ensuring the system can fail
+# safely?"), which costs the agent's several calls for one answer. 403 of 416 real two-part messages match (11 Dec 2026).
+_ASK = (r"(?:what\w*|how|why|which|who\w*|when|where|whether|is|are|was|were|does|do|did|has|have|can|could|should|will|"
+        r"would|list|explain|tell|describe|show|give|say|name|state|compare)")
+_TWO_EN = re.compile(
+    r"\b(?:and|also|or|plus|then|but)\b[\s,]+(?:(?:also|then|if so,?|if not,?|please|in|by|to|for|at|with|on|under|from|of)\s+)?"
+    rf"{_ASK}\b|[?;.]\s+(?:and |also,? |or |but )?{_ASK}\b|,\s*{_ASK}\b|\bcompar\w*|\bcontrast|\bdifferences?\b|"
+    r"\bdiffer from\b|\bhow (?:do|does|did)\b.*\bdiffer\b|\bvs\.?\b|\bversus\b|\brelat\w+ (?:to|between)\b", re.I | re.S)
+_TWO_HI = re.compile(
+    r"(?:\b(?:aur|ya|tatha|lekin|phir)\b|और|या|तथा|लेकिन|[,;?।])\s.*(?:\b(?:kya|kaise|kyu[n]?|kab|kahan?|kaun\w*|kitn\w+|kis\w*|"
+    r"batao|batado|bataiye|samjhao)\b|क्या|कैसे|क्यों|कब|कहाँ|कहां|कौन|कितन|किस|किन|बता|समझा)|\b(?:tulna|antar|fark|farak|farq)\b|"
+    r"\bke beech\b|तुलना|अंतर|फर्क|फ़र्क|बनाम|अलग है", re.I | re.S)
+
+
+def asks_two_things(text: str) -> bool:
+    return bool(_TWO_EN.search(text) or _TWO_HI.search(text))
+
+
+def settle(label: str, text: str) -> str:
+    """The model's label, except that "multi_part" needs wording that asks for two things."""
+    return "fact" if label == "multi_part" and not asks_two_things(text) else label
+
+
 # ── The model ────────────────────────────────────────────────────────────
 
 MODEL_REPO = os.getenv("INTENT_MODEL_REPO", "cs-hug/documind-intent")
@@ -160,4 +184,4 @@ def classify(text: str) -> Intent:
         return Intent(rules(text), 1.0, "rules", round((time.perf_counter() - t0) * 1000, 2))
     p = model.probs([text])[0]
     i = int(p.argmax())
-    return Intent(model.labels[i], float(p[i]), "model", round((time.perf_counter() - t0) * 1000, 2))
+    return Intent(settle(model.labels[i], text), float(p[i]), "model", round((time.perf_counter() - t0) * 1000, 2))

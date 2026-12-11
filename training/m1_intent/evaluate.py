@@ -50,7 +50,7 @@ def main() -> None:
         t0 = time.perf_counter()
         p = model.probs([t])[0]
         ms.append((time.perf_counter() - t0) * 1000)
-        m_pred.append(model.labels[int(p.argmax())])
+        m_pred.append(intent.settle(model.labels[int(p.argmax())], t))
         conf.append(float(p.max()))
     r_pred = [intent.rules(t) for t in texts]
     gold = [r["label"] for r in test]
@@ -98,7 +98,7 @@ def main() -> None:
     mis_model, mis_rules = [], []
     for q in bench:
         ok = {"fact", "multi_part"} if q["type"] == "multi_hop" else {"fact"}
-        mp = model.labels[int(model.probs([q["question"]])[0].argmax())]
+        mp = intent.settle(model.labels[int(model.probs([q["question"]])[0].argmax())], q["question"])
         rp = intent.rules(q["question"])
         if mp not in ok:
             mis_model.append({"id": q["id"], "type": q["type"], "question": q["question"], "routed": mp})
