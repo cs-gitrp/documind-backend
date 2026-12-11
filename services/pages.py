@@ -205,31 +205,75 @@ def ocr_lines(page: fitz.Page, dpi: int = DPI) -> list[Line]:
 
 # ── Reading order ────────────────────────────────────────────────────────
 
+TOL = 6.0                       # points a cell may overhang the column split (table cells sit edge to edge)
+_END = (".", ":", ";", "!", "?")
+
+
+def _side_by_side(left: list[Line], right: list[Line]) -> int:
+    """Left lines that share a visual row with some right line: the mark of real columns."""
+    n = 0
+    for a in left:
+        if any(min(a.y1, b.y1) - max(a.y0, b.y0) > 0.5 * min(a.h, b.h) for b in right):
+            n += 1
+    return n
+
+
+def _wrapped(lines: list[Line]) -> int:
+    """Consecutive lines where a sentence runs on (no end punctuation, next starts lower case or continues)."""
+    ordered = sorted(lines, key=lambda x: x.y0)
+    return sum(1 for a, b in zip(ordered, ordered[1:], strict=False)
+               if not a.text.rstrip().endswith(_END) and b.text[:1].islower())
+
+
 def _gutter(lines: list[Line], width: float) -> float | None:
-    """x of a vertical gap between two columns, or None for a single-column page."""
+    """
+    x where the page splits into two columns, or None for a single-column page.
+
+    Candidates: the middle of an empty vertical strip (newspaper-style columns), and x positions where many
+    lines start (left-aligned columns, including table cells that sit edge to edge with no gap at all). A
+    candidate is accepted only if at least 3 lines on its left share a visual row with lines on its right
+    (never true for single-column text, whatever its indentation) and one side has running, wrapped text (so
+    a form's "Name: John Smith" rows are not split into a column of labels and a column of values).
+    """
     narrow = [ln for ln in lines if ln.x1 - ln.x0 < 0.6 * width]
     if len(narrow) < 6:
         return None
+    candidates: set[float] = set()
     bins = 200
     cover = np.zeros(bins, dtype=int)
     for ln in narrow:
         cover[max(0, int(bins * ln.x0 / width)):min(bins, int(np.ceil(bins * ln.x1 / width)))] += 1
-    best, best_len, i = None, 0, int(0.2 * bins)
+    i = int(0.2 * bins)
     while i < int(0.8 * bins):
         if cover[i] == 0:
             j = i
             while j < int(0.8 * bins) and cover[j] == 0:
                 j += 1
-            if j - i > best_len:
-                best, best_len = (i + j) / 2 * width / bins, j - i
+            if j - i >= 0.015 * bins:
+                candidates.add((i + j) / 2 * width / bins)
             i = j
         else:
             i += 1
-    if best is None or best_len < 0.015 * bins:
-        return None
-    left = sum(ln.x1 <= best for ln in narrow)
-    right = sum(ln.x0 >= best for ln in narrow)
-    return best if left >= 3 and right >= 3 else None
+    starts: dict[int, list[float]] = {}
+    for ln in narrow:
+        if 0.2 * width <= ln.x0 <= 0.8 * width:
+            starts.setdefault(int(ln.x0 // 4), []).append(ln.x0)
+    for key in list(starts):
+        near = starts[key] + starts.get(key - 1, []) + starts.get(key + 1, [])
+        if len(near) >= 3:
+            candidates.add(min(near) - 1)
+    best, best_score = None, 0
+    for c in candidates:
+        left = [ln for ln in narrow if ln.x1 <= c + TOL and ln.x0 < c - TOL]
+        right = [ln for ln in narrow if ln.x0 >= c - TOL]
+        if len(left) < 3 or len(right) < 3:
+            continue
+        pairs = _side_by_side(left, right)
+        if pairs < 3 or max(_wrapped(left), _wrapped(right)) < 2:
+            continue
+        if pairs > best_score:
+            best, best_score = c, pairs
+    return best
 
 
 def _rows(lines: list[Line]) -> list[list[Line]]:
@@ -252,14 +296,14 @@ def reading_order(lines: list[Line], width: float) -> list[list[Line]]:
     band: list[Line] = []
 
     def flush():
-        left = [ln for ln in band if (ln.x0 + ln.x1) / 2 < gx]
-        right = [ln for ln in band if (ln.x0 + ln.x1) / 2 >= gx]
+        left = [ln for ln in band if ln.x0 < gx - TOL]
+        right = [ln for ln in band if ln.x0 >= gx - TOL]
         out.extend(_rows(left))
         out.extend(_rows(right))
         band.clear()
 
     for ln in sorted(lines, key=lambda x: x.cy):
-        if ln.x0 < gx < ln.x1:                    # crosses the gutter: a title or full-width paragraph
+        if ln.x0 < gx - TOL and ln.x1 > gx + TOL:  # crosses the split: a title or full-width paragraph
             flush()
             out.append([ln])
         else:

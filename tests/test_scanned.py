@@ -73,6 +73,47 @@ def test_two_columns_are_read_column_by_column_under_a_full_width_title():
                      "right 0", "right 1", "right 2", "right 3"]
 
 
+def test_table_cells_edge_to_edge_are_read_cell_by_cell():
+    # The AI RMF subcategory tables: the left cell ends at x=206, the right column starts at x=204 (no gap).
+    lines = [L("Table 1: Categories and subcategories for the GOVERN function.", 118, 70, 493, 84),
+             L("GOVERN 4.2: Organizational teams document the risks and po-", 205, 110, 518, 124),
+             L("that considers and", 95, 111, 184, 125),
+             L("tential impacts of the AI technology they design, develop, deploy,", 205, 125, 517, 139),
+             L("communicates AI", 95, 126, 182, 140),
+             L("risk.", 92, 138, 119, 152),
+             L("evaluate, and use, and they communicate about the impacts more", 205, 139, 517, 153),
+             L("broadly.", 204, 153, 247, 167),
+             L("GOVERN 6: Policies", 95, 345, 206, 359),
+             L("GOVERN 6.1: Policies and procedures are in place that address", 204, 344, 518, 358)]
+    text = pages.paragraphs(pages.reading_order(lines, 612))
+    assert "GOVERN 4.2: Organizational teams document the risks and po-\ntential impacts of the AI technology" in text
+    assert "that considers and\ncommunicates AI\nrisk." in text
+
+
+def test_indented_single_column_text_is_not_split_into_columns():
+    lines = []
+    y = 50
+    for i in range(4):          # paragraphs at the margin with short last lines, then an indented list
+        lines += [L("The organization should review its incident response plan and", 72, y, 540, y + 12),
+                  L("update it after every exercise.", 72, y + 14, 260, y + 26)]
+        y += 40
+    for i in range(5):
+        lines.append(L(f"an indented list item number {i} about recovery", 160, y, 480, y + 12))
+        y += 16
+    rows = pages.reading_order(lines, 612)
+    assert [r[0].y0 for r in rows] == sorted(r[0].y0 for r in rows)          # plain top-to-bottom order
+
+
+def test_a_form_is_read_row_by_row():
+    labels = ["Name:", "Date of birth:", "Address:", "Policy number:", "Phone:"]
+    values = ["Mira Okafor", "3 March 1990", "41 Quarry Street", "BL-20417", "555 0100"]
+    lines = []
+    for i, (k, v) in enumerate(zip(labels, values)):
+        lines += [L(k, 72, 100 + 20 * i, 170, 112 + 20 * i), L(v, 200, 100 + 20 * i, 330, 112 + 20 * i)]
+    text = pages.paragraphs(pages.reading_order(lines, 612))
+    assert text.startswith("Name: Mira Okafor\nDate of birth: 3 March 1990")
+
+
 def test_single_column_lines_split_by_ocr_are_rejoined_and_paragraphs_kept():
     lines = [L("The tenant", 50, 20, 120, 34), L("must pay rent.", 125, 21, 220, 35),
              L("It is due monthly.", 50, 40, 200, 54),
