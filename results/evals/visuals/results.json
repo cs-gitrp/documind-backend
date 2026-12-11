@@ -3,68 +3,31 @@
     "nist-ai-rmf-1.0.pdf": [
       {
         "ask": "layers",
-        "built": true,
-        "layout": "layers",
-        "groups": 2,
-        "boxes": 4,
-        "links": 1,
-        "left_out": 0,
-        "judged": 5,
-        "supported": 1.0,
-        "secs": 6.1,
-        "revised": false
+        "built": false,
+        "secs": 2.4
       },
       {
         "ask": "tree",
-        "built": true,
-        "layout": "tree",
-        "groups": 4,
-        "boxes": 6,
-        "links": 0,
-        "left_out": 0,
-        "judged": 6,
-        "supported": 1.0,
-        "secs": 3.3,
-        "revised": false
+        "built": false,
+        "secs": 0.8
       },
       {
         "ask": "mindmap",
-        "built": true,
-        "layout": "mindmap",
-        "groups": 3,
-        "boxes": 6,
-        "links": 0,
-        "left_out": 1,
-        "judged": 3,
-        "supported": 1.0,
-        "secs": 13.5,
-        "revised": false
+        "built": false,
+        "secs": 1.4
       },
       {
         "ask": "columns",
         "built": true,
         "layout": "columns",
         "groups": 2,
-        "boxes": 6,
-        "links": 0,
-        "left_out": 0,
-        "judged": 6,
-        "supported": 1.0,
-        "secs": 37.3,
-        "revised": false
-      },
-      {
-        "ask": "edit",
-        "built": true,
-        "layout": "layers",
-        "groups": 2,
-        "boxes": 5,
+        "boxes": 9,
         "links": 1,
         "left_out": 0,
         "judged": 6,
         "supported": 1.0,
-        "secs": 10.1,
-        "revised": true
+        "secs": 1.8,
+        "revised": false
       }
     ],
     "nist-csf-2.0.pdf": [
@@ -73,81 +36,122 @@
         "built": true,
         "layout": "layers",
         "groups": 3,
-        "boxes": 6,
-        "links": 1,
-        "left_out": 0,
+        "boxes": 7,
+        "links": 2,
+        "left_out": 4,
+        "judged": 6,
+        "supported": 1.0,
+        "secs": 2.0,
+        "revised": false
+      },
+      {
+        "ask": "tree",
+        "built": true,
+        "layout": "tree",
+        "groups": 5,
+        "boxes": 19,
+        "links": 0,
+        "left_out": 2,
         "judged": 6,
         "supported": 1.0,
         "secs": 3.6,
         "revised": false
       },
       {
-        "ask": "tree",
-        "built": false,
-        "secs": 87.8
-      },
-      {
         "ask": "mindmap",
         "built": false,
-        "secs": 79.2
+        "secs": 1.9
       },
       {
         "ask": "columns",
         "built": true,
         "layout": "columns",
-        "groups": 2,
-        "boxes": 6,
-        "links": 1,
-        "left_out": 0,
+        "groups": 3,
+        "boxes": 5,
+        "links": 4,
+        "left_out": 1,
         "judged": 6,
         "supported": 1.0,
-        "secs": 54.5,
+        "secs": 1.9,
         "revised": false
       },
       {
         "ask": "edit",
-        "built": false,
-        "secs": 89.3
+        "built": true,
+        "layout": "layers",
+        "groups": 3,
+        "boxes": 9,
+        "links": 2,
+        "left_out": 1,
+        "judged": 6,
+        "supported": 1.0,
+        "secs": 2.3,
+        "revised": true
       }
     ],
     "northwind-q3-2026.txt": [
       {
         "ask": "layers",
-        "built": false,
-        "secs": 72.6
+        "built": true,
+        "layout": "tree",
+        "groups": 2,
+        "boxes": 5,
+        "links": 0,
+        "left_out": 0,
+        "judged": 5,
+        "supported": 1.0,
+        "secs": 0.5,
+        "revised": false
       },
       {
         "ask": "tree",
         "built": false,
-        "secs": 81.4
+        "secs": 1.6
       },
       {
         "ask": "mindmap",
-        "built": false,
-        "secs": 81.1
+        "built": true,
+        "layout": "mindmap",
+        "groups": 1,
+        "boxes": 3,
+        "links": 0,
+        "left_out": 0,
+        "judged": 3,
+        "supported": 1.0,
+        "secs": 1.5,
+        "revised": false
       },
       {
         "ask": "columns",
         "built": false,
-        "secs": 95.8
+        "secs": 0.6
       },
       {
         "ask": "edit",
-        "built": false,
-        "secs": 31.3
+        "built": true,
+        "layout": "tree",
+        "groups": 2,
+        "boxes": 5,
+        "links": 0,
+        "left_out": 0,
+        "judged": 5,
+        "supported": 1.0,
+        "secs": 0.9,
+        "revised": true
       }
     ],
     "summary": {
-      "asked": 15,
-      "built": 7,
-      "boxes_median": 6,
-      "links_median": 1,
-      "judged": 38,
+      "asked": 14,
+      "built": 8,
+      "boxes_median": 6.0,
+      "links_median": 0.5,
+      "judged": 43,
+      "unjudged": 0,
       "supported": 1.0,
       "fully_supported": 1.0,
-      "secs_median": 10.1
+      "secs_median": null
     },
-    "ran_at": "2026-12-08 17:21"
+    "ran_at": "2026-12-11 22:07"
   },
   "pages": {
     "nist-ai-rmf-1.0.pdf": [
