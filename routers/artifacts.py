@@ -12,14 +12,16 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 from pathlib import Path
 
 from fastapi import APIRouter, Body, Depends, Header, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from sqlalchemy.orm import Session
 
 from models.database import DocArtifact, Document, SessionLocal, get_db
-from services import (  # noqa: F401  (brief, concept_map, entities, study: register their artifact kinds at startup)
+from services import (  # noqa: F401  (actions, brief, concept_map, entities, study: register their artifact kinds at startup)
+    actions,
     artifacts,
     brief,
     concept_map,
@@ -69,6 +71,26 @@ def latest_artifact(doc_id: str, kind: str, request: Request, x_client_id: str |
         raise HTTPException(e.status, str(e)) from e
     # Not generated yet is a normal state, not an error (a 404 here showed as a console error on every first open).
     return artifacts.to_dict(row) if row else None
+
+
+@router.get("/api/documents/{doc_id}/actions.ics")
+def actions_calendar(doc_id: str, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    """D1: the document's dated actions as an iCalendar file (Google Calendar, Outlook, Apple Calendar)."""
+    import config
+    from services.brief import load_chunks
+
+    doc = _doc(db, doc_id, x_client_id)
+    row = artifacts.find(db, doc_id, "actions")
+    if not row or row.status != "ready" or not row.payload:
+        raise HTTPException(409, "The actions list isn't ready yet.")
+    items = json.loads(row.payload)["items"]
+    if not any(it.get("date") for it in items):
+        raise HTTPException(404, "No item in this document has an exact date to add to a calendar.")
+    passages = {c["chunk_id"]: c["chunk"] for c in load_chunks(doc_id, config.INDEX_DIR)}
+    name = doc.filename.rsplit(".", 1)[0]
+    safe = re.sub(r"[^\w.-]+", "-", name)[:60] or "document"
+    return Response(actions.to_ics(doc.filename, items, passages), media_type="text/calendar; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{safe}-actions.ics"'})
 
 
 @router.get("/api/artifacts/{artifact_id}")
