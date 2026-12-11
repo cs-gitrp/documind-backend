@@ -9,7 +9,7 @@
 | pages | done | 1 | 2026-12-11 20:09 UTC | 146 min |
 | diagrams | done | 2 | 2026-12-11 22:07 UTC | 62 min |
 | compare | done | 1 | 2026-12-11 22:07 UTC | 0 min |
-| compare_model | running | 1 | 2026-12-11 22:07 UTC |  |
+| compare_model | done | 1 | 2026-12-11 22:10 UTC | 2 min |
 | notebook | waiting | 0 |  |  |
 | maps | waiting | 0 |  |  |
 | study | waiting | 0 |  |  |

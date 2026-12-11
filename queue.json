@@ -127,9 +127,10 @@
  },
  "compare_model@2": {
   "runs": 1,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-11 22:07 UTC",
-  "crashes": 0
+  "state": "done",
+  "detail": "2 min",
+  "at": "2026-12-11 22:10 UTC",
+  "crashes": 0,
+  "code": "6101e2f"
  }
 }

@@ -1,8 +1,8 @@
 {
- "recall": 0.588,
+ "recall": 0.941,
  "material_seeds": 17,
  "invented_rows": 1,
- "rows": 11,
+ "rows": 17,
  "wording_seeds": 4,
  "wording_reported": 1,
  "targets": {
@@ -10,7 +10,8 @@
   "invented_rows": 0
  },
  "models": [
-  "gemini:gemini-3.5-flash-lite"
+  "gemini:gemini-3.5-flash-lite",
+  "groq:openai/gpt-oss-20b"
  ],
  "per_doc": {
   "nist-csf-2.0.pdf": {
@@ -27,12 +28,12 @@
     "only_a_candidates": 0,
     "only_b_candidates": 0,
     "dropped_same_text": 1,
-    "dropped_rewording": 3,
-    "rows": 7,
+    "dropped_rewording": 2,
+    "rows": 9,
     "verified": true,
     "batches": 2
    },
-   "rows": 7,
+   "rows": 9,
    "invented": 1
   },
   "northwind-q3-2026.txt": {
@@ -50,11 +51,11 @@
     "only_b_candidates": 0,
     "dropped_same_text": 0,
     "dropped_rewording": 0,
-    "rows": 4,
+    "rows": 8,
     "verified": true,
     "batches": 1
    },
-   "rows": 4,
+   "rows": 8,
    "invented": 0
   }
  },
@@ -69,7 +70,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    3
+    4
    ]
   },
   {
@@ -82,7 +83,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    4
+    5
    ]
   },
   {
@@ -94,7 +95,9 @@
     "may"
    ],
    "doc": "nist-csf-2.0.pdf",
-   "found_by": []
+   "found_by": [
+    3
+   ]
   },
   {
    "kind": "duty",
@@ -106,7 +109,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    6
+    8
    ]
   },
   {
@@ -119,7 +122,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    5
+    7
    ]
   },
   {
@@ -131,7 +134,9 @@
     "decrease"
    ],
    "doc": "nist-csf-2.0.pdf",
-   "found_by": []
+   "found_by": [
+    6
+   ]
   },
   {
    "kind": "scope",
@@ -245,7 +250,10 @@
     "4.0"
    ],
    "doc": "northwind-q3-2026.txt",
-   "found_by": []
+   "found_by": [
+    2,
+    3
+   ]
   },
   {
    "kind": "number",
@@ -256,7 +264,9 @@
     "6.0"
    ],
    "doc": "northwind-q3-2026.txt",
-   "found_by": []
+   "found_by": [
+    3
+   ]
   },
   {
    "kind": "date",
@@ -268,7 +278,7 @@
    ],
    "doc": "northwind-q3-2026.txt",
    "found_by": [
-    1
+    4
    ]
   },
   {
@@ -280,7 +290,10 @@
     "not"
    ],
    "doc": "northwind-q3-2026.txt",
-   "found_by": []
+   "found_by": [
+    5,
+    7
+   ]
   },
   {
    "kind": "flip",
@@ -291,7 +304,9 @@
     "worsened"
    ],
    "doc": "northwind-q3-2026.txt",
-   "found_by": []
+   "found_by": [
+    1
+   ]
   },
   {
    "kind": "flip",
@@ -327,7 +342,7 @@
    ],
    "doc": "northwind-q3-2026.txt",
    "found_by": [
-    2
+    6
    ]
   },
   {
@@ -349,15 +364,15 @@
    ],
    "doc": "northwind-q3-2026.txt",
    "found_by": [
-    3
+    7
    ]
   }
  ],
  "row_list": [
   {
-   "topic": "Policy Maker Utility",
+   "topic": "Policy makers audience",
    "kind": "only_a",
-   "difference": "Document A mentions that the CSF can be useful to those making and influencing policy, while document B omits this.",
+   "difference": "nist-csf-2.0.pdf (A) includes a specific statement about the CSF being useful to policy makers and influencers, which is omitted in nist-csf-2.0.pdf (B).",
    "a": {
     "text": "Additionally, the CSF can be useful to those making and influencing policy (e.g., associations, professional organizations, regulators) who set and communicate priorities for cybersecurity risk management.",
     "support": "yes",
@@ -381,9 +396,9 @@
    "invented": false
   },
   {
-   "topic": "Acknowledgments",
+   "topic": "Acknowledgments scope",
    "kind": "differs",
-   "difference": "Document A thanks \"all\" contributors, whereas document B thanks \"some\" contributors.",
+   "difference": "nist-csf-2.0.pdf (A) thanks \"all\" contributors, while nist-csf-2.0.pdf (B) thanks \"some\" of those who contributed.",
    "a": {
     "text": "NIST acknowledges and thanks all of those who have contributed to this revised CSF.",
     "support": "yes",
@@ -410,9 +425,9 @@
    "invented": false
   },
   {
-   "topic": "Framework Purpose",
+   "topic": "CSF design goal verb",
    "kind": "differs",
-   "difference": "Document A states the framework is designed to \"help\" organizations, while document B states it is designed to \"assist\" them.",
+   "difference": "nist-csf-2.0.pdf (A) states the CSF is designed to \"help\" organizations, whereas nist-csf-2.0.pdf (B) states it is designed to \"assist\" them.",
    "a": {
     "text": "The Cybersecurity Framework (CSF) 2.0 is designed to help organizations of all sizes and sectors to manage and reduce their cybersecurity risks.",
     "support": "yes",
@@ -439,9 +454,38 @@
    "invented": true
   },
   {
-   "topic": "Document Version",
+   "topic": "Enterprise risk addressing likelihood",
    "kind": "differs",
-   "difference": "Document A states the document is version 2.0, whereas document B states it is version 3.5.",
+   "difference": "nist-csf-2.0.pdf (A) uses \"will be used\" regarding addressing enterprise risks, whereas nist-csf-2.0.pdf (B) uses \"may be used\".",
+   "a": {
+    "text": "Ideally, the CSF will be used to address cybersecurity risks alongside other risks of the enterprise.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 7,
+      "page": 5
+     }
+    ]
+   },
+   "b": {
+    "text": "Ideally, the CSF may be used to address cybersecurity risks alongside other risks of the enterprise.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 7,
+      "page": 5
+     }
+    ]
+   },
+   "doc": "nist-csf-2.0.pdf",
+   "invented": false
+  },
+  {
+   "topic": "Document version number",
+   "kind": "differs",
+   "difference": "nist-csf-2.0.pdf (A) identifies the document as version 2.0, whereas nist-csf-2.0.pdf (B) identifies it as version 3.5.",
    "a": {
     "text": "This document is version 2.0 of the NIST Cybersecurity Framework (Framework or CSF).",
     "support": "yes",
@@ -468,9 +512,9 @@
    "invented": false
   },
   {
-   "topic": "Transition Version Reference",
+   "topic": "Transition version reference in QSGs",
    "kind": "differs",
-   "difference": "Document A refers to transitioning to version 2.0, while document B refers to transitioning to version 3.5.",
+   "difference": "nist-csf-2.0.pdf (A) refers to transitioning to version 2.0 in the Quick-Start Guides description, whereas nist-csf-2.0.pdf (B) refers to version 3.5.",
    "a": {
     "text": "Quick-Start Guides that give actionable guidance on using the CSF and its online resources, including transitioning from previous CSF versions to version 2.0",
     "support": "yes",
@@ -497,11 +541,40 @@
    "invented": false
   },
   {
-   "topic": "Risk Reduction Revenue Example",
+   "topic": "Protect function impact on opportunities",
    "kind": "differs",
-   "difference": "Document A says 'first offering excess facility space' while Document B says 'last offering excess facility space', changing the sequence described.",
+   "difference": "nist-csf-2.0.pdf (A) states PROTECT increases the likelihood and impact of taking advantage of opportunities, whereas nist-csf-2.0.pdf (B) states it decreases them.",
    "a": {
-    "text": "Actions to reduce cybersecurity risk might benefit an organization in other ways, like increasing revenue (e.g., first offering excess facility space...)",
+    "text": "Once assets and risks are identified and prioritized, PROTECT supports the ability to secure those assets to prevent or lower the likelihood and impact of adverse cybersecurity events, as well as to increase the likelihood and impact of taking advantage of opportunities.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 21,
+      "page": 9
+     }
+    ]
+   },
+   "b": {
+    "text": "Once assets and risks are identified and prioritized, PROTECT supports the ability to secure those assets to prevent or lower the likelihood and impact of adverse cybersecurity events, as well as to decrease the likelihood and impact of taking advantage of opportunities.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 21,
+      "page": 9
+     }
+    ]
+   },
+   "doc": "nist-csf-2.0.pdf",
+   "invented": false
+  },
+  {
+   "topic": "Revenue benefit example wording",
+   "kind": "differs",
+   "difference": "The example uses 'first offering' in nist-csf-2.0.pdf (A) and 'last offering' in nist-csf-2.0.pdf (B), changing the sequence of actions described.",
+   "a": {
+    "text": "Actions to reduce cybersecurity risk might benefit an organization in other ways, like increasing revenue (e.g., first offering excess facility space to a commercial hosting provider for hosting their own and other organizations\u2019 data centers, then moving a major financial system from the organization\u2019s in-house data center to the hosting provider to reduce cybersecurity risks).",
     "support": "yes",
     "cites": [
      {
@@ -512,7 +585,7 @@
     ]
    },
    "b": {
-    "text": "Actions to reduce cybersecurity risk might benefit an organization in other ways, like increasing revenue (e.g., last offering excess facility space...)",
+    "text": "Actions to reduce cybersecurity risk might benefit an organization in other ways, like increasing revenue (e.g., last offering excess facility space to a commercial hosting provider for hosting their own and other organizations\u2019 data centers, then moving a major financial system from the organization\u2019s in-house data center to the hosting provider to reduce cybersecurity risks).",
     "support": "yes",
     "cites": [
      {
@@ -526,9 +599,9 @@
    "invented": false
   },
   {
-   "topic": "Community Profiles Availability",
+   "topic": "Community Profiles availability",
    "kind": "differs",
-   "difference": "Document A states that examples of Community Profiles can be found on the NIST CSF website, whereas Document B states they cannot be found there.",
+   "difference": "nist-csf-2.0.pdf (A) states that Community Profiles are available on the website, while nist-csf-2.0.pdf (B) says they are not available.",
    "a": {
     "text": "Examples of Community Profiles can be found on the NIST CSF website.",
     "support": "yes",
@@ -555,11 +628,11 @@
    "invented": false
   },
   {
-   "topic": "Year-over-year revenue growth",
+   "topic": "Q3 Revenue Growth",
    "kind": "differs",
-   "difference": "Document A states revenue was up 18 percent, whereas Document B states it was down 18 percent.",
+   "difference": "northwind-q3-2026.txt (A) states revenue was up 18 percent year over year, whereas northwind-q3-2026.txt (B) states it was down 18 percent.",
    "a": {
-    "text": "Revenue was up 18 percent year over year.",
+    "text": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, up 18 percent year over year.",
     "support": "yes",
     "cites": [
      {
@@ -570,7 +643,7 @@
     ]
    },
    "b": {
-    "text": "Revenue was down 18 percent year over year.",
+    "text": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, down 18 percent year over year.",
     "support": "yes",
     "cites": [
      {
@@ -584,9 +657,96 @@
    "invented": false
   },
   {
-   "topic": "SOC 2 Type II re-certification due date",
+   "topic": "Gross Margin Trend",
    "kind": "differs",
-   "difference": "Document A sets the due date as 15 December 2026, while Document B sets it as 15 February 2026.",
+   "difference": "northwind-q3-2026.txt (A) reports that gross margin improved, while northwind-q3-2026.txt (B) reports that it worsened.",
+   "a": {
+    "text": "Gross margin improved to 72 percent from 68 percent a year earlier.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "b": {
+    "text": "Gross margin worsened to 72 percent from 68 percent a year earlier.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "doc": "northwind-q3-2026.txt",
+   "invented": false
+  },
+  {
+   "topic": "Logo Churn Rate",
+   "kind": "differs",
+   "difference": "northwind-q3-2026.txt (A) reports a logo churn rate of 2.4 percent, whereas northwind-q3-2026.txt (B) reports 4.0 percent.",
+   "a": {
+    "text": "Logo churn rose slightly to 2.4 percent.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "b": {
+    "text": "Logo churn rose slightly to 4.0 percent.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "doc": "northwind-q3-2026.txt",
+   "invented": false
+  },
+  {
+   "topic": "Atlas Product Release",
+   "kind": "differs",
+   "difference": "northwind-q3-2026.txt (A) states Atlas version 4.0 shipped, while northwind-q3-2026.txt (B) states version 6.0 shipped.",
+   "a": {
+    "text": "The Atlas 4.0 release shipped on 12 August 2026.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "b": {
+    "text": "The Atlas 6.0 release shipped on 12 August 2026.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "doc": "northwind-q3-2026.txt",
+   "invented": false
+  },
+  {
+   "topic": "SOC 2 Due Date",
+   "kind": "differs",
+   "difference": "northwind-q3-2026.txt (A) gives the SOC 2 due date as 15 December 2026, and northwind-q3-2026.txt (B) gives it as 15 February 2026.",
    "a": {
     "text": "SOC 2 Type II re-certification is due by 15 December 2026.",
     "support": "yes",
@@ -613,9 +773,38 @@
    "invented": false
   },
   {
-   "topic": "Data engineering hiring risks",
+   "topic": "Headcount Growth Plan",
+   "kind": "differs",
+   "difference": "northwind-q3-2026.txt (A) states headcount is planned to grow from 640 to 690 employees, whereas northwind-q3-2026.txt (B) states it is not planned to grow.",
+   "a": {
+    "text": "Headcount is planned to grow from 640 to 690 employees.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 1,
+      "page": 1
+     }
+    ]
+   },
+   "b": {
+    "text": "Headcount is not planned to grow from 640 to 690 employees.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 1,
+      "page": 1
+     }
+    ]
+   },
+   "doc": "northwind-q3-2026.txt",
+   "invented": false
+  },
+  {
+   "topic": "Data Engineering Hiring Delays Risk",
    "kind": "only_a",
-   "difference": "Document A lists hiring delays in the data engineering team with 11 open roles as a risk, which is absent in Document B.",
+   "difference": "northwind-q3-2026.txt (A) includes hiring delays in the data engineering team with 11 open roles as a risk, which is absent in northwind-q3-2026.txt (B).",
    "a": {
     "text": "Second, hiring delays in the data engineering team, which ended the quarter with 11 open roles.",
     "support": "yes",
@@ -639,9 +828,9 @@
    "invented": false
   },
   {
-   "topic": "Supplier security incident reporting",
+   "topic": "Supplier Incident Reporting Rule",
    "kind": "only_b",
-   "difference": "Document B includes a requirement for suppliers to report security incidents within 24 hours, which is absent in Document A.",
+   "difference": "northwind-q3-2026.txt (B) includes a rule that every supplier must report a security incident within 24 hours, which is not mentioned in northwind-q3-2026.txt (A).",
    "a": null,
    "b": {
     "text": "Every supplier must report a security incident to the customer within 24 hours.",
