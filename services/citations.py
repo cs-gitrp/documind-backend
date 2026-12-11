@@ -4,7 +4,7 @@ One way to cite: [n]. Models are told to write [1] or [2][3], but some slip into
 
 `normalise` rewrites them in finished text; `stream` does it while an answer streams, holding back only a marker that
 hasn't closed yet. Anything that isn't clearly a passage number (out of range, a page reference like "[p. 4]", a real
-Markdown link) is left exactly as written.
+Markdown link, a list inside a code sample) is left exactly as written.
 """
 
 from __future__ import annotations
@@ -40,13 +40,14 @@ def _convert(marker: str, n: int) -> str:
 
 def stream(tokens: Iterable[str], n: int) -> Iterator[str]:
     """The same tokens with citation markers normalised. `n`: how many passages can be cited."""
-    buf = ""
+    buf = done = ""
     for tok in tokens:
         buf += tok
-        out, buf = _drain(buf, n, final=False)
+        out, buf = _drain(buf, n, final=False, before=done)
         if out:
+            done += out
             yield out
-    out, _ = _drain(buf, n, final=True)
+    out, _ = _drain(buf, n, final=True, before=done)
     if out:
         yield out
 
@@ -55,8 +56,15 @@ def normalise(text: str, n: int) -> str:
     return _drain(text, n, final=True)[0]
 
 
-def _drain(buf: str, n: int, final: bool) -> tuple[str, str]:
-    """(text that is settled, what must wait for more tokens)."""
+def _in_code(text: str) -> bool:
+    """Does `text` end inside a code block or `inline code`? There, "x = [1, 2]" is a list."""
+    if text.count("```") % 2:
+        return True
+    return text[text.rfind("\n") + 1:].replace("```", "").count("`") % 2 == 1
+
+
+def _drain(buf: str, n: int, final: bool, before: str = "") -> tuple[str, str]:
+    """(text that is settled, what must wait for more tokens). `before`: the text settled already."""
     out, i = [], 0
     while i < len(buf):
         start = min((p for p in (buf.find(o, i) for o in _CLOSE) if p >= 0), default=-1)
@@ -75,6 +83,7 @@ def _drain(buf: str, n: int, final: bool) -> tuple[str, str]:
         if end + 1 == len(buf) and not final:
             return "".join(out), buf[start:]           # a "(" next would make it a Markdown link
         marker = buf[start:end + 1]
-        out.append(marker if buf[end + 1:end + 2] == "(" else _convert(marker, n))
+        keep = buf[end + 1:end + 2] == "(" or _in_code(before + "".join(out))
+        out.append(marker if keep else _convert(marker, n))
         i = end + 1
     return "".join(out), ""
