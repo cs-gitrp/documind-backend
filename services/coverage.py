@@ -1,10 +1,11 @@
 """
 R2 Partial answers and confidence (PRD R2, TRD §6 R2). No prompt change: both are computed after the answer.
 
-Coverage: a question with several parts ("What was revenue, and how many employees?") is split by rules; each
-part is matched to the answer sentence closest in meaning (MiniLM). A part is "covered" when that sentence
-cites a passage, "not covered" when the answer says the document doesn't give it, or when no sentence
-addresses it. Shown as chips under the answer.
+Coverage: a question with several parts ("What was revenue, and how many employees?") is split by rules. A part is
+"not covered" only when the answer itself says the document doesn't give it, and MiniLM picks which part that is
+about. With no such admission, the parts are marked covered only if each clearly matches a sentence of a cited answer;
+otherwise there are no chips. (Until 11 Dec a part with no similar sentence counted as missing: "why did it grow?"
+against "Growth was driven by Atlas [1]" scores 0.18, so answered parts were reported as "not in the document".)
 
 Confidence: the probability the answer is right, from two signals (the best rerank score among the passages
 the answer cites, and the share of its sentences that cite a passage), mapped through an isotonic calibration
@@ -24,6 +25,7 @@ features.register("coverage", default=True)
 
 CALIBRATION = Path(__file__).with_name("data") / "confidence.json"
 COVER_SIMILARITY = 0.45
+VERSION = 2             # 11 Dec 2026: "not covered" only when the answer says so
 _CITE = re.compile(r"\[(\d{1,2})\]|【(\d{1,2})(?:†[^】]*)?】")
 _SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9*\"'(])|\n+")
 _NOT_SAID = re.compile(r"\b(does not|doesn't|do not|don't|isn't|is not|aren't|are not|no (information|mention|details?)|"
@@ -42,6 +44,52 @@ def split_parts(question: str) -> list[str]:
     return out or [q]
 
 
+# The answer itself says the document is silent ("the document doesn't mention X", "no information on Y"). Narrower
+# than coverage's negation check on purpose: "the policy does not apply to contractors" is a fact, not a gap.
+SILENT = re.compile(
+    r"\b(documents?|passages?|text|reports?|notes?|files?|sources?)\b[^.!?]{0,60}?\b(does not|doesn't|do not|don't|did not|"
+    r"didn't)\s+(say|mention|state|specify|cover|include|provide|give|contain|describe|discuss|explain|define|list)\b|"
+    # "it/they don't define ..." only with verbs about saying: "it does not include dental cover" is a fact
+    r"\b(it|they)\s+(does not|doesn't|do not|don't|did not|didn't)\s+(say|mention|state|specify|describe|discuss|"
+    r"explain|define)\b|"
+    r"\bnot (stated|mentioned|specified|covered|provided|given|described|defined|discussed|explained) in the\b|"
+    r"\bno (information|mention|details?|data)\b[^.!?]{0,40}\b(about|on|regarding|for|of)\b|"
+    r"\b(cannot|can't|could not|couldn't) find\b",
+    re.I,
+)
+_STATES = r"(?:stated|mentioned|specified|described|discussed|explained|defined)"
+_ADMITS = re.compile(rf"\b(?:is|are|was|were)(?:n't| not) {_STATES}\b|\b(?:not|never) {_STATES} (?:anywhere|there|here)\b|"
+                     r"\bnone of the (?:passages?|documents?|files?|sources?)\b|\bunable to find\b|\bthere(?: is|'s) no (?:information|mention|details?)\b", re.I)
+_CLAUSE = re.compile(r";\s+|,?\s+\b(?:but|however|although|though|while)\b,?\s+", re.I)
+_HEADING = re.compile(r"#{1,6}\s+.{1,80}|\*\*[^*]{1,80}\*\*:?")
+ABOUT = 0.2         # an admission less like every part than this is about something else
+
+
+def plain(text: str) -> str:
+    """An answer without bold marks and curly apostrophes: "do **not**" and "doesn\u2019t" are admissions too."""
+    return re.sub(r"\*\*", "", text.replace("\u2019", "'"))
+
+
+def _clauses(answer: str) -> list[str]:
+    """The answer's sentences, with "the rent is $10, but it doesn't say when it's due" as two."""
+    out, heading = [], ""
+    for line in answer.splitlines():
+        line = line.strip()
+        if _HEADING.fullmatch(line):                         # "## Parking fee": what the sentences under it are about
+            heading = line.strip("#*: ") + ": "
+            continue
+        out += [heading + c.strip() for s in _sentences(plain(line)) for c in _CLAUSE.split(s) if len(c.split()) >= 3]
+    return out
+
+
+def _admits(clause: str) -> bool:
+    from services.followups import REFUSALS
+    from services.language import REFUSALS as LOCAL_REFUSALS
+
+    low = clause.lower()
+    return bool(SILENT.search(clause) or _ADMITS.search(clause)) or any(r in low for r in (*REFUSALS, *LOCAL_REFUSALS))
+
+
 def _sentences(answer: str) -> list[str]:
     return [s.strip() for s in _SENT.split(answer) if len(s.split()) >= 3]
 
@@ -51,21 +99,40 @@ def coverage(question: str, answer: str) -> list[dict] | None:
     parts = split_parts(question)
     if len(parts) < 2:
         return None
-    sents = _sentences(answer)
-    if not sents:
+    clauses = _clauses(answer)
+    missing = [c for c in clauses if _admits(c)]
+    said = [c for c in clauses if c not in missing]
+    if not clauses or not _CITE.search(answer) and not missing:
+        return None
+    if not said:                                              # the whole answer is "I cannot find this"
         return [{"part": p, "status": "not_covered"} for p in parts]
     from services.embeddings import get_model
 
     m = get_model()
-    pv, sv = m.encode(parts), m.encode([_CITE.sub("", s) for s in sents])
-    sims = pv @ sv.T
-    out = []
-    for i, part in enumerate(parts):
-        j = int(sims[i].argmax())
-        best, sent = float(sims[i, j]), sents[j]
-        covered = best >= COVER_SIMILARITY and bool(_CITE.search(sent)) and not _NOT_SAID.search(sent)
-        out.append({"part": part, "status": "covered" if covered else "not_covered", "similarity": round(best, 3)})
-    return out
+    pv = m.encode(parts)
+    to_said = pv @ m.encode([_CITE.sub("", c) for c in said]).T
+    if not missing:
+        sure = all(float(row.max()) >= COVER_SIMILARITY for row in to_said)
+        return [{"part": p, "status": "covered"} for p in parts] if sure else None
+    to_missing = pv @ m.encode([_CITE.sub("", c) for c in missing]).T
+    uncovered = set()
+    for k in range(len(missing)):
+        if float(to_missing[:, k].max()) >= ABOUT:
+            # closer to the admission than to anything the answer did say: that contrast, not the similarity alone
+            uncovered.add(int((to_missing[:, k] - to_said.max(axis=1)).argmax()))
+    if len(uncovered) == len(parts):
+        # each part has some admission, but one with a cited answer of its own was only short of a detail ("Sam compares
+        # the leases [1]. His job title isn't specified.")
+        cited = [k for k, c in enumerate(said) if _CITE.search(c)]
+        uncovered = {i for i in uncovered if not cited or float(to_said[i, cited].max()) < COVER_SIMILARITY}
+    if not uncovered or len(uncovered) == len(parts):
+        return None                                           # about a detail, or it can't be told apart
+    return [{"part": p, "status": "not_covered" if i in uncovered else "covered"} for i, p in enumerate(parts)]
+
+
+def current(saved: dict | None) -> dict | None:
+    """A stored or cached report, or None if it's from before the chips could be trusted."""
+    return saved if saved and saved.get("v") == VERSION else None
 
 
 def signals(answer: str, sources: list[dict]) -> dict:
@@ -127,4 +194,4 @@ def report(question: str, answer: str, sources: list[dict]) -> dict | None:
     conf = confidence(answer, sources)
     if not parts and not conf:
         return None
-    return {"parts": parts, "confidence": conf}
+    return {"v": VERSION, "parts": parts, "confidence": conf}

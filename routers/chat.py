@@ -291,6 +291,7 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
                 if extra.get("visual"):
                     yield f"\n⟦visual {_dumps(extra['visual'])}⟧\n"
                 yield hit["answer"]
+                extra["coverage"] = coverage.current(extra.get("coverage"))
                 if extra.get("coverage"):
                     yield f"\n⟦coverage {_dumps(extra['coverage'])}⟧\n"
                 trace.annotate({"cache": "hit", "similarity": hit["similarity"]})
@@ -564,7 +565,7 @@ def get_session(
             "mode": m.mode,
             "route": json.loads(m.route) if m.route else None,
             "visual": json.loads(m.visual) if m.visual else None,
-            "coverage": json.loads(m.coverage) if m.coverage else None,
+            "coverage": coverage.current(json.loads(m.coverage)) if m.coverage else None,
             "feedback": {"rating": votes[m.id].rating, "reason": votes[m.id].reason} if m.id in votes else None,
         }
         for m in messages

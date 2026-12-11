@@ -157,6 +157,34 @@ def test_coverage_marks_the_part_the_answer_says_is_missing():
     assert coverage.coverage("What was revenue?", answer) is None                       # one part: no chips
 
 
+@pytest.mark.parametrize("q,answer", [                       # 11 Dec: each of these was reported as "not in the document"
+    ("What was revenue in Q3, and why did it grow?", "Revenue was **$48.2 million** [1]. Growth was driven by the Atlas platform [1]."),
+    ("What does error E3 mean and what should I do?", "Error E3 means the group head is too hot, and you should leave it for ten minutes [1]."),
+    ("What is the rent and can I sublet?", "The rent is $4,650 [1]. The tenant does not have the right to sublet without consent [2]."),
+    ("What is the rent and what is the late fee?", "The rent is $4,650 [1]. The late fee is 5 percent [1]. The document does not say which currency is used."),
+])
+def test_coverage_never_calls_an_answered_part_missing(q, answer):
+    assert all(p["status"] == "covered" for p in coverage.coverage(q, answer) or [])
+
+
+@pytest.mark.parametrize("q,answer,want", [
+    ("What is the rent and when is it due?", "The rent is $4,650 a month [1], but the document doesn\u2019t say when it is due.", ["covered", "not_covered"]),
+    ("Who wrote the report and what is its main finding?", "I cannot find the author's name in the document. Its main finding is that sales fell by 9 percent [1].", ["not_covered", "covered"]),
+    ("What is the salary and how many offices are there?", "I cannot find this information in the provided document.", ["not_covered", "not_covered"]),
+    ("Who is Sam and what is the Wi-Fi password?", "## Who is Sam?\n\n**Sam Doyle** will compare the leases by 15 December [1]. His job title isn't specified.\n\n"
+     "## Wi-Fi password\n\nI cannot find this information in the provided document.", ["covered", "not_covered"]),
+    ("What is the rent, and what is the parking fee?", "## Rent\n\nThe rent is **4,650 dollars per month** [1].\n\n## Parking Fee\n\nI cannot find this information in the provided document.", ["covered", "not_covered"]),
+])
+def test_coverage_finds_the_part_the_answer_admits_to(q, answer, want):
+    assert [p["status"] for p in coverage.coverage(q, answer)] == want
+
+
+def test_old_coverage_reports_are_no_longer_shown():
+    assert coverage.current({"parts": [{"part": "x", "status": "not_covered"}], "confidence": None}) is None
+    new = coverage.report("What is the salary and how many offices are there?", "I cannot find this information in the document.", [])
+    assert coverage.current(new) is new and coverage.current(None) is None
+
+
 def test_confidence_stays_hidden_until_it_beats_the_baseline(monkeypatch):
     sources = [{"rerank_score": 0.9}]
     good = {"x": [0.0, 0.5], "p": [0.4, 0.95], "beats_baseline": True}
