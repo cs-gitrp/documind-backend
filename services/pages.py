@@ -40,6 +40,25 @@ MIN_IMAGE_COVER = 0.3          # share of the page covered by images for an imag
 VECTOR_TEXT_DRAWINGS = 400     # this many vector paths and no text: probably outlined text, worth reading
 MIN_LINE_SCORE = 0.5
 OCR_MAX_PAGES = int(os.getenv("OCR_MAX_PAGES", "200"))
+# A page image is width x height pixels at the render dpi. A hostile or odd PDF can declare a page metres wide, and
+# rendering it at 200 dpi would need gigabytes; above this the page renders at a lower dpi, or not at all.
+MAX_RENDER_PIXELS = int(os.getenv("MAX_RENDER_PIXELS", str(40_000_000)))   # an A4 page at 200 dpi is ~3.9 M
+MIN_RENDER_DPI = 72
+
+
+class PageTooLarge(ValueError):
+    """The page can't be rendered within MAX_RENDER_PIXELS even at MIN_RENDER_DPI."""
+
+
+def render_dpi(page: fitz.Page, dpi: int, max_pixels: int | None = None) -> int:
+    """`dpi`, lowered so the page renders within `max_pixels` (MAX_RENDER_PIXELS); raises PageTooLarge when even
+    MIN_RENDER_DPI would be over it."""
+    max_pixels = max_pixels or MAX_RENDER_PIXELS
+    area = (page.rect.width / 72) * (page.rect.height / 72)            # square inches
+    fit = int((max_pixels / area) ** 0.5) if area > 0 else dpi
+    if min(dpi, fit) < MIN_RENDER_DPI:
+        raise PageTooLarge(f"page {page.number + 1} is too large to render ({page.rect.width:.0f} x {page.rect.height:.0f} pt)")
+    return min(dpi, fit)
 
 
 @dataclass
@@ -135,7 +154,7 @@ def _ocr_engine():
 
 
 def _render(page: fitz.Page, dpi: int) -> np.ndarray:
-    pix = page.get_pixmap(dpi=dpi, alpha=False)
+    pix = page.get_pixmap(dpi=render_dpi(page, dpi), alpha=False)
     img = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.h, pix.w, pix.n)
     return np.repeat(img, 3, axis=2) if pix.n == 1 else img
 
@@ -161,7 +180,7 @@ def upright(page: fitz.Page) -> int:
     probe. Without the angle classifier, upside-down text reads at ~0.6 mean confidence (upright ~0.99) and
     sideways text gives tall boxes, so the orientation with wide boxes and the most confident text wins.
     """
-    img = _render(page, 100)
+    img = _render(page, 100)                                         # capped like every render (render_dpi)
     best_k, best = 0, None
     for k in range(4):
         wide, _, mass = _quality(_run(np.rot90(img, k)))
@@ -176,6 +195,7 @@ def ocr_lines(page: fitz.Page, dpi: int = DPI) -> list[Line]:
     OCR one page. Boxes come back in page coordinates (points, as displayed: rotation applied). A page scanned
     sideways or upside down is turned upright first (its /Rotate is changed, so the viewer shows it upright too).
     """
+    dpi = render_dpi(page, dpi)              # the dpi actually rendered: the boxes are scaled back by it below
     result = _run(_render(page, dpi))
     wide, mean, mass = _quality(result)
     if result.boxes is not None and len(result.boxes) and (wide < 0.5 or mean < 0.8):
@@ -366,12 +386,26 @@ def write_text_layer(page: fitz.Page, rows: list[list[Line]]) -> None:
 
 # ── Whole document ───────────────────────────────────────────────────────
 
+def read_pdf_isolated(path: str, progress=None) -> tuple[list[dict], dict]:
+    """read_pdf in the limited child process (services/safe_parse.py), as every upload is parsed: a hostile PDF
+    can hang the parser, and OCR renders page images. Progress messages come back from the child as it works."""
+    from services import safe_parse
+
+    page_texts, report = safe_parse.run_streaming("services.pages.read_pdf", path, progress=progress,
+                                                  timeout_s=safe_parse.OCR_TIMEOUT_S, memory_mb=safe_parse.OCR_MEMORY_MB)
+    return page_texts, report
+
+
 def read_pdf(path: str, progress=None) -> tuple[list[dict], dict]:
     """
     Page texts for a PDF, OCRing scanned pages and writing their text layer into the file at `path`.
     Returns (page_texts, report): page_texts as ingestion expects ([{page, text}]), report with per-page kinds.
+    In the API, call read_pdf_isolated.
     """
+    from services.safe_parse import check_pages, check_text
+
     doc = fitz.open(path)
+    check_pages(len(doc))
     infos = [classify(p) for p in doc]
     todo = [i for i, info in enumerate(infos) if info.kind == "scanned"]
     skipped = todo[OCR_MAX_PAGES:]
@@ -410,5 +444,6 @@ def read_pdf(path: str, progress=None) -> tuple[list[dict], dict]:
     with fitz.open(path) as d:
         for i, page in enumerate(d):
             page_texts.append({"page": i + 1, "text": texts[i] if i in texts else page.get_text()})
+    check_text(page_texts)
     kinds = ["ocr" if i in texts else ("skipped" if i in skipped else infos[i].kind) for i in range(len(infos))]
     return page_texts, {"kinds": kinds, "ocr_pages": len(texts), "skipped_pages": len(skipped)}

@@ -179,3 +179,28 @@ def _cleanup():
         db.commit()
     finally:
         db.close()
+
+
+def test_a_page_too_large_to_render_is_capped_or_refused():
+    doc = fitz.open()
+    doc.new_page(width=595, height=842)                          # A4
+    doc.new_page(width=2384, height=3370)                        # A0 poster: 160 M pixels at 200 dpi
+    doc.new_page(width=14400, height=14400)                      # 200 inches square: over the cap even at 72 dpi
+    a4, poster, absurd = doc[0], doc[1], doc[2]
+    assert pages.render_dpi(a4, 200) == 200
+    dpi = pages.render_dpi(poster, 200)
+    pixels = (poster.rect.width / 72 * dpi) * (poster.rect.height / 72 * dpi)
+    assert 72 <= dpi < 200 and pixels <= pages.MAX_RENDER_PIXELS
+    with pytest.raises(pages.PageTooLarge):
+        pages.render_dpi(absurd, 200)
+
+
+def test_a_scanned_pdf_is_ocred_in_the_limited_child_process(tmp_path, monkeypatch):
+    monkeypatch.setenv("PARSE_ISOLATED", "1")
+    path = tmp_path / "scan.pdf"
+    path.write_bytes(_scanned_pdf())
+    seen = []
+    page_texts, report = pages.read_pdf_isolated(str(path), progress=seen.append)
+    assert report["ocr_pages"] == 1 and seen == ["Reading scanned page 1 of 1"]
+    assert _words(TEXT)[:4] == _words(page_texts[0]["text"])[:4]
+    assert _words(TEXT)[:4] == _words(fitz.open(path)[0].get_text())[:4]          # the text layer was written

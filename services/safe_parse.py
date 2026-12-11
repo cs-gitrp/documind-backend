@@ -21,12 +21,18 @@ import json
 import os
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 TIMEOUT_S = float(os.getenv("PARSE_TIMEOUT_SECONDS", "180"))
 MEMORY_MB = int(os.getenv("PARSE_MEMORY_MB", "2048"))
 MAX_PAGES = int(os.getenv("PARSE_MAX_PAGES", "2000"))
 MAX_CHARS = int(os.getenv("PARSE_MAX_CHARS", str(20_000_000)))
+# Scanned PDFs: OCR is slow (seconds a page, up to OCR_MAX_PAGES pages) and loads the OCR model, so it gets its
+# own, larger limits.
+OCR_TIMEOUT_S = float(os.getenv("PARSE_OCR_TIMEOUT_SECONDS", "1800"))
+OCR_MEMORY_MB = int(os.getenv("PARSE_OCR_MEMORY_MB", "4096"))
+PROGRESS = "\x1eprogress "            # a line the child prints while it works: PROGRESS + message
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -73,6 +79,62 @@ def run(target: str, *args):
     return value
 
 
+def run_streaming(target: str, *args, progress=None, timeout_s: float | None = None, memory_mb: int | None = None):
+    """Like run(), for long reads that report progress: the target is called with progress= as a keyword argument;
+    in the child that prints PROGRESS lines, which are passed to `progress(message)` here as they arrive."""
+    module, name = target.rsplit(".", 1)
+    if not isolated():
+        return getattr(importlib.import_module(module), name)(*args, progress=progress)
+    timeout_s = timeout_s or TIMEOUT_S
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8", "SAFE_PARSE_PROGRESS": "1"}
+    if memory_mb:
+        env["PARSE_MEMORY_MB"] = str(memory_mb)          # read by the child's own copy of this module
+    proc = subprocess.Popen([sys.executable, "-m", "services.safe_parse", target], stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8", cwd=ROOT, env=env)
+    killed = threading.Event()
+
+    def stop():
+        killed.set()
+        proc.kill()
+
+    timer = threading.Timer(timeout_s, stop)
+    timer.start()
+    last = ""
+    try:
+        proc.stdin.write(json.dumps(list(args)))
+        proc.stdin.close()
+        for line in proc.stdout:
+            line = line.rstrip("\n")
+            if line.startswith(PROGRESS):
+                if progress:
+                    progress(line[len(PROGRESS):])
+            elif line.strip():
+                last = line
+        proc.wait()
+    finally:
+        timer.cancel()
+        if proc.poll() is None:
+            proc.kill()
+    if killed.is_set():
+        raise FileRefused(f"This file took longer than {timeout_s:.0f} s to read, so it was stopped.")
+    return _result(last, proc.returncode)
+
+
+def _result(line: str, returncode):
+    try:
+        status, value = json.loads(line) if line.strip() else (None, None)
+    except (json.JSONDecodeError, ValueError):
+        status, value = None, None
+    if status is None:                                   # the child died: memory limit, a crash in a C parser
+        raise FileRefused("This file couldn't be read: the reader stopped "
+                          f"(exit code {returncode}). It may be damaged or too large to open.")
+    if status == "refused":
+        raise FileRefused(value)
+    if status == "error":
+        raise RuntimeError(value)
+    return value
+
+
 def _child_main(target: str) -> None:
     """Entry point of the child process: limit memory first, then parse, then print one JSON line."""
     if MEMORY_MB > 0 and sys.platform.startswith("linux"):
@@ -84,8 +146,16 @@ def _child_main(target: str) -> None:
     # FileRefused class. Catch that one.
     from services.safe_parse import FileRefused as Refused
 
+    args = json.loads(sys.stdin.read())
+    kwargs = {}
+    if os.getenv("SAFE_PARSE_PROGRESS") == "1":
+        def report(message: str) -> None:
+            sys.stdout.write(f"{PROGRESS}{message}\n")
+            sys.stdout.flush()
+        kwargs["progress"] = report
     try:
-        out = ["ok", _call(target, json.loads(sys.stdin.read()))]
+        module, name = target.rsplit(".", 1)
+        out = ["ok", getattr(importlib.import_module(module), name)(*args, **kwargs)]
     except Refused as e:
         out = ["refused", str(e)]
     except MemoryError:

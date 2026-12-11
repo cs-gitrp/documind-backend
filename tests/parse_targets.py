@@ -14,3 +14,18 @@ def crashes():
 
 def allocate(mb):
     return len(bytearray(mb * 1024 * 1024))
+
+
+def counts(n, progress=None):
+    for i in range(n):
+        if progress:
+            progress(f"step {i + 1} of {n}")
+    return n
+
+
+def counts_slowly(n, progress=None):
+    for i in range(n):
+        if progress:
+            progress(f"step {i + 1}")
+        time.sleep(1)
+    return n
