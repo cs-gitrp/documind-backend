@@ -16,5 +16,7 @@
 | Generated pages: statements backed by the document | 40 of 43 (93%) | 81% to 98% | see the result file | 2026-12-11 | 6101e2f |
 | Diagrams: built | 8 of 14 (57%) | 33% to 79% | see the result file | 2026-12-11 | 6101e2f |
 | Diagrams: statements backed by the document | 43 of 43 (100%) | 92% to 100% | see the result file | 2026-12-11 | 6101e2f |
+| Compare (two versions): planted differences found | 17 of 17 (100%) | 82% to 100% | gpt-oss-20b | 2026-12-11 | 6101e2f |
+| Compare (two versions): rows that are real differences | 17 of 17 (100%) | 82% to 100% | gpt-oss-20b | 2026-12-11 | 6101e2f |
 
 Statements are judged by gpt-oss-120b ("yes" or "partial" counts as backed). Not listed: evals still to run.

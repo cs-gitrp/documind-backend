@@ -10,7 +10,7 @@
   "invented_rows": 0
  },
  "models": [
-  "groq:openai/gpt-oss-120b"
+  "groq:openai/gpt-oss-20b"
  ],
  "per_doc": {
   "nist-csf-2.0.pdf": {
@@ -358,7 +358,7 @@
   {
    "topic": "Audience",
    "kind": "only_a",
-   "difference": "Deleted sentence about policy makers \u2013 readers no longer see CSF as useful for policy\u2011making audiences.",
+   "difference": "Removed sentence about policy makers \u2013 readers no longer see CSF as useful to regulators and associations.",
    "a": {
     "text": "Additionally, the CSF can be useful to those making and influencing policy (e.g., associations, professional organizations, regulators) who set and communicate priorities for cybersecurity risk management.",
     "support": "yes",
@@ -377,7 +377,7 @@
   {
    "topic": "Acknowledgments",
    "kind": "differs",
-   "difference": "Changed 'all of those' to 'some of those' \u2013 narrows acknowledgement of contributors.",
+   "difference": "Changed 'all of those' to 'some of those' \u2013 acknowledges fewer contributors, altering the scope of credit.",
    "a": {
     "text": "NIST acknowledges and thanks all of those who have contributed to this revised CSF.",
     "support": "yes",
@@ -406,7 +406,7 @@
   {
    "topic": "Preface",
    "kind": "differs",
-   "difference": "Changed 'will be used' to 'may be used' \u2013 makes CSF usage optional rather than expected.",
+   "difference": "Changed 'will be used' to 'may be used' \u2013 shifts from recommendation to optional use, altering reader expectations.",
    "a": {
     "text": "Ideally, the CSF will be used to address cybersecurity risks alongside other risks of the enterprise, including those that are financial, privacy, supply chain, reputational, technological, or physical in nature.",
     "support": "yes",
@@ -435,7 +435,7 @@
   {
    "topic": "1. Cybersecurity Framework (CSF) Overview",
    "kind": "differs",
-   "difference": "Updated version number from 2.0 to 3.5 \u2013 indicates a newer document version.",
+   "difference": "Updated version number from 2.0 to 3.5 \u2013 indicates the document is now the 3.5 version.",
    "a": {
     "text": "This document is version 2.0 of the NIST Cybersecurity Framework (Framework or CSF).",
     "support": "yes",
@@ -464,7 +464,7 @@
   {
    "topic": "They include: \u2022 Informative References that\u2026",
    "kind": "differs",
-   "difference": "Updated Quick\u2011Start Guide reference from version 2.0 to 3.5 \u2013 reflects newer version.",
+   "difference": "Updated transition reference from version 2.0 to 3.5 \u2013 reflects the new version in guidance.",
    "a": {
     "text": "They include: \u2022 Informative References that point to sources of guidance on each outcome from existing global standards, guidelines, frameworks, regulations, policies, etc. \u2022 Implementation Examples that illustrate potential ways to achieve each outcome \u2022 Quick-Start Guides that give actionable guidance on using the CSF and its online resources, including transitioning from previous CSF versions to version 2.0 \u2022 Community Profiles and Organizational Profile Templates that help an organization put the CSF into practice and set priorities for managing cybersecurity risks An organization can use the CSF Core, Profiles, and Tiers with the supplementary resources to understand, assess, prioritize, and communicate cybersecurity risks. \u2022 Understand and Assess: Describe the current or target cybersecurity posture of part or all of an organization, determine gaps, and assess progress toward addressing those gaps.",
     "support": "yes",
@@ -493,7 +493,7 @@
   {
    "topic": "Once assets and risks are identified\u2026",
    "kind": "differs",
-   "difference": "Changed 'increase' to 'decrease' regarding opportunities \u2013 flips the effect, altering the intended outcome.",
+   "difference": "Changed 'increase' to 'decrease' regarding opportunities \u2013 flips the intended effect, altering reader interpretation.",
    "a": {
     "text": "Once assets and risks are identified and prioritized, PROTECT supports the ability to secure those assets to prevent or lower the likelihood and impact of adverse cybersecurity events, as well as to increase the likelihood and impact of taking advantage of opportunities.",
     "support": "yes",
@@ -522,7 +522,7 @@
   {
    "topic": "Actions to reduce cybersecurity risk might\u2026",
    "kind": "differs",
-   "difference": "Changed 'first offering' to 'last offering' in example \u2013 alters the sequence described, affecting the illustration.",
+   "difference": "Changed 'first' to 'last' in example \u2013 changes the sequence described, altering factual detail.",
    "a": {
     "text": "Actions to reduce cybersecurity risk might benefit an organization in other ways, like increasing revenue (e.g., first offering excess facility space to a commercial hosting provider for hosting their own and other organizations\u2019 data centers, then moving a major financial system from the organization\u2019s in-house data center to the hosting provider to reduce cybersecurity risks).",
     "support": "yes",
@@ -551,7 +551,7 @@
   {
    "topic": "Fig. 2. CSF Functions",
    "kind": "only_b",
-   "difference": "Added requirement that every supplier report incidents within 24 hours \u2013 introduces a new obligation.",
+   "difference": "Added requirement that every supplier must report a security incident to the customer within 24 hours \u2013 introduces a new obligation.",
    "a": null,
    "b": {
     "text": "Every supplier must report a security incident to the customer within 24 hours.",
@@ -570,7 +570,7 @@
   {
    "topic": "Examples of Community Profiles can not\u2026",
    "kind": "differs",
-   "difference": "Changed 'can be found' to 'can not be found' \u2013 states that Community Profiles are unavailable, a factual shift.",
+   "difference": "Changed 'found' to 'not be found' \u2013 indicates Community Profiles are not available on the website, altering factual information.",
    "a": {
     "text": "Examples of Community Profiles can be found on the NIST CSF website.",
     "support": "yes",
@@ -599,7 +599,7 @@
   {
    "topic": "Executive summary",
    "kind": "differs",
-   "difference": "Revenue changed from up 18 percent to down 18 percent year over year (48.2 million dollars), so readers lose the positive growth signal.",
+   "difference": "Revenue trend reversed from growth to decline, affecting financial outlook.",
    "a": {
     "text": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, up 18 percent year over year.",
     "support": "yes",
@@ -628,7 +628,7 @@
   {
    "topic": "Executive summary",
    "kind": "differs",
-   "difference": "Gross margin description flips from \u2018improved\u2019 to \u2018worsened\u2019 at 72 percent (up from 68 percent), reversing the performance interpretation.",
+   "difference": "Margin trend reversed, indicating lower profitability.",
    "a": {
     "text": "Gross margin improved to 72 percent from 68 percent a year earlier, mainly because of lower cloud hosting costs after the migration to reserved compute in July.",
     "support": "yes",
@@ -657,7 +657,7 @@
   {
    "topic": "Executive summary",
    "kind": "differs",
-   "difference": "Logo churn increased from 2.4 percent to 4.0 percent, indicating a higher loss rate for small\u2011business Starter accounts (retired 31 March 2027).",
+   "difference": "Higher churn rate, implying greater customer loss.",
    "a": {
     "text": "Logo churn rose slightly to 2.4 percent, concentrated in small-business accounts on the legacy Starter plan, which will be retired on 31 March 2027.",
     "support": "yes",
@@ -686,7 +686,7 @@
   {
    "topic": "Product",
    "kind": "differs",
-   "difference": "The product release is now called Atlas 6.0 (instead of Atlas 4.0) shipped on 12 August 2026, implying a newer version.",
+   "difference": "Version number increased, may imply new features or changes.",
    "a": {
     "text": "The Atlas 4.0 release shipped on 12 August 2026 and introduced streaming ingestion and row-level access controls.",
     "support": "yes",
@@ -715,7 +715,7 @@
   {
    "topic": "The roadmap for Q4 focuses on\u2026",
    "kind": "differs",
-   "difference": "SOC 2 Type II recertification deadline moves from 15 December 2026 to 15 February 2026, an earlier due date.",
+   "difference": "Deadline moved earlier, indicating accelerated schedule.",
    "a": {
     "text": "The roadmap for Q4 focuses on a natural-language query interface and SOC 2 Type II re-certification, due by 15 December 2026.",
     "support": "yes",
@@ -744,7 +744,7 @@
   {
    "topic": "Risks",
    "kind": "only_a",
-   "difference": "The risk statement about hiring delays (11 open roles) is removed, so readers no longer see that risk.",
+   "difference": "Risk about hiring delays omitted, reducing perceived risk.",
    "a": {
     "text": "Second, hiring delays in the data engineering team, which ended the quarter with 11 open roles.",
     "support": "yes",
@@ -763,7 +763,7 @@
   {
    "topic": "Outlook",
    "kind": "differs",
-   "difference": "Headcount plan changes from growth to \u2018not planned to grow\u2019 from 640 to 690 employees, removing the anticipated increase.",
+   "difference": "Growth plan reversed, indicating no headcount increase.",
    "a": {
     "text": "Headcount is planned to grow from 640 to 690 employees.",
     "support": "yes",
@@ -792,7 +792,7 @@
   {
    "topic": "Risks",
    "kind": "only_b",
-   "difference": "A new risk adds the requirement that every supplier must report a security incident to the customer within 24 hours.",
+   "difference": "New compliance requirement added, increasing obligations.",
    "a": null,
    "b": {
     "text": "Every supplier must report a security incident to the customer within 24 hours.",
