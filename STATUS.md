@@ -8,7 +8,7 @@
 | templates | done | 2 | 2026-12-11 17:43 UTC | 99 min |
 | pages | done | 1 | 2026-12-11 20:09 UTC | 146 min |
 | diagrams | done | 2 | 2026-12-11 22:07 UTC | 62 min |
-| compare | waiting | 0 |  |  |
+| compare | running | 1 | 2026-12-11 22:07 UTC |  |
 | compare_model | waiting | 0 |  |  |
 | notebook | waiting | 0 |  |  |
 | maps | waiting | 0 |  |  |
