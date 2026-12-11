@@ -20,11 +20,12 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from sqlalchemy.orm import Session
 
 from models.database import DocArtifact, Document, SessionLocal, get_db
-from services import (  # noqa: F401  (actions, brief, concept_map, entities, study: register their artifact kinds at startup)
+from services import (  # noqa: F401  (actions, brief, concept_map, consistency, entities, study: register artifact kinds)
     actions,
     artifacts,
     brief,
     concept_map,
+    consistency,
     entities,
     jobs,
     study,
