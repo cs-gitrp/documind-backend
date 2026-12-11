@@ -480,3 +480,14 @@ def test_template_fails_cleanly_when_no_section_can_be_checked(monkeypatch, tmp_
     monkeypatch.setattr(structured, "generate", lambda *a, **k: (_ for _ in ()).throw(structured.StructuredError("busy")))
     with pytest.raises(jobs.UserFacingError):
         templates.build(doc_id, "x.pdf", "meeting_actions", lambda *a, **k: None)
+
+
+def test_a_short_document_is_checked_within_its_one_passage():
+    from services.consistency import sentences, statement_candidates
+
+    text = ("The Tenant pays 2,400 euros per month, due on the 5th of each month. A late payment attracts a fee of 50 euros. "
+            "Rent of 2,400 euros per month is due on the 10th of each month.")
+    sents = sentences([{"chunk": text, "chunk_id": 0, "page": 1}])
+    assert statement_candidates(sents) == []                                # a long document: neighbours aren't paired
+    pair, = statement_candidates(sents, short=True)
+    assert "5th" in pair["a"]["text"] and "10th" in pair["b"]["text"]

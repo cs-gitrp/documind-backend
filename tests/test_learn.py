@@ -303,3 +303,12 @@ def test_a_confident_no_from_the_small_model_never_removes_a_statement(monkeypat
     assert structured.verify_statements(item, [{"chunk": PASSAGE}]) == ["yes"]
     monkeypatch.setattr(structured, "llm_verify_statements", lambda items, passages: None)      # no LLM: not checked, so kept
     assert structured.verify_statements(item * 2, [{"chunk": PASSAGE}]) is None
+
+
+def test_a_lead_in_line_is_not_a_claim():
+    from services.verifier import split_claims
+
+    claims = split_claims("Based on the provided document:\n\n* **Deposit amount:** 4,800 euros [1].\n"
+                          "* **Manager:** The document does not say who the manager is.")
+    assert [(c["text"], c["negative"]) for c in claims] == [
+        ("Deposit amount: 4,800 euros.", False), ("Manager: The document does not say who the manager is.", True)]
