@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from cryptography.fernet import Fernet
+from sqlalchemy import text
 
 from config import UPLOAD_DIR
 from models.database import engine, init_db
@@ -13,9 +14,15 @@ SECRET = b"Quarterly revenue was 48.2 million dollars."
 
 
 def _restore() -> bool:
-    """restore() as a new container runs it: before anything has the database open (so SQLite's WAL file can go)."""
-    engine.dispose()
-    return persistence.restore()
+    """restore() at startup, with a connection already in the pool, as a module that touches the database on import
+    leaves one. The database must work afterwards."""
+    with engine.connect() as conn:
+        conn.execute(text("SELECT count(*) FROM documents"))
+    assert engine.pool.checkedin() > 0
+    ok = persistence.restore()
+    with engine.connect() as conn:
+        conn.execute(text("SELECT count(*) FROM documents"))
+    return ok
 
 
 class FakeDataset:
