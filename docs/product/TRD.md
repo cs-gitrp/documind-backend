@@ -84,7 +84,9 @@ Spike run on 3 Dec 2026 on a private test Space (`cs-hug/documind-gpu-spike`), s
 | How is quota charged? | **By actual GPU time**, not declared duration (30 calls declaring 30 s each = 15 min declared, all accepted on a 5-min quota). |
 | Admission rule | A call is refused if its **declared** duration (×1.5 observed: 60 s → "90 s requested") exceeds the remaining quota. Keep `duration` tight. |
 | Daily quota (free account) | **~5 min of GPU time**, refused after ~204 s of measured burn + 90 s headroom; resets 24 h after first use. Error type `ZeroGPUQuotaExceeded`. |
-| Whose quota? | Calls with the owner's token counted against the owner's account. Anonymous callers (no token) get ~2 min/day per IP according to the docs; not measured (making the test Space public was not approved). |
+| Whose quota? | Calls with the owner's token counted against the owner's account. Anonymous callers: measured 5 Dec 2026 (below). |
+| Anonymous visitors (measured 5 Dec 2026, temporary public Space `cs-hug/documind-gpu-probe`, deleted after) | Hugging Face's proxy attaches the caller's `x-ip-token` to **every** request reaching the Space, Gradio endpoint or plain FastAPI route alike, and ZeroGPU charges that caller. An anonymous IP was refused after **3 calls (~32 s)** with `ZeroGPUQuotaExceeded`: "You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota". The FastAPI route then failed the same way for that IP, while the owner's calls kept working. |
+| GPU work with no request | A `@spaces.GPU` call from a background thread (after the request returned, or at startup) carries no `x-ip-token`: **615 s ran without refusal and the owner's quota was untouched** afterwards. This looks like a metering gap, not an allowance. |
 | Startup gotcha | Space variable **`GRADIO_SSR_MODE=false` is required** when we run our own uvicorn; otherwise Gradio's SSR server takes port 7860 and the app crash-loops. Production already sets it. |
 
 **Design consequences**
@@ -95,10 +97,12 @@ Spike run on 3 Dec 2026 on a private test Space (`cs-hug/documind-gpu-spike`), s
    scanned pages a day; Kokoro on GPU synthesises many minutes of audio in seconds.
 3. **Every GPU path has a CPU or API fallback** (RapidOCR on CPU for U1, Kokoro on CPU for S6, Groq Whisper
    for STT). The quota governor (§5.3) decides before calling.
-4. **Optional per-visitor quota:** GPU features can also be exposed as Gradio API endpoints called from the
-   browser with `@gradio/client`, so each visitor spends their own ZeroGPU quota. Decide in Phase 6 after
-   measuring anonymous behaviour on the real Space.
-5. Import heavy GPU libraries inside the `@spaces.GPU` functions, and keep `duration` close to the real need.
+4. **Decision (5 Dec 2026, from the measurement): GPU work runs server-side, in background jobs, never inside a
+   visitor's request.** In a request it would spend the visitor's 3 anonymous runs a day (useless for a
+   multi-page document); per-visitor calls through `@gradio/client` have the same 3-run limit, so that option is
+   dropped. Background jobs are not metered today, but DocuMind doesn't rely on that: its own governor caps GPU use
+   at the owner's documented ~5 GPU-minutes a day, `ZeroGPUQuotaExceeded` is handled (the job falls back to the
+   CPU path), and every GPU feature has a CPU fallback.
 
 ## 4. Non-negotiable engineering rules
 
