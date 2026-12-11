@@ -34,6 +34,26 @@ def test_too_many_pages_is_refused_before_reading(isolated, tmp_path, monkeypatc
         read_document(_pdf(tmp_path / "long.pdf", 3), "pdf")
 
 
+def test_the_child_starts_few_threads_however_many_cores_the_machine_has(isolated, monkeypatch):
+    monkeypatch.setenv("CPU_THREADS", "192")
+    got = safe_parse.run("tests.parse_targets.environment", "CPU_THREADS", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS",
+                         "OPENCV_FOR_THREADS_NUM", "MALLOC_ARENA_MAX")
+    assert got == ["4", "4", "4", "4", "2"]
+
+
+def test_a_scanned_page_is_read_within_the_memory_limit(isolated, tmp_path):
+    from services.pages import read_pdf_isolated
+
+    doc = fitz.open()
+    doc.new_page().insert_text((72, 100), "The deposit is 4,800 euros.", fontsize=20)
+    scan = fitz.open()
+    page = scan.new_page()
+    page.insert_image(page.rect, pixmap=doc[0].get_pixmap(dpi=150))
+    scan.save(tmp_path / "scan.pdf")
+    pages, _ = read_pdf_isolated(str(tmp_path / "scan.pdf"))
+    assert "4,800 euros" in pages[0]["text"]
+
+
 def test_a_parser_that_hangs_is_stopped(isolated, monkeypatch):
     monkeypatch.setattr(safe_parse, "TIMEOUT_S", 3)
     t0 = time.monotonic()

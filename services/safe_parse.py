@@ -36,6 +36,20 @@ PROGRESS = "\x1eprogress "            # a line the child prints while it works: 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+THREADS = 4
+
+
+def child_env() -> dict[str, str]:
+    """The child's environment, with few threads. Each thread reserves address space (a stack and a malloc arena), and
+    numpy, OpenCV and ONNX Runtime start one per core of the host: on the Space's 192-core machines that alone passed
+    the memory limit, so every scanned PDF was refused."""
+    from services.cpu import cpu_budget
+
+    n = str(min(THREADS, cpu_budget()))
+    return {**os.environ, "PYTHONIOENCODING": "utf-8", "CPU_THREADS": n, "OMP_NUM_THREADS": n, "OPENBLAS_NUM_THREADS": n,
+            "MKL_NUM_THREADS": n, "OPENCV_FOR_THREADS_NUM": n, "MALLOC_ARENA_MAX": "2"}
+
+
 class FileRefused(ValueError):
     """The file can't be read safely; the message says why, in words for the user."""
 
@@ -61,7 +75,7 @@ def run(target: str, *args):
         proc = subprocess.run(
             [sys.executable, "-m", "services.safe_parse", target], input=json.dumps(list(args)),
             capture_output=True, text=True, encoding="utf-8", timeout=TIMEOUT_S, cwd=ROOT,
-            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+            env=child_env(),
         )
     except subprocess.TimeoutExpired:
         raise FileRefused(f"This file took longer than {TIMEOUT_S:.0f} s to read, so it was stopped.") from None
@@ -86,7 +100,7 @@ def run_streaming(target: str, *args, progress=None, timeout_s: float | None = N
     if not isolated():
         return getattr(importlib.import_module(module), name)(*args, progress=progress)
     timeout_s = timeout_s or TIMEOUT_S
-    env = {**os.environ, "PYTHONIOENCODING": "utf-8", "SAFE_PARSE_PROGRESS": "1"}
+    env = {**child_env(), "SAFE_PARSE_PROGRESS": "1"}
     if memory_mb:
         env["PARSE_MEMORY_MB"] = str(memory_mb)          # read by the child's own copy of this module
     proc = subprocess.Popen([sys.executable, "-m", "services.safe_parse", target], stdin=subprocess.PIPE,

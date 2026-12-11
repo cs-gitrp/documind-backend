@@ -16,6 +16,10 @@ def allocate(mb):
     return len(bytearray(mb * 1024 * 1024))
 
 
+def environment(*names):
+    return [os.environ.get(n) for n in names]
+
+
 def counts(n, progress=None):
     for i in range(n):
         if progress:
