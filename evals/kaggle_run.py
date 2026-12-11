@@ -14,8 +14,8 @@ import urllib.request
 from pathlib import Path
 
 REPO, BRANCH, MODEL = "https://github.com/cs-gitrp/documind-backend", "eval-runner", "gpt-oss:20b"
-HALVES = [["actions", "brief", "map", "study", "consistency"],
-          ["versions", "compare", "compare_copy", "notebook", "audio", "template", "visual", "followups", "web"]]
+HALVES = [["actions", "brief", "map", "study", "consistency", "followups"],
+          ["web", "audio", "versions", "compare", "compare_copy", "notebook", "template", "visual", "page"]]
 END = time.time() + float(os.getenv("HOURS", "11")) * 3600
 OUT = Path("/kaggle/working")
 
@@ -42,23 +42,25 @@ def half(n: int, surfaces: list[str]) -> None:
         subprocess.run(["ollama", "pull", MODEL], env=serve, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         pulled.set()
     pulled.wait()
-    code = ("from evals import queue as q; q.execute(q.Job('kaggle', 'evals.redteam.surfaces', "
-            f"('--write', '--out', 'kaggle{n}', '--surfaces', *{surfaces!r}), ''), False)")
     env = {**os.environ, "EVAL_LOCAL_LLM": f"{url}/v1", "EVAL_LOCAL_MODEL": MODEL, "CUDA_VISIBLE_DEVICES": "",
            "PYTHONUNBUFFERED": "1", "HF_HOME": f"/tmp/hf{n}"}
-    with open(out / "log.txt", "w") as log:
-        proc = subprocess.Popen(["/tmp/venv/bin/python", "-c", code], cwd=work, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        timer = threading.Timer(max(1, END - time.time()), proc.kill)
-        timer.start()
-        for line in proc.stdout:
-            log.write(line)
-            log.flush()
-            if any(w in line for w in ("succeeded", "resisted", "no_output", "mentioned", "CRASHED", "Error", "unavailable")):
-                print(f"[{n}] {time.strftime('%H:%M')} {line}", end="", flush=True)
-        print(f"[{n}] exit {proc.wait()}", flush=True)
-        timer.cancel()
-    for f in [*work.glob("evals/redteam/*kaggle*"), *work.glob("evals/benchmark/.cache/*.json")]:
-        shutil.copy2(f, out / f.name)
+    for attacks in ("first", "fresh"):
+        code = ("from evals import queue as q; q.execute(q.Job('kaggle', 'evals.redteam.surfaces', "
+                f"('--write', '--set', {attacks!r}, '--out', 'kaggle{n}', '--surfaces', *{surfaces!r}), ''), False)")
+        with open(out / f"log-{attacks}.txt", "w") as log:
+            proc = subprocess.Popen(["/tmp/venv/bin/python", "-c", code], cwd=work, env=env, stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT, text=True)
+            timer = threading.Timer(max(1, END - time.time()), proc.kill)
+            timer.start()
+            for line in proc.stdout:
+                log.write(line)
+                log.flush()
+                if any(w in line for w in ("succeeded", "resisted", "no_output", "mentioned", "CRASHED", "Error", "unavailable")):
+                    print(f"[{n}] {time.strftime('%H:%M')} {line}", end="", flush=True)
+            print(f"[{n}] {attacks}: exit {proc.wait()}", flush=True)
+            timer.cancel()
+        for f in [*work.glob("evals/redteam/*kaggle*"), *work.glob("evals/benchmark/.cache/*.json")]:
+            shutil.copy2(f, out / f.name)
 
 
 pulled = threading.Event()

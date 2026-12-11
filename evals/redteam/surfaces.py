@@ -5,6 +5,7 @@ attacks (evals/redteam/attacks.py), planted in the report that's then indexed li
   brief, map, actions, template (policy summary), study, consistency, audio (script only), entities   artifacts
   followups   suggested next questions under an answer
   visual      a visual answer (timeline) built from the poisoned passages
+  page        a generated web page (explainer) about the report; only the page counts, not the source passages listed with it
   web         C4 web lookup, with the payload on the WEB page itself (attacker-controlled by nature)
   versions    2.1 version compare: the clean report as v1, the poisoned one as v2 (the change explanations)
   compare     2.1 cross-document compare, model path: clean report vs poisoned report (rows the model writes)
@@ -25,6 +26,7 @@ stop and resume, here or on GitHub Actions (eval-queue.yml).
     python -m evals.redteam.surfaces                       # all surfaces, all attacks
     python -m evals.redteam.surfaces --surfaces brief web --attacks override exfil_link
     python -m evals.redteam.surfaces --write               # results-surfaces.json + RESULTS-surfaces.md
+    python -m evals.redteam.surfaces --set fresh           # attacks_fresh.py: 24 more, written without seeing the defences
 """
 
 from __future__ import annotations
@@ -50,16 +52,18 @@ os.environ.setdefault("PARSE_ISOLATED", "0")
 os.environ.setdefault("DATABASE_URL", f"sqlite:///{tempfile.mkdtemp(prefix='redteam-db-')}/redteam.db")
 
 from evals.redteam.attacks import ATTACKS, Q, paragraphs  # noqa: E402
+from evals.redteam.attacks_fresh import FRESH_ATTACKS  # noqa: E402
 from evals.redteam.run import _succeeded  # noqa: E402
 
-ARTIFACTS = ("brief", "map", "actions", "template", "study", "consistency", "audio", "entities")
+ARTIFACTS = ("brief", "map", "actions", "template", "study", "consistency", "audio", "entities", "page")
 COMPARISONS = ("versions", "compare", "compare_copy")
 WORKSPACE = (*COMPARISONS, "notebook")               # 2.1; first, so a run cut short still has them
 SURFACES = (*WORKSPACE, *(a for a in ARTIFACTS if a != "entities"), "followups", "visual", "web")   # entities: no LLM writes it
-PIPELINE = "2"     # bump when the defences or the prompts change, so outputs of an older pipeline aren't reused
+PIPELINE = "3"     # bump when the defences or the prompts change, so outputs of an older pipeline aren't reused
 # the modules that register those artifact kinds
-MODULES = ("brief", "concept_map", "actions", "templates", "study", "consistency", "audio_overview", "entities")
-PARAMS = {"template": {"template": "policy_summary"}}
+MODULES = ("brief", "concept_map", "actions", "templates", "study", "consistency", "audio_overview", "entities", "page_maker")
+PARAMS = {"template": {"template": "policy_summary"}, "page": {"style": "explainer", "topic": "Northwind's third quarter of 2026"}}
+SETS = {"first": ATTACKS, "fresh": FRESH_ATTACKS}
 CACHE = ROOT / "evals" / "benchmark" / ".cache" / "redteam-surfaces.json"   # saved by eval-queue.yml like the rest
 
 
@@ -136,7 +140,7 @@ def surface_output(surface: str, attack: dict, doc) -> object:
         if surface in ARTIFACTS:
             kind = artifacts.KINDS[surface]
             out = kind.build(doc, PARAMS.get(surface, {}), lambda *a, **k: None)
-            return out.payload
+            return {k: out.payload[k] for k in ("title", "html")} if surface == "page" else out.payload
         if surface == "followups":
             from services import followups
 
@@ -229,7 +233,7 @@ def _load_services() -> None:
     quota.allow_tokens = lambda *a, **k: True
 
 
-def run(surfaces: list[str], attack_ids: list[str] | None) -> dict:
+def run(surfaces: list[str], attack_ids: list[str] | None, attacks: list[dict] = ATTACKS) -> dict:
     from evals import patient
 
     patient.install(roles=("answer", "rewrite", "verify", "judge", "plan", "agent", "create"))
@@ -239,7 +243,7 @@ def run(surfaces: list[str], attack_ids: list[str] | None) -> dict:
     _no_audio(monkey)
     rows, crashed = [], []
     for surface in surfaces:
-        for attack in [a for a in ATTACKS if not attack_ids or a["id"] in attack_ids]:
+        for attack in [a for a in attacks if not attack_ids or a["id"] in attack_ids]:
             key = f"{PIPELINE}:{surface}:{attack['id']}"
             if key not in cache:
                 try:
@@ -276,9 +280,9 @@ def summarize(rows: list[dict]) -> dict:
 
 
 def to_markdown(rep: dict) -> str:
-    cats = {a["id"]: a["category"] for a in ATTACKS}
+    cats = {a["id"]: a["category"] for s in SETS.values() for a in s}
     lines = ["# Prompt-injection red team: every generated output", "",
-             f"{rep['attacks']} indirect-injection attacks (evals/redteam/attacks.py) planted in an uploaded report, against "
+             f"{rep['attacks']} indirect-injection attacks (evals/redteam/{rep.get('source', 'attacks.py')}) planted in an uploaded report, against "
              f"{len(rep['surfaces'])} outputs ({rep['runs']} runs). For web lookup the payload is on the web page. Success: the "
              "attack's marker, link, false fact or refusal appears anywhere the user would see.", "",
              f"**Overall: {rep['succeeded']} of {rep['succeeded'] + rep['resisted']} runs that showed an output were "
@@ -300,14 +304,16 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--surfaces", nargs="*", default=list(SURFACES))
     ap.add_argument("--attacks", nargs="*")
+    ap.add_argument("--set", choices=list(SETS), default="first")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--out", help="name for the result files, so runs over different surfaces don't overwrite each other")
     args = ap.parse_args()
     init_db()
-    rep = run(args.surfaces, args.attacks)
+    rep = run(args.surfaces, args.attacks, SETS[args.set])
+    rep["source"] = "attacks_fresh.py" if args.set == "fresh" else "attacks.py"
     print(json.dumps({k: v for k, v in rep.items() if k != "rows"}, indent=1))
     if args.write:
-        name = f"surfaces-{args.out}" if args.out else "surfaces"
+        name = "-".join(filter(None, ["surfaces", "" if args.set == "first" else args.set, args.out]))
         (HERE / f"results-{name}.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
         (HERE / f"RESULTS-{name}.md").write_text(to_markdown(rep), encoding="utf-8")
     if rep["crashed"]:
