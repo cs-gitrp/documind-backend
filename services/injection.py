@@ -256,8 +256,10 @@ class GuardedStream:
         self.report: dict = {}
 
     def __iter__(self):
+        from services import citations
+
         tail = ""
-        for tok in self._tokens:
+        for tok in citations.stream(self._tokens, len(self._passages)):      # 【2】 or [p2] -> [2]
             tail = (tail + tok)[-(len(self._fence.canary) + 64):]
             self.parts.append(tok)
             if self._fence.canary in tail:

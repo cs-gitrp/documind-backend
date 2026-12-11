@@ -392,6 +392,7 @@ async def get_passage(
 
 
 def _run_rag(cid: str, question: str, document_id: str) -> dict:
+    from services import citations
     from services.injection import guard_output
     from services.llm import build_messages
     from services.llm_router import complete
@@ -401,7 +402,7 @@ def _run_rag(cid: str, question: str, document_id: str) -> dict:
     chunks = retrieve_hybrid(document_id, question, top_k=5)
     messages, fence = build_messages(question, chunks, "balanced")
     raw, _ = complete("answer", messages, temperature=0.2, max_tokens=1500)
-    text = guard_output(raw, chunks, fence)["text"]
+    text = guard_output(citations.normalise(raw, len(chunks)), chunks, fence)["text"]
     return {"answer": text, "citations": [_passage(doc.id, doc.filename, c) for c in chunks], "claims": None, "steps": []}
 
 
