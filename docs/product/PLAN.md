@@ -105,6 +105,7 @@ the PRD. Estimates assume one developer with an AI pair; total ≈ 62 working da
 | Day | Step | Done when |
 |---|---|---|
 | 44 | Measure anonymous ZeroGPU behaviour on the real Space; decide server-side vs per-visitor (`@gradio/client`) | Decision recorded in TRD §3 |
+| 44b | **C4** learn beyond the document: SSRF-safe fetch (shared with D5), search providers benchmarked, doc + web answers with separate citations, Settings switch, `evals/web` | Benchmark false-trigger rate and scores published; attribution and abstention measured; red-team page fails |
 | 45 | **U1** page classification + VLM parsing on ZeroGPU + RapidOCR CPU fallback | Scanned demo document answers questions |
 | 46 | **U1** figure/table chunks + `evals/scanned` | ≥ 90% of born-digital score |
 | 47 | **S6** audio overview (script → verify → Kokoro on GPU/CPU → player with cited transcript) | Overview for every demo document |
@@ -117,6 +118,8 @@ the PRD. Estimates assume one developer with an AI pair; total ≈ 62 working da
 | 49 | **M3** fine-tune + validation; benchmark once; ship only if better | Both numbers published either way |
 | 50 | **M5** Models page + all model cards linked | Every model shows metrics vs baseline |
 | 51 | **R4** nightly live evaluation workflow + Quality page trend | First nightly run green |
+| 51b | **R5** job queue (bounded, priorities, fairness, idempotent, survives restarts) + per-minute rate limits with `Retry-After` + timeouts/retries/circuit breakers | Load test shows chat stays responsive during 10 concurrent scanned uploads |
+| 51c | **R5** Redis backend (queue, limits, caches) behind `REDIS_URL`; docker-compose scaled profile (LB, 2 API replicas, worker, Redis, Postgres); Locust load test on both setups; ADR "why not Kafka" | p50/p95 and throughput published for single container vs scaled |
 
 ## Phase 8: Accounts and connectors (days 52–56)
 
