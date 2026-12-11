@@ -7,7 +7,7 @@
 | actions | done | 1 | 2026-12-11 14:06 UTC | 183 min |
 | templates | done | 2 | 2026-12-11 17:43 UTC | 99 min |
 | pages | done | 1 | 2026-12-11 20:09 UTC | 146 min |
-| diagrams | waiting | 0 |  |  |
+| diagrams | running | 1 | 2026-12-11 20:09 UTC |  |
 | compare | waiting | 0 |  |  |
 | compare_model | waiting | 0 |  |  |
 | notebook | waiting | 0 |  |  |
