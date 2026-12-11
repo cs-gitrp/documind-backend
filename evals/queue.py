@@ -34,6 +34,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from types import SimpleNamespace
 
+from evals import report
+
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "evals" / "benchmark" / ".cache"
 MODELS = {"LLM_PROVIDERS": "groq,gemini", "GEMINI_MODEL": "gemini-3.5-flash-lite",     # Groq: gpt-oss 120b / 20b
@@ -65,8 +67,8 @@ class Job:
 
 SURF = "evals/redteam/results-surfaces"
 JOBS = [
-    Job("consistency", "evals.consistency.run", ("--confirm",), "evals/consistency/results.json", 3),
-    Job("consistency_heldout", "evals.consistency.run", ("--confirm", "--heldout"), "evals/consistency/results-heldout.json", 3),
+    Job("consistency", "evals.consistency.run", ("--confirm",), "evals/consistency/results.json", 4),
+    Job("consistency_heldout", "evals.consistency.run", ("--confirm", "--heldout"), "evals/consistency/results-heldout.json", 4),
     Job("actions", "evals.actions.run", ("--judge",), "evals/actions/results.json", 3),
     Job("templates", "evals.templates.run", ("--judge",), "evals/templates/results.json", 3),
     Job("pages", "evals.visuals.run", ("pages",), "evals/visuals/results.json", 2),
@@ -152,6 +154,8 @@ class State:
     def set(self, job: Job, state: str, detail: str = "") -> None:
         with self.lock:
             row = self.jobs.setdefault(job.mark, {"runs": 0})
+            if state == "done":
+                row["code"] = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=False).stdout.strip()
             row.update(state=state, detail=detail, at=time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()))
             row["runs"] += state == "running"
             row["crashes"] = row.get("crashes", 0) + (state == "crashed")
@@ -181,6 +185,10 @@ class State:
                         shutil.copy2(ROOT / rel, to)
             self.file.write_text(json.dumps(self.jobs, indent=1), encoding="utf-8")
             (self.dir / "STATUS.md").write_text(self.status(), encoding="utf-8")
+            try:
+                (self.dir / "REPORT.md").write_text(report.markdown(self.dir), encoding="utf-8")
+            except Exception as e:  # noqa: BLE001  the progress matters more than its table
+                print(f"::warning::no report: {type(e).__name__}: {e}", flush=True)
             if (self.dir / ".git").exists():
                 git = ["git", "-C", str(self.dir)]
                 subprocess.run([*git, "add", "-A"], check=False)

@@ -113,7 +113,7 @@ def document_chunks(doc: str) -> list[dict]:
     return out
 
 
-def seeded(doc: str, rng: random.Random, each: int = 2) -> tuple[list[dict], list[dict]]:
+def seeded(doc: str, rng: random.Random, each: int = 5) -> tuple[list[dict], list[dict]]:
     """The document's passages with planted problems, and what was planted (`each`: changed numbers, and negations)."""
     chunks = document_chunks(doc)
     n = len(chunks)
@@ -185,7 +185,7 @@ def main() -> None:
     stmt_planted = stmt_found = 0
     docs = HELDOUT if args.heldout else DOCS
     for doc in docs:
-        chunks, truth = seeded(doc, rng, each=2)
+        chunks, truth = seeded(doc, rng, each=5)
         found = consistency.number_findings(chunks) + consistency.gap_findings(chunks, [])
         cands = consistency.statement_candidates(consistency.sentences(chunks))
         stmt_truth = [t for t in truth if t["kind"] == "statements"]

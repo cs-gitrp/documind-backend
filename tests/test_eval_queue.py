@@ -111,3 +111,29 @@ def test_evals_leave_a_tenth_of_each_models_limit_to_the_app(monkeypatch, tmp_pa
     with pytest.raises(RuntimeError):
         ask("groq", "g")
     assert 7_700 < allowance.wait_s("groq", "g") < 7_800
+
+
+def test_the_report_gives_every_score_its_sample_size_and_interval(tmp_path):
+    import json
+
+    from evals import report
+
+    lo, hi = report.wilson(29, 29)
+    assert 0.87 < lo < 0.89 and hi > 0.999
+    state, job = Q.State(tmp_path), next(j for j in Q.JOBS if j.name == "notebook")
+    out = tmp_path / "results" / job.writes
+    out.parent.mkdir(parents=True)
+    out.write_text(json.dumps({"totals": {"yes": 27, "partial": 1, "no": 0}, "models": ["groq:openai/gpt-oss-20b"]}), encoding="utf-8")
+    state.jobs[job.mark] = {"state": "running"}
+    assert "Notebook" not in _report(tmp_path, state)                      # an unfinished eval's old file isn't a result
+    state.jobs[job.mark] = {"state": "done", "at": "2026-12-11 06:00 UTC", "code": "abc1234"}
+    assert "28 of 28 (100%) | 88% to 100% | gpt-oss-20b | 2026-12-11 | abc1234" in _report(tmp_path, state)
+
+
+def _report(folder, state):
+    import json
+
+    from evals import report
+
+    (folder / "queue.json").write_text(json.dumps(state.jobs), encoding="utf-8")
+    return report.markdown(folder)
