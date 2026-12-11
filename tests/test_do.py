@@ -94,10 +94,39 @@ def test_actions_artifact_and_calendar(monkeypatch, tmp_path):
 
 def test_unverified_windows_never_reach_the_checklist(monkeypatch, tmp_path):
     doc_id = _doc(tmp_path, monkeypatch)
+    monkeypatch.setattr(actions, "RETRY_WAIT", 0)
     item = actions.Item(kind="deadline", text="Pay rent", due="1 July 2026", cites=[1])
     monkeypatch.setattr(structured, "generate", lambda *a, **k: structured.Result(data=actions.Items(items=[item]), verified=False))
     with pytest.raises(jobs.UserFacingError):
         actions.build(doc_id, lambda *a, **k: None)
+
+
+def test_a_busy_model_never_reads_as_no_deadlines(monkeypatch, tmp_path):
+    doc_id = _doc(tmp_path, monkeypatch)
+    monkeypatch.setattr(actions, "RETRY_WAIT", 0)
+    tried = []
+
+    def busy(*a, **k):
+        tried.append(1)
+        raise structured.StructuredError("the language model is unavailable right now")
+
+    monkeypatch.setattr(structured, "generate", busy)
+    with pytest.raises(jobs.UserFacingError, match="busy"):
+        actions.build(doc_id, lambda *a, **k: None)
+    assert len(tried) == 2                                              # one part, tried twice
+
+    good = structured.Result(data=actions.Items(items=[actions.Item(kind="deadline", text="Pay rent", due="1 July 2026", cites=[1], support="yes")]),
+                             verified=True)
+    answers = iter([structured.StructuredError("busy"), good])
+
+    def then_free(*a, **k):
+        got = next(answers)
+        if isinstance(got, Exception):
+            raise got
+        return got
+
+    monkeypatch.setattr(structured, "generate", then_free)
+    assert len(actions.build(doc_id, lambda *a, **k: None).payload["items"]) == 1
 
 
 @pytest.mark.parametrize("text,passage", [
