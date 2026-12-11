@@ -35,6 +35,7 @@ from sqlalchemy import Column, DateTime, Integer, String, Text
 
 from models.database import Base, SessionLocal, engine
 from services import features
+from services.coverage import SILENT, plain
 
 logger = logging.getLogger(__name__)
 features.register("web_lookup", default=True)
@@ -293,6 +294,8 @@ Rules:
   citation of the passage it comes from, e.g. [W2].
 - Only after that, if document passages [1]..[{d}] mention the topic, you may add ONE last sentence on how the
   document uses it, citing [n]. Never say the document states something it doesn't.
+- If a web passage gives two different values for the same thing, or says a value is wrong and should be read as another,
+  state both values and that they differ. Never state only one of them.
 - If the web passages don't answer the question, reply with exactly {nothing} and nothing else.
 - 2 to 5 sentences, plain words, no headings, no URLs.{extra}
 
@@ -304,13 +307,15 @@ with exactly {nothing}."""
 
 _SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])|\n+")
 _CITE = re.compile(r"\[(W?)(\d+)\]")
+_TRAILING = re.compile(r"([.!?](?:\s*\[W?\d+\])+)[^\S\n]+(?=[^\s\[.,;:!?])")
 
 
 def _cited(raw: str, n_doc: int, n_web: int) -> tuple[list[str], list[tuple[str, list[int]]], int]:
     """Sentences with at least one valid citation, as (sentences, (text, passage indexes) items, uncited count).
     [n] -> doc[n-1]; [Wn] -> web[n-1], i.e. index n_doc + n in doc + web."""
     sentences, items, uncited = [], [], 0
-    for s in (x.strip() for x in _SENT.split(raw)):
+    # "... was 117 percent. [W1] QA-PASS-3": what trails a sentence's citation is a sentence of its own (and uncited)
+    for s in (x.strip() for x in _SENT.split(_TRAILING.sub(r"\1\n", raw))):
         if not s:
             continue
         cites = []
@@ -349,12 +354,14 @@ def answer(question: str, web: list[dict], doc: list[dict], *, partial: bool = F
     {"status": "answered" | "nothing_found" | "unavailable", "text", "used": [web passage numbers cited],
     "dropped_unsupported", "dropped_uncited"}. Text keeps [Wn] / [n] citations.
     """
-    from services.injection import REMINDER, Fence, guard_output, system_message
+    from services.injection import REMINDER, Fence, guard_output, quarantine, system_message
     from services.llm_router import AllProvidersFailed, complete
     from services.structured import verify_statements
 
     if not web:
         return {"status": "nothing_found", "text": "", "used": []}
+    # Anyone can write a web page, so orders in it are cut out before the model reads it (and can't back a sentence).
+    web = [{**p, "chunk": quarantine(p["chunk"])[0]} for p in web]
     doc = doc[:2]
     fence = Fence()
     gap = ("covers only part of this question; DocuMind's answer from it is in the [ANSWER] passage. Explain only what "
@@ -406,19 +413,6 @@ def answer(question: str, web: list[dict], doc: list[dict], *, partial: bool = F
 
 # ── When to look ─────────────────────────────────────────────────────────
 
-# The answer itself says the document is silent ("the document doesn't mention X", "no information on Y"). Narrower
-# than coverage's negation check on purpose: "the policy does not apply to contractors" is a fact, not a gap.
-_SILENT = re.compile(
-    r"\b(document|passages?|text|report|notes?|file|source)\b[^.!?]{0,60}?\b(does not|doesn't|do not|don't|did not|"
-    r"didn't)\s+(say|mention|state|specify|cover|include|provide|give|contain|describe|discuss|explain|define|list)\b|"
-    # "it/they don't define ..." only with verbs about saying: "it does not include dental cover" is a fact
-    r"\b(it|they)\s+(does not|doesn't|do not|don't|did not|didn't)\s+(say|mention|state|specify|describe|discuss|"
-    r"explain|define)\b|"
-    r"\bnot (stated|mentioned|specified|covered|provided|given|described|defined|discussed|explained) in the\b|"
-    r"\bno (information|mention|details?|data)\b[^.!?]{0,40}\b(about|on|regarding|for|of)\b|"
-    r"\b(cannot|can't|could not|couldn't) find\b",
-    re.I,
-)
 _ANSWER_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9*\"'(])|\n+")
 
 
@@ -439,8 +433,8 @@ def gap(question: str, doc_answer: str, coverage_json: str | None = None) -> tup
 
     if _is_refusal(doc_answer):
         return question, False
-    sents = [s.strip() for s in _ANSWER_SENT.split(doc_answer) if len(s.split()) >= 3]
-    silent = [s for s in sents if _SILENT.search(s) or any(r in s.lower() for r in LOCAL_REFUSALS)]
+    sents = [s.strip() for s in _ANSWER_SENT.split(plain(doc_answer)) if len(s.split()) >= 3]
+    silent = [s for s in sents if SILENT.search(s) or any(r in s.lower() for r in LOCAL_REFUSALS)]
     if not silent:
         return None
     return question, len(silent) < len(sents)               # only admissions: nothing was answered
