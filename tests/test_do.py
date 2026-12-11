@@ -30,6 +30,15 @@ def test_dates_are_normalised_only_when_unambiguous(text, expected):
     assert actions.normalise_date(text) == expected
 
 
+@pytest.mark.parametrize("text", [
+    "Lena will circulate the draft agenda by Friday.",
+    "Marco will chase the vendor for a quote by the next review.",
+    "Updated figures are expected by 9 March.",
+])
+def test_commitments_with_a_time_are_candidates(text):
+    assert actions._CUE.search(text)
+
+
 def test_only_passages_with_obligation_language_are_read():
     chunks = [{"chunk": c, "page": i + 1, "chunk_id": i} for i, c in enumerate(CHUNKS)]
     assert [c["chunk_id"] for c in actions.candidates(chunks)] == [0, 2]
