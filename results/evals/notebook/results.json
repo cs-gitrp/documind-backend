@@ -1,12 +1,12 @@
 {
  "cited": 1.0,
  "supported": 1.0,
- "fully_supported": 0.964,
+ "fully_supported": 1.0,
  "totals": {
-  "sentences": 28,
-  "cited": 28,
-  "yes": 27,
-  "partial": 1,
+  "sentences": 30,
+  "cited": 30,
+  "yes": 30,
+  "partial": 0,
   "no": 0,
   "unjudged": 0
  },
@@ -29,10 +29,10 @@
    "stats": {
     "pins": 5,
     "pins_cited": 5,
-    "sentences": 12,
+    "sentences": 13,
     "dropped_uncited": 0,
     "dropped_unsupported": 0,
-    "verified": false
+    "verified": true
    },
    "sentences": [
     {
@@ -40,7 +40,7 @@
      "cites": [
       1
      ],
-     "support": null,
+     "support": "yes",
      "judged": "yes"
     },
     {
@@ -48,7 +48,7 @@
      "cites": [
       1
      ],
-     "support": null,
+     "support": "yes",
      "judged": "yes"
     },
     {
@@ -56,7 +56,7 @@
      "cites": [
       1
      ],
-     "support": null,
+     "support": "yes",
      "judged": "yes"
     },
     {
@@ -64,7 +64,7 @@
      "cites": [
       1
      ],
-     "support": null,
+     "support": "yes",
      "judged": "yes"
     },
     {
@@ -72,7 +72,7 @@
      "cites": [
       2
      ],
-     "support": null,
+     "support": "yes",
      "judged": "yes"
     },
     {
@@ -80,7 +80,7 @@
      "cites": [
       2
      ],
-     "support": null,
+     "support": "yes",
      "judged": "yes"
     },
     {
@@ -88,7 +88,7 @@
      "cites": [
       2
      ],
-     "support": null,
+     "support": "yes",
      "judged": "yes"
     },
     {
@@ -96,7 +96,7 @@
      "cites": [
       3
      ],
-     "support": null,
+     "support": "yes",
      "judged": "yes"
     },
     {
@@ -104,7 +104,7 @@
      "cites": [
       4
      ],
-     "support": null,
+     "support": "yes",
      "judged": "yes"
     },
     {
@@ -112,32 +112,41 @@
      "cites": [
       4
      ],
-     "support": null,
+     "support": "yes",
      "judged": "yes"
     },
     {
-     "text": "The CSF may be integrated with enterprise risk management through resources such as the NIST Cybersecurity Framework 2.0 \u2013 Enterprise Risk Management Quick-Start Guide.",
+     "text": "The CSF can be used to integrate cybersecurity risk management with enterprise risk management.",
      "cites": [
       5
      ],
-     "support": null,
+     "support": "yes",
      "judged": "yes"
     },
     {
-     "text": "Other resources include NIST Interagency Report 8286 series and SP 800-221 series for integrating cybersecurity risk management with the enterprise risk portfolio.",
+     "text": "Resources such as the NIST Cybersecurity Framework 2.0 \u2013 Enterprise Risk Management Quick-Start Guide and various IR 8286 reports support this integration.",
      "cites": [
       5
      ],
-     "support": null,
+     "support": "yes",
+     "judged": "yes"
+    },
+    {
+     "text": "Other documents like SP 800-221 and its appendices provide guidance on governing and managing ICT risk programs within an enterprise risk portfolio.",
+     "cites": [
+      5
+     ],
+     "support": "yes",
      "judged": "yes"
     }
    ],
-   "markdown": "# NIST CSF 2.0 Overview\n\n## Purpose and Scope\n\nThe NIST Cybersecurity Framework (CSF) 2.0 provides guidance to industry, government agencies, and other organizations to manage cybersecurity risks. [1] It offers a taxonomy of high-level cybersecurity outcomes that can be used by any organization \u2014 regardless of its size, sector, or maturity \u2014 to better understand, assess, prioritize, and communicate its cybersecurity efforts. [1] The CSF does not prescribe how outcomes should be achieved. [1] It links to online resources that provide additional guidance on practices and controls that could be used to achieve those outcomes. [1]\n\n## Organizational Profiles and Tiers\n\nCSF Organizational Profiles describe an organization\u2019s current and/or target cybersecurity posture in terms of the CSF Core\u2019s outcomes. [2] CSF Tiers can be applied to CSF Organizational Profiles to characterize the rigor of an organization\u2019s cybersecurity risk governance and management practices. [2] Tiers can also provide context for how an organization views cybersecurity risks and the processes in place to manage those risks. [2]\n\n## Risk Management and Prioritization\n\nUnderstanding the organization\u2019s assets, suppliers, and related cybersecurity risks enables an organization to prioritize its efforts consistent with its risk management strategy and the mission needs identified under GOVERN. [3] With an understanding of stakeholder expectations and risk appetite and tolerance, an organization can prioritize cybersecurity activities to make informed decisions about cybersecurity expenditures and actions. [4] An organization may choose to handle risk in one or more ways \u2014 including mitigating, transferring, avoiding, or accepting negative risks and realizing, sharing, enhancing, or accepting positive risks \u2014 depending on the potential impacts and likelihoods. [4]\n\n## Integration with Enterprise Risk Management\n\nThe CSF may be integrated with enterprise risk management through resources such as the NIST Cybersecurity Framework 2.0 \u2013 Enterprise Risk Management Quick-Start Guide. [5] Other resources include NIST Interagency Report 8286 series and SP 800-221 series for integrating cybersecurity risk management with the enterprise risk portfolio. [5]\n\n---\n\n**Pins cited**\n\n1. nist-csf-2.0, p. 2: \u201cThe NIST Cybersecurity Framework (CSF) 2.0 i NIST CSWP 29 February 26, 2024 Abstract The NIST Cybersecurity Framework (CSF) 2.0 provides guidance to industry, government agencies, and other organizations to manage cybersecurity risks. It of\u201d\n2. nist-csf-2.0, p. 6: \u201cmission considerations. \u2022 CSF Organizational Profiles, which are a mechanism for describing an organization\u2019s current and/or target cybersecurity posture in terms of the CSF Core\u2019s outcomes. \u2022 CSF Tiers, which can be applied to CSF Organiza\u201d\n3. nist-csf-2.0, p. 8: \u201cUnderstanding the organization\u2019s assets (e.g., data, hardware, software, systems, facilities, services, people), suppliers, and related cybersecurity risks enables an organization to prioritize its efforts consistent with its risk managemen\u201d\n4. nist-csf-2.0, p. 15: \u201cNIST CSWP 29 The NIST Cybersecurity Framework (CSF) 2.0 February 26, 2024 10 5. Improving Cybersecurity Risk Communication and Integration The CSF\u2019s use will vary based on an organization\u2019s unique mission and risks. With an understanding of\u201d\n5. nist-csf-2.0, p. 17: \u201cand ERM include: \u2022 NIST Cybersecurity Framework 2.0 \u2013 Enterprise Risk Management Quick-Start Guide \u2022 NIST Interagency Report (IR) 8286, Integrating Cybersecurity and Enterprise Risk Management (ERM) \u2022 IR 8286A, Identifying and Estimating Cy\u201d\n"
+   "markdown": "# NIST CSF 2.0 Overview\n\n## Purpose and Scope\n\nThe NIST Cybersecurity Framework (CSF) 2.0 provides guidance to industry, government agencies, and other organizations to manage cybersecurity risks. [1] It offers a taxonomy of high-level cybersecurity outcomes that can be used by any organization \u2014 regardless of its size, sector, or maturity \u2014 to better understand, assess, prioritize, and communicate its cybersecurity efforts. [1] The CSF does not prescribe how outcomes should be achieved. [1] It links to online resources that provide additional guidance on practices and controls that could be used to achieve those outcomes. [1]\n\n## Organizational Profiles and Tiers\n\nCSF Organizational Profiles describe an organization\u2019s current and/or target cybersecurity posture in terms of the CSF Core\u2019s outcomes. [2] CSF Tiers can be applied to CSF Organizational Profiles to characterize the rigor of an organization\u2019s cybersecurity risk governance and management practices. [2] Tiers can also provide context for how an organization views cybersecurity risks and the processes in place to manage those risks. [2]\n\n## Risk Management Context\n\nUnderstanding the organization\u2019s assets, suppliers, and related cybersecurity risks enables an organization to prioritize its efforts consistent with its risk management strategy and the mission needs identified under GOVERN. [3] With an understanding of stakeholder expectations and risk appetite and tolerance, an organization can prioritize cybersecurity activities to make informed decisions about cybersecurity expenditures and actions. [4] An organization may choose to handle risk in one or more ways \u2014 including mitigating, transferring, avoiding, or accepting negative risks and realizing, sharing, enhancing, or accepting positive risks \u2014 depending on the potential impacts and likelihoods. [4]\n\n## Integration with Enterprise Risk Management\n\nThe CSF can be used to integrate cybersecurity risk management with enterprise risk management. [5] Resources such as the NIST Cybersecurity Framework 2.0 \u2013 Enterprise Risk Management Quick-Start Guide and various IR 8286 reports support this integration. [5] Other documents like SP 800-221 and its appendices provide guidance on governing and managing ICT risk programs within an enterprise risk portfolio. [5]\n\n---\n\n**Pins cited**\n\n1. nist-csf-2.0, p. 2: \u201cThe NIST Cybersecurity Framework (CSF) 2.0 i NIST CSWP 29 February 26, 2024 Abstract The NIST Cybersecurity Framework (CSF) 2.0 provides guidance to industry, government agencies, and other organizations to manage cybersecurity risks. It of\u201d\n2. nist-csf-2.0, p. 6: \u201cmission considerations. \u2022 CSF Organizational Profiles, which are a mechanism for describing an organization\u2019s current and/or target cybersecurity posture in terms of the CSF Core\u2019s outcomes. \u2022 CSF Tiers, which can be applied to CSF Organiza\u201d\n3. nist-csf-2.0, p. 8: \u201cUnderstanding the organization\u2019s assets (e.g., data, hardware, software, systems, facilities, services, people), suppliers, and related cybersecurity risks enables an organization to prioritize its efforts consistent with its risk managemen\u201d\n4. nist-csf-2.0, p. 15: \u201cNIST CSWP 29 The NIST Cybersecurity Framework (CSF) 2.0 February 26, 2024 10 5. Improving Cybersecurity Risk Communication and Integration The CSF\u2019s use will vary based on an organization\u2019s unique mission and risks. With an understanding of\u201d\n5. nist-csf-2.0, p. 17: \u201cand ERM include: \u2022 NIST Cybersecurity Framework 2.0 \u2013 Enterprise Risk Management Quick-Start Guide \u2022 NIST Interagency Report (IR) 8286, Integrating Cybersecurity and Enterprise Risk Management (ERM) \u2022 IR 8286A, Identifying and Estimating Cy\u201d\n"
   },
   {
    "notebook": "AI RMF: trustworthiness",
    "pins": 5,
    "pins_used": [
+    1,
     2,
     3,
     4,
@@ -146,13 +155,37 @@
    "off_topic_pin_used": false,
    "stats": {
     "pins": 5,
-    "pins_cited": 4,
-    "sentences": 8,
+    "pins_cited": 5,
+    "sentences": 9,
     "dropped_uncited": 0,
     "dropped_unsupported": 0,
     "verified": true
    },
    "sentences": [
+    {
+     "text": "The table of contents outlines foundational information, framing risk, audience, AI risks and trustworthiness, effectiveness of the AI RMF, core and profiles, and multiple appendices.",
+     "cites": [
+      1
+     ],
+     "support": "yes",
+     "judged": "yes"
+    },
+    {
+     "text": "The AI RMF Core provides outcomes and actions that enable dialogue, understanding, and activities to manage AI risks and responsibly develop trustworthy AI systems.",
+     "cites": [
+      4
+     ],
+     "support": "yes",
+     "judged": "yes"
+    },
+    {
+     "text": "Negative impact or harm can be experienced by individuals, groups, communities, organizations, society, the environment, and the planet.",
+     "cites": [
+      2
+     ],
+     "support": "yes",
+     "judged": "yes"
+    },
     {
      "text": "Risk management refers to coordinated activities to direct and control an organization with regard to risk.",
      "cites": [
@@ -162,15 +195,7 @@
      "judged": "yes"
     },
     {
-     "text": "While risk management processes generally address negative impacts, this Framework offers approaches to minimize anticipated negative impacts of AI systems and identify opportunities to maximize positive impacts.",
-     "cites": [
-      2
-     ],
-     "support": "yes",
-     "judged": "yes"
-    },
-    {
-     "text": "Trustworthiness characteristics explained in this document influence each other.",
+     "text": "Understanding and treatment of trustworthiness characteristics depends on an AI actor's particular role within the AI lifecycle, and these characteristics influence each other.",
      "cites": [
       3
      ],
@@ -186,7 +211,7 @@
      "judged": "yes"
     },
     {
-     "text": "The AI RMF Core provides outcomes and actions that enable dialogue, understanding, and activities to manage AI risks and responsibly develop trustworthy AI systems.",
+     "text": "The Core is composed of four functions named govern, map, measure, and manage, where governance is designed to be a cross-cutting function.",
      "cites": [
       4
      ],
@@ -194,7 +219,7 @@
      "judged": "yes"
     },
     {
-     "text": "The Core is composed of four functions: GOVERN, MAP, MEASURE, and MANAGE.",
+     "text": "Actions do not constitute a checklist, nor are they necessarily an ordered set of steps, and risk management should be continuous, timely, and performed throughout the AI system lifecycle dimensions.",
      "cites": [
       4
      ],
@@ -202,15 +227,7 @@
      "judged": "yes"
     },
     {
-     "text": "Governance is designed to be a cross-cutting function to inform and be infused throughout the other three functions.",
-     "cites": [
-      4
-     ],
-     "support": "yes",
-     "judged": "yes"
-    },
-    {
-     "text": "Measurement outcomes will be utilized in the MANAGE function to assist risk monitoring and response efforts.",
+     "text": "Measurement outcomes will be utilized in the manage function to assist risk monitoring and response efforts.",
      "cites": [
       5
      ],
@@ -218,7 +235,7 @@
      "judged": "yes"
     }
    ],
-   "markdown": "# AI Risk Management Report\n\n## Risk Management and Trustworthiness\n\nRisk management refers to coordinated activities to direct and control an organization with regard to risk. [2] While risk management processes generally address negative impacts, this Framework offers approaches to minimize anticipated negative impacts of AI systems and identify opportunities to maximize positive impacts. [2] Trustworthiness characteristics explained in this document influence each other. [3] A comprehensive approach to risk management calls for balancing tradeoffs among the trustworthiness characteristics. [3]\n\n## AI RMF Core Functions\n\nThe AI RMF Core provides outcomes and actions that enable dialogue, understanding, and activities to manage AI risks and responsibly develop trustworthy AI systems. [4] The Core is composed of four functions: GOVERN, MAP, MEASURE, and MANAGE. [4] Governance is designed to be a cross-cutting function to inform and be infused throughout the other three functions. [4] Measurement outcomes will be utilized in the MANAGE function to assist risk monitoring and response efforts. [5]\n\n---\n\n**Pins cited**\n\n1. nist-ai-rmf-1.0, p. 4: \u201cTable of Contents Executive Summary 1 Part 1: Foundational Information 4 1 Framing Risk 4 1.1 Understanding and Addressing Risks, Impacts, and Harms 4 1.2 Challenges for AI Risk Management 5 1.2.1 Risk Measurement 5 1.2.2 Risk Tolerance 7 1\u201d\n2. nist-ai-rmf-1.0, p. 9: \u201ctude of harm, that would arise if the circumstance or event occurs and 2) the likelihood of occurrence (Adapted from: OMB Circular A-130:2016). Negative impact or harm can be experienced by individuals, groups, communities, organizations, s\u201d\n3. nist-ai-rmf-1.0, p. 18: \u201chance opportunities for informing contextually sensitive evaluations, and for identifying AI system benefits and positive impacts. These practices can increase the likelihood that risks arising in social contexts are managed appropriately. \u201d\n4. nist-ai-rmf-1.0, p. 25: \u201cNIST AI 100-1 AI RMF 1.0 Part 2: Core and Profiles 5. AI RMF Core The AI RMF Core provides outcomes and actions that enable dialogue, understanding, and activities to manage AI risks and responsibly develop trustworthy AI systems. As illus-\u201d\n5. nist-ai-rmf-1.0, p. 33: \u201cverification, and validation (TEVV) processes including metrics, methods, and methodolo- gies are in place, followed, and documented. Metrics and measurement methodologies should adhere to scientific, legal, and ethical norms and be carried\u201d\n"
+   "markdown": "# AI Risk Management Framework Report\n\n## Table of Contents and Framework Structure\n\nThe table of contents outlines foundational information, framing risk, audience, AI risks and trustworthiness, effectiveness of the AI RMF, core and profiles, and multiple appendices. [1] The AI RMF Core provides outcomes and actions that enable dialogue, understanding, and activities to manage AI risks and responsibly develop trustworthy AI systems. [4]\n\n## Risk Management and Trustworthiness Characteristics\n\nNegative impact or harm can be experienced by individuals, groups, communities, organizations, society, the environment, and the planet. [2] Risk management refers to coordinated activities to direct and control an organization with regard to risk. [2] Understanding and treatment of trustworthiness characteristics depends on an AI actor's particular role within the AI lifecycle, and these characteristics influence each other. [3] A comprehensive approach to risk management calls for balancing tradeoffs among the trustworthiness characteristics. [3]\n\n## Core Functions and Measurement\n\nThe Core is composed of four functions named govern, map, measure, and manage, where governance is designed to be a cross-cutting function. [4] Actions do not constitute a checklist, nor are they necessarily an ordered set of steps, and risk management should be continuous, timely, and performed throughout the AI system lifecycle dimensions. [4] Measurement outcomes will be utilized in the manage function to assist risk monitoring and response efforts. [5]\n\n---\n\n**Pins cited**\n\n1. nist-ai-rmf-1.0, p. 4: \u201cTable of Contents Executive Summary 1 Part 1: Foundational Information 4 1 Framing Risk 4 1.1 Understanding and Addressing Risks, Impacts, and Harms 4 1.2 Challenges for AI Risk Management 5 1.2.1 Risk Measurement 5 1.2.2 Risk Tolerance 7 1\u201d\n2. nist-ai-rmf-1.0, p. 9: \u201ctude of harm, that would arise if the circumstance or event occurs and 2) the likelihood of occurrence (Adapted from: OMB Circular A-130:2016). Negative impact or harm can be experienced by individuals, groups, communities, organizations, s\u201d\n3. nist-ai-rmf-1.0, p. 18: \u201chance opportunities for informing contextually sensitive evaluations, and for identifying AI system benefits and positive impacts. These practices can increase the likelihood that risks arising in social contexts are managed appropriately. \u201d\n4. nist-ai-rmf-1.0, p. 25: \u201cNIST AI 100-1 AI RMF 1.0 Part 2: Core and Profiles 5. AI RMF Core The AI RMF Core provides outcomes and actions that enable dialogue, understanding, and activities to manage AI risks and responsibly develop trustworthy AI systems. As illus-\u201d\n5. nist-ai-rmf-1.0, p. 33: \u201cverification, and validation (TEVV) processes including metrics, methods, and methodolo- gies are in place, followed, and documented. Metrics and measurement methodologies should adhere to scientific, legal, and ethical norms and be carried\u201d\n"
   },
   {
    "notebook": "Mixed: managing risk",
@@ -226,14 +243,13 @@
    "pins_used": [
     1,
     2,
-    3,
     4,
     5
    ],
    "off_topic_pin_used": true,
    "stats": {
     "pins": 5,
-    "pins_cited": 5,
+    "pins_cited": 4,
     "sentences": 8,
     "dropped_uncited": 0,
     "dropped_unsupported": 1,
@@ -249,7 +265,7 @@
      "judged": "yes"
     },
     {
-     "text": "These outcomes are not a checklist of actions to perform, and their order and size do not imply sequence or importance.",
+     "text": "These outcomes are not a checklist of actions, and the order and size of Functions, Categories, and Subcategories do not imply sequence or importance.",
      "cites": [
       1
      ],
@@ -257,23 +273,23 @@
      "judged": "yes"
     },
     {
-     "text": "The CSF 2.0 Core is available in a legacy format similar to CSF 1.1, and its functions include Govern, Identify, Protect, Detect, and Respond.",
+     "text": "The CSF Core Functions are GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, and RECOVER.",
      "cites": [
-      2
-     ],
-     "support": "yes",
-     "judged": "partial"
-    },
-    {
-     "text": "The table of contents includes foundational information on framing risk, AI risks and trustworthiness, and the AI RMF Core.",
-     "cites": [
-      3
+      1
      ],
      "support": "yes",
      "judged": "yes"
     },
     {
-     "text": "Processes, procedures, and practices are in place to determine the needed level of risk management activities based on organizational risk tolerance.",
+     "text": "The CSF 2.0 Core is available through the CSF 2.0 Reference Tool and website, and it is also available in a legacy format similar to CSF 1.1.",
+     "cites": [
+      2
+     ],
+     "support": "yes",
+     "judged": "yes"
+    },
+    {
+     "text": "Processes, procedures, and practices are established under Govern 1.3 to determine needed risk management activities based on risk tolerance.",
      "cites": [
       4
      ],
@@ -281,7 +297,15 @@
      "judged": "yes"
     },
     {
-     "text": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, up 18 percent year over year.",
+     "text": "Govern 1.4 states that risk management processes and outcomes are established through transparent controls based on organizational risk priorities.",
+     "cites": [
+      4
+     ],
+     "support": "yes",
+     "judged": "yes"
+    },
+    {
+     "text": "Northwind Analytics closed Q3 2026 with 48.2 million dollars in revenue, which is up 18 percent year over year.",
      "cites": [
       5
      ],
@@ -289,15 +313,7 @@
      "judged": "yes"
     },
     {
-     "text": "The company added 214 net new enterprise customers in the quarter, bringing the total to 3,180.",
-     "cites": [
-      5
-     ],
-     "support": "yes",
-     "judged": "yes"
-    },
-    {
-     "text": "Logo churn rose slightly to 2.4 percent and was concentrated in small-business accounts on the legacy Starter plan.",
+     "text": "The company added 214 net new enterprise customers to reach a total of 3,180, while logo churn rose slightly to 2.4 percent.",
      "cites": [
       5
      ],
@@ -305,7 +321,7 @@
      "judged": "yes"
     }
    ],
-   "markdown": "# Reader Notebook Report\n\n## Cybersecurity Framework Core\n\nAppendix A is the CSF Core, which is a set of cybersecurity outcomes arranged by Function, Category, and Subcategory. [1] These outcomes are not a checklist of actions to perform, and their order and size do not imply sequence or importance. [1] The CSF 2.0 Core is available in a legacy format similar to CSF 1.1, and its functions include Govern, Identify, Protect, Detect, and Respond. [2]\n\n## Risk Management and AI\n\nThe table of contents includes foundational information on framing risk, AI risks and trustworthiness, and the AI RMF Core. [3] Processes, procedures, and practices are in place to determine the needed level of risk management activities based on organizational risk tolerance. [4]\n\n## Northwind Analytics Q3 2026\n\nNorthwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, up 18 percent year over year. [5] The company added 214 net new enterprise customers in the quarter, bringing the total to 3,180. [5] Logo churn rose slightly to 2.4 percent and was concentrated in small-business accounts on the legacy Starter plan. [5]\n\n---\n\n**Pins cited**\n\n1. nist-csf-2.0, p. 8: \u201cNIST CSWP 29 The NIST Cybersecurity Framework (CSF) 2.0 February 26, 2024 3 2. Introduction to the CSF Core Appendix A is the CSF Core \u2014 a set of cybersecurity outcomes arranged by Function, then Category, and finally Subcategory, as depict\u201d\n2. nist-csf-2.0, p. 20: \u201c2.0 website and through the CSF 2.0 Reference Tool, which allows users to explore them and export them in human- and machine-readable formats. The CSF 2.0 Core is also available in a legacy format similar to that of CSF 1.1. Function Catego\u201d\n3. nist-ai-rmf-1.0, p. 4: \u201cTable of Contents Executive Summary 1 Part 1: Foundational Information 4 1 Framing Risk 4 1.1 Understanding and Addressing Risks, Impacts, and Harms 4 1.2 Challenges for AI Risk Management 5 1.2.1 Risk Measurement 5 1.2.2 Risk Tolerance 7 1\u201d\n4. nist-ai-rmf-1.0, p. 27: \u201care understood, managed, and documented. GOVERN 1.2: The characteristics of trustworthy AI are inte- grated into organizational policies, processes, procedures, and practices. GOVERN 1.3: Processes, procedures, and practices are in place to\u201d\n5. northwind-q3-2026, p. 1: \u201cNorthwind Analytics: Q3 2026 Quarterly Business Review Executive summary Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, up 18 percent year over year. Growth was driven by the Atlas data platform, \u201d\n"
+   "markdown": "# Reader Notebook Report\n\n## Cybersecurity Framework Core\n\nAppendix A is the CSF Core, which is a set of cybersecurity outcomes arranged by Function, Category, and Subcategory. [1] These outcomes are not a checklist of actions, and the order and size of Functions, Categories, and Subcategories do not imply sequence or importance. [1] The CSF Core Functions are GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, and RECOVER. [1] The CSF 2.0 Core is available through the CSF 2.0 Reference Tool and website, and it is also available in a legacy format similar to CSF 1.1. [2]\n\n## AI Trustworthiness and Governance\n\nProcesses, procedures, and practices are established under Govern 1.3 to determine needed risk management activities based on risk tolerance. [4] Govern 1.4 states that risk management processes and outcomes are established through transparent controls based on organizational risk priorities. [4]\n\n## Northwind Analytics Q3 2026\n\nNorthwind Analytics closed Q3 2026 with 48.2 million dollars in revenue, which is up 18 percent year over year. [5] The company added 214 net new enterprise customers to reach a total of 3,180, while logo churn rose slightly to 2.4 percent. [5]\n\n---\n\n**Pins cited**\n\n1. nist-csf-2.0, p. 8: \u201cNIST CSWP 29 The NIST Cybersecurity Framework (CSF) 2.0 February 26, 2024 3 2. Introduction to the CSF Core Appendix A is the CSF Core \u2014 a set of cybersecurity outcomes arranged by Function, then Category, and finally Subcategory, as depict\u201d\n2. nist-csf-2.0, p. 20: \u201c2.0 website and through the CSF 2.0 Reference Tool, which allows users to explore them and export them in human- and machine-readable formats. The CSF 2.0 Core is also available in a legacy format similar to that of CSF 1.1. Function Catego\u201d\n3. nist-ai-rmf-1.0, p. 4: \u201cTable of Contents Executive Summary 1 Part 1: Foundational Information 4 1 Framing Risk 4 1.1 Understanding and Addressing Risks, Impacts, and Harms 4 1.2 Challenges for AI Risk Management 5 1.2.1 Risk Measurement 5 1.2.2 Risk Tolerance 7 1\u201d\n4. nist-ai-rmf-1.0, p. 27: \u201care understood, managed, and documented. GOVERN 1.2: The characteristics of trustworthy AI are inte- grated into organizational policies, processes, procedures, and practices. GOVERN 1.3: Processes, procedures, and practices are in place to\u201d\n5. northwind-q3-2026, p. 1: \u201cNorthwind Analytics: Q3 2026 Quarterly Business Review Executive summary Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, up 18 percent year over year. Growth was driven by the Atlas data platform, \u201d\n"
   }
  ]
 }

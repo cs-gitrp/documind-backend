@@ -20,5 +20,6 @@
 | Compare (two versions): rows that are real differences | 17 of 17 (100%) | 82% to 100% | gpt-oss-20b | 2026-12-11 | 6101e2f |
 | Compare (different documents): planted differences found | 16 of 17 (94%) | 73% to 99% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-11 | 6101e2f |
 | Compare (different documents): rows that are real differences | 16 of 17 (94%) | 73% to 99% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-11 | 6101e2f |
+| Notebook report: sentences backed by the pins | 30 of 30 (100%) | 89% to 100% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-11 | 6101e2f |
 
 Statements are judged by gpt-oss-120b ("yes" or "partial" counts as backed). Not listed: evals still to run.

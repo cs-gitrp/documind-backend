@@ -135,9 +135,10 @@
  },
  "notebook@3": {
   "runs": 1,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-11 22:10 UTC",
-  "crashes": 0
+  "state": "done",
+  "detail": "54 min",
+  "at": "2026-12-11 23:04 UTC",
+  "crashes": 0,
+  "code": "6101e2f"
  }
 }

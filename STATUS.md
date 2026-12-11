@@ -10,7 +10,7 @@
 | diagrams | done | 2 | 2026-12-11 22:07 UTC | 62 min |
 | compare | done | 1 | 2026-12-11 22:07 UTC | 0 min |
 | compare_model | done | 1 | 2026-12-11 22:10 UTC | 2 min |
-| notebook | running | 1 | 2026-12-11 22:10 UTC |  |
+| notebook | done | 1 | 2026-12-11 23:04 UTC | 54 min |
 | maps | waiting | 0 |  |  |
 | study | waiting | 0 |  |  |
 | redteam_views | running | 2 | 2026-12-10 13:50 UTC |  |
