@@ -84,7 +84,9 @@ Spike run on 3 Dec 2026 on a private test Space (`cs-hug/documind-gpu-spike`), s
 | How is quota charged? | **By actual GPU time**, not declared duration (30 calls declaring 30 s each = 15 min declared, all accepted on a 5-min quota). |
 | Admission rule | A call is refused if its **declared** duration (×1.5 observed: 60 s → "90 s requested") exceeds the remaining quota. Keep `duration` tight. |
 | Daily quota (free account) | **~5 min of GPU time**, refused after ~204 s of measured burn + 90 s headroom; resets 24 h after first use. Error type `ZeroGPUQuotaExceeded`. |
-| Whose quota? | Calls with the owner's token counted against the owner's account. Anonymous callers (no token) get ~2 min/day per IP according to the docs; not measured (making the test Space public was not approved). |
+| Whose quota? | Calls with the owner's token counted against the owner's account. Anonymous callers: measured 5 Dec 2026 (below). |
+| Anonymous visitors (measured 5 Dec 2026, temporary public Space `cs-hug/documind-gpu-probe`, deleted after) | Hugging Face's proxy attaches the caller's `x-ip-token` to **every** request reaching the Space, Gradio endpoint or plain FastAPI route alike, and ZeroGPU charges that caller. An anonymous IP was refused after **3 calls (~32 s)** with `ZeroGPUQuotaExceeded`: "You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota". The FastAPI route then failed the same way for that IP, while the owner's calls kept working. |
+| GPU work with no request | A `@spaces.GPU` call from a background thread (after the request returned, or at startup) carries no `x-ip-token`: **615 s ran without refusal and the owner's quota was untouched** afterwards. This looks like a metering gap, not an allowance. |
 | Startup gotcha | Space variable **`GRADIO_SSR_MODE=false` is required** when we run our own uvicorn; otherwise Gradio's SSR server takes port 7860 and the app crash-loops. Production already sets it. |
 
 **Design consequences**
@@ -95,10 +97,12 @@ Spike run on 3 Dec 2026 on a private test Space (`cs-hug/documind-gpu-spike`), s
    scanned pages a day; Kokoro on GPU synthesises many minutes of audio in seconds.
 3. **Every GPU path has a CPU or API fallback** (RapidOCR on CPU for U1, Kokoro on CPU for S6, Groq Whisper
    for STT). The quota governor (§5.3) decides before calling.
-4. **Optional per-visitor quota:** GPU features can also be exposed as Gradio API endpoints called from the
-   browser with `@gradio/client`, so each visitor spends their own ZeroGPU quota. Decide in Phase 6 after
-   measuring anonymous behaviour on the real Space.
-5. Import heavy GPU libraries inside the `@spaces.GPU` functions, and keep `duration` close to the real need.
+4. **Decision (5 Dec 2026, from the measurement): GPU work runs server-side, in background jobs, never inside a
+   visitor's request.** In a request it would spend the visitor's 3 anonymous runs a day (useless for a
+   multi-page document); per-visitor calls through `@gradio/client` have the same 3-run limit, so that option is
+   dropped. Background jobs are not metered today, but DocuMind doesn't rely on that: its own governor caps GPU use
+   at the owner's documented ~5 GPU-minutes a day, `ZeroGPUQuotaExceeded` is handled (the job falls back to the
+   CPU path), and every GPU feature has a CPU fallback.
 
 ## 4. Non-negotiable engineering rules
 
@@ -586,3 +590,14 @@ Pending on free-tier quota (run after the daily reset): `evals/see` (map support
 | D2 templates | fixtures + gold in `evals/templates` (4 fictional documents, 20 covered sections with 49 facts, 11 sections the document lacks); run after the quota reset | no section filled from unrelated text |
 
 Pending on free-tier quota: `evals/templates`, `evals/actions` (precision of items and dates), `evals/consistency --confirm`, `evals/see`, M1 retrain, M2 training.
+
+### Phase 6: GPU features (in progress, 5 Dec 2026)
+
+| Area | Design said | Built | Why |
+|---|---|---|---|
+| U1 classification | text layer vs image-only, detect figures/tables | Per page: non-space characters, image coverage (50x50 grid union), garbled-layer check (replacement characters or < 30% letters), many vector paths with no text (outlined text). `text` / `scanned` / `empty` | Scans with a bad embedded OCR layer are common; they are re-read and the old layer removed (redaction that keeps images and drawings) |
+| U1 CPU OCR | RapidOCR (ONNX) | RapidOCR 3.10 (PP-OCRv6 small det/rec, models in the wheel, headless OpenCV), 200 dpi, one page at a time on `cpu_budget()` threads. Column-aware reading order (gutter found from narrow lines; full-width lines split bands) and paragraphs from vertical gaps | 99.3-100% word-sequence match against the true text on NIST pages, ~4 s/page on this PC (6-page scan indexed in 46 s through the UI) |
+| U1 orientation | | **No per-line angle classifier**; a 100 dpi probe of the four orientations when most boxes are tall or mean confidence < 0.8, ranked by (wide boxes, characters x confidence); the page's `/Rotate` is fixed so the viewer shows it upright too | With the classifier on, an upside-down page reads at 0.95 confidence in reverse order (0.10 match); without it upside-down text scores ~0.6 and sideways text gives tall boxes. All four orientations and a stored-sideways-shown-upright page come out at 0.993 |
+| U1 text layer | | OCR lines written into the stored PDF as invisible text (render mode 3), each line stretched over its box, via `TextWriter` + the built-in Helvetica as a Unicode font | The source viewer's existing pdf.js highlighting works on scans unchanged ("exact cited passage" on a scanned page), downloads are searchable, page text and spans come from one layer. `insert_text`'s 8-bit encoding turned "–" into "·"; rotated pages needed the inverse of the derotation's linear part on a displayed-rect writer (checked by rendering at 0/90/180/270) |
+| U1 failures | | A file with no readable text fails with that reason (was: an exception while building an empty index); `progress` and `ingest_report` columns on `documents`; the library shows OCR progress, an OCR marker and the reason | |
+| U1 tables (born digital) | detect tables, table chunks | **Not shipped on the CPU path.** PyMuPDF `find_tables()` measured on 8 documents (2,700 pages): clean on simple grids (Medicare plan comparison), but empty padding columns (CSF categories), merged cells repeated across up to 8 columns (NIST SP 800-61 tables: one phrase 8 times per row), and dotted-leader index pages taken for tables (Constitution index); 0.1-0.35 s per page (FAR, 2,026 pages: 6 min) | Raw output would add duplicated text to chunks. Tables come from the document-conversion model on the GPU path instead, which reads tables from the page image for scanned and born-digital pages alike |

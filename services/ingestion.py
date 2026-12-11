@@ -51,18 +51,42 @@ def save_faiss_index(doc_id: str, chunks: list, chunk_pages: list, embeddings, s
 
     return index_path
 
+class NoTextError(ValueError):
+    """The document has no text we could read (shown to the user as the reason indexing failed)."""
+
+
 def run_ingestion(file_path: str, file_type: str, doc_id: str,
-                  chunk_size: int = 1024, chunk_overlap: int = 128):
-    page_texts, page_count = read_document(file_path, file_type)     # untrusted: parsed in a limited child process
+                  chunk_size: int = 1024, chunk_overlap: int = 128, progress=None):
+    """
+    Read, chunk, embed and index a document. PDF pages without a usable text layer are OCRed (U1,
+    services/pages.py), which also writes an invisible text layer into the stored PDF; `progress(message)`
+    is called while that runs.
+    """
+    report = None
+    if file_type == "pdf":
+        from services.pages import read_pdf_isolated
+
+        page_texts, report = read_pdf_isolated(file_path, progress)     # untrusted: OCR in a limited child process
+        page_count = len(page_texts)
+    else:
+        page_texts, page_count = read_document(file_path, file_type)     # untrusted: parsed in a limited child process
+    if not any(p["text"].strip() for p in page_texts):
+        raise NoTextError("No readable text was found in this document.")
+    if progress:
+        progress("Indexing")
     chunks, chunk_pages, embeddings = chunk_and_embed(page_texts, chunk_size, chunk_overlap)
     from services.sources import compute_spans
 
-    index_path = save_faiss_index(doc_id, chunks, chunk_pages, embeddings, compute_spans(page_texts, chunks, chunk_pages))
+    # Spans point into the text the source viewer reads back from the file. For OCRed pages that is the
+    # invisible layer (same words, line breaks where the paragraphs were joined), so match against it.
+    layer = read_document(file_path, file_type)[0] if report and report["ocr_pages"] else page_texts
+    index_path = save_faiss_index(doc_id, chunks, chunk_pages, embeddings, compute_spans(layer, chunks, chunk_pages))
     full_text = " ".join([p["text"] for p in page_texts])
     summary = full_text[:200].replace("\n", " ").strip()
     return {
         "page_count": page_count,
         "chunk_count": len(chunks),
         "index_path": index_path,
-        "summary": summary
+        "summary": summary,
+        "report": report,
     }

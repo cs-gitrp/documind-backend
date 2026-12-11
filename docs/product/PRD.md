@@ -107,6 +107,7 @@ ship if time allows in its phase.
 | R2 | **Partial answers and confidence** | P0 | "The document covers X but not Y" instead of a flat answer or a flat refusal; a confidence indicator with its reasons. | No change to frozen prompts; coverage computed by the verifier; calibration measured on a labelled set. |
 | R3 | **Contradiction and gap finder** | P1 | A scan of the document against itself: totals that don't add up, statements that conflict, promised sections that never appear. | Each finding cites both passages; precision ≥ 80% on a seeded test set. |
 | R4 | **Live evaluation** | P1 | A nightly job scores a sample of real answers for groundedness; the trend sits next to feedback on the Quality page. | Runs on GitHub Actions within free quotas; results public (no user content published, scores only). |
+| R5 | **Scale and resilience** (added 5 Dec 2026) | P1 | The app stays responsive when many people upload and ask at once: heavy work queues fairly with a visible position, limits answer politely with a retry time, failures of free providers don't break answers. | Bounded job queue (priorities, per-user fairness, cancel, idempotency) surviving restarts; per-minute token buckets with `Retry-After`; timeouts, retries with jitter and circuit breakers on every external call; Redis-backed queue/limits/caches when `REDIS_URL` is set (in-memory otherwise); a docker-compose scaled profile (load balancer, 2 API replicas, worker, Redis, Postgres) and a Locust load test with published p50/p95 and throughput for both setups; a decision record on why not Kafka. |
 
 ### 5.6 Flow: conversation that feels natural
 
@@ -115,6 +116,7 @@ ship if time allows in its phase.
 | C1 | **Suggested follow-ups** | P0 | 2–3 next questions under each answer. | Suggestions answerable from the document ≥ 90% (no dead ends). |
 | C2 | **Auto mode** | P0 | DocuMind picks fast answer, agent, visual answer or brief by itself, and says why ("Agent: your question has two parts"). | Router accuracy measured on a labelled set; user can always override. |
 | C3 | **Answer cache** | P1 | Repeated or near-identical questions answer instantly, marked "cached". | False-hit rate < 1% on a paraphrase/near-miss set. |
+| C4 | **Learn beyond the document** (added 5 Dec 2026) | P1 | When the document doesn't cover a question, or barely mentions a term, DocuMind looks it up on the web instead of ending the conversation: the document's part first, then a clearly labelled "From the web" part tied back to where the term appears. On by default, off in Settings. | Web claims are cited as web sources ([W1]), never as the document, and verified against the fetched page; "nothing reliable found" said honestly. Benchmark questions trigger no search (false-trigger rate published, scores unchanged); attribution correct on a beyond-the-notes set; red-team poisoned page fails. Search provider chosen by measured answer quality among no-card free tiers. |
 
 ### 5.7 Accounts: optional, never required
 
@@ -176,8 +178,8 @@ ship if time allows in its phase.
 | 3 | Learn I | M1 → C2, M2, M4 |
 | 4 | See | S3, S4, S5, U2, U3 |
 | 5 | Do and trust | D1, D2, R2, R3, C3 |
-| 6 | GPU features | U1, S6 |
-| 7 | Learn II and ops | M3, M5, R4 |
+| 6 | GPU features | U1, C4 (after the ZeroGPU measurement), S6 |
+| 7 | Learn II and ops | M3, M5, R4, R5 |
 | 8 | Accounts and connectors | A1, D5, D6 |
 | 9 | Reach and launch | D4, showcase refresh, case study 2.0, v2.0.0 |
 

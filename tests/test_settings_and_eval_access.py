@@ -56,7 +56,7 @@ def test_uploads_are_chunked_with_the_uploaders_settings(client, monkeypatch, tm
     client.put("/api/settings/", json={"chunk_size": 512, "chunk_overlap": 64}, headers=_h(cid))
     seen = {}
 
-    def fake_ingestion(path, ftype, doc_id, chunk_size, chunk_overlap):
+    def fake_ingestion(path, ftype, doc_id, chunk_size, chunk_overlap, **_):
         seen.update(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
         return {"page_count": 1, "chunk_count": 1, "index_path": "x", "summary": "s"}
 
