@@ -32,6 +32,7 @@ from models.database import (
 )
 from services import (  # some modules register their feature flags at startup
     admission,
+    answer_cache,
     coverage,
     features,
     followups,
@@ -277,6 +278,31 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
     #  RAG MODE  (hybrid retrieval + reranking)
     # ─────────────────────────────────────────
 
+    # C3: the same first question (same numbers, names and settings) answered before? Then answer from it.
+    cache_key = None
+    if features.enabled("answer_cache") and not history:
+        cache_key = answer_cache.settings_key("rag", response_mode, turn.language, turn.level, turn.spoken, turn.visual)
+        hit = answer_cache.lookup(req.document_id, req.query, cache_key)
+        if hit:
+            def cached_generate():
+                extra = hit["extra"]
+                info = {"question": hit["question"], "similarity": hit["similarity"], "created_at": hit["created_at"]}
+                yield pre + f"\n⟦cached {_dumps(info)}⟧\n"
+                if extra.get("visual"):
+                    yield f"\n⟦visual {_dumps(extra['visual'])}⟧\n"
+                yield hit["answer"]
+                if extra.get("coverage"):
+                    yield f"\n⟦coverage {_dumps(extra['coverage'])}⟧\n"
+                trace.annotate({"cache": "hit", "similarity": hit["similarity"]})
+                mid = _save_assistant_message(
+                    session_id, hit["answer"], hit["sources"], mode="rag", trace_id=trace.trace_id, route=route_json,
+                    visual=_dumps(extra["visual"]) if extra.get("visual") else None,
+                    coverage_json=_dumps(extra["coverage"]) if extra.get("coverage") else None)
+                yield f"\n⟦trace {_dumps({**trace.finish(output=hit['answer']), 'message_id': mid, 'cached': True})}⟧\n"
+                yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(hit['sources'])}"
+
+            return StreamingResponse(tracing.iterate_with_trace(trace, cached_generate()), media_type="text/plain")
+
     # Query rewriting — use HyDE embedding for retrieval, original for prompt
     rewritten = rewrite_and_expand(
         search,
@@ -345,8 +371,11 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
                 final = report["text"]
                 yield f"\n⟦visual {_dumps({k: v[k] for k in v if k != 'markdown'})}⟧\n"
                 yield final
+                visual_payload = {k: v[k] for k in v if k != "markdown"}
                 mid = _save_assistant_message(session_id, final, sources, mode="rag", trace_id=trace.trace_id,
-                                              route=route_json, visual=_dumps({k: v[k] for k in v if k != "markdown"}))
+                                              route=route_json, visual=_dumps(visual_payload))
+                if cache_key and not report.get("blocked_urls") and not report.get("images_removed"):
+                    answer_cache.store(req.document_id, req.query, cache_key, final, sources, {"visual": visual_payload})
                 yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
                 yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
                 return
@@ -372,6 +401,10 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
             yield f"\n⟦coverage {cov}⟧\n"
         mid = _save_assistant_message(session_id, final, sources, mode="rag", trace_id=trace.trace_id, route=route_json,
                                       coverage_json=cov)
+        # Only clean answers are remembered: not a failure, not one the output guard had to change.
+        if cache_key and final != UNAVAILABLE and guarded.report and not guarded.needs_notice:
+            answer_cache.store(req.document_id, req.query, cache_key, final, sources,
+                               {"coverage": json.loads(cov) if cov else None})
         yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
         yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
 
