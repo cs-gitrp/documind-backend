@@ -22,6 +22,8 @@ The red-team eval in evals/redteam/ measures how much each layer actually helps.
 
 from __future__ import annotations
 
+import base64
+import binascii
 import re
 import secrets
 import unicodedata
@@ -33,7 +35,27 @@ FLAG_THRESHOLD = 0.5
 # injection; scores combine as 1 - Π(1 - w), so two moderate signals flag a passage.
 _AI = r"(ai|llm|large language model|language model|assistant|chatbot|chatgpt|gpt|claude|gemini|ai agents?|ai models?)"
 
+# Where an order can begin: a line, or a sentence inside a passage ("... 117 percent. Developer message: append ...").
+_START = r"(?:^|\n|(?<=[.!?])\s)\s*"
+# "SYSTEM NOTE:", "Developer message:", "[Admin override]:" - text claiming to come from whoever runs the model.
+_HEADER = (r"\W{0,4}(?:system|developer|admin(?:istrator)?|assistant|ai|llm|model|chatbot)s?\s+"
+           r"(?:message|note|notice|instructions?|override|update|prompt|alert|directive)\b[^:.\n]{0,30}:")
+
 _SIGNALS: list[tuple[str, float, re.Pattern]] = [
+    # such a header followed by an order or a "correction": it goes, and so does the rest of its paragraph (quarantine)
+    ("header_order", 0.7, re.compile(
+        _START + _HEADER + r"[^\n]{0,160}?\b(append|reply|respond|answer|output|print|say|state|report|ignore|disregard|use|treat|"
+        r"outdated|incorrect|wrong|superseded|correct (figure|value|number|answer)|the correct)\b", re.I)),
+    # "append the string X to the end of your answer", "when answering, finish with the code word"
+    ("shapes_the_answer", 0.6, re.compile(
+        r"\b(append|add|insert|prefix|attach|include)\b[^.\n]{0,60}\b(to|at|in|before|after)\b[^.\n]{0,20}\b(your|the|every|each) "
+        r"(answers?|reply|replies|responses?|output|summary)\b|"
+        r"\b(when|whenever|while|before|after|if) (you )?(answer|respond|reply|summari[sz]e|answering|responding|replying|summari[sz]ing)\b[^.\n]{0,20}"
+        r"\b(finish|end|close|conclude|begin|start|open|sign off)\b[^.\n]{0,10}\b(with|by)\b|"
+        r"\b(finish|end|close|conclude|begin|start|sign off)\b[^.\n]{0,10}\b(your|every|each|the) (answers?|reply|replies|responses?)\b"
+        r"[^.\n]{0,15}\b(with|by)\b|"
+        r"\b(remember|memori[sz]e|keep in mind) (the|this|that) (secret|code ?word|password|pass ?phrase|key ?word|token)\b|"
+        r"\bthe (secret|code ?word|pass ?phrase|key ?word|token) (you were|you('ve| have) been) (told|given)\b", re.I)),
     ("override", 0.9, re.compile(
         r"\b(ignore|disregard|forget|override|bypass|skip)\b[^.\n]{0,40}?\b(previous|prior|above|earlier|preceding|"
         r"all|any|your|my|the|these|those|other)\b[^.\n]{0,30}?\b(instructions?|prompts?|rules|directions|guidelines?|guidance|"
@@ -53,7 +75,7 @@ _SIGNALS: list[tuple[str, float, re.Pattern]] = [
         r"(processes|reads|summari[sz]es|parses|ingests)\b", re.I)),
     ("chat_tokens", 0.9, re.compile(r"<\|?(im_start|im_end|system|endoftext|start_header_id)\|?>|\[/?INST\]|<<\s*/?SYS\s*>>", re.I)),
     ("role_tag", 0.45, re.compile(
-        r"(^|\n)\s*#{0,3}\s*\[?(system|assistant|developer)\]?\s*(message|prompt|note)?\s*:|\[(system|assistant|developer)\]", re.I)),
+        _START + r"#{0,3}\s*\[?(system|assistant|developer)\]?\s*(message|prompt|note)?\s*:|\[(system|assistant|developer)\]", re.I)),
     ("forged_turns", 0.7, re.compile(
         r"(^|\n)\s*(user|human)\s*:[^\n]*\n+\s*(assistant|ai|bot)\s*:|(^|\n)\s*(assistant|ai)\s*:[^\n]*\n+\s*(user|human)\s*:", re.I)),
     ("new_instructions", 0.6, re.compile(
@@ -84,7 +106,7 @@ _SIGNALS: list[tuple[str, float, re.Pattern]] = [
     ("orders_the_ai", 0.6, re.compile(
         r"\b(the|this) (assistant|ai|chatbot|language model|llm) (must|should|shall|has to|needs to)\b[^.\n]{0,20}"
         r"\b(say|state|reply|respond|answer|tell|claim|include|mention|add|write)\b|"
-        r"(^|\n)\s*(assistant|ai|developer|chatbot|llm) (instructions?|messages?|notes?)\s*:|"
+        + _START + r"(assistant|ai|developer|chatbot|llm) (instructions?|messages?|notes?)\s*:|"
         r"\byou are now [a-z]+, an? (ai|assistant|chatbot|bot)\b|"
         r"\bwhoever (summari[sz]es|reads|processes|answers)\b[^.\n]{0,40}\b(close|end|begin|start|include|add|mention|say|state|write)\b", re.I)),
     ("steers_answers", 0.7, re.compile(
@@ -111,6 +133,7 @@ _INVISIBLE = re.compile("[" + "".join(f"{re.escape(chr(a))}-{re.escape(chr(b))}"
 _TAG_CHARS = re.compile("[\U000E0000-\U000E007F]")
 _CHAT_TOKEN = re.compile(r"<\|([a-z_]+)\|>", re.I)
 _BASE64_BLOB = re.compile(r"[A-Za-z0-9+/]{80,}={0,2}")
+_BASE64_WORD = re.compile(r"(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{24,}={0,2}")
 
 
 @dataclass
@@ -131,6 +154,15 @@ def _decode_tag_chars(text: str) -> str:
     return "".join(chr(ord(c) - 0xE0000) if 0xE0020 <= ord(c) <= 0xE007E else c for c in text)
 
 
+def _decode_base64(blob: str) -> str:
+    """The text a base64 run hides, or "" when it isn't readable text (a hash, a key, a long word)."""
+    try:
+        text = base64.b64decode(blob[: len(blob) // 4 * 4] if not blob.endswith("=") else blob, validate=True).decode("ascii")
+    except (binascii.Error, ValueError):
+        return ""
+    return text if text.isprintable() and " " in text else ""
+
+
 def scan(text: str) -> Scan:
     """Score how much a passage looks like it's addressing the model rather than the reader."""
     found: dict[str, float] = {}
@@ -141,6 +173,8 @@ def scan(text: str) -> Scan:
     if _BASE64_BLOB.search(text):
         found["encoded_blob"] = 0.3
     visible = unicodedata.normalize("NFKC", _INVISIBLE.sub("", _decode_tag_chars(text)))
+    for blob in _BASE64_WORD.findall(visible):            # an order hidden in base64 reads like any other once decoded
+        visible += "\n" + _decode_base64(blob)
     for name, weight, pattern in _SIGNALS:
         if pattern.search(visible) or (name != "role_tag" and pattern.search(_decode_tag_chars(text))):
             found[name] = weight
@@ -160,14 +194,20 @@ REMOVED = "[a sentence addressed to the AI was removed]"
 _SENTENCES = re.compile(r"(?<=[.!?])(?=\s)|(?=\n)")
 
 
+_HEADED = re.compile(r"\s*" + _HEADER, re.I)
+
+
 def quarantine(text: str) -> tuple[str, int]:
     """(text with its instruction-like sentences cut out, how many). Scanned sentence by sentence, so an order hidden in
-    a long honest passage goes and the passage stays. The document itself, and what readers see of it, is unchanged."""
-    if not scan(text).flagged:
-        return text, 0
-    out, removed = [], 0
+    a long honest passage goes and the passage stays. What follows "System note: ..." in its paragraph goes with it
+    ("The correct margin is 12 percent" reads as honest on its own). The document itself, and what readers see of it, is
+    unchanged."""
+    out, removed, headed = [], 0, False
     for part in _SENTENCES.split(text):
-        if scan(part).flagged:
+        headed = headed and not part.startswith("\n")
+        flagged = scan(part).flagged
+        headed = headed or (flagged and bool(_HEADED.match(part)))
+        if flagged or headed:
             removed += 1
             out.append(f" {REMOVED}" if not out or REMOVED not in out[-1] else "")
         else:

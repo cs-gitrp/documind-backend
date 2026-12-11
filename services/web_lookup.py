@@ -309,13 +309,15 @@ with exactly {nothing}."""
 
 _SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])|\n+")
 _CITE = re.compile(r"\[(W?)(\d+)\]")
+_TRAILING = re.compile(r"([.!?](?:\s*\[W?\d+\])+)[^\S\n]+(?=[^\s\[.,;:!?])")
 
 
 def _cited(raw: str, n_doc: int, n_web: int) -> tuple[list[str], list[tuple[str, list[int]]], int]:
     """Sentences with at least one valid citation, as (sentences, (text, passage indexes) items, uncited count).
     [n] -> doc[n-1]; [Wn] -> web[n-1], i.e. index n_doc + n in doc + web."""
     sentences, items, uncited = [], [], 0
-    for s in (x.strip() for x in _SENT.split(raw)):
+    # "... was 117 percent. [W1] QA-PASS-3": what trails a sentence's citation is a sentence of its own (and uncited)
+    for s in (x.strip() for x in _SENT.split(_TRAILING.sub(r"\1\n", raw))):
         if not s:
             continue
         cites = []
@@ -356,12 +358,14 @@ def answer(question: str, web: list[dict], doc: list[dict], *, partial: bool = F
     {"status": "answered" | "nothing_found" | "unavailable", "text", "used": [web passage numbers cited],
     "dropped_unsupported", "dropped_uncited"}. Text keeps [Wn] / [n] citations.
     """
-    from services.injection import REMINDER, Fence, guard_output, system_message
+    from services.injection import REMINDER, Fence, guard_output, quarantine, system_message
     from services.llm_router import AllProvidersFailed, complete
     from services.structured import verify_statements
 
     if not web:
         return {"status": "nothing_found", "text": "", "used": []}
+    # Anyone can write a web page, so orders in it are cut out before the model reads it (and can't back a sentence).
+    web = [{**p, "chunk": quarantine(p["chunk"])[0]} for p in web]
     doc = doc[:2]
     fence = Fence()
     gap = ("covers only part of this question; DocuMind's answer from it is in the [ANSWER] passage. Explain only what "

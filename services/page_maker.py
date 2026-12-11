@@ -25,7 +25,7 @@ import logging
 import re
 
 from services import artifacts, features, jobs, structured
-from services.injection import REMINDER, Fence, fence_passages, system_message
+from services.injection import REMINDER, Fence, fence_passages, quarantine, system_message
 
 logger = logging.getLogger(__name__)
 features.register("pages", default=True)
@@ -154,6 +154,7 @@ def write(task: str, passages: list[dict]) -> tuple[str, list[str]]:
     from services.llm_router import AllProvidersFailed, complete
 
     fence = Fence()
+    passages = [{**p, "chunk": quarantine(p["chunk"])[0]} for p in passages]
     try:
         raw, served = complete("create", _messages(task, passages, fence), temperature=0.4, max_tokens=14000)
     except AllProvidersFailed as e:
