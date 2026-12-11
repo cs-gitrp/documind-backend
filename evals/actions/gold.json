@@ -1,0 +1,33 @@
+{
+ "_note": "Hand-written fictional fixtures (evals/templates/fixtures). Each gold item matches an extracted item whose who + text + due contains every 'must' string (case-insensitive). 'status' is the expected date status; 'date' the expected ISO date when exact.",
+ "docs": {
+  "notice.txt": [
+   {"must": ["renewal application", "15 January 2027"], "status": "exact", "date": "2027-01-15"},
+   {"must": ["fee", "31 January 2027"], "status": "exact", "date": "2027-01-31"},
+   {"must": ["inspection", "30 days"], "status": "relative"},
+   {"must": ["notify"]},
+   {"must": ["certificate"]}
+  ],
+  "lease.txt": [
+   {"must": ["rent", "2,150"]},
+   {"must": ["security deposit", "3,225"]},
+   {"must": ["return", "deposit", "21 days"], "status": "relative"},
+   {"must": ["repair", "7 days"], "status": "relative"},
+   {"must": ["leak", "24 hours"], "status": "relative"},
+   {"must": ["non-renewal", "60 days"], "status": "relative"},
+   {"must": ["insurance", "100,000"]}
+  ],
+  "meeting.txt": [
+   {"must": ["Sofia", "27 November"], "status": "no_year"},
+   {"must": ["Arjun", "4 December"], "status": "no_year"},
+   {"must": ["Tom", "18 November"], "status": "no_year"},
+   {"must": ["Dana", "marketing"]}
+  ],
+  "policy.txt": [
+   {"must": ["VPN"]},
+   {"must": ["two weeks"], "status": "relative"},
+   {"must": ["60 days"], "status": "relative"},
+   {"must": ["personal devices"]}
+  ]
+ }
+}
