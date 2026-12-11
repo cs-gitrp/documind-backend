@@ -224,16 +224,16 @@ def test_model_verdicts_skip_the_llm_and_unsure_claims_go_to_it(monkeypatch):
 
     def fake_llm(items, passages):
         asked.extend(t for t, _ in items)
-        return ["yes"] * len(items)
+        return ["no" if "Berlin" in t else "yes" for t, _ in items]
 
     monkeypatch.setattr(structured, "llm_verify_statements", fake_llm)
     answer = ("Revenue was 48.2 million dollars [1]. Growth came from the Atlas platform [1]. "
               "The company opened a Berlin office [1]. The document does not mention the headcount.")
     claims = claim_check.check_answer(answer, [{"chunk": PASSAGE}])
     assert claims[0]["text"] == "Revenue was 48.2 million dollars." and claims[0]["evidence_verified"]
-    assert asked == ["Growth came from the Atlas platform."]
+    assert asked == ["Growth came from the Atlas platform.", "The company opened a Berlin office."]   # its "no" isn't final
     assert [c["supported"] for c in claims] == ["yes", "yes", "no", "n/a"]
-    assert [c["checker"] for c in claims] == ["model", "llm", "model", "rules"]
+    assert [c["checker"] for c in claims] == ["model", "llm", "llm", "rules"]
 
 
 def test_unsure_claims_are_not_checked_when_the_llm_is_down(monkeypatch):
@@ -249,7 +249,7 @@ def test_structured_items_use_the_model_then_the_llm(monkeypatch):
     from services import structured
 
     _fake_verifier(monkeypatch)
-    monkeypatch.setattr(structured, "llm_verify_statements", lambda items, passages: ["partial"] * len(items))
+    monkeypatch.setattr(structured, "llm_verify_statements", lambda items, passages: ["no" if "Berlin" in t else "partial" for t, _ in items])
     labels = structured.verify_statements([("Revenue was 48.2 million", [1]), ("Atlas drove growth", [1]),
                                            ("A Berlin office opened", [1])], [{"chunk": PASSAGE}])
     assert labels == ["yes", "partial", "no"]
@@ -288,3 +288,18 @@ def test_fast_answer_ends_cleanly_when_every_model_is_rate_limited(monkeypatch):
     body = TestClient(app).post("/api/chat/", json={"query": "What was revenue?", "document_id": _doc(), "mode": "rag"},
                                 headers=H).text
     assert chat.UNAVAILABLE in body and "__SESSION_ID__" in body
+
+
+def test_a_confident_no_from_the_small_model_never_removes_a_statement(monkeypatch):
+    from services import structured, verifier
+
+    class Rejects:
+        def judge(self, claim, passages):
+            return verifier.Verdict("no", 0.99, "")
+
+    monkeypatch.setattr(verifier, "get_model", lambda: Rejects())
+    monkeypatch.setattr(structured, "llm_verify_statements", lambda items, passages: ["yes"] * len(items))
+    item = [("Growth came mainly from the Atlas data platform.", [1])]
+    assert structured.verify_statements(item, [{"chunk": PASSAGE}]) == ["yes"]
+    monkeypatch.setattr(structured, "llm_verify_statements", lambda items, passages: None)      # no LLM: not checked, so kept
+    assert structured.verify_statements(item * 2, [{"chunk": PASSAGE}]) is None
