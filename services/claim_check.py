@@ -14,7 +14,7 @@ import json
 import re
 
 from services import verifier  # noqa: F401  (registers the fast_verifier flag at startup)
-from services.text_match import contains_evidence
+from services.text_match import quotes
 
 CHECK_PROMPT = """Check an answer against the passages it was written from. Be skeptical: answers often
 add plausible details that the passages do not contain.
@@ -34,8 +34,6 @@ Split the ANSWER into its distinct factual claims (skip filler). For each claim 
 - "evidence": for yes/partial, a VERBATIM quote (5-30 words) from the passages; "" for no
 
 Return ONLY JSON: {{"claims": [{{"text": "...", "cited": [1], "supported": "yes", "evidence": "..."}}]}}"""
-
-_FRAGMENT_SPLIT = re.compile(r"\.{2,}|…|\s\|\s")
 
 
 def parse_json_object(raw: str) -> dict | None:
@@ -64,8 +62,7 @@ def verify_claims(claims: list[dict], passages_text: str) -> list[dict]:
             out.append(c)
             continue
         quote = str(c.get("evidence") or "")
-        fragments = [f.strip() for f in _FRAGMENT_SPLIT.split(quote) if len(f.split()) >= 3]
-        c["evidence_verified"] = bool(fragments) and all(contains_evidence(passages_text, f, min_cover=0.8) for f in fragments)
+        c["evidence_verified"] = quotes(passages_text, quote)
         if label in ("yes", "partial") and not c["evidence_verified"]:
             c["supported_raw"], label = label, "no"
         c["supported"] = label if label in ("yes", "partial", "no") else "no"
