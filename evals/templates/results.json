@@ -2,21 +2,18 @@
  "runs": 6,
  "sections_scored": 31,
  "sections_unavailable": 0,
- "status_accuracy": 0.9355,
- "fact_recall": 0.8776,
+ "status_accuracy": 0.6452,
+ "fact_recall": 0.0204,
  "facts": 49,
- "false_fills": 0,
+ "false_fills": 11,
  "negatives": 11,
  "models": [
-  "gemini:gemini-3.5-flash-lite",
-  "groq:openai/gpt-oss-20b",
-  "openrouter:nvidia/nemotron-3.5-super-vl:free"
+  "fake:fake"
  ],
  "judge_labels": {
-  "yes": 67,
-  "no": 1
+  "yes": 31
  },
- "item_precision": 0.9853,
+ "item_precision": 1.0,
  "rows": [
   {
    "doc": "lease.txt",
@@ -24,13 +21,14 @@
    "section": "parties",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "Harbor Lane Properties",
+    "Mira Okafor"
+   ],
    "items": [
-    "Harbor Lane Properties LLC, the Landlord",
-    "Mira Okafor, the Tenant"
+    "RESIDENTIAL LEASE AGREEMENT This Residential Lease Agreement is made on 3 March"
    ],
    "judged": [
-    "yes",
     "yes"
    ]
   },
@@ -40,17 +38,15 @@
    "section": "term",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "1 April 2026",
+    "31 March 2027",
+    "60 days"
+   ],
    "items": [
-    "The lease begins on 1 April 2026",
-    "The lease ends on 31 March 2027",
-    "The lease renews automatically for successive one-year terms",
-    "Either party may give written notice of non-renewal at least 60 days before the end of the current term"
+    "RESIDENTIAL LEASE AGREEMENT This Residential Lease Agreement is made on 3 March"
    ],
    "judged": [
-    "yes",
-    "yes",
-    "yes",
     "yes"
    ]
   },
@@ -59,27 +55,35 @@
    "template": "contract_review",
    "section": "payment",
    "want": "found",
-   "status": "not_found",
+   "status": "found",
    "missing_facts": [
     "2,150",
     "75",
     "3,225"
    ],
-   "items": [],
-   "judged": []
+   "items": [
+    "RESIDENTIAL LEASE AGREEMENT This Residential Lease Agreement is made on 3 March"
+   ],
+   "judged": [
+    "yes"
+   ]
   },
   {
    "doc": "lease.txt",
    "template": "contract_review",
    "section": "obligations",
    "want": "found",
-   "status": "not_found",
+   "status": "found",
    "missing_facts": [
     "7 days",
     "24 hours"
    ],
-   "items": [],
-   "judged": []
+   "items": [
+    "RESIDENTIAL LEASE AGREEMENT This Residential Lease Agreement is made on 3 March"
+   ],
+   "judged": [
+    "yes"
+   ]
   },
   {
    "doc": "lease.txt",
@@ -87,17 +91,15 @@
    "section": "termination",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "60 days",
+    "one month's rent",
+    "14 days"
+   ],
    "items": [
-    "The lease renews automatically for successive one-year terms unless either party gives written notice of non-renewal at least 60 days before the end of the current term.",
-    "The Tenant may end this lease early by giving 60 days' written notice and paying an early-termination fee equal to one month's rent.",
-    "The Landlord may end this lease if rent is more than 30 days late, after giving 14 days' written notice to pay or leave.",
-    "On termination the Tenant shall return all keys and leave the apartment in the condition it was received, apart from normal wear and tear."
+    "RESIDENTIAL LEASE AGREEMENT This Residential Lease Agreement is made on 3 March"
    ],
    "judged": [
-    "yes",
-    "yes",
-    "yes",
     "yes"
    ]
   },
@@ -107,25 +109,14 @@
    "section": "risks",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "100,000",
+    "indemnif"
+   ],
    "items": [
-    "Rent paid after the fifth day of the month incurs a late fee of $75.",
-    "The Landlord may increase the rent at renewal by no more than 4% per year, with 90 days' written notice.",
-    "No more than one pet under 25 pounds is permitted, with a non-refundable pet fee of $300.",
-    "The Tenant may end this lease early by giving 60 days' written notice and paying an early-termination fee equal to one month's rent.",
-    "The Landlord may end this lease if rent is more than 30 days late, after giving 14 days' written notice to pay or leave.",
-    "The Tenant shall carry renters' insurance with at least $100,000 of liability coverage.",
-    "The Tenant shall indemnify the Landlord against claims arising from the Tenant's negligence or that of the Tenant's guests.",
-    "The Landlord is not liable for loss of or damage to the Tenant's personal property, except where caused by the Landlord's negligence."
+    "RESIDENTIAL LEASE AGREEMENT This Residential Lease Agreement is made on 3 March"
    ],
    "judged": [
-    "yes",
-    "yes",
-    "yes",
-    "yes",
-    "yes",
-    "yes",
-    "yes",
     "yes"
    ]
   },
@@ -136,10 +127,11 @@
    "want": "found",
    "status": "found",
    "missing_facts": [
-    "20 November"
+    "20 November",
+    "two-step"
    ],
    "items": [
-    "Adopt the two-step onboarding flow for the January release."
+    "Product team weekly sync: minutes Date: 12 November 2026. Attendees: Dana Whitfield"
    ],
    "judged": [
     "yes"
@@ -151,17 +143,15 @@
    "section": "actions",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "27 November",
+    "4 December",
+    "18 November"
+   ],
    "items": [
-    "Sofia will deliver final designs by 27 November.",
-    "Arjun will add a self-service password reset by 4 December.",
-    "Tom will publish a help-centre article on password resets by 18 November.",
-    "Dana will ask marketing for the conversion data by the next sync."
+    "Product team weekly sync: minutes Date: 12 November 2026. Attendees: Dana Whitfield"
    ],
    "judged": [
-    "yes",
-    "yes",
-    "yes",
     "yes"
    ]
   },
@@ -171,12 +161,14 @@
    "section": "open",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "annual price"
+   ],
    "items": [
-    "Should the pricing page default to annual prices?"
+    "Product team weekly sync: minutes Date: 12 November 2026. Attendees: Dana Whitfield"
    ],
    "judged": [
-    "no"
+    "yes"
    ]
   },
   {
@@ -185,17 +177,14 @@
    "section": "risks",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "31 December",
+    "one person short"
+   ],
    "items": [
-    "two flaky payment tests",
-    "support backlog grew from 140 to 210 tickets in two weeks, mostly password-reset requests",
-    "the payments provider deprecates its old API on 31 December, and the migration is not yet scheduled",
-    "the design team is one person short until a new hire starts in January, which could delay the onboarding work"
+    "Product team weekly sync: minutes Date: 12 November 2026. Attendees: Dana Whitfield"
    ],
    "judged": [
-    "yes",
-    "yes",
-    "yes",
     "yes"
    ]
   },
@@ -205,13 +194,13 @@
    "section": "question",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "mathematics"
+   ],
    "items": [
-    "The study asks whether switching to a four-day week changes attendance and mathematics test scores.",
-    "Many rural school districts moved to a four-day week to save money and attract teachers, but its effect on students is unclear."
+    "Effects of a Four-Day School Week on Attendance and Test Scores: Evidence"
    ],
    "judged": [
-    "yes",
     "yes"
    ]
   },
@@ -221,17 +210,16 @@
    "section": "method",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "42",
+    "118",
+    "61,400",
+    "difference-in-differences"
+   ],
    "items": [
-    "Used administrative records from 42 rural districts in three states that switched to a four-day week between 2015 and 2019, and 118 similar districts that kept a five-day week.",
-    "The sample covers 61,400 students in grades 3 to 8.",
-    "Employed a difference-in-differences design comparing changes before and after the switch in switching districts with changes in comparison districts over the same years.",
-    "Measured outcomes are the attendance rate and standardised mathematics scores."
+    "Effects of a Four-Day School Week on Attendance and Test Scores: Evidence"
    ],
    "judged": [
-    "yes",
-    "yes",
-    "yes",
     "yes"
    ]
   },
@@ -241,17 +229,15 @@
    "section": "results",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "1.2 percentage points",
+    "0.07",
+    "0.11"
+   ],
    "items": [
-    "Attendance rose by 1.2 percentage points in switching districts relative to comparison districts.",
-    "Mathematics scores fell by 0.07 standard deviations on average three years after the switch.",
-    "The decline was larger, 0.11 standard deviations, in districts that cut total instructional hours by more than 10 percent.",
-    "Districts that kept total hours roughly unchanged by lengthening the remaining days showed no significant decline."
+    "Effects of a Four-Day School Week on Attendance and Test Scores: Evidence"
    ],
    "judged": [
-    "yes",
-    "yes",
-    "yes",
     "yes"
    ]
   },
@@ -261,17 +247,14 @@
    "section": "limits",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "reading",
+    "urban"
+   ],
    "items": [
-    "Districts chose whether to switch, so unobserved differences between switching and comparison districts may bias the estimates.",
-    "The data include only mathematics scores, not reading.",
-    "The authors cannot observe what students did on the fifth day.",
-    "The results may not generalise to urban districts."
+    "Effects of a Four-Day School Week on Attendance and Test Scores: Evidence"
    ],
    "judged": [
-    "yes",
-    "yes",
-    "yes",
     "yes"
    ]
   },
@@ -281,15 +264,13 @@
    "section": "implications",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "instructional hours"
+   ],
    "items": [
-    "A four-day week modestly improves attendance but lowers mathematics achievement when it reduces instructional time.",
-    "Districts considering the change should keep total instructional hours constant.",
-    "States should track outcomes for districts that switch."
+    "Effects of a Four-Day School Week on Attendance and Test Scores: Evidence"
    ],
    "judged": [
-    "yes",
-    "yes",
     "yes"
    ]
   },
@@ -299,17 +280,14 @@
    "section": "scope",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "contractors",
+    "interns"
+   ],
    "items": [
-    "This policy applies to all full-time and part-time employees.",
-    "It does not apply to contractors.",
-    "It does not apply to interns.",
-    "It does not apply to employees in roles that require on-site equipment, such as laboratory and facilities staff."
+    "Remote Work Policy (version 2.1, effective 1 February 2026) Purpose This policy"
    ],
    "judged": [
-    "yes",
-    "yes",
-    "yes",
     "yes"
    ]
   },
@@ -319,25 +297,16 @@
    "section": "requirements",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "90-day",
+    "VPN",
+    "10:00",
+    "30 days"
+   ],
    "items": [
-    "Employees may work remotely after completing their 90-day probation period.",
-    "Remote employees must be reachable by chat and phone between 10:00 and 15:00 in their local time zone.",
-    "Employees must work from a private space.",
-    "Employees must use the company VPN for all work systems.",
-    "Company data must not be stored on personal devices.",
-    "Employees must not work remotely from outside the country for more than 30 days in a calendar year without approval from HR.",
-    "Remote work requests must be submitted to the manager at least two weeks before the planned start.",
-    "Expense claims for internet costs must be filed within 60 days."
+    "Remote Work Policy (version 2.1, effective 1 February 2026) Purpose This policy"
    ],
    "judged": [
-    "yes",
-    "yes",
-    "yes",
-    "yes",
-    "yes",
-    "yes",
-    "yes",
     "yes"
    ]
   },
@@ -347,19 +316,15 @@
    "section": "allowed",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "500",
+    "40",
+    "four days"
+   ],
    "items": [
-    "Employees may work remotely after completing their 90-day probation period.",
-    "The company provides a laptop and a one-time home-office allowance of $500 for a desk, chair or monitor.",
-    "Remote employees may claim up to $40 per month toward internet costs.",
-    "Employees may work remotely up to four days a week; full-time remote work is allowed with their manager's approval.",
-    "Employees with a documented medical need may request full-time remote work through HR, regardless of probation status."
+    "Remote Work Policy (version 2.1, effective 1 February 2026) Purpose This policy"
    ],
    "judged": [
-    "yes",
-    "yes",
-    "yes",
-    "yes",
     "yes"
    ]
   },
@@ -369,15 +334,14 @@
    "section": "exceptions",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "five working days",
+    "medical"
+   ],
    "items": [
-    "The policy does not apply to contractors, interns, or employees in roles that require on-site equipment, such as laboratory and facilities staff.",
-    "Managers may require on-site attendance for onboarding, quarterly planning and client visits, with at least five working days' notice.",
-    "Employees with a documented medical need may request full-time remote work through HR, regardless of probation status."
+    "Remote Work Policy (version 2.1, effective 1 February 2026) Purpose This policy"
    ],
    "judged": [
-    "yes",
-    "yes",
     "yes"
    ]
   },
@@ -387,15 +351,15 @@
    "section": "consequences",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "two weeks",
+    "60 days",
+    "disciplinary"
+   ],
    "items": [
-    "Remote work requests must be submitted to the manager at least two weeks before the planned start.",
-    "Expense claims for internet costs must be filed within 60 days.",
-    "Breaking the data or VPN rules may lead to remote work privileges being withdrawn and to disciplinary action, up to termination of employment."
+    "Remote Work Policy (version 2.1, effective 1 February 2026) Purpose This policy"
    ],
    "judged": [
-    "yes",
-    "yes",
     "yes"
    ]
   },
@@ -404,110 +368,154 @@
    "template": "paper_digest",
    "section": "question",
    "want": "not_found",
-   "status": "not_found",
+   "status": "found",
    "missing_facts": [],
-   "items": [],
-   "judged": []
+   "items": [
+    "RESIDENTIAL LEASE AGREEMENT This Residential Lease Agreement is made on 3 March"
+   ],
+   "judged": [
+    "yes"
+   ]
   },
   {
    "doc": "lease.txt",
    "template": "paper_digest",
    "section": "method",
    "want": "not_found",
-   "status": "not_found",
+   "status": "found",
    "missing_facts": [],
-   "items": [],
-   "judged": []
+   "items": [
+    "RESIDENTIAL LEASE AGREEMENT This Residential Lease Agreement is made on 3 March"
+   ],
+   "judged": [
+    "yes"
+   ]
   },
   {
    "doc": "lease.txt",
    "template": "paper_digest",
    "section": "results",
    "want": "not_found",
-   "status": "not_found",
+   "status": "found",
    "missing_facts": [],
-   "items": [],
-   "judged": []
+   "items": [
+    "RESIDENTIAL LEASE AGREEMENT This Residential Lease Agreement is made on 3 March"
+   ],
+   "judged": [
+    "yes"
+   ]
   },
   {
    "doc": "lease.txt",
    "template": "paper_digest",
    "section": "limits",
    "want": "not_found",
-   "status": "not_found",
+   "status": "found",
    "missing_facts": [],
-   "items": [],
-   "judged": []
+   "items": [
+    "RESIDENTIAL LEASE AGREEMENT This Residential Lease Agreement is made on 3 March"
+   ],
+   "judged": [
+    "yes"
+   ]
   },
   {
    "doc": "lease.txt",
    "template": "paper_digest",
    "section": "implications",
    "want": "not_found",
-   "status": "not_found",
+   "status": "found",
    "missing_facts": [],
-   "items": [],
-   "judged": []
+   "items": [
+    "RESIDENTIAL LEASE AGREEMENT This Residential Lease Agreement is made on 3 March"
+   ],
+   "judged": [
+    "yes"
+   ]
   },
   {
    "doc": "paper.txt",
    "template": "contract_review",
    "section": "parties",
    "want": "not_found",
-   "status": "not_found",
+   "status": "found",
    "missing_facts": [],
-   "items": [],
-   "judged": []
+   "items": [
+    "Effects of a Four-Day School Week on Attendance and Test Scores: Evidence"
+   ],
+   "judged": [
+    "yes"
+   ]
   },
   {
    "doc": "paper.txt",
    "template": "contract_review",
    "section": "term",
    "want": "not_found",
-   "status": "not_found",
+   "status": "found",
    "missing_facts": [],
-   "items": [],
-   "judged": []
+   "items": [
+    "Effects of a Four-Day School Week on Attendance and Test Scores: Evidence"
+   ],
+   "judged": [
+    "yes"
+   ]
   },
   {
    "doc": "paper.txt",
    "template": "contract_review",
    "section": "payment",
    "want": "not_found",
-   "status": "not_found",
+   "status": "found",
    "missing_facts": [],
-   "items": [],
-   "judged": []
+   "items": [
+    "Effects of a Four-Day School Week on Attendance and Test Scores: Evidence"
+   ],
+   "judged": [
+    "yes"
+   ]
   },
   {
    "doc": "paper.txt",
    "template": "contract_review",
    "section": "obligations",
    "want": "not_found",
-   "status": "not_found",
+   "status": "found",
    "missing_facts": [],
-   "items": [],
-   "judged": []
+   "items": [
+    "Effects of a Four-Day School Week on Attendance and Test Scores: Evidence"
+   ],
+   "judged": [
+    "yes"
+   ]
   },
   {
    "doc": "paper.txt",
    "template": "contract_review",
    "section": "termination",
    "want": "not_found",
-   "status": "not_found",
+   "status": "found",
    "missing_facts": [],
-   "items": [],
-   "judged": []
+   "items": [
+    "Effects of a Four-Day School Week on Attendance and Test Scores: Evidence"
+   ],
+   "judged": [
+    "yes"
+   ]
   },
   {
    "doc": "paper.txt",
    "template": "contract_review",
    "section": "risks",
    "want": "not_found",
-   "status": "not_found",
+   "status": "found",
    "missing_facts": [],
-   "items": [],
-   "judged": []
+   "items": [
+    "Effects of a Four-Day School Week on Attendance and Test Scores: Evidence"
+   ],
+   "judged": [
+    "yes"
+   ]
   }
  ]
 }

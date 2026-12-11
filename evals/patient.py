@@ -55,7 +55,7 @@ def install(roles: tuple[str, ...] = ("judge",)) -> None:
         key = hashlib.sha256(json.dumps([role, messages, kw], sort_keys=True, default=str).encode()).hexdigest()
         # An eval's own scoring call (not the app's) is always answered by one model, so scores stay comparable.
         judging = role == "judge" and not sys._getframe(1).f_globals.get("__name__", "").startswith("services.")
-        if key in data and not (judging and not str(data[key].get("model")).endswith(JUDGE)):
+        if key in data and data[key]["text"].strip() and not (judging and not str(data[key].get("model")).endswith(JUDGE)):
             provider, _, model = (data[key].get("model") or "cache:saved").partition(":")
             return data[key]["text"], llm_router.Candidate(provider, model)     # callers record which model served
         wait = 60
@@ -63,6 +63,9 @@ def install(roles: tuple[str, ...] = ("judge",)) -> None:
             try:
                 pin.on = judging
                 text, used = original(role, messages, **kw)
+                if judging and not text.strip():        # it spent the whole reply thinking: an item without a verdict
+                    pin.on = judging
+                    text, used = original(role, messages, **{**kw, "max_tokens": 2 * kw.get("max_tokens", 2000)})
                 break
             except llm_router.AllProvidersFailed as e:
                 # a per-minute limit clears in seconds and says so; only a wait without a hint, or a long one, grows
