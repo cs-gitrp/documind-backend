@@ -2,13 +2,14 @@
 
 | Eval | State | Runs | Updated | Detail |
 |---|---|---|---|---|
-| consistency | done | 3 | 2026-12-10 14:12 UTC | 3 min |
-| consistency_heldout | done | 1 | 2026-12-10 14:21 UTC | 9 min |
-| actions | done | 2 | 2026-12-10 15:31 UTC | 70 min |
-| templates | done | 2 | 2026-12-10 21:58 UTC | 165 min |
-| pages | done | 1 | 2026-12-11 00:04 UTC | 126 min |
-| diagrams | running | 4 | 2026-12-11 05:49 UTC |  |
+| consistency | running | 1 | 2026-12-11 06:13 UTC |  |
+| consistency_heldout | waiting | 0 |  |  |
+| actions | waiting | 0 |  |  |
+| templates | waiting | 0 |  |  |
+| pages | waiting | 0 |  |  |
+| diagrams | waiting | 0 |  |  |
 | compare | waiting | 0 |  |  |
+| compare_model | waiting | 0 |  |  |
 | notebook | waiting | 0 |  |  |
 | maps | waiting | 0 |  |  |
 | study | waiting | 0 |  |  |
