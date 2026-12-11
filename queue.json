@@ -95,9 +95,10 @@
  },
  "templates@4": {
   "runs": 2,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-11 16:04 UTC",
-  "crashes": 0
+  "state": "done",
+  "detail": "99 min",
+  "at": "2026-12-11 17:43 UTC",
+  "crashes": 0,
+  "code": "6101e2f"
  }
 }

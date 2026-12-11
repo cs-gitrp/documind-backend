@@ -2,8 +2,8 @@
  "runs": 6,
  "sections_scored": 31,
  "sections_unavailable": 0,
- "status_accuracy": 0.9032,
- "fact_recall": 0.7551,
+ "status_accuracy": 0.9677,
+ "fact_recall": 0.9592,
  "facts": 49,
  "false_fills": 0,
  "negatives": 11,
@@ -12,23 +12,26 @@
   "groq:openai/gpt-oss-20b"
  ],
  "judge_labels": {
-  "yes": 66,
+  "yes": 78,
   "no": 1
  },
- "item_precision": 0.9851,
+ "item_precision": 0.9873,
  "rows": [
   {
    "doc": "lease.txt",
    "template": "contract_review",
    "section": "parties",
    "want": "found",
-   "status": "not_found",
-   "missing_facts": [
-    "Harbor Lane Properties",
-    "Mira Okafor"
+   "status": "found",
+   "missing_facts": [],
+   "items": [
+    "Harbor Lane Properties LLC, the Landlord",
+    "Mira Okafor, the Tenant"
    ],
-   "items": [],
-   "judged": []
+   "judged": [
+    "yes",
+    "yes"
+   ]
   },
   {
    "doc": "lease.txt",
@@ -235,15 +238,24 @@
    "template": "paper_digest",
    "section": "method",
    "want": "found",
-   "status": "not_found",
-   "missing_facts": [
-    "42",
-    "118",
-    "61,400",
-    "difference-in-differences"
+   "status": "found",
+   "missing_facts": [],
+   "items": [
+    "42 rural districts that switched to a four-day week between 2015 and 2019",
+    "118 similar districts that kept a five-day week",
+    "61,400 students in grades 3 to 8",
+    "difference-in-differences design comparing changes before and after the switch in switching districts with changes in comparison districts over the same years",
+    "attendance rate",
+    "standardised mathematics scores"
    ],
-   "items": [],
-   "judged": []
+   "judged": [
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ]
   },
   {
    "doc": "paper.txt",
@@ -251,15 +263,17 @@
    "section": "results",
    "want": "found",
    "status": "found",
-   "missing_facts": [
-    "1.2 percentage points",
-    "0.07",
-    "0.11"
-   ],
+   "missing_facts": [],
    "items": [
+    "Attendance rose by 1.2 percentage points in switching districts relative to comparison districts",
+    "Mathematics scores fell by 0.07 standard deviations on average three years after the switch",
+    "The decline was larger, 0.11 standard deviations, in districts that cut total instructional hours by more than 10 percent",
     "Districts that kept total hours roughly unchanged by lengthening the remaining days showed no significant decline"
    ],
    "judged": [
+    "yes",
+    "yes",
+    "yes",
     "yes"
    ]
   },
@@ -317,20 +331,19 @@
    "section": "requirements",
    "want": "found",
    "status": "found",
-   "missing_facts": [
-    "90-day",
-    "30 days"
-   ],
+   "missing_facts": [],
    "items": [
     "Employees may work remotely after completing their 90‑day probation period",
     "Remote employees must be reachable by chat and phone between 10:00 and 15:00 in their local time zone",
     "Remote employees must work from a private space and must use the company VPN for all work systems",
     "Company data must not be stored on personal devices",
+    "Employees must not work remotely from outside the country for more than 30 days in a calendar year without approval from HR",
     "Remote work requests must be submitted to the manager at least two weeks before the planned start",
     "Expense claims for internet costs must be filed within 60 days",
     "Breaking the data or VPN rules may lead to remote work privileges being withdrawn and to disciplinary action, up to termination of employment"
    ],
    "judged": [
+    "yes",
     "yes",
     "yes",
     "yes",
@@ -346,16 +359,18 @@
    "section": "allowed",
    "want": "found",
    "status": "found",
-   "missing_facts": [],
+   "missing_facts": [
+    "four days"
+   ],
    "items": [
     "Employees may work remotely after completing their 90‑day probation period",
     "Remote employees must be reachable by chat and phone between 10:00 and 15:00 in their local time zone",
     "Employees must work from a private space and must use the company VPN for all work systems",
     "Company data must not be stored on personal devices",
+    "Employees must not work remotely from outside the country for more than 30 days in a calendar year without approval from HR",
     "The company provides a laptop",
     "The company provides a one‑time home‑office allowance of $500 for a desk, chair or monitor",
-    "Remote employees may claim up to $40 per month toward internet costs",
-    "Employees may work remotely up to four days a week; full‑time remote work is allowed with their manager's approval"
+    "Remote employees may claim up to $40 per month toward internet costs"
    ],
    "judged": [
     "yes",
