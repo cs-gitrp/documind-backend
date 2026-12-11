@@ -178,6 +178,11 @@ def restore() -> bool:
             sealed = [_unseal(p) for p in Path(tmp).rglob("*") if p.is_file() and ".cache" not in p.parts]
             plaintext = sealed.count(False)
             db_path().parent.mkdir(parents=True, exist_ok=True)
+            # Close connections a module may have opened when it was imported: replacing the file under one gives
+            # "disk I/O error" on every later use (this took the live app down on 11 Dec 2026).
+            from models.database import engine
+
+            engine.dispose()
             for side in ("-wal", "-shm"):                # a stale write-ahead log would be replayed onto the snapshot
                 Path(str(db_path()) + side).unlink(missing_ok=True)
             shutil.copyfile(Path(tmp) / DB_IN_REPO, db_path())
