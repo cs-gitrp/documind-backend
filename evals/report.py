@@ -64,10 +64,17 @@ def measures(job: str, d: dict) -> list[tuple[str, int, int]]:
         s = d["diagrams"]["summary"]
         return [("Diagrams: built", s["built"], s["asked"]), ("Diagrams: statements backed by the document", *_rows(d["diagrams"]))]
     if job in ("compare", "compare_model"):
-        name = "Compare (two versions)" if job == "compare" else "Compare (different documents)"
+        name = "Compare (two versions)" if job == "compare" else "Compare (two versions, as if unrelated)"
         mat = [s for s in d["seeds"] if s["material"]]
         return [(f"{name}: planted differences found", sum(bool(s["found_by"]) for s in mat), len(mat)),
                 (f"{name}: rows that are real differences", sum(not r["invented"] for r in d["row_list"]), len(d["row_list"]))]
+    if job == "compare_rewritten":
+        out = []
+        for key, name in (("test", "Compare (different documents)"), ("long", "Compare (different documents, long)")):
+            x = d[key]
+            out += [(f"{name}: differences found", x["found"], x["points"]),
+                    (f"{name}: rows that are real differences", x["rows"] - x["invented"], x["rows"])]
+        return out
     if job == "notebook":
         ok, _, n = _labels(d["totals"])
         return [("Notebook report: sentences backed by the pins", ok, n)]
