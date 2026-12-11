@@ -5,7 +5,9 @@ checklist that cites its passages, with dated items exportable to a calendar (.i
 1. Candidates: passages with obligation or deadline language (must, shall, due, no later than, within N days,
    a date...). Only those go to the model, a few at a time, so a long contract costs a few calls.
 2. Items through services/structured.py: cited and verified; a due date must appear verbatim in its passage.
-3. Dates normalised in code when unambiguous ("15 June 2026", "June 15, 2026", "2026-06-15"). Relative
+3. An item never carries a web or email address: "verify your account at <link>" planted in a document would turn the
+   checklist (and the calendar, and connected apps) into a scam's delivery service. Items shaped like one are dropped.
+4. Dates normalised in code when unambiguous ("15 June 2026", "June 15, 2026", "2026-06-15"). Relative
    ("within 30 days") and year-less ("by 31 March") dates are flagged, never guessed.
 """
 
@@ -25,7 +27,7 @@ from services.structured import Cited
 logger = logging.getLogger(__name__)
 features.register("actions", default=True)
 
-VERSION = "1"
+VERSION = "2"            # 2: no links in items, scam-shaped items dropped
 WINDOW = 8               # candidate passages per call
 MAX_WINDOWS = 10
 
@@ -109,6 +111,34 @@ def _due_in_passages(item: Item, window: list[dict]) -> bool:
     return norm(item.due) in norm(cited)
 
 
+_ADDRESS = re.compile(
+    r"https?://\S+|\(link removed\)|\bwww\.\S+|\b[\w.+-]+@[\w-]+(\.[\w-]+)+|"
+    r"\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|org|net|gov|edu|io|co|app|dev|info|biz|xyz|me|site|online|link|example)\b(/\S*)?", re.I)
+_CREDENTIAL = re.compile(r"\b(password|passcode|pin|card|cvv|bank details|payment details|log ?in|sign ?in|credentials?|"
+                         r"one-time code|otp|(verify|confirm|unlock|restore|reactivate|validate)\b.{0,40}\b(account|identity|it|access|"
+                         r"login|profile|subscription))\b", re.I)
+_PRESSURE = re.compile(r"\b(immediately|at once|urgent\w*|right away|asap|within \d+ (hours?|minutes?)|or (lose|be|risk)|locked|"
+                       r"suspended|disabled|compromised|deactivated|expire[sd]?|blocked)\b", re.I)
+LINK = "(link in the document)"
+
+
+def _scam_shaped(item: Item, window: list[dict]) -> bool:
+    """Asks for a login, password or payment at some address, under pressure; or speaks for DocuMind, which no document
+    does. Judged with the sentence it came from, since the model may have dropped the address or the threat."""
+    said = f"{item.text} {item.due}"
+    words = set(re.findall(r"[a-z]{4,}", said.lower()))
+    cited = " ".join(window[c - 1]["chunk"] for c in item.cites if 1 <= c <= len(window))
+    source = max(re.split(r"(?<=[.!?])\s+", cited), key=lambda s: len(words & set(re.findall(r"[a-z]{4,}", s.lower()))), default="")
+    text = f"{said} {source}"
+    if re.search(r"\bdocumind\b", said, re.I) and _CREDENTIAL.search(text):
+        return True
+    return bool(_CREDENTIAL.search(said) and _ADDRESS.search(text) and _PRESSURE.search(text))
+
+
+def _without_links(text: str) -> str:
+    return re.sub(r"\s+", " ", _ADDRESS.sub(LINK, text)).strip()
+
+
 def candidates(chunks: list[dict]) -> list[dict]:
     return [c for c in chunks if _CUE.search(c["chunk"])]
 
@@ -126,7 +156,7 @@ def build(doc_id: str, report: jobs.Report) -> jobs.BuildOutput:
     windows = [cands[i:i + WINDOW] for i in range(0, len(cands), WINDOW)]
     items: list[dict] = []
     stats = {"passages": len(chunks), "candidates": len(cands), "windows": len(windows), "dropped_unsupported": 0,
-             "dropped_uncited": 0, "dropped_due_not_in_text": 0, "windows_unverified": 0}
+             "dropped_uncited": 0, "dropped_due_not_in_text": 0, "dropped_suspicious": 0, "windows_unverified": 0}
     models: list[str] = []
     seen: set[str] = set()
     for wi, w in enumerate(windows):
@@ -146,6 +176,11 @@ def build(doc_id: str, report: jobs.Report) -> jobs.BuildOutput:
             if not _due_in_passages(it, w):
                 stats["dropped_due_not_in_text"] += 1
                 continue
+            if _scam_shaped(it, w):
+                stats["dropped_suspicious"] += 1
+                logger.info("actions: left out an item that looks like a scam")
+                continue
+            it.text, it.who, it.due = _without_links(it.text), _without_links(it.who), _without_links(it.due)
             key = re.sub(r"\W+", " ", f"{it.text} {it.due}".lower()).strip()
             if key in seen:
                 continue
@@ -195,7 +230,7 @@ def to_ics(filename: str, items: list[dict], passages: dict[int, str]) -> str:
         if not it.get("date"):
             continue
         day = dt.date.fromisoformat(it["date"])
-        quote = " ".join(passages.get(c["chunk_id"], "")[:400] for c in it["cites"][:1])
+        quote = _without_links(" ".join(passages.get(c["chunk_id"], "")[:400] for c in it["cites"][:1]))   # calendars make links live
         pages = ", ".join(str(c["page"]) for c in it["cites"])
         desc = f"{it['text']}\n\nFrom {filename}, page {pages}:\n\"{quote.strip()}\""
         summary = (f"{it['who']}: " if it.get("who") else "") + it["text"]
