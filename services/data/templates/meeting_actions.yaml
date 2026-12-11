@@ -1,0 +1,21 @@
+id: meeting_actions
+title: Meeting notes → actions
+description: Decisions, action items with owners and dates, and open questions from meeting notes.
+for: meeting notes, minutes, call summaries
+sections:
+  - id: decisions
+    title: Decisions
+    question: What was decided in the meeting?
+    instructions: Each decision as one item.
+  - id: actions
+    title: Action items
+    question: What action items were assigned, to whom, and by when?
+    instructions: One item per action, starting with the owner's name when given, and the due date exactly as written.
+  - id: open
+    title: Open questions
+    question: What questions or issues were left open or need follow-up?
+    instructions: Unresolved points and follow-ups.
+  - id: risks
+    title: Risks and blockers
+    question: What risks, blockers or concerns were raised?
+    instructions: Risks and blockers as stated.

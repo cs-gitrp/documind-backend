@@ -1,0 +1,19 @@
+Product team weekly sync: minutes
+Date: 12 November 2026. Attendees: Dana Whitfield (product lead), Arjun Mehta (engineering), Sofia Reyes (design), Tom Becker (support).
+
+1. Mobile release 3.2
+Arjun reported that the offline sync bug is fixed and all release tests pass except two flaky payment tests. The team agreed to ship release 3.2 on 20 November, with the payment tests quarantined. Decision: release 3.2 ships on 20 November.
+
+2. Onboarding redesign
+Sofia presented three onboarding flows. The group chose the two-step flow because it scored best in the usability study (8 of 10 participants finished without help). Decision: adopt the two-step onboarding flow for the January release. Sofia will deliver final designs by 27 November.
+
+3. Support backlog
+Tom said the support backlog grew from 140 to 210 tickets in two weeks, mostly password-reset requests. Arjun will add a self-service password reset by 4 December. Tom will publish a help-centre article on password resets by 18 November.
+
+4. Pricing page
+The team discussed whether to show annual prices by default. No decision was made; Dana wants data from the marketing team first. Open question: should the pricing page default to annual prices? Dana will ask marketing for the conversion data by the next sync.
+
+5. Risks
+Arjun raised a risk: the payments provider deprecates its old API on 31 December, and the migration is not yet scheduled. Sofia flagged that the design team is one person short until a new hire starts in January, which could delay the onboarding work.
+
+Next meeting: 19 November 2026.

@@ -1,0 +1,25 @@
+id: paper_digest
+title: Paper digest
+description: The research question, method, results and limits of a study, each cited.
+for: research papers, studies, technical reports
+sections:
+  - id: question
+    title: Research question
+    question: What question or problem does the study address, and why?
+    instructions: The aim of the study and its motivation.
+  - id: method
+    title: Method
+    question: How was the study done (participants, data, design, measures)?
+    instructions: Participants or data, the study design, and what was measured, with numbers exactly as written.
+  - id: results
+    title: Results
+    question: What were the main findings and results?
+    instructions: The main results, with figures exactly as written.
+  - id: limits
+    title: Limitations
+    question: What limitations, caveats or open questions do the authors state?
+    instructions: Only limitations the document states.
+  - id: implications
+    title: Implications
+    question: What do the authors conclude or recommend based on the results?
+    instructions: The conclusions and recommendations the authors give.

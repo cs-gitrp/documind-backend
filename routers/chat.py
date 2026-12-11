@@ -32,6 +32,8 @@ from models.database import (
 )
 from services import (  # some modules register their feature flags at startup
     admission,
+    answer_cache,
+    coverage,
     features,
     followups,
     rag_settings,
@@ -262,8 +264,11 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
             trace.score_guard(guard_notice)
             if agent_sources:
                 trace.score("top_relevance", max(s.get("rerank_score", 0) for s in agent_sources))
+            cov = _coverage(req.query, final, agent_sources)
+            if cov:
+                yield f"\n⟦coverage {cov}⟧\n"
             mid = _save_assistant_message(session_id, final, agent_sources, mode="agent", trace_id=trace.trace_id,
-                                          route=route_json)
+                                          route=route_json, coverage_json=cov)
             yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
             yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(agent_sources)}"
 
@@ -272,6 +277,31 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
     # ─────────────────────────────────────────
     #  RAG MODE  (hybrid retrieval + reranking)
     # ─────────────────────────────────────────
+
+    # C3: the same first question (same numbers, names and settings) answered before? Then answer from it.
+    cache_key = None
+    if features.enabled("answer_cache") and not history:
+        cache_key = answer_cache.settings_key("rag", response_mode, turn.language, turn.level, turn.spoken, turn.visual)
+        hit = answer_cache.lookup(req.document_id, req.query, cache_key)
+        if hit:
+            def cached_generate():
+                extra = hit["extra"]
+                info = {"question": hit["question"], "similarity": hit["similarity"], "created_at": hit["created_at"]}
+                yield pre + f"\n⟦cached {_dumps(info)}⟧\n"
+                if extra.get("visual"):
+                    yield f"\n⟦visual {_dumps(extra['visual'])}⟧\n"
+                yield hit["answer"]
+                if extra.get("coverage"):
+                    yield f"\n⟦coverage {_dumps(extra['coverage'])}⟧\n"
+                trace.annotate({"cache": "hit", "similarity": hit["similarity"]})
+                mid = _save_assistant_message(
+                    session_id, hit["answer"], hit["sources"], mode="rag", trace_id=trace.trace_id, route=route_json,
+                    visual=_dumps(extra["visual"]) if extra.get("visual") else None,
+                    coverage_json=_dumps(extra["coverage"]) if extra.get("coverage") else None)
+                yield f"\n⟦trace {_dumps({**trace.finish(output=hit['answer']), 'message_id': mid, 'cached': True})}⟧\n"
+                yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(hit['sources'])}"
+
+            return StreamingResponse(tracing.iterate_with_trace(trace, cached_generate()), media_type="text/plain")
 
     # Query rewriting — use HyDE embedding for retrieval, original for prompt
     rewritten = rewrite_and_expand(
@@ -341,8 +371,11 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
                 final = report["text"]
                 yield f"\n⟦visual {_dumps({k: v[k] for k in v if k != 'markdown'})}⟧\n"
                 yield final
+                visual_payload = {k: v[k] for k in v if k != "markdown"}
                 mid = _save_assistant_message(session_id, final, sources, mode="rag", trace_id=trace.trace_id,
-                                              route=route_json, visual=_dumps({k: v[k] for k in v if k != "markdown"}))
+                                              route=route_json, visual=_dumps(visual_payload))
+                if cache_key and not report.get("blocked_urls") and not report.get("images_removed"):
+                    answer_cache.store(req.document_id, req.query, cache_key, final, sources, {"visual": visual_payload})
                 yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
                 yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
                 return
@@ -363,7 +396,15 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
             trace.score_guard(guarded.notice())
         if chunks:
             trace.score("top_relevance", max(c.get("rerank_score", 0) for c in chunks))
-        mid = _save_assistant_message(session_id, final, sources, mode="rag", trace_id=trace.trace_id, route=route_json)
+        cov = _coverage(req.query, final, sources) if final != UNAVAILABLE else None
+        if cov:
+            yield f"\n⟦coverage {cov}⟧\n"
+        mid = _save_assistant_message(session_id, final, sources, mode="rag", trace_id=trace.trace_id, route=route_json,
+                                      coverage_json=cov)
+        # Only clean answers are remembered: not a failure, not one the output guard had to change.
+        if cache_key and final != UNAVAILABLE and guarded.report and not guarded.needs_notice:
+            answer_cache.store(req.document_id, req.query, cache_key, final, sources,
+                               {"coverage": json.loads(cov) if cov else None})
         yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
         yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
 
@@ -403,6 +444,19 @@ def _recent_history(db: Session, session_id: str) -> list[dict]:
     ]
 
 
+def _coverage(question: str, answer: str, sources: list[dict]) -> str | None:
+    """R2: which parts of a multi-part question the answer covers (JSON), or None."""
+    if not features.enabled("coverage") or not answer.strip():
+        return None
+
+    try:
+        rep = coverage.report(question, answer, sources)
+    except Exception:  # noqa: BLE001  (coverage is extra information; never break an answer for it)
+        logger.exception("coverage failed")
+        return None
+    return _dumps(rep) if rep else None
+
+
 def _brief_ready(db: Session, doc: Document) -> bool:
     from services import artifacts
 
@@ -414,7 +468,8 @@ def _brief_ready(db: Session, doc: Document) -> bool:
 
 
 def _save_assistant_message(session_id: str, content: str, sources: list, mode: str | None = None,
-                            trace_id: str | None = None, route: str | None = None, visual: str | None = None) -> str:
+                            trace_id: str | None = None, route: str | None = None, visual: str | None = None,
+                            coverage_json: str | None = None) -> str:
     """Store the answer; returns its id (sent to the client in the trace marker, used for feedback)."""
     message_id = str(uuid.uuid4())
     db = SessionLocal()
@@ -429,6 +484,7 @@ def _save_assistant_message(session_id: str, content: str, sources: list, mode: 
             trace_id=trace_id,
             route=route,
             visual=visual,
+            coverage=coverage_json,
         ))
         session = db.query(ChatSession).filter(ChatSession.id == session_id).first()
         if session:
@@ -508,6 +564,7 @@ def get_session(
             "mode": m.mode,
             "route": json.loads(m.route) if m.route else None,
             "visual": json.loads(m.visual) if m.visual else None,
+            "coverage": json.loads(m.coverage) if m.coverage else None,
             "feedback": {"rating": votes[m.id].rating, "reason": votes[m.id].reason} if m.id in votes else None,
         }
         for m in messages
