@@ -73,3 +73,41 @@ def test_a_gemini_refusal_is_asked_again_soon_not_when_groq_resets(monkeypatch, 
     llm_router.complete("answer", [{"role": "user", "content": "x"}])
     llm_router.complete("judge", [{"role": "user", "content": "x"}])             # only Groq may score: it waits for Groq
     assert waits == [35, 801]
+
+
+def test_evals_leave_a_tenth_of_each_models_limit_to_the_app(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    import pytest
+
+    from evals import allowance
+
+    monkeypatch.setattr(allowance, "FILE", tmp_path / "allowance.json")
+    groq, gemini = llm_router.Candidate("groq", "g"), llm_router.Candidate("gemini", "m")
+    monkeypatch.setattr(llm_router, "candidates", lambda role: [groq, gemini])
+    error = []
+
+    def create(**kw):
+        if error:
+            raise RuntimeError(error[0])
+        return SimpleNamespace(usage=SimpleNamespace(total_tokens=90_000))
+    monkeypatch.setattr(llm_router, "_client", lambda p, r: SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create))))
+    allowance.install()
+
+    def ask(provider, model):
+        llm_router._client(provider, 1).chat.completions.create(model=model, messages=[])
+    ask("groq", "g")
+    assert llm_router.candidates("answer") == [groq, gemini]
+    ask("groq", "g")
+    ask("groq", "g")
+    assert llm_router.candidates("answer") == [gemini]              # past 90%: the rest is for the app
+    for _ in range(450):
+        allowance._note("gemini", "m", add=1)
+    with pytest.raises(llm_router.AllProvidersFailed) as e:
+        llm_router.candidates("answer")
+    assert e.value.retry_after_s > 60
+    # a refusal says what is really used: 99%, so wait until it has drained to 90% (a tenth of a day, less a bit)
+    error.append("429 tokens per day (TPD): Limit 200000, Used 198000, Requested 900")
+    with pytest.raises(RuntimeError):
+        ask("groq", "g")
+    assert 7_700 < allowance.wait_s("groq", "g") < 7_800

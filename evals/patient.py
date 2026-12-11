@@ -30,11 +30,20 @@ def install(roles: tuple[str, ...] = ("judge",)) -> None:
     if getattr(llm_router.complete, "_patient", False):
         return
     original = llm_router.complete
+    from evals import allowance
+
+    unlimited = llm_router.candidates
+    allowance.install()
     every_candidate, pin = llm_router.candidates, threading.local()
 
     def candidates(role):
-        cands = every_candidate(role)
-        return [c for c in cands if c.model == JUDGE] if getattr(pin, "on", False) else cands
+        if getattr(pin, "on", False):
+            judge = [c for c in unlimited(role) if c.model == JUDGE]
+            wait = max((allowance.wait_s(c.provider, c.model) for c in judge), default=0)
+            if wait:
+                raise llm_router.AllProvidersFailed("evals have used their share of the judge", wait)
+            return judge
+        return every_candidate(role)
     llm_router.candidates = candidates
     lock = threading.Lock()
     gemini_pause: dict[str, float] = {}
@@ -59,7 +68,7 @@ def install(roles: tuple[str, ...] = ("judge",)) -> None:
                 # a per-minute limit clears in seconds and says so; only a wait without a hint, or a long one, grows
                 hint = e.retry_after_s
                 pause = min(hint + 1, MAX_WAIT) if hint is not None else wait
-                if not judging and any(c.provider == "gemini" for c in every_candidate(role)):
+                if not judging and any(c.provider == "gemini" for c in unlimited(role)):
                     # Gemini's refusals carry no hint (a per-minute limit, or its daily 500, past which some calls still
                     # get through); the hint is Groq's, about its own daily limit. Ask again sooner than that.
                     pause, hint = min(pause, gemini_pause.get(key, 35)), hint if hint is not None else 0.0
