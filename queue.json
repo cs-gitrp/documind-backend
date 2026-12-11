@@ -72,9 +72,10 @@
  },
  "consistency_heldout@4": {
   "runs": 1,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-11 08:01 UTC",
-  "crashes": 0
+  "state": "done",
+  "detail": "2 min",
+  "at": "2026-12-11 08:03 UTC",
+  "crashes": 0,
+  "code": "ccbca70"
  }
 }

@@ -1,18 +1,18 @@
 {
  "documents": 6,
  "confirm_step": true,
- "findings": 35,
- "seeded_found": 32,
+ "findings": 60,
+ "seeded_found": 57,
  "unseeded_findings": 3,
- "missed": 10,
+ "missed": 17,
  "unchecked_pairs": 0,
  "statements": {
-  "planted": 24,
-  "found": 14
+  "planted": 56,
+  "found": 39
  },
- "precision": 0.9143,
- "recall": 0.7619,
- "statement_candidate_recall": 0.7917,
+ "precision": 0.95,
+ "recall": 0.7703,
+ "statement_candidate_recall": 0.8036,
  "note": "Unseeded findings are listed for review: some may be real inconsistencies in the source.",
  "missed_rows": [
   {
@@ -25,16 +25,30 @@
   {
    "doc": "p501.pdf",
    "seed": "changed number",
-   "a": "This is because, \nduring 2025, the child lived with your spouse \nlonger than with you.",
-   "b": "As stated elsewhere in this document: This is because, \nduring 2028, the child lived with your spouse \nlonger than with you.",
+   "a": "You provided $3,000 toward \nyour 10-year-old foster child\u2019s support for the \nyear.",
+   "b": "As stated elsewhere in this document: You provided $4,200 toward \nyour 10-year-old foster child\u2019s support for the \nyear.",
+   "reached_the_model": false
+  },
+  {
+   "doc": "p501.pdf",
+   "seed": "negation",
+   "a": "For example, the night of December 31, \n2025, is treated as part of 2025.",
+   "b": "As stated elsewhere in this document: For example, the night of December 31, \n2025, is not treated as part of 2025.",
    "reached_the_model": true
   },
   {
    "doc": "p501.pdf",
    "seed": "negation",
-   "a": "Because you \nare married filing a separate return, you enter \n$15,750 on line 6.",
-   "b": "As stated elsewhere in this document: Because you \nare not married filing a separate return, you enter \n$15,750 on line 6.",
+   "a": "The facts are the same as in Example 1, \nexcept you and your parent both claim Jordan \nas a qualifying child.",
+   "b": "As stated elsewhere in this document: The facts are not the same as in Example 1, \nexcept you and your parent both claim Jordan \nas a qualifying child.",
    "reached_the_model": true
+  },
+  {
+   "doc": "p501.pdf",
+   "seed": "negation",
+   "a": "You are \n25 years old and unmarried, and your AGI is \n$9,000.",
+   "b": "As stated elsewhere in this document: You are not \n25 years old and unmarried, and your AGI is \n$9,000.",
+   "reached_the_model": false
   },
   {
    "doc": "NIST.CSWP.01162020.pdf",
@@ -59,10 +73,10 @@
   },
   {
    "doc": "CDOC-110hdoc50.pdf",
-   "seed": "negation",
-   "a": "It was declared by the Administrator \nof General Services on July 5, 1971, to have been ratified by the legislature of 39 \nof the 50 States.",
-   "b": "As stated elsewhere in this document: It was not declared by the Administrator \nof General Services on July 5, 1971, to have been ratified by the legislature of 39 \nof the 50 States.",
-   "reached_the_model": false
+   "seed": "changed number",
+   "a": "SECTION 3. 1 Treason against the United States, shall consist \nonly in levying War against them, or in adhering to their Enemies, \ngiving them Aid and Comfort.",
+   "b": "As stated elsewhere in this document: SECTION 3. 2 Treason against the United States, shall consist \nonly in levying War against them, or in adhering to their Enemies, \ngiving them Aid and Comfort.",
+   "reached_the_model": true
   },
   {
    "doc": "CDOC-110hdoc50.pdf",
@@ -72,11 +86,46 @@
    "reached_the_model": false
   },
   {
+   "doc": "CDOC-110hdoc50.pdf",
+   "seed": "negation",
+   "a": "No. 27, and was declared \nby the Administrator of General Services, on March 1, 1951, to have been ratified \nby the legislatures of 36 of the 48 States.",
+   "b": "As stated elsewhere in this document: No. 27, and was not declared \nby the Administrator of General Services, on March 1, 1951, to have been ratified \nby the legislatures of 36 of the 48 States.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "CDOC-110hdoc50.pdf",
+   "seed": "negation",
+   "a": "The amendment was subsequently ratified by New Hampshire on March 30, 1961 \n(when that State annulled and then repeated its ratification of March 29, 1961).",
+   "b": "As stated elsewhere in this document: The amendment was not subsequently ratified by New Hampshire on March 30, 1961 \n(when that State annulled and then repeated its ratification of March 29, 1961).",
+   "reached_the_model": false
+  },
+  {
+   "doc": "are-you-ready-guide.pdf",
+   "seed": "changed number",
+   "a": "As little as 12 inches of \nmoving water may lift a small vehicle.",
+   "b": "As stated elsewhere in this document: As little as 17 inches of \nmoving water may lift a small vehicle.",
+   "reached_the_model": false
+  },
+  {
    "doc": "nasa-20170011268.pdf",
    "seed": "changed number",
    "a": "Participants agreed that the ACFP table was helpful in \nmaking divert decisions (M = 7.67, SD = 1.51) and they liked having the table (M = \n8.33, SD = 1.03).",
    "b": "As stated elsewhere in this document: Participants agreed that the ACFP table was helpful in \nmaking divert decisions (M = 10.74, SD = 1.51) and they liked having the table (M = \n8.33, SD = 1.03).",
    "reached_the_model": false
+  },
+  {
+   "doc": "nasa-20170011268.pdf",
+   "seed": "changed number",
+   "a": "Participants all agreed that they would like to have a tool like the ACFP with \nHAT features to use with real flights (M = 8.00, SD = 0.89).",
+   "b": "As stated elsewhere in this document: Participants all agreed that they would like to have a tool like the ACFP with \nHAT features to use with real flights (M = 11.20, SD = 0.89).",
+   "reached_the_model": false
+  },
+  {
+   "doc": "nasa-20170011268.pdf",
+   "seed": "negation",
+   "a": "When there was consensus on the new \nairport, the operator would datalink the route to the pilot who would, according to the \nconcept of operations, contact air traffic control for approval.",
+   "b": "As stated elsewhere in this document: When there was not consensus on the new \nairport, the operator would datalink the route to the pilot who would, according to the \nconcept of operations, contact air traffic control for approval.",
+   "reached_the_model": true
   },
   {
    "doc": "nasa-20230014877.pdf",
@@ -111,16 +160,37 @@
   {
    "doc": "p501.pdf",
    "kind": "statements",
-   "summary": "Statement A explicitly states that December 31, 2025, is treated as part of 2025, while Statement B directly contradicts this by claiming it is not.",
-   "detail": "\u201cFor example, the night of December 31, 2025, is treated as part of 2025.\u201d vs \u201cAs stated elsewhere in this document: For example, the night of December 31, 2025, is not treated as part of 2025.\u201d",
+   "summary": "Statement A says you enter $15,750 because you are married filing separately, while Statement B contradicts this by stating you enter $15,750 because you are NOT married filing separately.",
+   "detail": "\u201cBecause you are married filing a separate return, you enter $15,750 on line 6.\u201d vs \u201cAs stated elsewhere in this document: Because you are not married filing a separate return, you enter $15,750 on line 6.\u201d",
    "seeded": true
   },
   {
    "doc": "p501.pdf",
    "kind": "statements",
-   "summary": "Statement A correctly states that the form is attached to the claimant's return, while Statement B mistakenly instructs to attach it to the dependent's return.",
-   "detail": "\u201cThe one who claims your parent as a dependent must attach Form 2120, or a similar declaration, to their return and must keep the statement signed by the other for their records.\u201d vs \u201cThe one who claims your parent as a dependent must attach Form 2120, or a similar declaration, to your pa- rent\u2019s return and must keep for your parent\u2019s re- cords the signed statement from the one agree- ing not to claim your parent as a dependent.\u201d",
-   "seeded": false
+   "summary": "Statement A specifies the rule applies when parents lived apart for the last 6 months of the year, whereas Statement B specifies the last 8 months for the exact same rule.",
+   "detail": "\u201cThis rule for divorced or separated parents also applies to parents who never married and lived apart at all times during the last 6 months of the year.\u201d vs \u201cAs stated elsewhere in this document: This rule for divorced or separated parents also applies to parents who never married and lived apart at all times during the last 8 months of the year.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "p501.pdf",
+   "kind": "statements",
+   "summary": "Statement A affirms that the year of death is the last year you can file jointly, while Statement B directly denies this.",
+   "detail": "\u201cThe year of death is the last year for which you can file jointly with your deceased spouse.\u201d vs \u201cAs stated elsewhere in this document: The year of death is not the last year for which you can file jointly with your deceased spouse.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "p501.pdf",
+   "kind": "statements",
+   "summary": "Statement B refers to the year 2028 instead of 2025, creating a direct contradiction in timeline and applicability for the stated reason.",
+   "detail": "\u201cThis is because, during 2025, the child lived with your spouse longer than with you.\u201d vs \u201cAs stated elsewhere in this document: This is because, during 2028, the child lived with your spouse longer than with you.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "p501.pdf",
+   "kind": "statements",
+   "summary": "Statement A says the choice can only be made for 1 year, whereas Statement B directly contradicts this by stating it can be made for 2 years.",
+   "detail": "\u201cYou can only make this choice for 1 year, and it doesn\u2019t apply to any future years.\u201d vs \u201cAs stated elsewhere in this document: You can only make this choice for 2 year, and it doesn\u2019t apply to any future years.\u201d",
+   "seeded": true
   },
   {
    "doc": "NIST.CSWP.01162020.pdf",
@@ -160,22 +230,36 @@
   {
    "doc": "NIST.CSWP.01162020.pdf",
    "kind": "statements",
-   "summary": "Statement A says the policies are understood, while Statement B (claiming to be from elsewhere) directly contradicts this by stating they are not understood.",
+   "summary": "Statement A says requirements are understood and inform privacy risk management, while Statement B adds 'not' to state they are not understood, creating a direct contradiction.",
    "detail": "\u201cGovernance Policies, Processes, and Procedures (GV.PO-P): The policies, processes, and procedures to manage and monitor the organization\u2019s regulatory, legal, risk, environmental, and operational requirements are understood and inform the management of privacy risk.\u201d vs \u201cAs stated elsewhere in this document: Governance Policies, Processes, and Procedures (GV.PO-P): The policies, processes, and procedures to manage and monitor the organization\u2019s regulatory, legal, risk, environmental, and operational requirements are not understood and inform the management of privacy risk.\u201d",
    "seeded": true
   },
   {
    "doc": "NIST.CSWP.01162020.pdf",
    "kind": "statements",
-   "summary": "Statement A affirms that data are processed to limit identification, while Statement B inserts 'not' into the cross-reference, creating a direct contradiction about the same subcategory.",
+   "summary": "Statement A states that data processing is understood and informs risk, whereas Statement B inserts 'not' to claim it is not understood.",
+   "detail": "\u201cInventory and Mapping (ID.IM-P): Data processing by systems, products, or services is understood and informs the management of privacy risk.\u201d vs \u201cAs stated elsewhere in this document: Inventory and Mapping (ID.IM-P): Data processing by systems, products, or services is not understood and informs the management of privacy risk.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "NIST.CSWP.01162020.pdf",
+   "kind": "statements",
+   "summary": "Statement A affirms that network integrity is protected, while Statement B inserts 'not' to state that it is not protected.",
+   "detail": "\u201cPR.AC-P5: Network integrity is protected (e.g., network segregation, network segmentation).\u201d vs \u201cAs stated elsewhere in this document: PR.AC-P5: Network integrity is not protected (e.g., network segregation, network segmentation).\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "NIST.CSWP.01162020.pdf",
+   "kind": "statements",
+   "summary": "One statement affirms that data are processed to limit the identification of individuals, while the other directly negates it by stating they are not processed that way.",
    "detail": "\u201cCT.DP-P2: Data are processed to limit the identification of individuals (e.g., de-identification privacy techniques, tokenization).\u201d vs \u201cAs stated elsewhere in this document: CT.DP-P2: Data are not processed to limit the identification of individuals (e.g., de-identification privacy techniques, tokenization).\u201d",
    "seeded": true
   },
   {
    "doc": "NIST.CSWP.01162020.pdf",
    "kind": "statements",
-   "summary": "Statement A says governance policies address privacy risks, while Statement B contradicts this by stating they are not understood and do not inform privacy risk management.",
-   "detail": "\u201cGV.PO-P6: Governance and risk management policies, processes, and procedures address privacy risks.\u201d vs \u201cAs stated elsewhere in this document: Governance Policies, Processes, and Procedures (GV.PO-P): The policies, processes, and procedures to manage and monitor the organization\u2019s regulatory, legal, risk, environmental, and operational requirements are not understood and inform the management of privacy risk.\u201d",
+   "summary": "One statement says having a general understanding of the different origins of these risks is important, while the other directly contradicts this by stating it is not important.",
+   "detail": "\u201cHaving a general understanding of the different origins of cybersecurity and privacy risks is important for determining the most effective solutions to address the risks.\u201d vs \u201cAs stated elsewhere in this document: Having a general understanding of the different origins of cybersecurity and privacy risks is not important for determining the most effective solutions to address the risks.\u201d",
    "seeded": true
   },
   {
@@ -202,7 +286,42 @@
   {
    "doc": "CDOC-110hdoc50.pdf",
    "kind": "statements",
-   "summary": "Statement A states the submission occurred in 1789, while Statement B cites the submission as having occurred in 1792.",
+   "summary": "One statement says Maine ratified on December 6, 1933, while the other states it was on December 8, 1933.",
+   "detail": "\u201cThe amendment was subsequently ratified by Maine, on December 6, 1933, and by Montana, on August 6, 1934.\u201d vs \u201cAs stated elsewhere in this document: The amendment was subsequently ratified by Maine, on December 8, 1933, and by Montana, on August 6, 1934.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "CDOC-110hdoc50.pdf",
+   "kind": "statements",
+   "summary": "One statement gives the extended deadline as June 30, 1982, while the other gives it as June 42, 1982 (an invalid date).",
+   "detail": "\u201cThe seven-year deadline for ratification of the proposed amendment was extended to June 30, 1982, by the 2d session of the Ninety-fifth Congress.\u201d vs \u201cAs stated elsewhere in this document: The seven-year deadline for ratification of the proposed amendment was extended to June 42, 1982, by the 2d session of the Ninety-fifth Congress.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "CDOC-110hdoc50.pdf",
+   "kind": "statements",
+   "summary": "One statement affirms that it was declared ratified on March 1, 1951, while the other explicitly negates this with the word 'not'.",
+   "detail": "\u201c27, and was declared by the Administrator of General Services, on March 1, 1951, to have been ratified by the legislatures of 36 of the 48 States.\u201d vs \u201c27, and was not declared by the Administrator of General Services, on March 1, 1951, to have been ratified by the legislatures of 36 of the 48 States.\u201d",
+   "seeded": false
+  },
+  {
+   "doc": "CDOC-110hdoc50.pdf",
+   "kind": "statements",
+   "summary": "One statement affirms that the Constitution was signed by all members present except specific named individuals, while the other negates this claim by inserting 'not'.",
+   "detail": "\u201cOn the 17th of September, 1787, the Constitution as engrossed and agreed upon was signed by all the members present, except Mr.\u201d vs \u201cAs stated elsewhere in this document: On the 17th of September, 1787, the Constitution as engrossed and agreed upon was not signed by all the members present, except Mr.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "CDOC-110hdoc50.pdf",
+   "kind": "statements",
+   "summary": "One statement affirms that the amendment was declared ratified on July 5, 1971, while the other explicitly denies it.",
+   "detail": "\u201cIt was declared by the Administrator of General Services on July 5, 1971, to have been ratified by the legislature of 39 of the 50 States.\u201d vs \u201cAs stated elsewhere in this document: It was not declared by the Administrator of General Services on July 5, 1971, to have been ratified by the legislature of 39 of the 50 States.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "CDOC-110hdoc50.pdf",
+   "kind": "statements",
+   "summary": "One statement asserts that the amendments were submitted in 1789, while the other claims they were submitted in 1792.",
    "detail": "\u201cIn 1789, twelve proposed articles of amendment were submitted to the States.\u201d vs \u201cAs stated elsewhere in this document: In 1792, twelve proposed articles of amendment were submitted to the States.\u201d",
    "seeded": true
   },
@@ -230,29 +349,64 @@
   {
    "doc": "are-you-ready-guide.pdf",
    "kind": "statements",
-   "summary": "Statement A specifies 200 feet from any structure, while Statement B specifies 280 feet for the exact same requirement.",
+   "summary": "Statement A specifies removing canopies within 200 feet, while statement B specifies 280 feet for the same property mitigation measure.",
    "detail": "\u201cWork with your neighbors to remove underbrush and thin trees. \u2022 Remove tree and shrub canopies that patch together within 200 feet from any structure in the neighborhood. \u2022 Use fire-resistant construction materials when renovating or building new homes.\u201d vs \u201cAs stated elsewhere in this document: Work with your neighbors to remove underbrush and thin trees. \u2022 Remove tree and shrub canopies that patch together within 280 feet from any structure in the neighborhood. \u2022 Use fire-resistant construction materials when renovating or building new homes.\u201d",
    "seeded": true
   },
   {
    "doc": "are-you-ready-guide.pdf",
    "kind": "statements",
-   "summary": "Statement A states 12 inches of moving water may lift a small vehicle, whereas Statement B states 17 inches for the same situation.",
+   "summary": "Statement A asserts there are many alert and warning systems, whereas statement B asserts there are not many.",
+   "detail": "\u201cKeep Informed: Alerts and Warnings There are many alert and warning systems to keep you and your family up-to-date while at work, home, school, or away.\u201d vs \u201cAs stated elsewhere in this document: Keep Informed: Alerts and Warnings There are not many alert and warning systems to keep you and your family up-to-date while at work, home, school, or away.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "are-you-ready-guide.pdf",
+   "kind": "statements",
+   "summary": "Statement A tells you to contact your state insurance department if unable to find a policy, while statement B adds a double negative (\"not unable\") altering the instruction.",
+   "detail": "\u201cIf you are unable to find an insurance company offering a policy that meets your needs, contact your state insurance department.\u201d vs \u201cAs stated elsewhere in this document: If you are not unable to find an insurance company offering a policy that meets your needs, contact your state insurance department.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "are-you-ready-guide.pdf",
+   "kind": "statements",
+   "summary": "Statement A mentions keeping 3, 7, or 14 days of water, while statement B cites 4, 7, or 14 days for the same recommendation.",
+   "detail": "\u201cDepending on where you live, you may wish to keep 3, 7, or even 14 days of water on hand. \u2022 Food.\u201d vs \u201cAs stated elsewhere in this document: Depending on where you live, you may wish to keep 4, 7, or even 14 days of water on hand. \u2022 Food.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "are-you-ready-guide.pdf",
+   "kind": "statements",
+   "summary": "Statement A states that 12 inches of moving water may lift a small vehicle, whereas statement B gives the figure as 17 inches.",
    "detail": "\u201cAs little as 12 inches of moving water may lift a small vehicle.\u201d vs \u201cAs stated elsewhere in this document: As little as 17 inches of moving water may lift a small vehicle.\u201d",
    "seeded": true
   },
   {
    "doc": "are-you-ready-guide.pdf",
    "kind": "statements",
-   "summary": "Statement A advises turning off the electricity if it is safe to do so, while Statement B contradicts this by advising to do so if it is NOT safe.",
+   "summary": "Statement A advises turning off the electricity if it is safe, whereas statement B modifies this with 'If it is not safe', creating a direct contradiction about the condition for turning off power.",
    "detail": "\u201cIf it is safe to do so, turn off the electricity to prevent electric shock.\u201d vs \u201cAs stated elsewhere in this document: If it is not safe to do so, turn off the electricity to prevent electric shock.\u201d",
    "seeded": true
   },
   {
    "doc": "are-you-ready-guide.pdf",
    "kind": "statements",
-   "summary": "Statement A says to report someone acting suspicious, whereas Statement B adds the word 'not', changing the meaning entirely.",
+   "summary": "Statement A states to report someone acting suspicious, while statement B adds 'not', which directly contradicts the condition for reporting someone.",
    "detail": "\u201cActive Shooter \u2022 If you see something or someone who is acting suspicious, report it to local law enforcement. \u2022 Run, Hide, or Fight.\u201d vs \u201cAs stated elsewhere in this document: Active Shooter \u2022 If you see something or someone who is not acting suspicious, report it to local law enforcement. \u2022 Run, Hide, or Fight.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "are-you-ready-guide.pdf",
+   "kind": "statements",
+   "summary": "Statement A refers to coronavirus disease 2019, while statement B refers to coronavirus disease 2022, which are conflicting years for the same disease name.",
+   "detail": "\u201cThe coronavirus disease 2019 (COVID-19), for example, spreads from person to person.\u201d vs \u201cAs stated elsewhere in this document: The coronavirus disease 2022 (COVID-19), for example, spreads from person to person.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "are-you-ready-guide.pdf",
+   "kind": "statements",
+   "summary": "Statement A affirms that personal safety and well-being are primary concerns, whereas statement B explicitly inserts 'not', creating a direct contradiction.",
+   "detail": "\u201cPersonal safety and mental and physical well-being are primary concerns, and loss of property and money are also important.\u201d vs \u201cAs stated elsewhere in this document: Personal safety and mental and physical well-being are not primary concerns, and loss of property and money are also important.\u201d",
    "seeded": true
   },
   {
@@ -279,22 +433,50 @@
   {
    "doc": "nasa-20170011268.pdf",
    "kind": "statements",
-   "summary": "Statement A defines burdening as whether the operator is expected to take action, while Statement B adds the word 'not', reversing the meaning.",
-   "detail": "\u201cBurdening refers to whether the operator is expected to take an action or if another agent or onboard pilot is responsible.\u201d vs \u201cAs stated elsewhere in this document: Burdening refers to whether the operator is not expected to take an action or if another agent or onboard pilot is responsible.\u201d",
+   "summary": "The document gives conflicting distances of 3 nm and 4 nm for the same facility at Cheyenne in the same context.",
+   "detail": "\u201cAs a result, Cheyenne (KCYS) was the top recommendation showing a trauma care facility 3 nm from the airport.\u201d vs \u201cAs a result, Cheyenne (KCYS) was the top recommendation showing a trauma care facility 4 nm from the airport.\u201d",
    "seeded": true
   },
   {
    "doc": "nasa-20170011268.pdf",
    "kind": "statements",
-   "summary": "Statement A states there are 13 different plays, whereas Statement B states there are 18 different plays for the same implementation.",
-   "detail": "\u201cOur first implementation provides 13 different plays the operator could call to address various scripted events.\u201d vs \u201cAs stated elsewhere in this document: Our first implementation provides 18 different plays the operator could call to address various scripted events.\u201d",
+   "summary": "Statement A says burdening refers to whether the operator takes an action, while Statement B adds 'not', directly contradicting the first definition.",
+   "detail": "\u201cBurdening refers to whether the operator is expected to take an action or if another agent or onboard pilot is responsible.\u201d vs \u201cBurdening refers to whether the operator is not expected to take an action or if another agent or onboard pilot is responsible.\u201d",
    "seeded": true
   },
   {
    "doc": "nasa-20170011268.pdf",
    "kind": "statements",
-   "summary": "Statement A explicitly denies working towards making systems more flexible with varying levels of automation, while Statement B states that they are working towards this.",
-   "detail": "\u201cAs stated elsewhere in this document: We are not working towards making these more flexible with varying levels of automation and branch points.\u201d vs \u201cWe are working towards making these more flexible with varying levels of automation and branch points.\u201d",
+   "summary": "The document assigns two different starting numbers (1 vs 2) to 'not useful' on the same rating scale.",
+   "detail": "\u201cIn additional to ratings of agreement, participants rated several items in terms of usefulness (1 = not useful, 5 = somewhat useful, 9 = very useful).\u201d vs \u201cIn additional to ratings of agreement, participants rated several items in terms of usefulness (2 = not useful, 5 = somewhat useful, 9 = very useful).\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20170011268.pdf",
+   "kind": "statements",
+   "summary": "Statement A states there are 13 different plays, while Statement B states there are 18 different plays for the same implementation.",
+   "detail": "\u201cOur first implementation provides 13 different plays the operator could call to address various scripted events.\u201d vs \u201cOur first implementation provides 18 different plays the operator could call to address various scripted events.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20170011268.pdf",
+   "kind": "statements",
+   "summary": "Statement A asserts that little differences were found in participant ratings of reliance, while Statement B directly negates this with 'Little differences were not found'.",
+   "detail": "\u201cLittle differences were found in participant ratings of reliance on the ACFP.\u201d vs \u201cLittle differences were not found in participant ratings of reliance on the ACFP.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20170011268.pdf",
+   "kind": "statements",
+   "summary": "Statement A states they are not working towards making them more flexible, while Statement B directly contradicts this by stating they are working towards it.",
+   "detail": "\u201cWe are not working towards making these more flexible with varying levels of automation and branch points.\u201d vs \u201cWe are working towards making these more flexible with varying levels of automation and branch points.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20170011268.pdf",
+   "kind": "statements",
+   "summary": "Statement A reports that everything is easy and accessible in emergency situations, while Statement B contradicts this by quoting a participant saying everything is not easy and accessible.",
+   "detail": "\u201cPost-simulation, the ACFP was rated a useful tool Four of the six participants agreed that the recommendations were generally con- sistent with what s/he would have recommended The ACFP seems to be particularly helpful during emergency situations, as explained by one participant, \u201cEverything is easy and accessible in emergency situations.\u201d vs \u201cThe ACFP seems to be particularly helpful during emergency situations, as explained by one participant, \u201cEverything is not easy and accessible in emergency situations.\u201d",
    "seeded": true
   },
   {
@@ -321,22 +503,57 @@
   {
    "doc": "nasa-20230014877.pdf",
    "kind": "statements",
-   "summary": "The document gives two different and mutually exclusive totals for the number of participants who took part in the study.",
-   "detail": "\u201cA total of 34 participants from teams across the 10 NASA Centers participated in the study, including four consultants who helped train NASA teams to effectively adopt agile approaches.\u201d vs \u201cAs stated elsewhere in this document: A total of 48 participants from teams across the 10 NASA Centers participated in the study, including four consultants who helped train NASA teams to effectively adopt agile approaches.\u201d",
+   "summary": "Statement A states there are 20 disciplines in the technical discipline teams, whereas Statement B states there are 28 disciplines for the exact same purpose.",
+   "detail": "\u201cTo fulfill this purpose, technical discipline teams (TDTs) for 20 disciplines form the pool of \u2018ready experts\u2019 from which the personnel needed to resolve complex technical issues can come together.\u201d vs \u201cTo fulfill this purpose, technical discipline teams (TDTs) for 28 disciplines form the pool of \u2018ready experts\u2019 from which the personnel needed to resolve complex technical issues can come together.\u201d",
    "seeded": true
   },
   {
    "doc": "nasa-20230014877.pdf",
    "kind": "statements",
-   "summary": "One statement affirms that data collection was performed using specific open-ended questions, while the other explicitly denies it by adding 'not' to the exact same claim.",
-   "detail": "\u201cData collection was performed via interviews using open-ended questions developed with inputs from the Systems Engineering, Software, and Human Factors TDTs.\u201d vs \u201cAs stated elsewhere in this document: Data collection was not performed via interviews using open-ended questions developed with inputs from the Systems Engineering, Software, and Human Factors TDTs.\u201d",
+   "summary": "Statement A reports a total of 34 participants in the study, whereas Statement B reports a total of 48 participants for the same study across the 10 NASA Centers.",
+   "detail": "\u201cA total of 34 participants from teams across the 10 NASA Centers participated in the study, including four consultants who helped train NASA teams to effectively adopt agile approaches.\u201d vs \u201cA total of 48 participants from teams across the 10 NASA Centers participated in the study, including four consultants who helped train NASA teams to effectively adopt agile approaches.\u201d",
    "seeded": true
   },
   {
    "doc": "nasa-20230014877.pdf",
    "kind": "statements",
-   "summary": "One statement defines the study's objective, while the other explicitly denies it using the word 'not' in a restatement of the same claim.",
-   "detail": "\u201cTherefore, the study objective was to learn lessons from NASA teams transitioning to agile practices, as well as the processes, methods, and results from their implementation.\u201d vs \u201cAs stated elsewhere in this document: Therefore, the study objective was not to learn lessons from NASA teams transitioning to agile practices, as well as the processes, methods, and results from their implementation.\u201d",
+   "summary": "Statement A specifies the interview series took place in 2022, while Statement B refers to it as the 2025 interview series for the same activity.",
+   "detail": "\u201cAs part of the 2022 interview series, the Systems Engineering TDT utilized the dissertation work of Dr.\u201d vs \u201cAs part of the 2025 interview series, the Systems Engineering TDT utilized the dissertation work of Dr.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20230014877.pdf",
+   "kind": "statements",
+   "summary": "Statement A asserts that task decomposition is not another major challenge, whereas Statement B directly contradicts this by stating it is another major challenge.",
+   "detail": "\u201cDecomposition of tasking to a level achievable during a sprint or breaking down work into manageable chunks is not another major challenge.\u201d vs \u201cDecomposition of tasking to a level achievable during a sprint or breaking down work into manageable chunks is another major challenge.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20230014877.pdf",
+   "kind": "statements",
+   "summary": "Statement A affirms that constant communication, high accountability, and collaboration were key characteristics described by participants, while Statement B negates this by using 'were not'.",
+   "detail": "\u201cRelying on constant communication, high levels of accountability, and being collaborative were three other key characteristics often described by the participants.\u201d vs \u201cRelying on constant communication, high levels of accountability, and being collaborative were not three other key characteristics often described by the participants.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20230014877.pdf",
+   "kind": "statements",
+   "summary": "Statement A affirms that data collection was performed using specific interview questions, while Statement B directly negates this exact method.",
+   "detail": "\u201cData collection was performed via interviews using open-ended questions developed with inputs from the Systems Engineering, Software, and Human Factors TDTs.\u201d vs \u201cData collection was not performed via interviews using open-ended questions developed with inputs from the Systems Engineering, Software, and Human Factors TDTs.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20230014877.pdf",
+   "kind": "statements",
+   "summary": "Statement A states that participants were questioned about their perceptions of agile implementation, whereas Statement B directly contradicts this by stating they were not.",
+   "detail": "\u201cParticipants were also questioned about their perceptions of the implementation of agile approaches across the Agency.\u201d vs \u201cParticipants were not also questioned about their perceptions of the implementation of agile approaches across the Agency.\u201d",
+   "seeded": true
+  },
+  {
+   "doc": "nasa-20230014877.pdf",
+   "kind": "statements",
+   "summary": "Statement A affirms the core objective of the study, while Statement B explicitly denies that this was the study objective.",
+   "detail": "\u201cTherefore, the study objective was to learn lessons from NASA teams transitioning to agile practices, as well as the processes, methods, and results from their implementation.\u201d vs \u201cTherefore, the study objective was not to learn lessons from NASA teams transitioning to agile practices, as well as the processes, methods, and results from their implementation.\u201d",
    "seeded": true
   }
  ]
