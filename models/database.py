@@ -82,6 +82,8 @@ class Document(Base):
     upload_date = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc))
     faiss_index_path = Column(String)
     client_id = Column(String, nullable=True, default=None)
+    progress = Column(String)            # while processing: "Reading scanned page 3 of 12"
+    ingest_report = Column(Text)         # JSON: {"ocr_pages", "skipped_pages", "kinds"} (U1) or the failure reason
 
 class ChatSession(Base):
     __tablename__ = "chat_sessions"
