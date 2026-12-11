@@ -6,6 +6,7 @@ GET  /api/documents/{doc_id}/artifacts/{kind}   the latest one for these params,
 GET  /api/artifacts/{artifact_id}               status + payload
 GET  /api/artifacts/{artifact_id}/events        progress as Server-Sent Events until ready/failed
 GET  /api/artifacts/{artifact_id}/file          binary output (audio, images)
+GET  /api/templates                             D2 template catalogue
 """
 
 from __future__ import annotations
@@ -20,15 +21,17 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from sqlalchemy.orm import Session
 
 from models.database import DocArtifact, Document, SessionLocal, get_db
-from services import (  # noqa: F401  (actions, brief, concept_map, consistency, entities, study: register artifact kinds)
+from services import (  # noqa: F401  (actions, brief, concept_map, consistency, entities, study, templates: artifact kinds)
     actions,
     artifacts,
     brief,
     concept_map,
     consistency,
     entities,
+    features,
     jobs,
     study,
+    templates,
 )
 from services.demo import visible_to
 
@@ -72,6 +75,12 @@ def latest_artifact(doc_id: str, kind: str, request: Request, x_client_id: str |
         raise HTTPException(e.status, str(e)) from e
     # Not generated yet is a normal state, not an error (a 404 here showed as a console error on every first open).
     return artifacts.to_dict(row) if row else None
+
+
+@router.get("/api/templates")
+def list_templates():
+    """D2: the one-click templates (request one as artifact kind "template" with params {"template": id})."""
+    return templates.catalogue() if features.enabled("templates") else []
 
 
 @router.get("/api/documents/{doc_id}/actions.ics")
