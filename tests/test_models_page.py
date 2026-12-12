@@ -21,5 +21,5 @@ def test_models_page_lists_every_model_with_measured_numbers():
         assert isinstance(h["model"], float) and isinstance(h["baseline"], float) and h["baseline_name"]
         assert all("?" not in f and "None" not in f for f in m["facts"])          # nothing unmeasured shown
     assert next(m for m in models if m["id"] == "M2")["status"] == "hybrid"
-    assert all(m["hub"] is None for m in models)          # nothing is linked before it is published
+    assert {m["id"] for m in models if m["hub"]} == {"M1", "M2", "M4"}          # the published ones; nothing else is linked
     assert c.get("/api/features").json()["features"]["models_page"] is True
