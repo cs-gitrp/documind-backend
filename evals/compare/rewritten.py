@@ -82,6 +82,9 @@ def main() -> None:
                             "invented": sum(len(p["invented"]) for p in ps)}
             print(name, result[name])
     print("models", result["models"])
+    unread = [k for k, p in result["pairs"].items() if p["stats"].get("batches_failed")]
+    if unread:   # part of a comparison was never read (models busy): that is no measure of quality, so record nothing
+        raise SystemExit(f"parts could not be read in {unread}; nothing written, run again")
     if args.write:
         (HERE / "results-rewritten.json").write_text(json.dumps(result, indent=1, ensure_ascii=False), encoding="utf-8")
 
