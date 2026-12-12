@@ -158,7 +158,9 @@ def _describe(images: list[bytes]) -> list[dict]:
     for png in images:
         image = Image.open(io.BytesIO(png)).convert("RGB")
         result = {}
-        for tag in ("<chart2summary>", "<chart2csv>"):
+        # Summary only. <chart2csv> was measured and dropped: on the Fed's line charts it returned smooth
+        # month-by-month series (1.8, 1.7, 1.6, …) far more precise than the plot can show, i.e. invented.
+        for tag in ("<chart2summary>",):
             conv = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": tag}]}]
             text = processor.apply_chat_template(conv, tokenize=False, add_generation_prompt=True)
             inputs = processor(text=[text], images=[image], return_tensors="pt", padding=True, do_pad=True).to(device)
@@ -282,18 +284,21 @@ def table_chunks(t: Table, max_chars: int = 1024) -> list[str]:
     return chunks
 
 
-def figure_chunk(f: Figure, chart: dict) -> str | None:
-    summary = _clean(chart.get("chart2summary", ""))
-    if not summary:
-        return None
-    parts = [f"Figure on page {f.page}" + (f": {f.caption}" if f.caption else ""), f"({FIGURE_NOTE})", summary]
-    csv = chart.get("chart2csv", "").strip()
-    m = re.search(r"```(?:csv)?\s*\n(.*?)```", csv, re.DOTALL)
-    csv = (m.group(1) if m else csv).strip()
-    if csv:
-        rows = csv.splitlines()
-        parts.append("Approximate data read from the chart:\n" + "\n".join(rows[:40]) + ("\n…" if len(rows) > 40 else ""))
-    return "\n".join(parts)
+def figure_chunks(f: Figure, chart: dict, max_chars: int = 1024) -> list[str]:
+    """The model's chart summary, split at paragraphs; every chunk carries the figure's title and the note
+    that an AI read it (values approximate). No summary: no chunks (the page text already has the labels)."""
+    paras = [_clean(p) for p in re.split(r"\n\s*\n", chart.get("chart2summary", "") or "") if _clean(p)]
+    if not paras:
+        return []
+    head = [f"Figure on page {f.page}" + (f": {f.caption}" if f.caption else ""), f"({FIGURE_NOTE})"]
+    chunks, cur = [], []
+    for para in paras:
+        if cur and len("\n".join(head + cur + [para])) > max_chars:
+            chunks.append("\n".join(head + cur))
+            cur = []
+        cur.append(para)
+    chunks.append("\n".join(head + cur))
+    return chunks
 
 
 def crops(path: str, figures: list[Figure]) -> list[bytes]:
@@ -360,10 +365,9 @@ def chunks_from(path: str, doclangs: dict[int, str], charts: dict[tuple[int, int
                 items.append({"text": c, "page": page, "kind": "table"})
             stats["tables"] += 1
         for k, f in enumerate([f for f in figures if f.is_chart], 1):
-            c = figure_chunk(f, charts.get((page, k), {}))
-            if c:
-                items.append({"text": c, "page": page, "kind": "figure"})
-                stats["charts"] += 1
+            parts = figure_chunks(f, charts.get((page, k), {}))
+            items += [{"text": c, "page": page, "kind": "figure"} for c in parts]
+            stats["charts"] += bool(parts)
     return items, stats
 
 

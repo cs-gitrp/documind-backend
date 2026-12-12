@@ -70,15 +70,17 @@ def test_a_section_row_is_carried_into_the_rows_under_it_and_empty_cells_say_so(
             "employees · Medicare pays first: (empty) · Other insurance pays first: ✓") in text
 
 
-def test_a_chart_chunk_says_it_was_read_by_a_model_and_keeps_the_data():
+def test_a_chart_chunk_says_it_was_read_by_a_model_and_long_summaries_split_with_the_title():
     f = pv.Figure(15, "line_chart", "Figure 1.4. The price-to-earnings ratio climbed")
-    text = pv.figure_chunk(f, {"chart2summary": "The ratio rose  to about 22.", "chart2csv": "```csv\nYear,Ratio\n2024,22\n```"})
+    [text] = pv.figure_chunks(f, {"chart2summary": "The ratio rose  to about 22.", "chart2csv": "Year,Ratio\n2024,22"})
     lines = text.splitlines()
-    assert lines[0] == "Figure on page 15: Figure 1.4. The price-to-earnings ratio climbed"
-    assert lines[1] == f"({pv.FIGURE_NOTE})"
-    assert lines[2] == "The ratio rose to about 22."
-    assert "Approximate data read from the chart:\nYear,Ratio\n2024,22" in text
-    assert pv.figure_chunk(f, {}) is None            # no description: no chunk (the page text already has the labels)
+    assert lines == ["Figure on page 15: Figure 1.4. The price-to-earnings ratio climbed", f"({pv.FIGURE_NOTE})",
+                     "The ratio rose to about 22."]                    # chart2csv is never used (invented values)
+    long = "\n\n".join(f"Paragraph {i} " + "word " * 120 for i in range(4))
+    parts = pv.figure_chunks(f, {"chart2summary": long})
+    assert len(parts) > 1 and all(len(p) <= 1024 for p in parts)
+    assert all(p.startswith("Figure on page 15: Figure 1.4.") and f"({pv.FIGURE_NOTE})" in p for p in parts)
+    assert pv.figure_chunks(f, {}) == []               # no description: no chunk (the page text already has the labels)
 
 
 # ── Index ──
