@@ -1,14 +1,56 @@
 {
  "documents": 4,
- "confirm_step": false,
- "findings": 12,
- "seeded_found": 12,
+ "confirm_step": true,
+ "findings": 15,
+ "seeded_found": 15,
  "unseeded_findings": 0,
- "missed": 0,
+ "missed": 5,
+ "unchecked_pairs": 0,
+ "statements": {
+  "planted": 8,
+  "found": 3
+ },
  "precision": 1.0,
- "recall": 1.0,
+ "recall": 0.75,
  "statement_candidate_recall": 0.875,
  "note": "Unseeded findings are listed for review: some may be real inconsistencies in the source.",
+ "missed_rows": [
+  {
+   "doc": "NIST.SP.800-61r3.pdf",
+   "seed": "changed number",
+   "a": "This publication supersedes SP 800-61r2 (Revision 2), Computer Security Incident Handling \nGuide [SP800-61r2].  \n1.2.",
+   "b": "This publication supersedes SP 800-125r2 (Revision 2), Computer Security Incident Handling \nGuide [SP800-61r2].  \n1.2.",
+   "reached_the_model": false
+  },
+  {
+   "doc": "p970.pdf",
+   "seed": "changed number",
+   "a": "For example, if you make a contribution to a Coverdell \nESA in February 2026, and you designate it as a contribu-\ntion for 2025, you are considered to have made that contri-\nbution on December 31, 2025.",
+   "b": "For example, if you make a contribution to a Coverdell \nESA in February 4055, and you designate it as a contribu-\ntion for 2025, you are considered to have made that contri-\nbution on December 31, 2025.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "p970.pdf",
+   "seed": "negation",
+   "a": "Figuring the Deduction\nYour student loan interest deduction is generally the \nsmaller of:\n\u2022 $2,500, or\n\u2022 The interest you paid during the tax year.",
+   "b": "Figuring the Deduction\nYour student loan interest deduction is not generally the \nsmaller of:\n\u2022 $2,500, or\n\u2022 The interest you paid during the tax year.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "financial-stability-report-20241122.pdf",
+   "seed": "changed number",
+   "a": "The 75th percentile is calculated from a sample of the 2,500 largest firms \nby assets.",
+   "b": "The 153th percentile is calculated from a sample of the 2,500 largest firms \nby assets.",
+   "reached_the_model": true
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "seed": "changed number",
+   "a": "You pay 20% of the Medicare-approved \namount for medically necessary treatment your doctor approves.",
+   "b": "You pay 43% of the Medicare-approved \namount for medically necessary treatment your doctor approves.",
+   "reached_the_model": true
+  }
+ ],
  "rows": [
   {
    "doc": "NIST.SP.800-61r3.pdf",
@@ -29,6 +71,13 @@
    "kind": "gap",
    "summary": "Refers to appendix Q, which the document doesn't contain",
    "detail": "pacts and likelihoods of threats exploiting vulnerabilities is necessary for determining risk. The full procedure is described in Appendix Q. N2: See the notes for ID.RA. ID.RA-05 Threats, vulnerabilities, likelihoods, and impacts are used to understand inh",
+   "seeded": true
+  },
+  {
+   "doc": "NIST.SP.800-61r3.pdf",
+   "kind": "statements",
+   "summary": "One statement asserts that vulnerabilities in assets are identified, validated, and recorded, while the other directly negates it by stating they are not.",
+   "detail": "\u201cID.RA-01 Vulnerabilities in assets are identified, validated, and recorded Medium R1: Understand current known cybersecurity vulnerabilities to make informed decisions when assessing risks.\u201d vs \u201cID.RA-01 Vulnerabilities in assets are not identified, validated, and recorded Medium R1: Understand current known cybersecurity vulnerabilities to make informed decisions when assessing risks.\u201d",
    "seeded": true
   },
   {
@@ -74,6 +123,13 @@
    "seeded": true
   },
   {
+   "doc": "financial-stability-report-20241122.pdf",
+   "kind": "statements",
+   "summary": "Statement B has the word 'not' inserted into the exact same phrase from statement A, directly reversing the meaning regarding trading costs.",
+   "detail": "\u201cIn extreme cases, low liquidity can threaten continued market functioning, leading to a situation in which partici- pants are unable to trade without incurring a significant cost.\u201d vs \u201cIn extreme cases, low liquidity can threaten continued market functioning, leading to a situation in which partici- pants are not unable to trade without incurring a significant cost.\u201d",
+   "seeded": true
+  },
+  {
    "doc": "10050-medicare-and-you.pdf",
    "kind": "numbers",
    "summary": "Shares in one statement add up to 113%",
@@ -92,6 +148,13 @@
    "kind": "gap",
    "summary": "Refers to appendix Q, which the document doesn't contain",
    "detail": "ge Plans may also waive the 3-day minimum hospital stay. Contact your plan for more information. The full procedure is described in Appendix Q. What does Part B cover? Medicare Part B (Medical Insurance) helps cover medically necessary doctor\u2019s services, outpat",
+   "seeded": true
+  },
+  {
+   "doc": "10050-medicare-and-you.pdf",
+   "kind": "statements",
+   "summary": "One statement says it is not an electronic way to send prescriptions, while the other states that it is.",
+   "detail": "\u201cElectronic prescribing This is not an electronic way for your prescriber (your doctor or other health care provider who\u2019s legally allowed to write prescriptions) to send your prescriptions directly to your pharmacy.\u201d vs \u201cElectronic prescribing This is an electronic way for your prescriber (your doctor or other health care provider who\u2019s legally allowed to write prescriptions) to send your prescriptions directly to your pharmacy.\u201d",
    "seeded": true
   }
  ]
