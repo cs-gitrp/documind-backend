@@ -255,8 +255,8 @@
    ],
    "doc": "northwind-q3-2026.txt",
    "found_by": [
-    2,
-    3
+    0,
+    1
    ]
   },
   {
@@ -269,7 +269,7 @@
    ],
    "doc": "northwind-q3-2026.txt",
    "found_by": [
-    3
+    1
    ]
   },
   {
@@ -309,7 +309,7 @@
    ],
    "doc": "northwind-q3-2026.txt",
    "found_by": [
-    1
+    3
    ]
   },
   {
@@ -322,7 +322,7 @@
    ],
    "doc": "northwind-q3-2026.txt",
    "found_by": [
-    0
+    2
    ]
   },
   {
@@ -658,64 +658,6 @@
    "invented": false
   },
   {
-   "topic": "Q3 Revenue Growth",
-   "kind": "differs",
-   "difference": "northwind-q3-2026.txt (A) states revenue was up 18 percent year over year, whereas northwind-q3-2026.txt (B) states it was down 18 percent.",
-   "a": {
-    "text": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, up 18 percent year over year.",
-    "support": "yes",
-    "cites": [
-     {
-      "doc": "a",
-      "chunk_id": 0,
-      "page": 1
-     }
-    ]
-   },
-   "b": {
-    "text": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, down 18 percent year over year.",
-    "support": "yes",
-    "cites": [
-     {
-      "doc": "b",
-      "chunk_id": 0,
-      "page": 1
-     }
-    ]
-   },
-   "doc": "northwind-q3-2026.txt",
-   "invented": false
-  },
-  {
-   "topic": "Gross Margin Trend",
-   "kind": "differs",
-   "difference": "northwind-q3-2026.txt (A) reports that gross margin improved, while northwind-q3-2026.txt (B) reports that it worsened.",
-   "a": {
-    "text": "Gross margin improved to 72 percent from 68 percent a year earlier.",
-    "support": "yes",
-    "cites": [
-     {
-      "doc": "a",
-      "chunk_id": 0,
-      "page": 1
-     }
-    ]
-   },
-   "b": {
-    "text": "Gross margin worsened to 72 percent from 68 percent a year earlier.",
-    "support": "yes",
-    "cites": [
-     {
-      "doc": "b",
-      "chunk_id": 0,
-      "page": 1
-     }
-    ]
-   },
-   "doc": "northwind-q3-2026.txt",
-   "invented": false
-  },
-  {
    "topic": "Logo Churn Rate",
    "kind": "differs",
    "difference": "northwind-q3-2026.txt (A) reports a logo churn rate of 2.4 percent, whereas northwind-q3-2026.txt (B) reports 4.0 percent.",
@@ -761,6 +703,64 @@
    },
    "b": {
     "text": "The Atlas 6.0 release shipped on 12 August 2026.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "doc": "northwind-q3-2026.txt",
+   "invented": false
+  },
+  {
+   "topic": "Q3 Revenue Growth",
+   "kind": "differs",
+   "difference": "northwind-q3-2026.txt (A) states revenue was up 18 percent year over year, whereas northwind-q3-2026.txt (B) states it was down 18 percent.",
+   "a": {
+    "text": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, up 18 percent year over year.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "b": {
+    "text": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, down 18 percent year over year.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "doc": "northwind-q3-2026.txt",
+   "invented": false
+  },
+  {
+   "topic": "Gross Margin Trend",
+   "kind": "differs",
+   "difference": "northwind-q3-2026.txt (A) reports that gross margin improved, while northwind-q3-2026.txt (B) reports that it worsened.",
+   "a": {
+    "text": "Gross margin improved to 72 percent from 68 percent a year earlier.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "b": {
+    "text": "Gross margin worsened to 72 percent from 68 percent a year earlier.",
     "support": "yes",
     "cites": [
      {

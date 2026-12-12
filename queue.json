@@ -166,9 +166,10 @@
  },
  "compare_model@4": {
   "runs": 1,
-  "state": "running",
-  "detail": "",
+  "state": "done",
+  "detail": "0 min",
   "at": "2026-12-12 12:19 UTC",
-  "crashes": 0
+  "crashes": 0,
+  "code": "cdd892d"
  }
 }

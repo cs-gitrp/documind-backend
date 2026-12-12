@@ -18,6 +18,8 @@
 | Diagrams: statements backed by the document | 43 of 43 (100%) | 92% to 100% | see the result file | 2026-12-11 | 6101e2f |
 | Compare (two versions): planted differences found | 17 of 17 (100%) | 82% to 100% | gpt-oss-20b | 2026-12-11 | 6101e2f |
 | Compare (two versions): rows that are real differences | 17 of 17 (100%) | 82% to 100% | gpt-oss-20b | 2026-12-11 | 6101e2f |
+| Compare (two versions, as if unrelated): planted differences found | 17 of 17 (100%) | 82% to 100% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-12 | cdd892d |
+| Compare (two versions, as if unrelated): rows that are real differences | 17 of 18 (94%) | 74% to 99% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-12 | cdd892d |
 | Notebook report: sentences backed by the pins | 30 of 30 (100%) | 89% to 100% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-11 | 6101e2f |
 
 Statements are judged by gpt-oss-120b ("yes" or "partial" counts as backed). Not listed: evals still to run.
