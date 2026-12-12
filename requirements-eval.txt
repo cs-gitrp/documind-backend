@@ -1,4 +1,4 @@
 # Optional: experiment tracking for eval runs (evals/eval_pipeline.py).
 # Evals still run without it; MLflow logging is skipped.
 -r requirements.txt
-mlflow==3.16.1
+mlflow==3.18.0
