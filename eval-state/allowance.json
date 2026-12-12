@@ -1,1 +1,1 @@
-{"groq:openai/gpt-oss-120b": {"used": 180790, "at": 1797030252.2715483, "day": "2026-12-11"}, "groq:openai/gpt-oss-20b": {"used": 184592, "at": 1797045354.9226012, "day": "2026-12-11"}, "gemini:gemini-3.5-flash-lite": {"used": 49, "at": 1797041483.3920622, "day": "2026-12-11"}}
+{"groq:openai/gpt-oss-120b": {"used": 180790, "at": 1797030252.2715483, "day": "2026-12-11"}, "groq:openai/gpt-oss-20b": {"used": 184269, "at": 1797047359.3302412, "day": "2026-12-11"}, "gemini:gemini-3.5-flash-lite": {"used": 49, "at": 1797041483.3920622, "day": "2026-12-11"}}
