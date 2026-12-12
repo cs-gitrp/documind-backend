@@ -33,7 +33,7 @@ def _norm(s: str) -> str:
 
 def main() -> None:
     import config  # noqa: F401  (loads .env; INDEX_DIR above wins)
-    from services import actions
+    from services import actions, jobs
     from services.ingestion import run_ingestion
 
     ap = argparse.ArgumentParser()
@@ -47,7 +47,12 @@ def main() -> None:
         doc_id = Path(doc).stem
         if not (INDEX / f"{doc_id}_meta.json").exists():
             run_ingestion(str(FIXTURES / doc), "txt", doc_id, 1024, 128)
-        built = actions.build(doc_id, lambda *a, **k: None)
+        try:
+            built = actions.build(doc_id, lambda *a, **k: None)
+        except jobs.UserFacingError as e:
+            # Every model is out of quota: stop without writing a misleading result (rerun later).
+            print(f"stopping at {doc}: {e}", flush=True)
+            return
         items = built.payload["items"]
         models.update(built.models)
         meta = json.loads((INDEX / f"{doc_id}_meta.json").read_text(encoding="utf-8"))

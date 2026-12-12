@@ -1,0 +1,25 @@
+{
+ "base": "cross-encoder/nli-deberta-v3-xsmall",
+ "epochs": 3,
+ "lr": 2e-05,
+ "batch": 16,
+ "max_len": 384,
+ "n_train": 1054,
+ "n_val": 136,
+ "n_test": 288,
+ "class_weights": [
+  0.495,
+  1.179,
+  7.638
+ ],
+ "zero_shot_val": {
+  "accuracy": 0.3529,
+  "macro_f1": 0.3531
+ },
+ "best": {
+  "epoch": 2,
+  "val_accuracy": 0.8088,
+  "val_macro_f1": 0.6114
+ },
+ "train_minutes": 24.3
+}

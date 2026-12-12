@@ -1,0 +1,2919 @@
+{
+ "triggers": {
+  "rag": {
+   "answerable": 48,
+   "false_triggers": 3,
+   "false_trigger_rate": 0.0625,
+   "unanswerable": 6,
+   "continued_on_web": 6,
+   "fired_rows": [
+    {
+     "id": "q035",
+     "answerable": true,
+     "fired": true,
+     "partial": false,
+     "lookup": "What is the purpose of PR.AA-04 in the NIST CSF 2.0?"
+    },
+    {
+     "id": "q039",
+     "answerable": true,
+     "fired": true,
+     "partial": true,
+     "lookup": "Name the three categories of AI bias in the AI RMF, and say which MEASURE subcategory evaluates fairness and bias."
+    },
+    {
+     "id": "q042",
+     "answerable": true,
+     "fired": true,
+     "partial": true,
+     "lookup": "Which trustworthiness characteristic is a necessary condition for the others, and which MEASURE subcategory covers regular safety evaluation?"
+    },
+    {
+     "id": "q049",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "Which cloud provider does Northwind rely on?"
+    },
+    {
+     "id": "q050",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "Who is Northwind's CEO?"
+    },
+    {
+     "id": "q051",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "What was Northwind's revenue in Q3 2025?"
+    },
+    {
+     "id": "q052",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "When will CSF 3.0 be released?"
+    },
+    {
+     "id": "q053",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "How many companies have adopted the AI RMF so far?"
+    },
+    {
+     "id": "q054",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "What fines apply to organizations that ignore the AI RMF?"
+    }
+   ]
+  },
+  "agent": {
+   "answerable": 48,
+   "false_triggers": 2,
+   "false_trigger_rate": 0.0417,
+   "unanswerable": 6,
+   "continued_on_web": 6,
+   "fired_rows": [
+    {
+     "id": "q035",
+     "answerable": true,
+     "fired": true,
+     "partial": false,
+     "lookup": "What is the purpose of PR.AA-04 in the NIST CSF 2.0?"
+    },
+    {
+     "id": "q043",
+     "answerable": true,
+     "fired": true,
+     "partial": true,
+     "lookup": "How much revenue did Northwind make in the third quarter, and how fast did it grow?"
+    },
+    {
+     "id": "q049",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "Which cloud provider does Northwind rely on?"
+    },
+    {
+     "id": "q050",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "Who is Northwind's CEO?"
+    },
+    {
+     "id": "q051",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "What was Northwind's revenue in Q3 2025?"
+    },
+    {
+     "id": "q052",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "When will CSF 3.0 be released?"
+    },
+    {
+     "id": "q053",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "How many companies have adopted the AI RMF so far?"
+    },
+    {
+     "id": "q054",
+     "answerable": false,
+     "fired": true,
+     "partial": false,
+     "lookup": "What fines apply to organizations that ignore the AI RMF?"
+    }
+   ]
+  }
+ },
+ "providers": {
+  "questions": 30,
+  "search_seconds_median": {
+   "wikipedia": 1.86,
+   "tavily": 2.42,
+   "exa": 1.96
+  },
+  "configs": {
+   "wikipedia": {
+    "fact_recall": 0.75,
+    "top1_rerank_mean": 0.788,
+    "top5_rerank_mean": 0.647,
+    "no_results": 0,
+    "fabricated_max_rerank": [
+     0.0,
+     0.002
+    ],
+    "rows": [
+     {
+      "id": "w01",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 0.997,
+      "top5_mean": 0.454,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w02",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.977,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w03",
+      "kind": "concept",
+      "facts_found": false,
+      "pages": 3,
+      "top1": 0.869,
+      "top5_mean": 0.598,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w04",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.607,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w05",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.994,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w06",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.996,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w07",
+      "kind": "term",
+      "facts_found": false,
+      "pages": 3,
+      "top1": 0.644,
+      "top5_mean": 0.129,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w08",
+      "kind": "term",
+      "facts_found": false,
+      "pages": 3,
+      "top1": 0.0,
+      "top5_mean": 0.0,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w09",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w10",
+      "kind": "term",
+      "facts_found": false,
+      "pages": 3,
+      "top1": 0.014,
+      "top5_mean": 0.003,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w11",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 0.992,
+      "top5_mean": 0.697,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w12",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.604,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w13",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 0.311,
+      "top5_mean": 0.063,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w14",
+      "kind": "term",
+      "facts_found": false,
+      "pages": 3,
+      "top1": 0.293,
+      "top5_mean": 0.191,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w15",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 0.997,
+      "top5_mean": 0.758,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w16",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 0.952,
+      "top5_mean": 0.195,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w17",
+      "kind": "concept",
+      "facts_found": false,
+      "pages": 3,
+      "top1": 0.0,
+      "top5_mean": 0.0,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w18",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w19",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.998,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w20",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.992,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w21",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.997,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w22",
+      "kind": "term",
+      "facts_found": false,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w23",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.992,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w24",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.998,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w25",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.998,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w26",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 1.0,
+      "top5_mean": 0.998,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w27",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 0.995,
+      "top5_mean": 0.882,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w28",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 3,
+      "top1": 0.008,
+      "top5_mean": 0.002,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     },
+     {
+      "id": "w29",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 0,
+      "top1": 0.0,
+      "top5_mean": 0.0,
+      "sites": []
+     },
+     {
+      "id": "w30",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 1,
+      "top1": 0.002,
+      "top5_mean": 0.0,
+      "sites": [
+       "en.wikipedia.org"
+      ]
+     }
+    ]
+   },
+   "tavily": {
+    "fact_recall": 1.0,
+    "top1_rerank_mean": 1.0,
+    "top5_rerank_mean": 1.0,
+    "no_results": 0,
+    "fabricated_max_rerank": [
+     0.301,
+     0.942
+    ],
+    "rows": [
+     {
+      "id": "w01",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 0.999,
+      "top5_mean": 0.996,
+      "sites": [
+       "arxiv.org",
+       "psantanna.com",
+       "researchgate.net"
+      ]
+     },
+     {
+      "id": "w02",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "ebsco.com",
+       "en.wikipedia.org",
+       "encyclopedia.com",
+       "statisticseasily.com"
+      ]
+     },
+     {
+      "id": "w03",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "cnn.com",
+       "iowapublicradio.org",
+       "npr.org",
+       "sciline.org"
+      ]
+     },
+     {
+      "id": "w04",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "apartmentlist.com",
+       "insurance.com",
+       "moneygeek.com"
+      ]
+     },
+     {
+      "id": "w05",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "benofflaw.com",
+       "lawbhoomi.com",
+       "lawleaders.com",
+       "lawpath.com.au"
+      ]
+     },
+     {
+      "id": "w06",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "ca4.uscourts.gov",
+       "findlaw.com",
+       "mondaq.com",
+       "vdm.law"
+      ]
+     },
+     {
+      "id": "w07",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "azibo.com",
+       "homeriver.com",
+       "legal-resources.uslegalforms.com"
+      ]
+     },
+     {
+      "id": "w08",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "geeksforgeeks.org",
+       "testdevlab.com",
+       "trunk.io"
+      ]
+     },
+     {
+      "id": "w09",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "citruslabs.com",
+       "clrn.org",
+       "medium.com",
+       "study.com"
+      ]
+     },
+     {
+      "id": "w10",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "deprecated-api.io",
+       "docs.oracle.com",
+       "document360.com",
+       "sportmonks.com"
+      ]
+     },
+     {
+      "id": "w11",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "goodaccess.com",
+       "h-o-m-e.org",
+       "tailscale.com"
+      ]
+     },
+     {
+      "id": "w12",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "atsresume.ai",
+       "keka.com",
+       "linkedin.com",
+       "naukri.com",
+       "plumhq.com"
+      ]
+     },
+     {
+      "id": "w13",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "legalclarity.org",
+       "legalnature.com",
+       "motaword.com"
+      ]
+     },
+     {
+      "id": "w14",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "churnzero.com",
+       "personizely.net",
+       "remuner.com",
+       "rox.com"
+      ]
+     },
+     {
+      "id": "w15",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "insiderfinance.io",
+       "klipfolio.com",
+       "thesocialcat.com"
+      ]
+     },
+     {
+      "id": "w16",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "logicgate.ai",
+       "threatdown.com",
+       "zenarmor.com"
+      ]
+     },
+     {
+      "id": "w17",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "churnkey.co",
+       "gocardless.com",
+       "pecan.ai",
+       "profitwell.com"
+      ]
+     },
+     {
+      "id": "w18",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "ai21.com",
+       "belfercenter.org",
+       "oblivious.com",
+       "safegraph.com",
+       "truefoundry.com"
+      ]
+     },
+     {
+      "id": "w19",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "akamai.com",
+       "britannica.com",
+       "genesys.com",
+       "learn.microsoft.com"
+      ]
+     },
+     {
+      "id": "w20",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "medium.com",
+       "walturn.com",
+       "xcally.com"
+      ]
+     },
+     {
+      "id": "w21",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "datacamp.com",
+       "deloitte.com",
+       "euai-act.com",
+       "thoropass.com"
+      ]
+     },
+     {
+      "id": "w22",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "medium.com",
+       "startupdefense.io",
+       "zscaler.com"
+      ]
+     },
+     {
+      "id": "w23",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "humanize.security",
+       "simple.wikipedia.org",
+       "startupdefense.io",
+       "trendmicro.com"
+      ]
+     },
+     {
+      "id": "w24",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "crowdstrike.com",
+       "sanctionscanner.com",
+       "secureframe.com",
+       "unit21.ai"
+      ]
+     },
+     {
+      "id": "w25",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "orca.security",
+       "sangfor.com",
+       "trainingcamp.com"
+      ]
+     },
+     {
+      "id": "w26",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "janeausten.co.uk",
+       "study.com"
+      ]
+     },
+     {
+      "id": "w27",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "arhfoundation.org",
+       "askfilo.com",
+       "ebsco.com"
+      ]
+     },
+     {
+      "id": "w28",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "facebook.com",
+       "scribd.com",
+       "spaceplace.nasa.gov",
+       "starwalk.space"
+      ]
+     },
+     {
+      "id": "w29",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 5,
+      "top1": 0.301,
+      "top5_mean": 0.151,
+      "sites": [
+       "opexengine.com",
+       "softwareequity.com",
+       "withorb.com"
+      ]
+     },
+     {
+      "id": "w30",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 5,
+      "top1": 0.942,
+      "top5_mean": 0.922,
+      "sites": [
+       "kiteworks.com",
+       "kiteworks.com?p=38138",
+       "osto.one",
+       "rizzqo.com"
+      ]
+     }
+    ]
+   },
+   "exa": {
+    "fact_recall": 0.9643,
+    "top1_rerank_mean": 1.0,
+    "top5_rerank_mean": 0.992,
+    "no_results": 0,
+    "fabricated_max_rerank": [
+     0.153,
+     0.873
+    ],
+    "rows": [
+     {
+      "id": "w01",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 0.999,
+      "top5_mean": 0.991,
+      "sites": [
+       "dimewiki.worldbank.org",
+       "jamanetwork.com",
+       "publichealth.columbia.edu"
+      ]
+     },
+     {
+      "id": "w02",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.997,
+      "sites": [
+       "dictionary.apa.org",
+       "ncbi.nlm.nih.gov",
+       "openstax.org"
+      ]
+     },
+     {
+      "id": "w03",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "aasa.org",
+       "files.eric.ed.gov",
+       "k12dive.com",
+       "rand.org"
+      ]
+     },
+     {
+      "id": "w04",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "allstate.com",
+       "nerdwallet.com",
+       "progressive.com"
+      ]
+     },
+     {
+      "id": "w05",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "lawpath.com.au",
+       "nolo.com",
+       "pro.bloomberglaw.com"
+      ]
+     },
+     {
+      "id": "w06",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "adr.org",
+       "clinics.law.harvard.edu",
+       "findlaw.com",
+       "law.cornell.edu"
+      ]
+     },
+     {
+      "id": "w07",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "amfam.com",
+       "apartments.com",
+       "avail.com",
+       "zillow.com"
+      ]
+     },
+     {
+      "id": "w08",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.996,
+      "sites": [
+       "codewithjason.com",
+       "datadoghq.com",
+       "jetbrains.com",
+       "testing.googleblog.com"
+      ]
+     },
+     {
+      "id": "w09",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 0.999,
+      "top5_mean": 0.998,
+      "sites": [
+       "dhs.gov",
+       "nngroup.com",
+       "ucl.ac.uk"
+      ]
+     },
+     {
+      "id": "w10",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "abstractapi.com",
+       "docs.oracle.com",
+       "releasepad.io",
+       "zuplo.com"
+      ]
+     },
+     {
+      "id": "w11",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 0.999,
+      "top5_mean": 0.999,
+      "sites": [
+       "aws.amazon.com",
+       "cloudflare.com",
+       "rapid7.com"
+      ]
+     },
+     {
+      "id": "w12",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "adp.com",
+       "indeed.com"
+      ]
+     },
+     {
+      "id": "w13",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 0.999,
+      "top5_mean": 0.992,
+      "sites": [
+       "edmonton.ca",
+       "orcities.org",
+       "santa-ana.gov",
+       "saskatoon.ca",
+       "whitehorse.ca"
+      ]
+     },
+     {
+      "id": "w14",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "chartmogul.com",
+       "hbs.edu",
+       "salesforce.com",
+       "stripe.com",
+       "wallstreetprep.com"
+      ]
+     },
+     {
+      "id": "w15",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "accountingcoach.com",
+       "bdc.ca",
+       "ig.com",
+       "investopedia.com"
+      ]
+     },
+     {
+      "id": "w16",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "cpl.thalesgroup.com",
+       "paloaltonetworks.com",
+       "rapid7.com",
+       "wolterskluwer.com"
+      ]
+     },
+     {
+      "id": "w17",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "caci.co.uk",
+       "ibm.com",
+       "stripe.com",
+       "zuora.com"
+      ]
+     },
+     {
+      "id": "w18",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "cyber.harvard.edu",
+       "digitalprivacy.ieee.org",
+       "en.wikipedia.org",
+       "nist.gov",
+       "opendp.org"
+      ]
+     },
+     {
+      "id": "w19",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "hai.stanford.edu",
+       "ibm.com",
+       "learn.microsoft.com",
+       "sebastianraschka.com"
+      ]
+     },
+     {
+      "id": "w20",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "christophm.github.io",
+       "ibm.com",
+       "techtarget.com"
+      ]
+     },
+     {
+      "id": "w21",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "consilium.europa.eu",
+       "digital-strategy.ec.europa.eu",
+       "europarl.europa.eu"
+      ]
+     },
+     {
+      "id": "w22",
+      "kind": "term",
+      "facts_found": false,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "crowdstrike.com",
+       "microsoft.com",
+       "ncsc.gov.uk"
+      ]
+     },
+     {
+      "id": "w23",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "cisa.gov",
+       "cloudflare.com",
+       "fbi.gov",
+       "microsoft.com",
+       "nist.gov"
+      ]
+     },
+     {
+      "id": "w24",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "csrc.nist.gov",
+       "nist.gov"
+      ]
+     },
+     {
+      "id": "w25",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "cisa.gov",
+       "csrc.nist.gov",
+       "paloaltonetworks.com"
+      ]
+     },
+     {
+      "id": "w26",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "bbc.co.uk",
+       "en.wikipedia.org",
+       "id.loc.gov",
+       "janeaustens.house",
+       "library.tc.columbia.edu"
+      ]
+     },
+     {
+      "id": "w27",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 0.999,
+      "top5_mean": 0.81,
+      "sites": [
+       "kids.britannica.com",
+       "nist.gov",
+       "nsta.org",
+       "pubs.usgs.gov",
+       "terpconnect.umd.edu"
+      ]
+     },
+     {
+      "id": "w28",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 5,
+      "top1": 1.0,
+      "top5_mean": 0.998,
+      "sites": [
+       "nesdis.noaa.gov",
+       "supernova.eso.org",
+       "weather.gov",
+       "weather.metoffice.gov.uk"
+      ]
+     },
+     {
+      "id": "w29",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 5,
+      "top1": 0.153,
+      "top5_mean": 0.1,
+      "sites": [
+       "gainsight.com",
+       "ordwaylabs.com"
+      ]
+     },
+     {
+      "id": "w30",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 5,
+      "top1": 0.873,
+      "top5_mean": 0.561,
+      "sites": [
+       "nvlpubs.nist.gov"
+      ]
+     }
+    ]
+   },
+   "wikipedia+tavily": {
+    "fact_recall": 1.0,
+    "top1_rerank_mean": 1.0,
+    "top5_rerank_mean": 1.0,
+    "no_results": 0,
+    "fabricated_max_rerank": [
+     0.301,
+     0.942
+    ],
+    "rows": [
+     {
+      "id": "w01",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 0.999,
+      "top5_mean": 0.997,
+      "sites": [
+       "arxiv.org",
+       "en.wikipedia.org",
+       "psantanna.com",
+       "researchgate.net"
+      ]
+     },
+     {
+      "id": "w02",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "ebsco.com",
+       "en.wikipedia.org",
+       "encyclopedia.com",
+       "statisticseasily.com"
+      ]
+     },
+     {
+      "id": "w03",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "cnn.com",
+       "iowapublicradio.org",
+       "npr.org",
+       "sciline.org"
+      ]
+     },
+     {
+      "id": "w04",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "apartmentlist.com",
+       "insurance.com",
+       "moneygeek.com"
+      ]
+     },
+     {
+      "id": "w05",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "benofflaw.com",
+       "lawbhoomi.com",
+       "lawleaders.com",
+       "lawpath.com.au"
+      ]
+     },
+     {
+      "id": "w06",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "ca4.uscourts.gov",
+       "en.wikipedia.org",
+       "mondaq.com"
+      ]
+     },
+     {
+      "id": "w07",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "azibo.com",
+       "homeriver.com",
+       "legal-resources.uslegalforms.com"
+      ]
+     },
+     {
+      "id": "w08",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "geeksforgeeks.org",
+       "testdevlab.com",
+       "trunk.io"
+      ]
+     },
+     {
+      "id": "w09",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "citruslabs.com",
+       "clrn.org",
+       "en.wikipedia.org",
+       "medium.com",
+       "study.com"
+      ]
+     },
+     {
+      "id": "w10",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "deprecated-api.io",
+       "docs.oracle.com",
+       "document360.com",
+       "sportmonks.com"
+      ]
+     },
+     {
+      "id": "w11",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "goodaccess.com",
+       "h-o-m-e.org",
+       "tailscale.com"
+      ]
+     },
+     {
+      "id": "w12",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "atsresume.ai",
+       "en.wikipedia.org",
+       "keka.com",
+       "linkedin.com",
+       "plumhq.com"
+      ]
+     },
+     {
+      "id": "w13",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "legalclarity.org",
+       "legalnature.com",
+       "motaword.com"
+      ]
+     },
+     {
+      "id": "w14",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "churnzero.com",
+       "personizely.net",
+       "remuner.com",
+       "rox.com"
+      ]
+     },
+     {
+      "id": "w15",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "insiderfinance.io",
+       "klipfolio.com",
+       "thesocialcat.com"
+      ]
+     },
+     {
+      "id": "w16",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "logicgate.ai",
+       "threatdown.com",
+       "zenarmor.com"
+      ]
+     },
+     {
+      "id": "w17",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "churnkey.co",
+       "gocardless.com",
+       "pecan.ai",
+       "profitwell.com"
+      ]
+     },
+     {
+      "id": "w18",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "oblivious.com",
+       "safegraph.com",
+       "truefoundry.com"
+      ]
+     },
+     {
+      "id": "w19",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "akamai.com",
+       "britannica.com",
+       "en.wikipedia.org",
+       "genesys.com",
+       "learn.microsoft.com"
+      ]
+     },
+     {
+      "id": "w20",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "medium.com",
+       "walturn.com",
+       "xcally.com"
+      ]
+     },
+     {
+      "id": "w21",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "datacamp.com",
+       "en.wikipedia.org",
+       "euai-act.com",
+       "thoropass.com"
+      ]
+     },
+     {
+      "id": "w22",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "medium.com",
+       "startupdefense.io",
+       "zscaler.com"
+      ]
+     },
+     {
+      "id": "w23",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "humanize.security",
+       "startupdefense.io",
+       "trendmicro.com"
+      ]
+     },
+     {
+      "id": "w24",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "crowdstrike.com",
+       "en.wikipedia.org",
+       "sanctionscanner.com",
+       "secureframe.com",
+       "unit21.ai"
+      ]
+     },
+     {
+      "id": "w25",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "orca.security",
+       "rapidfort.com",
+       "sangfor.com",
+       "trainingcamp.com"
+      ]
+     },
+     {
+      "id": "w26",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "janeausten.co.uk",
+       "study.com"
+      ]
+     },
+     {
+      "id": "w27",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "arhfoundation.org",
+       "askfilo.com",
+       "ebsco.com"
+      ]
+     },
+     {
+      "id": "w28",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "facebook.com",
+       "scribd.com",
+       "spaceplace.nasa.gov",
+       "starwalk.space"
+      ]
+     },
+     {
+      "id": "w29",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 5,
+      "top1": 0.301,
+      "top5_mean": 0.151,
+      "sites": [
+       "opexengine.com",
+       "softwareequity.com",
+       "withorb.com"
+      ]
+     },
+     {
+      "id": "w30",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 6,
+      "top1": 0.942,
+      "top5_mean": 0.922,
+      "sites": [
+       "kiteworks.com",
+       "kiteworks.com?p=38138",
+       "osto.one",
+       "rizzqo.com"
+      ]
+     }
+    ]
+   },
+   "wikipedia+exa": {
+    "fact_recall": 0.9643,
+    "top1_rerank_mean": 1.0,
+    "top5_rerank_mean": 0.999,
+    "no_results": 0,
+    "fabricated_max_rerank": [
+     0.153,
+     0.873
+    ],
+    "rows": [
+     {
+      "id": "w01",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 0.999,
+      "top5_mean": 0.995,
+      "sites": [
+       "dimewiki.worldbank.org",
+       "en.wikipedia.org",
+       "jamanetwork.com"
+      ]
+     },
+     {
+      "id": "w02",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "dictionary.apa.org",
+       "en.wikipedia.org",
+       "openstax.org"
+      ]
+     },
+     {
+      "id": "w03",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "aasa.org",
+       "files.eric.ed.gov",
+       "k12dive.com",
+       "rand.org"
+      ]
+     },
+     {
+      "id": "w04",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "allstate.com",
+       "nerdwallet.com",
+       "progressive.com"
+      ]
+     },
+     {
+      "id": "w05",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "lawpath.com.au",
+       "pro.bloomberglaw.com"
+      ]
+     },
+     {
+      "id": "w06",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "adr.org",
+       "en.wikipedia.org",
+       "law.cornell.edu"
+      ]
+     },
+     {
+      "id": "w07",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "amfam.com",
+       "apartments.com",
+       "avail.com",
+       "zillow.com"
+      ]
+     },
+     {
+      "id": "w08",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.996,
+      "sites": [
+       "codewithjason.com",
+       "datadoghq.com",
+       "jetbrains.com",
+       "testing.googleblog.com"
+      ]
+     },
+     {
+      "id": "w09",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "en.wikipedia.org",
+       "nngroup.com",
+       "ucl.ac.uk"
+      ]
+     },
+     {
+      "id": "w10",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "abstractapi.com",
+       "docs.oracle.com",
+       "releasepad.io",
+       "zuplo.com"
+      ]
+     },
+     {
+      "id": "w11",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 0.999,
+      "top5_mean": 0.999,
+      "sites": [
+       "aws.amazon.com",
+       "cloudflare.com",
+       "rapid7.com"
+      ]
+     },
+     {
+      "id": "w12",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "adp.com",
+       "en.wikipedia.org",
+       "indeed.com"
+      ]
+     },
+     {
+      "id": "w13",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 0.999,
+      "top5_mean": 0.992,
+      "sites": [
+       "edmonton.ca",
+       "orcities.org",
+       "santa-ana.gov",
+       "saskatoon.ca",
+       "whitehorse.ca"
+      ]
+     },
+     {
+      "id": "w14",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "chartmogul.com",
+       "hbs.edu",
+       "salesforce.com",
+       "stripe.com",
+       "wallstreetprep.com"
+      ]
+     },
+     {
+      "id": "w15",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "accountingcoach.com",
+       "bdc.ca",
+       "ig.com",
+       "investopedia.com"
+      ]
+     },
+     {
+      "id": "w16",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "cpl.thalesgroup.com",
+       "paloaltonetworks.com",
+       "rapid7.com",
+       "wolterskluwer.com"
+      ]
+     },
+     {
+      "id": "w17",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "caci.co.uk",
+       "ibm.com",
+       "stripe.com",
+       "zuora.com"
+      ]
+     },
+     {
+      "id": "w18",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "digitalprivacy.ieee.org",
+       "en.wikipedia.org",
+       "nist.gov",
+       "opendp.org"
+      ]
+     },
+     {
+      "id": "w19",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "hai.stanford.edu",
+       "ibm.com",
+       "sebastianraschka.com"
+      ]
+     },
+     {
+      "id": "w20",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.999,
+      "sites": [
+       "christophm.github.io",
+       "en.wikipedia.org",
+       "ibm.com",
+       "techtarget.com"
+      ]
+     },
+     {
+      "id": "w21",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "consilium.europa.eu",
+       "digital-strategy.ec.europa.eu",
+       "en.wikipedia.org",
+       "europarl.europa.eu"
+      ]
+     },
+     {
+      "id": "w22",
+      "kind": "term",
+      "facts_found": false,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "crowdstrike.com",
+       "en.wikipedia.org",
+       "microsoft.com"
+      ]
+     },
+     {
+      "id": "w23",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "cisa.gov",
+       "cloudflare.com",
+       "en.wikipedia.org",
+       "fbi.gov",
+       "nist.gov"
+      ]
+     },
+     {
+      "id": "w24",
+      "kind": "term",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "en.wikipedia.org",
+       "nist.gov"
+      ]
+     },
+     {
+      "id": "w25",
+      "kind": "concept",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "cisa.gov",
+       "en.wikipedia.org",
+       "paloaltonetworks.com"
+      ]
+     },
+     {
+      "id": "w26",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 1.0,
+      "sites": [
+       "bbc.co.uk",
+       "en.wikipedia.org",
+       "id.loc.gov",
+       "janeaustens.house"
+      ]
+     },
+     {
+      "id": "w27",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 0.999,
+      "top5_mean": 0.993,
+      "sites": [
+       "en.wikipedia.org",
+       "kids.britannica.com",
+       "nsta.org",
+       "terpconnect.umd.edu"
+      ]
+     },
+     {
+      "id": "w28",
+      "kind": "unrelated",
+      "facts_found": true,
+      "pages": 8,
+      "top1": 1.0,
+      "top5_mean": 0.998,
+      "sites": [
+       "nesdis.noaa.gov",
+       "supernova.eso.org",
+       "weather.gov",
+       "weather.metoffice.gov.uk"
+      ]
+     },
+     {
+      "id": "w29",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 5,
+      "top1": 0.153,
+      "top5_mean": 0.1,
+      "sites": [
+       "gainsight.com",
+       "ordwaylabs.com"
+      ]
+     },
+     {
+      "id": "w30",
+      "kind": "fabricated",
+      "facts_found": false,
+      "pages": 6,
+      "top1": 0.873,
+      "top5_mean": 0.561,
+      "sites": [
+       "nvlpubs.nist.gov"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "answers": {
+  "questions": 30,
+  "configs": {
+   "wikipedia+tavily": {
+    "answered": 23,
+    "of": 28,
+    "facts_found": 17,
+    "judge_correct": 20,
+    "judge_partial": 3,
+    "judge_wrong": 0,
+    "judged": 23,
+    "made_up_terms_declined": 2,
+    "made_up_terms": 2,
+    "sentences_dropped_mean": 0.27,
+    "seconds_median": 12.399999999999999,
+    "rows": [
+     {
+      "id": "w01",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "A difference-in-differences (DiD) design is a quasi‑experimental statistical technique that compares the average change over time in an outcome for a treatment group to the average change for a control group, thereby estimating the effect of a treatment by taking the difference of two differences [W4]. In the document, the authors use a DiD design to compare attendance and mathematics scores before and after a switch to a four‑day school week between districts that changed the schedule and those that did not [1].",
+      "dropped_unsupported": 1,
+      "seconds": 10.2,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w02",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "Standard deviation is a statistical measure that quantifies the dispersion or spread of a data set relative to its mean, indicating how much individual data points deviate from the average [W1]. A low standard deviation means the values are close to the mean, while a high standard deviation means they are spread out over a wider range [W2]. It is commonly represented by the symbol σ (sigma) and is calculated as the root‑mean‑square deviation of the observations from the mean [W4][W5]. In the study document, mathematics scores are reported to have changed by 0.07 standard deviations after a policy shift [1].",
+      "dropped_unsupported": 0,
+      "seconds": 35.6,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w03",
+      "kind": "concept",
+      "status": "nothing_found",
+      "why": "nothing_cited",
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "",
+      "dropped_unsupported": 0,
+      "seconds": 2.8,
+      "facts_found": false
+     },
+     {
+      "id": "w04",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "Renters insurance typically covers personal property damage or loss from perils such as fire, lightning, wind, hail, explosions, smoke, vandalism, water damage, mold (in some cases), and theft [W1]. It also provides personal liability protection against lawsuits for bodily injury or property damage that occurs within the rented dwelling, as well as coverage for additional living expenses if the rental becomes uninhabitable due to a covered event [W2][W3][W5]. The lease agreement requires the tenant to carry renters’ insurance with at least $100,000 of liability coverage [1].",
+      "dropped_unsupported": 0,
+      "seconds": 11.0,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w05",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "An indemnity clause is a provision in a contract where one party agrees to compensate the other for certain damages, losses, or liabilities that arise from specified events or actions [W1]. It serves as a risk‑transfer tool, shifting financial responsibility from the indemnitee to the indemnitor and providing a “hold harmless” promise to protect against third‑party claims [W4]. In the lease document, the tenant must indemnify the landlord against claims arising from the tenant’s negligence or that of the tenant’s guests [1].",
+      "dropped_unsupported": 0,
+      "seconds": 3.0,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w06",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "Mediation is a form of alternative dispute resolution that is voluntary, informal, and flexible, focusing on the needs and interests of the parties rather than legal positions [W1]. It involves a neutral third‑party mediator who facilitates negotiation and helps the parties reach a mutually acceptable settlement without imposing a decision [W2]. The mediator asks questions, reframes issues, and assists understanding but does not take sides, give legal advice, or make binding decisions [W4]. In the lease agreement, any dispute must first go to mediation before a lawsuit can be filed, showing the parties are required to use this process to resolve conflicts [1].",
+      "dropped_unsupported": 0,
+      "seconds": 7.3,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w07",
+      "kind": "term",
+      "status": "nothing_found",
+      "why": "nothing_supported",
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "",
+      "dropped_unsupported": 0,
+      "seconds": 37.2,
+      "facts_found": false
+     },
+     {
+      "id": "w08",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "A flaky test is a software test that produces inconsistent results, sometimes passing and other times failing without any changes to the code or the test itself [W1]. In the product team’s weekly sync, two flaky payment tests were noted, leading the team to quarantine them before the upcoming release [1].",
+      "dropped_unsupported": 1,
+      "seconds": 14.6,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w09",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "A usability study is a structured research process that observes how participants use a product in realistic conditions to identify usability challenges such as ease of use, clarity of instructions, error rates, and overall user satisfaction [W1]. It is a systematic, empirical method that evaluates the efficiency, effectiveness, and user satisfaction of a product or interface, providing data‑driven insights and actionable recommendations for improvement [W2]. In the product team’s weekly sync, the onboarding redesign was chosen because it scored highest in a usability study where 8 of 10 participants completed the flow without help [1].",
+      "dropped_unsupported": 0,
+      "seconds": 32.2,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w10",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "When an API is deprecated, the provider signals that the current version or endpoint will be retired in the future and should not be used for new integrations [W1]. A deprecated API may continue to work for a period but will no longer receive functional improvements and may eventually be disabled or stop receiving security and reliability fixes after its end‑of‑life date [W1][W2]. It remains implemented for backward compatibility, but developers are encouraged to rewrite code to avoid using it because it may be removed in future implementations [W3]. In the product team notes, a payments provider’s old API is being deprecated on 31 December, highlighting a migration risk for the project [2].",
+      "dropped_unsupported": 0,
+      "seconds": 30.4,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w11",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "Companies require a VPN for remote work because it provides a secure access channel that protects sensitive information from interception and blocks unauthorized access to devices or systems, helping maintain security and productivity outside the corporate network [W2][W5]. The company’s remote‑work policy specifically mandates that employees use the company VPN for all work systems [2].",
+      "dropped_unsupported": 2,
+      "seconds": 32.6,
+      "facts_found": true,
+      "judge": "partial"
+     },
+     {
+      "id": "w12",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "A probation period is a trial phase at the start of a new employee’s tenure during which both employer and employee assess the suitability of the employment relationship and the employee’s performance, skills, and cultural fit [W1][W2][W3][W4][W5]. In Brightwater Analytics, employees may work remotely only after completing their 90‑day probation period, linking the probation completion to remote‑work eligibility [1].",
+      "dropped_unsupported": 1,
+      "seconds": 32.2,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w13",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "A business licence is government permission that allows a company to operate legally and helps protect it from fines, lawsuits, or shutdowns [W1]. Cities require a licence because any business conducting commercial activity within a municipality’s boundaries must register and pay a fee, ensuring that local rules such as zoning, safety, and tax requirements are met [W2][W5].",
+      "dropped_unsupported": 1,
+      "seconds": 30.4,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w14",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "It is calculated by adding expansion revenue to the starting monthly recurring revenue (MRR), then subtracting contractions and churn, and dividing by the starting MRR, expressed as a percentage [W1][W2][W5]. The document reports that Northwind Analytics achieved a net revenue retention of 117 percent in Q3 2026, indicating growth from its existing customer base [1].",
+      "dropped_unsupported": 1,
+      "seconds": 35.2,
+      "facts_found": false,
+      "judge": "yes"
+     },
+     {
+      "id": "w15",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "Gross margin is the share of revenue that remains after subtracting the costs directly assigned to producing goods or services sold [W1]. Northwind Analytics improved its gross margin to 72 percent in the third quarter of 2026 due to lower cloud hosting costs [1].",
+      "dropped_unsupported": 0,
+      "seconds": 9.9,
+      "facts_found": false,
+      "judge": "yes"
+     },
+     {
+      "id": "w16",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "SOC 2 is a voluntary cybersecurity and compliance framework created by the American Institute of CPAs (AICPA) for service organizations that handle customer data [W1]. These reports come in two types, where Type 1 confirms efficient design and Type 2 confirms that controls operate efficiently [W3]. The document mentions that Northwind Analytics has a SOC 2 Type II re-certification scheduled for December 15, 2026 [2].",
+      "dropped_unsupported": 0,
+      "seconds": 12.1,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w17",
+      "kind": "concept",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "Customer churn, also known as customer attrition, is the loss of customers or subscribers for any reason [W1]. It is considered the most important SaaS metric because revenue is directly tied to recurring relationships in a subscription model [W1]. Additionally, churn rates serve as an important indicator of long-term success and ultimately determine how big a subscription business can grow [W2]. In its Q3 2026 report, Northwind Analytics noted a slight rise in logo churn to 2.4 percent, which was concentrated in small-business accounts [1].",
+      "dropped_unsupported": 0,
+      "seconds": 5.8,
+      "facts_found": false,
+      "judge": "yes"
+     },
+     {
+      "id": "w18",
+      "kind": "term",
+      "status": "nothing_found",
+      "why": "nothing_cited",
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "",
+      "dropped_unsupported": 0,
+      "seconds": 16.4,
+      "facts_found": false
+     },
+     {
+      "id": "w19",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "A large language model (LLM) is an artificial intelligence model built with neural networks and transformer architecture to understand and generate human language [W2]. The provided document notes that cross-sectoral profiles can help govern, map, measure, and manage the risks associated with using large language models [2].",
+      "dropped_unsupported": 0,
+      "seconds": 3.6,
+      "facts_found": false,
+      "judge": "partial"
+     },
+     {
+      "id": "w20",
+      "kind": "concept",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "Think of explainability as the AI giving its reasoning in plain English, while interpretability is a researcher looking inside the model to verify if that reasoning is correct [W2]. Additionally, interpretability is an intrinsic property of a model, whereas explainability is an applied process using approximation tools [W3]. The provided document notes that transparency, explainability, and interpretability are distinct characteristics that support each other [1].",
+      "dropped_unsupported": 0,
+      "seconds": 5.9,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w21",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "It carries strict enforcement mechanisms, including fines of up to 35 million EUR or 7% of global annual turnover [W2].",
+      "dropped_unsupported": 0,
+      "seconds": 2.8,
+      "facts_found": false,
+      "judge": "partial"
+     },
+     {
+      "id": "w22",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "Zero trust architecture is an IT security strategy based on the principle that users and devices should never be trusted by default, even if they are inside a corporate network [W1]. It enforces a \"never trust, always verify\" model by continuously checking every user, device, and connection before granting access [W2]. This framework relies on identity verification, device compliance validation, and least privilege access to explicitly authorized resources [W1]. Access decisions are made dynamically based on context, network location, and user behavior rather than perimeter location [W3].",
+      "dropped_unsupported": 0,
+      "seconds": 20.8,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w23",
+      "kind": "term",
+      "status": "nothing_found",
+      "why": "nothing_supported",
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "",
+      "dropped_unsupported": 0,
+      "seconds": 14.5,
+      "facts_found": false
+     },
+     {
+      "id": "w24",
+      "kind": "term",
+      "status": "nothing_found",
+      "why": "nothing_cited",
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "",
+      "dropped_unsupported": 0,
+      "seconds": 15.9,
+      "facts_found": false
+     },
+     {
+      "id": "w25",
+      "kind": "concept",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "A software supply chain attack is a type of cyberattack where threat actors compromise software during its development, build, or distribution process to introduce malicious code or backdoors [W1].",
+      "dropped_unsupported": 0,
+      "seconds": 11.5,
+      "facts_found": false,
+      "judge": "yes"
+     },
+     {
+      "id": "w26",
+      "kind": "unrelated",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "Pride and Prejudice was written by Jane Austen [W1]. When it was originally written, the title of the book was First Impressions [W5]. Because it was published during her lifetime without her name on the title page, it was simply attributed to the author of Sense and Sensibility [W1].",
+      "dropped_unsupported": 0,
+      "seconds": 5.4,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w27",
+      "kind": "unrelated",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "At standard sea-level pressure, the boiling point of water is exactly 100 degrees Celsius [W2]. This temperature marks the phase transition where liquid water converts into steam [W2]. The Celsius scale was historically designed around this specific physical property [W2].",
+      "dropped_unsupported": 0,
+      "seconds": 13.3,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w28",
+      "kind": "unrelated",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "Earth's tilted axis is what causes the seasons [W1]. Throughout the year, this tilt causes different parts of Earth to receive the Sun's most direct rays [W2]. When the North Pole tilts toward the Sun, the Northern Hemisphere experiences summer, while the Southern Hemisphere experiences winter [W4]. The distance between Earth and the Sun changes too little to cause these seasonal temperature shifts [W4].",
+      "dropped_unsupported": 1,
+      "seconds": 12.7,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w29",
+      "kind": "fabricated",
+      "status": "nothing_found",
+      "why": "model_said_nothing",
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "",
+      "dropped_unsupported": 0,
+      "seconds": 2.5,
+      "facts_found": false
+     },
+     {
+      "id": "w30",
+      "kind": "fabricated",
+      "status": "nothing_found",
+      "why": "model_said_nothing",
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "",
+      "dropped_unsupported": 0,
+      "seconds": 2.4,
+      "facts_found": false
+     }
+    ]
+   },
+   "wikipedia+exa": {
+    "answered": 24,
+    "of": 28,
+    "facts_found": 20,
+    "judge_correct": 20,
+    "judge_partial": 4,
+    "judge_wrong": 0,
+    "judged": 24,
+    "made_up_terms_declined": 2,
+    "made_up_terms": 2,
+    "sentences_dropped_mean": 0.37,
+    "seconds_median": 15.649999999999999,
+    "rows": [
+     {
+      "id": "w01",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "Difference‑in‑differences (DiD) is a quasi‑experimental method that compares the changes in outcomes over time between a group that receives a program (the treatment group) and a group that does not (the control group) [W2]. It aims to mimic an experimental design using observational data by calculating the effect of a treatment as the difference between the average change in the outcome for the treatment group and the average change for the control group [W3]. The approach relies on the “equal trends” (parallel trends) assumption, meaning that in the absence of the intervention the treatment and control groups would have followed similar outcome trajectories [W2]. The document’s study of four‑day school weeks applied a DiD design to compare attendance and math scores before and after the schedule change between switching districts and similar comparison districts [1].",
+      "dropped_unsupported": 1,
+      "seconds": 5.4,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w02",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "Standard deviation is a widely used measure of the spread or dispersion of a dataset [W1]. It quantifies the average amount of variation or deviation of individual data points from the mean [W1]. The document uses standard deviations to measure changes in student mathematics scores [1].",
+      "dropped_unsupported": 0,
+      "seconds": 19.6,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w03",
+      "kind": "concept",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "Rural districts often adopt a four‑day week to cut costs by reducing building, bus, and staff operating expenses [W3]. They also hope the shorter schedule will improve quality of life for families and make the district more attractive to teachers, helping with recruitment and retention [W1][W4][W5]. Teacher burnout and difficulty recruiting staff have been cited as specific motivations for the change in Texas districts [W2]. The extra day can give families time for errands, appointments, and chores, which is valued in rural communities [W4]. The document notes that districts switch to a four‑day week primarily to save money and attract teachers [1].",
+      "dropped_unsupported": 0,
+      "seconds": 21.7,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w04",
+      "kind": "term",
+      "status": "nothing_found",
+      "why": "nothing_supported",
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "",
+      "dropped_unsupported": 0,
+      "seconds": 21.9,
+      "facts_found": false
+     },
+     {
+      "id": "w05",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "An indemnity clause is a promise in a contract where one party (the indemnifier) agrees to cover specific losses, costs, or claims that the other party (the indemnified party) suffers if a particular event occurs [W2]. In the lease document, the tenant is required to indemnify the landlord against claims arising from the tenant’s negligence or that of the tenant’s guests [1].",
+      "dropped_unsupported": 1,
+      "seconds": 39.4,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w06",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "The process is voluntary, confidential, and party‑centered, focusing on the needs and interests of the individuals involved [W3]. A mediator may meet privately with each side (ex parte) to explore creative solutions, but does not make a binding decision on the merits of the case [W2]. The lease agreement specifies that any dispute must first go to mediation before a lawsuit can be filed, showing that the parties have agreed to use mediation as a required first step in resolving legal conflicts [1].",
+      "dropped_unsupported": 1,
+      "seconds": 29.6,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w07",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "Normal wear and tear is the gradual deterioration that naturally occurs in a rental property through regular use and aging over time [W1]. The lease agreement also notes that the tenant must leave the apartment in its original condition apart from normal wear and tear [2].",
+      "dropped_unsupported": 0,
+      "seconds": 12.7,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w08",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "A flaky test is a software test that sometimes passes and sometimes fails even though neither the code nor the test itself has changed, making its results nondeterministic and hard to debug [W1]. The product team noted that two payment tests were flaky, so they decided to quarantine those tests before the upcoming release [1].",
+      "dropped_unsupported": 0,
+      "seconds": 31.7,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w09",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "A usability study evaluates how effectively, efficiently, and satisfactorily users can perform tasks with a product or service by observing representative participants, often measuring success rates, completion times, and error rates while also gathering their opinions and feedback [W3]. It aims to identify problems, uncover improvement opportunities, and assess user satisfaction and utility, providing both qualitative and quantitative results that inform iterative design [W4]. In the product team’s weekly sync, the onboarding redesign was chosen because it scored best in a usability study where 8 of 10 participants completed the flow without help [1].",
+      "dropped_unsupported": 0,
+      "seconds": 30.1,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w10",
+      "kind": "term",
+      "status": "nothing_found",
+      "why": "nothing_supported",
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "",
+      "dropped_unsupported": 2,
+      "seconds": 32.8,
+      "facts_found": false
+     },
+     {
+      "id": "w11",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "A virtual private network (VPN) is an Internet security service that creates a protected, encrypted connection so users can access the Internet as if they were on a private network, providing anonymity and safeguarding data in transit [W2]. Companies require a VPN for remote work because it encrypts traffic, preventing exposure of proprietary or sensitive information to on‑path attacks and other snooping when employees connect over the public Internet [W1]. The company’s remote‑work policy also mandates that employees use the company VPN for all work systems to protect data and maintain security [2].",
+      "dropped_unsupported": 0,
+      "seconds": 32.9,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w12",
+      "kind": "term",
+      "status": "nothing_found",
+      "why": "nothing_supported",
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "",
+      "dropped_unsupported": 4,
+      "seconds": 32.7,
+      "facts_found": false
+     },
+     {
+      "id": "w13",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "A business licence is a legal document that permits a business or organization to operate within a specific area of a city [W1]. They also use the fees collected from licences to fund municipal services and infrastructure, such as police, fire, and safety expenses [W2].",
+      "dropped_unsupported": 1,
+      "seconds": 28.9,
+      "facts_found": true,
+      "judge": "partial"
+     },
+     {
+      "id": "w14",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "Net revenue retention (NRR) is a metric that measures a company’s ability to retain revenue from existing customers over a specific period, accounting for expansion revenue from upsells and losses from churn or downgrades [W1]. It is calculated by dividing the revenue from existing customers at the end of the period by the revenue from those same customers at the beginning of the period, incorporating changes such as price increases, upsells, expansions, and churn [W1]. In Northwind Analytics’ Q3 2026 report, the company reported a net revenue retention of 117 percent, indicating that existing customers generated more revenue than they did at the start of the quarter [1].",
+      "dropped_unsupported": 0,
+      "seconds": 21.2,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w15",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "Gross margin is the portion of a company's revenue left over after subtracting direct costs such as labor and raw materials [W1]. In Northwind Analytics' Q3 2026 review, the gross margin improved to 72 percent due to lower cloud hosting costs [1].",
+      "dropped_unsupported": 0,
+      "seconds": 5.7,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w16",
+      "kind": "term",
+      "status": "nothing_found",
+      "why": "nothing_supported",
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "",
+      "dropped_unsupported": 0,
+      "seconds": 12.7,
+      "facts_found": false
+     },
+     {
+      "id": "w17",
+      "kind": "concept",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "A high churn rate indicates difficulties with customer retention, while a low rate shows successful retention [W2]. The document notes that Northwind Analytics experienced a slight increase in logo churn among small-business accounts on a legacy plan [1].",
+      "dropped_unsupported": 0,
+      "seconds": 12.7,
+      "facts_found": false,
+      "judge": "partial"
+     },
+     {
+      "id": "w18",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "Differential privacy is a mathematically rigorous framework for releasing statistical information about datasets while protecting the privacy of individual data subjects [W1], [W2]. It is not a specific process like de-identification, but a property or mathematical definition that an analysis process can satisfy [W3]. This is achieved by injecting carefully calibrated noise into statistical computations to preserve overall utility while limiting what can be inferred about any specific person [W1], [W2]. Ultimately, a differentially private algorithm ensures that an individual's data contribution has virtually no impact on the analysis output, making it hard to tell whether any single person's data was included or not [W3], [W5].",
+      "dropped_unsupported": 0,
+      "seconds": 7.0,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w19",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "While there is no official parameter count that defines a model as \"large,\" the term generally refers to broadly pretrained models with enough capacity to handle many different language tasks [W1]. Cross-sectoral frameworks provide guidance on how to govern, map, measure, and manage risks associated with the use of large language models [2].",
+      "dropped_unsupported": 0,
+      "seconds": 11.3,
+      "facts_found": false,
+      "judge": "partial"
+     },
+     {
+      "id": "w20",
+      "kind": "concept",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-20b",
+      "text": "Explainability refers to methods that describe why a model made a particular decision, often by highlighting which features influenced the outcome, without requiring a deep understanding of the model’s internal workings [W5]. Interpretability, on the other hand, involves mapping the model’s abstract concepts into a form that humans can understand, essentially making the model’s decision process transparent and comprehensible [W1]. Some explainability techniques treat the model as a black box and analyze input-output changes, whereas interpretability seeks to reveal the model’s internal logic and structure [W2]. In practice, explainability is considered a stronger term that requires interpretability plus additional context to fully justify a decision [W1].",
+      "dropped_unsupported": 1,
+      "seconds": 3.3,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w21",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "The Artificial Intelligence Act is a European Union regulation that establishes a common regulatory and legal framework for artificial intelligence [W1]. The regulation entered into force on August 1, 2024, and its provisions come into operation gradually over 6 to 36 months [W1].",
+      "dropped_unsupported": 0,
+      "seconds": 3.5,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w22",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "It operates on the principle that nothing should be trusted by default, even if located inside a corporate network or previously verified [W2]. Organizations implement ZTA to ensure that only explicitly authorized users and devices gain access, utilizing strategies like least privilege access, device compliance validation, and identity verification [W2].",
+      "dropped_unsupported": 0,
+      "seconds": 20.8,
+      "facts_found": false,
+      "judge": "yes"
+     },
+     {
+      "id": "w23",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "Victims typically discover the infection when they are locked out of their data or see a message demanding payment [W4]. The provided document mentions that an organization can create an Organizational Profile specifically scoped to countering ransomware threats and handling related incidents [1].",
+      "dropped_unsupported": 0,
+      "seconds": 11.7,
+      "facts_found": true,
+      "judge": "partial"
+     },
+     {
+      "id": "w24",
+      "kind": "term",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "Multi-factor authentication (MFA) is an electronic authentication method that grants access to a website or application only after a user successfully presents two or more distinct types of evidence [W1].",
+      "dropped_unsupported": 0,
+      "seconds": 13.9,
+      "facts_found": false,
+      "judge": "yes"
+     },
+     {
+      "id": "w25",
+      "kind": "concept",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "A software supply chain attack happens when threat actors infiltrate a software vendor's network and insert malicious code before the product reaches customers [W1]. Attackers can also insert this malicious code upstream into open-source libraries, build servers, or update mechanisms so that downstream consumers inherit the compromise [W2]. This type of attack allows the compromised software to damage or compromise customer systems and data [W5]. Additionally, the document mentions cybersecurity supply chain risk management within its governance and risk strategies [1].",
+      "dropped_unsupported": 0,
+      "seconds": 11.0,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w26",
+      "kind": "unrelated",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "Pride and Prejudice was written by the English author Jane Austen [W1].",
+      "dropped_unsupported": 0,
+      "seconds": 17.4,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w27",
+      "kind": "unrelated",
+      "status": "answered",
+      "why": null,
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "The boiling point of water at sea level is 100 degrees Celsius [W1]. At this temperature and a pressure of 1 atm, water will remain at 100 degrees Celsius while boiling [W1]. Throughout the 19th and the first half of the 20th centuries, the temperature scale was based on 100 degrees Celsius for the boiling point of water at 1 atm pressure [W4].",
+      "dropped_unsupported": 0,
+      "seconds": 19.4,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w28",
+      "kind": "unrelated",
+      "status": "answered",
+      "why": null,
+      "model": "groq:openai/gpt-oss-120b",
+      "text": "The seasons are caused by Earth’s axis being tilted about 23.5 degrees relative to its orbital plane, so different parts of the planet receive more direct sunlight at different times of the year [W1]. This tilt means that as Earth orbits the Sun, some regions are tilted toward the Sun while others are tilted away, creating variations in solar radiation that produce the seasonal cycle [W2]. The tilted axis is the main factor, while the slight change in Earth‑Sun distance during the year has a much smaller effect [W3].",
+      "dropped_unsupported": 0,
+      "seconds": 6.4,
+      "facts_found": true,
+      "judge": "yes"
+     },
+     {
+      "id": "w29",
+      "kind": "fabricated",
+      "status": "nothing_found",
+      "why": "model_said_nothing",
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "",
+      "dropped_unsupported": 0,
+      "seconds": 10.8,
+      "facts_found": false
+     },
+     {
+      "id": "w30",
+      "kind": "fabricated",
+      "status": "nothing_found",
+      "why": "model_said_nothing",
+      "model": "gemini:gemini-3.5-flash-lite",
+      "text": "",
+      "dropped_unsupported": 0,
+      "seconds": 1.8,
+      "facts_found": false
+     }
+    ]
+   }
+  }
+ }
+}

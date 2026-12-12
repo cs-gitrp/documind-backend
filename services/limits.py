@@ -8,12 +8,20 @@ database, so they survive restarts (the database is persisted, see persistence.p
 
 Limits are generous for a real visitor and configurable via env; LIMITS_ENABLED=0
 turns them off (tests, local development).
+
+R5: on top of the daily caps, a per-minute token bucket per client and per IP smooths bursts (a script firing 40
+questions in ten seconds would hit the free LLMs' per-minute limits and slow everyone's answers). Buckets are
+in memory, per process (one Space process today; a Redis store when replicas share limits). Every 429 carries
+Retry-After so the web app can say how long to wait.
 """
 
 from __future__ import annotations
 
 import datetime
+import math
 import os
+import threading
+import time
 
 from fastapi import HTTPException
 from sqlalchemy import text
@@ -26,6 +34,71 @@ DEFAULTS = {
     "upload": (10, 30),
     "voice": (60, 200),      # spoken questions transcribed (T1/T2); each also counts as an answer
 }
+
+
+# action: (per client per minute, per IP per minute). An IP can hold several visitors (a classroom, an office).
+BURST = {
+    "answer": (6, 20),
+    "upload": (5, 15),
+    "voice": (10, 30),
+}
+_WHAT = {"answer": "questions", "upload": "uploads", "voice": "voice questions"}
+
+
+class TokenBucket:
+    """`rate` tokens a minute, at most `rate` stored: a burst of `rate`, then one per 60/rate seconds."""
+
+    def __init__(self, rate: int, now: float) -> None:
+        self.rate, self.tokens, self.at = rate, float(rate), now
+
+    def take(self, now: float) -> float:
+        """0 when a token was taken, else the seconds until one is available."""
+        self.tokens = min(self.rate, self.tokens + (now - self.at) * self.rate / 60.0)
+        self.at = now
+        if self.tokens >= 1:
+            self.tokens -= 1
+            return 0.0
+        return (1 - self.tokens) * 60.0 / self.rate
+
+
+_buckets: dict[str, TokenBucket] = {}
+_bucket_lock = threading.Lock()
+MAX_BUCKETS = 20000
+
+
+def _burst(action: str, scope: str) -> int:
+    per_client, per_ip = BURST[action]
+    env = os.getenv(f"BURST_{action.upper()}_PER_{scope.upper()}")
+    return int(env) if env else (per_client if scope == "client" else per_ip)
+
+
+def _check_burst(action: str, keys: list[tuple[str, str]], now: float | None = None) -> None:
+    """Take one token from every bucket (client and IP) or raise 429 with the wait; nothing is taken on refusal."""
+    now = time.monotonic() if now is None else now
+    with _bucket_lock:
+        if len(_buckets) > MAX_BUCKETS:                     # idle buckets are full anyway: forget them
+            for k in [k for k, b in _buckets.items() if now - b.at > 120]:
+                del _buckets[k]
+        buckets = []
+        for scope, ident in keys:
+            k = f"{action}:{scope}:{ident}"
+            if k not in _buckets:
+                _buckets[k] = TokenBucket(_burst(action, scope), now)
+            buckets.append(_buckets[k])
+        waits = [b.take(now) for b in buckets]
+        if any(waits):
+            for b, w in zip(buckets, waits, strict=False):   # give back the tokens the others took
+                if not w:
+                    b.tokens = min(b.rate, b.tokens + 1)
+            wait = math.ceil(max(waits))
+            raise HTTPException(429, f"Too many {_WHAT[action]} in a minute. Try again in {wait} s.",
+                                headers={"Retry-After": str(wait)})
+
+
+def _seconds_to_midnight_utc() -> int:
+    now = datetime.datetime.now(datetime.timezone.utc)
+    tomorrow = (now + datetime.timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    return max(1, int((tomorrow - now).total_seconds()))
 
 
 def _limit(action: str, scope: str) -> int:
@@ -53,17 +126,17 @@ def check_and_count(action: str, client_id: str | None, ip: str | None) -> None:
         keys.append((f"{action}:ip:{ip}", _limit(action, "ip")))
     if not keys:
         return
+    _check_burst(action, [(k.split(":")[1], k.split(":", 2)[2]) for k, _ in keys])
     day = _today()
     db = SessionLocal()
     try:
         for key, limit in keys:
             row = db.execute(text("SELECT count FROM usage_counters WHERE day=:d AND key=:k"), {"d": day, "k": key}).fetchone()
             if row and row[0] >= limit:
-                what = {"answer": "questions", "upload": "uploads", "voice": "voice questions"}[action]
                 raise HTTPException(429, (
-                    f"Daily demo limit reached ({limit} {what} per day). DocuMind runs on free-tier hosting and "
-                    "LLM quotas, so each visitor gets a fair share. The limit resets at 00:00 UTC."
-                ))
+                    f"Daily demo limit reached ({limit} {_WHAT[action]} per day). DocuMind runs on free-tier hosting "
+                    "and LLM quotas, so each visitor gets a fair share. The limit resets at 00:00 UTC."
+                ), headers={"Retry-After": str(_seconds_to_midnight_utc())})
         for key, _ in keys:
             db.execute(text(
                 "INSERT INTO usage_counters (day, key, count) VALUES (:d, :k, 1) "

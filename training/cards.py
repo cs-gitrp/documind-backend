@@ -61,6 +61,24 @@ def intent_card() -> tuple[Path, list[str]]:
     return out, ["model.onnx", "tokenizer.json", "head.json"]
 
 
+def _speed_row(r: dict) -> str:
+    """Never print placeholders: the LLM comparison appears only once it has been timed."""
+    p50 = r.get("model_ms_per_claim", {}).get("p50")
+    if p50 is None:
+        return "| Speed per claim on CPU | not measured |"
+    if r.get("llm_ms_per_claim") and r.get("speedup"):
+        return f"| Speed per claim on CPU vs the LLM | {p50:.0f} ms vs {r['llm_ms_per_claim']:.0f} ms ({r['speedup']}x faster) |"
+    return f"| Speed per claim on CPU | {p50:.0f} ms (the LLM verifier hasn't been timed yet) |"
+
+
+def _target_note(a: dict) -> str:
+    acc = a.get("accuracy", 0)
+    if acc >= 0.90:
+        return f"Meets the project's target of 90% agreement with the LLM verifier ({acc:.1%})."
+    return (f"**Below the project's target** of 90% agreement with the LLM verifier on its own ({acc:.1%}). DocuMind "
+            "therefore trusts it only above the confidence threshold and sends every other claim to the LLM.")
+
+
 def verifier_card() -> tuple[Path, list[str]]:
     out = HERE / "m2_verifier" / "model"
     r = _json(HERE / "m2_verifier" / "results.json")
@@ -81,8 +99,7 @@ def verifier_card() -> tuple[Path, list[str]]:
                 f"| Claims decided without an LLM call (confidence >= {r.get('threshold', {}).get('value', '?')}) | "
                 f"{a.get('confident_share', 0):.0%}, agreeing {a.get('confident_accuracy', 0):.1%} |\n"
                 f"| Hand-labelled set: LLM / model / model+LLM | {h.get('llm_vs_human', 0):.1%} / {h.get('model_vs_human', 0):.1%} / "
-                f"{h.get('hybrid_vs_human', 0):.1%} |\n| Speed per claim on CPU vs the LLM | {r.get('model_ms_per_claim', {}).get('p50', '?')} ms vs "
-                f"{r.get('llm_ms_per_claim', '?')} ms ({r.get('speedup', '?')}x) |",
+                f"{h.get('hybrid_vs_human', 0):.1%} |\n" + _speed_row(r) + "\n\n" + _target_note(a),
         usage="`model.onnx` + `tokenizer.json` + `verifier.json` (output index -> label). Input pair is (passage, claim), "
               f"passage truncated to 384 tokens. See `services/verifier.py` in [{REPO}]({REPO}).",
         limits="English passages. Sentence-level claims; long multi-fact sentences are harder. 'partial' is the least "
@@ -116,13 +133,92 @@ def entities_card() -> tuple[Path, list[str]]:
     return out, ["model.onnx", "tokenizer.json", "gliner_config.json"]
 
 
+SUMMARY = HERE.parent / "services" / "data" / "models.json"
+
+
+def _mb(path: Path) -> float | None:
+    return round(path.stat().st_size / 1e6) if path.exists() else None
+
+
+def summary(published: dict[str, str] | None = None) -> list[dict]:
+    """
+    M5: what the Models page shows, from the same results files as the cards (never typed by hand). Written to
+    services/data/models.json so it ships with the app. Hub links appear only once a model is published.
+    """
+    old = {m["id"]: m for m in (json.loads(SUMMARY.read_text(encoding="utf-8")) if SUMMARY.exists() else [])}
+    published = published or {}
+
+    def hub(mid: str, repo: str) -> dict | None:
+        if mid in published:
+            return {"repo": f"cs-hug/{repo}", "revision": published[mid]}
+        return (old.get(mid) or {}).get("hub")
+
+    r1 = _json(HERE / "m1_intent" / "results.json")
+    d1 = r1.get("macro_f1_difference", {})
+    n1 = sum(1 for line in (HERE / "m1_intent" / "data" / "train.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()) \
+        if (HERE / "m1_intent" / "data" / "train.jsonl").exists() else None
+    r2 = _json(HERE / "m2_verifier" / "results.json")
+    a2, h2 = r2.get("agreement_test", {}), r2.get("human_test", {})
+    r4 = _json(HERE / "m4_entities" / "heldout.json").get("result", {})
+    p4 = _json(HERE / "m4_entities" / "parity.json").get("model-fp32.onnx", {})
+    return [
+        {"id": "M1", "name": "Intent classifier", "role": "Auto mode: picks a fast answer, the research agent, a visual answer or the brief",
+         "base": "intfloat/multilingual-e5-small", "method": "fine-tuned (SetFit), ONNX with an int8 embedding table",
+         "status": "in_use", "languages": ["en", "hi", "hinglish"], "license": "MIT",
+         "headline": {"metric": f"macro-F1 on {r1.get('test_size', '?')} hand-written messages (EN / HI / Hinglish)",
+                      "model": r1.get("by_language", {}).get("all", {}).get("model_macro_f1"),
+                      "baseline": r1.get("by_language", {}).get("all", {}).get("rules_macro_f1"), "baseline_name": "keyword rules",
+                      "difference_ci": [d1.get("lo"), d1.get("hi")] if d1 else None},
+         "facts": [f"{n1} training examples written by vetted LLM teachers" if n1 else None,
+                   f"{r1.get('latency_ms', {}).get('p50')} ms per message on CPU",
+                   f"{r1.get('routing', {}).get('no_answer_routed', '?')} of {r1.get('routing', {}).get('answerable', '?')} answerable messages left unanswered"],
+         "size_mb": round(r1["model_mb"]) if r1.get("model_mb") else None, "hub": hub("M1", "documind-intent")},
+        {"id": "M2", "name": "Claim verifier", "role": "Checks each sentence of an answer against its passage; the LLM gets only the unsure ones",
+         "base": "cross-encoder/nli-deberta-v3-xsmall", "method": "fine-tuned on LLM-verifier labels, ONNX",
+         "status": "hybrid", "languages": ["en"], "license": "Apache-2.0",
+         "headline": {"metric": f"agreement with {h2.get('n', '?')} hand-labelled claims",
+                      "model": h2.get("hybrid_vs_human"), "model_name": "model + LLM", "baseline": h2.get("llm_vs_human"),
+                      "baseline_name": "LLM verifier alone"},
+         "facts": [f"Alone: {a2.get('accuracy', 0):.0%} agreement with the LLM verifier (target 90%: not met)" if a2 else None,
+                   f"Decides {a2.get('confident_share', 0):.0%} of claims itself, agreeing {a2.get('confident_accuracy', 0):.0%}" if a2 else None,
+                   f"{h2.get('llm_calls_saved', 0):.0%} fewer verifier LLM calls" if h2 else None,
+                   f"{r2.get('model_ms_per_claim', {}).get('p50', 0):.0f} ms per claim on CPU" if r2 else None],
+         "size_mb": _mb(HERE / "m2_verifier" / "model" / "model.onnx"), "hub": hub("M2", "documind-verifier")},
+        {"id": "M3", "name": "Search embeddings", "role": "Retrieval tuned on non-benchmark documents; ships only if the benchmark improves",
+         "base": "sentence-transformers/all-MiniLM-L6-v2", "method": "contrastive fine-tuning with hard negatives",
+         "status": "planned", "languages": ["en"], "license": "Apache-2.0", "headline": None, "facts": [], "size_mb": None, "hub": None},
+        {"id": "M4", "name": "Entity extractor", "role": "Names, organisations, standards and amounts as hints for the concept map",
+         "base": "urchade/gliner_multi-v2.1", "method": "zero-shot, ONNX export without PyTorch + a named-entity filter",
+         "status": "in_use", "languages": ["en", "hi"], "license": "Apache-2.0",
+         "headline": {"metric": "precision on a held-out, hand-judged sample", "model": r4.get("filtered_precision"),
+                      "model_name": "with DocuMind's filter", "baseline": r4.get("raw_precision"), "baseline_name": "raw model"},
+         "facts": [f"Identical to the gliner library on {p4.get('identical', '?')}/{p4.get('texts', '?')} passages",
+                   f"Keeps {r4.get('correct_kept', '?')} of {r4.get('correct_total', '?')} correct entities"],
+         "size_mb": _mb(HERE / "m4_entities" / "model" / "model.onnx"), "hub": hub("M4", "documind-entities")},
+    ]
+
+
+def write_summary(published: dict[str, str] | None = None) -> None:
+    items = summary(published)
+    for m in items:
+        m["facts"] = [f for f in m["facts"] if f]
+    SUMMARY.write_text(json.dumps(items, indent=1, ensure_ascii=False), encoding="utf-8")
+    print("wrote", SUMMARY)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--publish", action="store_true")
     args = ap.parse_args()
-    for name, make in (("documind-intent", intent_card), ("documind-verifier", verifier_card), ("documind-entities", entities_card)):
+    published = {}
+    for mid, name, make in (("M1", "documind-intent", intent_card), ("M2", "documind-verifier", verifier_card),
+                            ("M4", "documind-entities", entities_card)):
         out, files = make()
-        print(publish(out, name, files, dry_run=not args.publish, private=False))
+        rev = publish(out, name, files, dry_run=not args.publish, private=False)
+        print(rev)
+        if args.publish:
+            published[mid] = rev
+    write_summary(published)
 
 
 if __name__ == "__main__":

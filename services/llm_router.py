@@ -95,7 +95,32 @@ PROVIDERS: dict[str, Provider] = {
         # Nemotron reasons before answering; keep that short so it can't eat the whole token budget.
         extra={role: {"extra_body": {"reasoning": {"effort": "low"}}} for role in ROLES},
     ),
+    # Load tests only (evals/load): a canned answer streamed at a realistic pace, so a load test measures DocuMind
+    # (retrieval, OCR, queue, streaming) and not a free provider's quota. Enabled only with FAKE_LLM=1 AND "fake"
+    # listed in LLM_PROVIDERS; never in production.
+    "fake": Provider(name="fake", base_url="", key_env="FAKE_LLM", models={role: ["canned"] for role in ROLES}, extra={}),
 }
+
+FAKE_ANSWER = ("According to the document, the figure asked about is reported in the quarterly review [1]. "
+               "It is described together with the main drivers of the result and the outlook for next quarter [1].")
+
+
+def _fake(stream: bool) -> Any:
+    from types import SimpleNamespace as NS
+
+    ttft = float(_env("FAKE_LLM_TTFT_MS") or 300) / 1000
+    per_token = float(_env("FAKE_LLM_TOKEN_MS") or 15) / 1000
+    words = FAKE_ANSWER.split(" ")
+    if not stream:
+        time.sleep(ttft + per_token * len(words))
+        return NS(choices=[NS(message=NS(content=FAKE_ANSWER))], usage=None)
+
+    def chunks():
+        time.sleep(ttft)
+        for i, w in enumerate(words):
+            yield NS(choices=[NS(delta=NS(content=(" " if i else "") + w))], usage=None)
+            time.sleep(per_token)
+    return chunks()
 
 
 @dataclass(frozen=True)
@@ -122,6 +147,41 @@ def _retry_after(e: Exception) -> float | None:
         return None
     h, mins, secs = (float(x) if x else 0.0 for x in m.groups())
     return h * 3600 + mins * 60 + secs
+
+
+# R5 circuit breaker: a model that said "rate limited, try again in N s" (or kept failing) is skipped until then,
+# so a question doesn't pay a round trip and a retry to a model that will refuse (Groq's daily cap lasted all
+# afternoon on 5 Dec). When every candidate is cooling down, the one that frees up first is still tried.
+_cooldown: dict[str, float] = {}             # "provider:model" -> monotonic time it may be tried again
+_failures: Counter[str] = Counter()          # consecutive non-rate-limit failures
+FAIL_THRESHOLD, FAIL_COOLDOWN_S, MAX_COOLDOWN_S = 3, 30.0, 3600.0
+
+
+def _cool(c: "Candidate", seconds: float) -> None:
+    with _lock:
+        _cooldown[f"{c.provider}:{c.model}"] = time.monotonic() + min(seconds, MAX_COOLDOWN_S)
+
+
+def _healthy(c: "Candidate") -> None:
+    with _lock:
+        _cooldown.pop(f"{c.provider}:{c.model}", None)
+        _failures.pop(f"{c.provider}:{c.model}", None)
+
+
+def _order(cands: list["Candidate"]) -> list["Candidate"]:
+    """Candidates not cooling down, in their order; if all are cooling, the soonest to recover first."""
+    now = time.monotonic()
+    with _lock:
+        ready = [c for c in cands if _cooldown.get(f"{c.provider}:{c.model}", 0) <= now]
+        if ready:
+            return ready
+        return sorted(cands, key=lambda c: _cooldown.get(f"{c.provider}:{c.model}", 0))[:1]
+
+
+def breaker_state() -> dict:
+    now = time.monotonic()
+    with _lock:
+        return {k: round(t - now) for k, t in _cooldown.items() if t > now}
 
 
 _clients: dict[tuple[str, int], openai.OpenAI] = {}
@@ -172,6 +232,7 @@ def _create(role: str, messages: list[dict], stream: bool, **kwargs: Any) -> tup
     last_retries = int(_env("LLM_MAX_RETRIES") or 6)
     errors: list[str] = []
     retry_after: float | None = None
+    cands = _order(cands)
     for i, c in enumerate(cands):
         is_last = i == len(cands) - 1
         # Retry only when nothing else is left. Any retry here waits as long as a busy model asks (48 s on 11 Dec), while
@@ -179,10 +240,14 @@ def _create(role: str, messages: list[dict], stream: bool, **kwargs: Any) -> tup
         retries = last_retries if is_last else 0
         params = {**PROVIDERS[c.provider].extra.get(role, {}), **kwargs}
         try:
-            resp = _client(c.provider, retries).chat.completions.create(
-                model=c.model, messages=messages, stream=stream, **params
-            )
+            if c.provider == "fake":
+                resp = _fake(stream)
+            else:
+                resp = _client(c.provider, retries).chat.completions.create(
+                    model=c.model, messages=messages, stream=stream, **params
+                )
             usage[f"{c.provider}:{c.model}"] += 1
+            _healthy(c)
             if i:
                 logger.info("LLM %s served by fallback %s:%s", role, c.provider, c.model)
             return resp, c
@@ -191,6 +256,14 @@ def _create(role: str, messages: list[dict], stream: bool, **kwargs: Any) -> tup
             logger.warning("LLM %s via %s:%s failed: %s", role, c.provider, c.model, e)
             errors.append(f"{c.provider}:{c.model}: {type(e).__name__}")
             hint = _retry_after(e)
+            if isinstance(e, openai.RateLimitError):
+                _cool(c, hint if hint is not None else FAIL_COOLDOWN_S)
+            elif not isinstance(e, (openai.AuthenticationError, openai.NotFoundError, openai.BadRequestError)):
+                with _lock:
+                    _failures[f"{c.provider}:{c.model}"] += 1
+                    n = _failures[f"{c.provider}:{c.model}"]
+                if n >= FAIL_THRESHOLD:
+                    _cool(c, FAIL_COOLDOWN_S)
             if hint is not None:
                 # The soonest any candidate frees up: a 1 s per-minute limit on one model
                 # shouldn't wait out another model's daily cap.

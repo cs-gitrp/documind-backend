@@ -40,8 +40,15 @@ from services import (  # some modules register their feature flags at startup
     routing,
     tracing,
     visual,
+    web_lookup,
 )
-from services.conversation import prepare_turn, search_text, smalltalk_kind, smalltalk_reply
+from services.conversation import (
+    LEVEL_RULES,
+    prepare_turn,
+    search_text,
+    smalltalk_kind,
+    smalltalk_reply,
+)
 from services.demo import visible_to
 from services.graph_agent import run_graph_agent
 from services.injection import GuardedStream, passage_flags
@@ -68,6 +75,7 @@ class ChatRequest(BaseModel):
     voice:       bool = False      # asked by voice (T1): a short, plain answer that reads well aloud
     language:    str | None = None # T4: from speech-to-text ('hi', 'en'); typed questions are detected
     level:       str = "standard"  # U2 reading level: simple | standard | expert
+    web:         bool = True       # C4: look up what the document doesn't cover (the Settings switch turns it off)
 
 
 @router.post("/")
@@ -267,8 +275,9 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
             cov = _coverage(req.query, final, agent_sources)
             if cov:
                 yield f"\n⟦coverage {cov}⟧\n"
-            mid = _save_assistant_message(session_id, final, agent_sources, mode="agent", trace_id=trace.trace_id,
-                                          route=route_json, coverage_json=cov)
+            added, web_payload = yield from _web_part(req, turn, question, final, cov, _doc_passages(agent_sources))
+            mid = _save_assistant_message(session_id, final + added, agent_sources, mode="agent", trace_id=trace.trace_id,
+                                          route=route_json, coverage_json=cov, web_json=_dumps(web_payload) if web_payload else None)
             yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
             yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(agent_sources)}"
 
@@ -400,10 +409,13 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
         cov = _coverage(req.query, final, sources) if final != UNAVAILABLE else None
         if cov:
             yield f"\n⟦coverage {cov}⟧\n"
-        mid = _save_assistant_message(session_id, final, sources, mode="rag", trace_id=trace.trace_id, route=route_json,
-                                      coverage_json=cov)
-        # Only clean answers are remembered: not a failure, not one the output guard had to change.
-        if cache_key and final != UNAVAILABLE and guarded.report and not guarded.needs_notice:
+        added, web_payload = yield from _web_part(req, turn, question, final, cov, chunks)
+        mid = _save_assistant_message(session_id, final + added, sources, mode="rag", trace_id=trace.trace_id, route=route_json,
+                                      coverage_json=cov, web_json=_dumps(web_payload) if web_payload else None)
+        # Only clean answers are remembered: not a failure, not one the output guard had to change, and not one
+        # with a gap (a cached "the document doesn't say" would skip the web step; web results also age).
+        if cache_key and final != UNAVAILABLE and guarded.report and not guarded.needs_notice and \
+                web_lookup.gap(question, final, cov) is None:
             answer_cache.store(req.document_id, req.query, cache_key, final, sources,
                                {"coverage": json.loads(cov) if cov else None})
         yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
@@ -458,6 +470,58 @@ def _coverage(question: str, answer: str, sources: list[dict]) -> str | None:
     return _dumps(rep) if rep else None
 
 
+WEB_LABEL = "**From the web** · not from your document"
+WEB_NOTHING = "I also searched the web but found nothing reliable about this."
+WEB_DOWN = "I tried to look this up on the web, but web search isn't available right now."
+
+
+def _doc_passages(srcs: list[dict]) -> list[dict]:
+    """Agent sources carry 300 characters; the web step wants the full passages to tie its answer back."""
+    from services import sources as source_store
+
+    out = []
+    for s in srcs[:2]:
+        try:
+            c = source_store.chunk(s["doc_id"], s["chunk_id"]) if s.get("doc_id") else None
+        except (FileNotFoundError, IndexError, KeyError):
+            c = None
+        out.append({"chunk": c["text"] if c else s.get("text", ""), "page": s.get("page")})
+    return out
+
+
+def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks: list[dict]):
+    """
+    C4: after the document's answer, look up what it doesn't cover. Yields stream pieces (a "searching" marker,
+    the result marker, the labelled text); returns (text appended to the answer, ⟦web⟧ payload) or ("", None).
+    """
+    if not (req.web and final and final != UNAVAILABLE and web_lookup.enabled()):
+        return "", None
+    found = web_lookup.gap(question, final, cov)
+    if not found:
+        return "", None
+    _, partial = found
+    yield f"\n⟦web {_dumps({'status': 'searching'})}⟧\n"
+    rules = [LEVEL_RULES[turn.level]] if turn.level in LEVEL_RULES else []
+    if turn.language != "en":
+        from services.language import rule as language_rule
+
+        rules.append(language_rule(turn.language))
+    try:
+        # Only the question leaves the server: the standalone search text (follow-ups resolved, Hindi translated).
+        # A partial answer goes to the model (not to the search provider) so it explains only what's missing.
+        res = web_lookup.lookup(question, turn.search, doc_chunks, partial=partial, extra_rules="\n".join(rules),
+                                doc_answer=final)
+    except Exception:  # noqa: BLE001  (the web is extra; never break an answer for it)
+        logger.exception("web lookup failed")
+        res = {"status": "unavailable", "sources": [], "providers": [], "text": ""}
+    body = res["text"] if res["status"] == "answered" else WEB_NOTHING if res["status"] == "nothing_found" else WEB_DOWN
+    payload = {k: v for k, v in res.items() if k != "text"}
+    text = f"\n\n{WEB_LABEL}\n\n{body}"
+    yield f"\n⟦web {_dumps(payload)}⟧\n"
+    yield text
+    return text, payload
+
+
 def _brief_ready(db: Session, doc: Document) -> bool:
     from services import artifacts
 
@@ -470,7 +534,7 @@ def _brief_ready(db: Session, doc: Document) -> bool:
 
 def _save_assistant_message(session_id: str, content: str, sources: list, mode: str | None = None,
                             trace_id: str | None = None, route: str | None = None, visual: str | None = None,
-                            coverage_json: str | None = None) -> str:
+                            coverage_json: str | None = None, web_json: str | None = None) -> str:
     """Store the answer; returns its id (sent to the client in the trace marker, used for feedback)."""
     message_id = str(uuid.uuid4())
     db = SessionLocal()
@@ -486,6 +550,7 @@ def _save_assistant_message(session_id: str, content: str, sources: list, mode: 
             route=route,
             visual=visual,
             coverage=coverage_json,
+            web=web_json,
         ))
         session = db.query(ChatSession).filter(ChatSession.id == session_id).first()
         if session:
@@ -566,6 +631,7 @@ def get_session(
             "route": json.loads(m.route) if m.route else None,
             "visual": json.loads(m.visual) if m.visual else None,
             "coverage": coverage.current(json.loads(m.coverage)) if m.coverage else None,
+            "web": json.loads(m.web) if m.web else None,
             "feedback": {"rating": votes[m.id].rating, "reason": votes[m.id].reason} if m.id in votes else None,
         }
         for m in messages

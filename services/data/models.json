@@ -1,0 +1,101 @@
+[
+ {
+  "id": "M1",
+  "name": "Intent classifier",
+  "role": "Auto mode: picks a fast answer, the research agent, a visual answer or the brief",
+  "base": "intfloat/multilingual-e5-small",
+  "method": "fine-tuned (SetFit), ONNX with an int8 embedding table",
+  "status": "in_use",
+  "languages": [
+   "en",
+   "hi",
+   "hinglish"
+  ],
+  "license": "MIT",
+  "headline": {
+   "metric": "macro-F1 on 296 hand-written messages (EN / HI / Hinglish)",
+   "model": 0.8448,
+   "baseline": 0.6588,
+   "baseline_name": "keyword rules",
+   "difference_ci": [
+    0.1305,
+    0.2492
+   ]
+  },
+  "facts": [
+   "2227 training examples written by vetted LLM teachers",
+   "5.6 ms per message on CPU",
+   "0 of 240 answerable messages left unanswered"
+  ],
+  "size_mb": 182,
+  "hub": null
+ },
+ {
+  "id": "M2",
+  "name": "Claim verifier",
+  "role": "Checks each sentence of an answer against its passage; the LLM gets only the unsure ones",
+  "base": "cross-encoder/nli-deberta-v3-xsmall",
+  "method": "fine-tuned on LLM-verifier labels, ONNX",
+  "status": "hybrid",
+  "languages": [
+   "en"
+  ],
+  "license": "Apache-2.0",
+  "headline": {
+   "metric": "agreement with 72 hand-labelled claims",
+   "model": 0.9028,
+   "model_name": "model + LLM",
+   "baseline": 0.8889,
+   "baseline_name": "LLM verifier alone"
+  },
+  "facts": [
+   "Alone: 83% agreement with the LLM verifier (target 90%: not met)",
+   "Only its confident yes is trusted (since 11 Dec): right 55 of 57 times on unseen claims; anything else goes to the LLM",
+   "135 ms per claim on CPU"
+  ],
+  "size_mb": 284,
+  "hub": null
+ },
+ {
+  "id": "M3",
+  "name": "Search embeddings",
+  "role": "Retrieval tuned on non-benchmark documents; ships only if the benchmark improves",
+  "base": "sentence-transformers/all-MiniLM-L6-v2",
+  "method": "contrastive fine-tuning with hard negatives",
+  "status": "planned",
+  "languages": [
+   "en"
+  ],
+  "license": "Apache-2.0",
+  "headline": null,
+  "facts": [],
+  "size_mb": null,
+  "hub": null
+ },
+ {
+  "id": "M4",
+  "name": "Entity extractor",
+  "role": "Names, organisations, standards and amounts as hints for the concept map",
+  "base": "urchade/gliner_multi-v2.1",
+  "method": "zero-shot, ONNX export without PyTorch + a named-entity filter",
+  "status": "in_use",
+  "languages": [
+   "en",
+   "hi"
+  ],
+  "license": "Apache-2.0",
+  "headline": {
+   "metric": "precision on a held-out, hand-judged sample",
+   "model": 0.677,
+   "model_name": "with DocuMind's filter",
+   "baseline": 0.343,
+   "baseline_name": "raw model"
+  },
+  "facts": [
+   "Identical to the gliner library on 21/21 passages",
+   "Keeps 44 of 46 correct entities"
+  ],
+  "size_mb": 581,
+  "hub": null
+ }
+]

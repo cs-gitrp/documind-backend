@@ -1,0 +1,69 @@
+{
+ "idle": {
+  "label": "idle",
+  "uploads": 0,
+  "questions": 20,
+  "ok": 20,
+  "ttfa_p50_s": 0.978,
+  "ttfa_p95_s": 1.278,
+  "total_p50_s": 1.767,
+  "total_p95_s": 2.052,
+  "chat_wall_s": 18.7,
+  "jobs": {
+   "workers": 2,
+   "inline": false,
+   "queued": 0,
+   "running": 0,
+   "done": 16,
+   "failed": 0
+  }
+ },
+ "queue-2": {
+  "label": "queue-2",
+  "uploads": 10,
+  "questions": 20,
+  "ok": 20,
+  "ttfa_p50_s": 1.353,
+  "ttfa_p95_s": 1.629,
+  "total_p50_s": 2.315,
+  "total_p95_s": 2.447,
+  "chat_wall_s": 28.4,
+  "jobs": {
+   "workers": 2,
+   "inline": false,
+   "queued": 0,
+   "running": 0,
+   "done": 16,
+   "failed": 0
+  },
+  "indexing": {
+   "indexed": 10,
+   "of": 10,
+   "all_done_s": 156.0
+  }
+ },
+ "unbounded-10": {
+  "label": "unbounded-10",
+  "uploads": 10,
+  "questions": 20,
+  "ok": 20,
+  "ttfa_p50_s": 1.399,
+  "ttfa_p95_s": 2.393,
+  "total_p50_s": 2.343,
+  "total_p95_s": 3.224,
+  "chat_wall_s": 32.0,
+  "jobs": {
+   "workers": 10,
+   "inline": false,
+   "queued": 0,
+   "running": 0,
+   "done": 36,
+   "failed": 0
+  },
+  "indexing": {
+   "indexed": 10,
+   "of": 10,
+   "all_done_s": 168.3
+  }
+ }
+}

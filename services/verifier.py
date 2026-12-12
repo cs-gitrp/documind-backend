@@ -27,7 +27,9 @@ features.register("fast_verifier", default=True)
 MODEL_REPO = os.getenv("VERIFIER_MODEL_REPO", "cs-hug/documind-verifier")
 MODEL_REVISION = os.getenv("VERIFIER_MODEL_REVISION", "main")
 # Below this the model's verdict goes to the LLM (set on validation data; see training/m2_verifier).
-CONFIDENCE = float(os.getenv("VERIFIER_CONFIDENCE", "0.85"))
+# Measured on the validation split (training/m2_verifier/results.json): the lowest threshold whose confident
+# verdicts agree with the LLM verifier >= 95% (0.94 on test, 52% of claims decided without an LLM call).
+CONFIDENCE = float(os.getenv("VERIFIER_CONFIDENCE", "0.96"))
 
 _SENTENCES = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])|\n+")
 _CITE = re.compile(r"\[(\d{1,2})\]|【(\d{1,2})(?:†[^】]*)?】")

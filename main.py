@@ -93,7 +93,10 @@ async def lifespan(_app: FastAPI):
     os.makedirs(ARTIFACT_DIR, exist_ok=True)
     await anyio.to_thread.run_sync(persistence.restore)   # before the database is first opened
     init_db()
-    persistence.recover_interrupted()
+    persistence.recover_interrupted()          # requeues interrupted jobs before the workers start
+    from services import queue
+
+    queue.start()
     stop = asyncio.Event()
     task = asyncio.create_task(_maintenance(stop)) if os.getenv("DOCUMIND_BACKGROUND", "1") != "0" else None
     try:
@@ -104,6 +107,7 @@ async def lifespan(_app: FastAPI):
             yield
     finally:
         stop.set()
+        queue.stop()
         if task:
             task.cancel()
         await anyio.to_thread.run_sync(persistence.sync)      # last changes before the container stops
@@ -143,8 +147,10 @@ def root():
 
 @app.get("/health")
 def health():
-    from services import admission, persistence
+    from services import admission, llm_router, persistence, queue
 
     return {"healthy": True, "mcp": bool(MCP_ROUTES), **({"mcp_error": MCP_ERROR} if MCP_ERROR else {}),
             "persistence": persistence.status(),
-            "answers": admission.status()}                # answers streaming now, the cap, and how many were turned away
+            "answers": admission.status(),                # answers streaming now, the cap, and how many were turned away
+            "queue": queue.stats(),                       # R5: workers and jobs by status
+            "llm_cooling": llm_router.breaker_state()}    # R5: models skipped for now, seconds left

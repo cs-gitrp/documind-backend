@@ -204,10 +204,10 @@ class FakeVerifier:
         from services.verifier import Verdict, best_sentence
 
         if "revenue" in claim.lower():
-            return Verdict("yes", 0.97, best_sentence(claim, passages[0]))
+            return Verdict("yes", 0.98, best_sentence(claim, passages[0]))
         if "atlas" in claim.lower():
             return Verdict("partial", 0.5, best_sentence(claim, passages[0]))
-        return Verdict("no", 0.95, "")
+        return Verdict("no", 0.98, "")
 
 
 def _fake_verifier(monkeypatch):

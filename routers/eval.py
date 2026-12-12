@@ -16,6 +16,7 @@ import hmac
 import json
 import os
 import uuid
+from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException
 from pydantic import BaseModel
@@ -24,8 +25,10 @@ from evals.eval_pipeline import (
     generate_golden_set,
     run_full_eval,
 )
+from services import features
 
 router = APIRouter(prefix="/api/eval", tags=["eval"])
+features.register("models_page", default=True)          # M5: the web app shows the Models page only when on
 
 GOLDEN_DIR  = "evals/golden"
 RESULTS_DIR = "evals/results"
@@ -183,6 +186,18 @@ def get_golden_set(doc_id: str, limit: int = 20, x_client_id: str | None = Heade
 # ── Retrieval ablation benchmark (read-only, committed results) ──
 
 _BENCH_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "evals", "benchmark")
+
+
+@router.get("/models")
+def get_models():
+    """
+    M5: every model DocuMind trained or uses, with its headline metric against a baseline. Written from the
+    measured results by `python -m training.cards` (services/data/models.json), never typed by hand.
+    """
+    path = Path(__file__).resolve().parents[1] / "services" / "data" / "models.json"
+    if not path.exists():
+        raise HTTPException(404, "Model summary not generated. Run python -m training.cards.")
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 @router.get("/benchmark")
