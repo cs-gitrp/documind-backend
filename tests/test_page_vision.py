@@ -231,3 +231,77 @@ def test_background_gpu_tasks_ask_for_the_background_share_of_the_budget(monkeyp
 
     assert later(2) == 4 and now(1) == 1
     assert asked == [("gpu_seconds", 60, True), ("gpu_seconds", 5, False)]
+
+
+# ── Short values go to the column their words sit under ──
+
+def _grid_page(tmp_path, rows):
+    """A born-digital table: header 'Situation | Plan A pays | Plan B pays' at x 72 / 300 / 450, one row per
+    entry: (label, column of the mark or None)."""
+    doc = fitz.open()
+    p = doc.new_page(width=612, height=792)
+    p.insert_text((72, 100), "Situation", fontsize=10)
+    p.insert_text((290, 100), "Plan A pays", fontsize=10)
+    p.insert_text((440, 100), "Plan B pays", fontsize=10)
+    for i, (label, col, mark) in enumerate(rows):
+        y = 130 + i * 24
+        p.insert_text((72, y), label, fontsize=10)
+        if col:
+            p.insert_text((310 if col == 1 else 460, y), mark, fontsize=10)
+    path = tmp_path / "grid.pdf"
+    doc.save(path)
+    return fitz.open(path)[0]
+
+
+def _model_table(rows, headers=("Situation", "Plan A pays", "Plan B pays")):
+    # the page model's box: the whole upper page on the 512 grid
+    return pv.Table(1, "Who pays", list(headers), [list(r) for r in rows], (40, 50, 480, 300))
+
+
+def test_a_value_the_model_shifted_left_goes_back_to_its_column(tmp_path):
+    page = _grid_page(tmp_path, [("You have plan one", 1, "Yes"), ("You have plan two", 2, "Yes"), ("You have plan three", 2, "Yes")])
+    # Granite Docling's failure: every mark in the first value column
+    t, stats = pv.place_cells(_model_table([("You have plan one", "Yes", ""), ("You have plan two", "Yes", ""),
+                                            ("You have plan three", "Yes", "")]), page)
+    assert [r[1:] for r in t.rows] == [["Yes", ""], ["", "Yes"], ["", "Yes"]]
+    assert stats == {"checked": 3, "moved": 4, "unverified": 0}
+
+
+def test_numbers_with_an_empty_cell_keep_their_columns(tmp_path):
+    page = _grid_page(tmp_path, [("Commercial real estate", 1, "-2.0"), ("Farmland", 2, "3.0")])
+    # Fed Table 1.1's failure: values shifted into the empty cell before them
+    t, _ = pv.place_cells(_model_table([("Commercial real estate", "-2.0", ""), ("Farmland", "3.0", "")]), page)
+    assert [r[1:] for r in t.rows] == [["-2.0", ""], ["", "3.0"]]
+
+
+def test_a_section_row_and_repeated_merged_labels_are_found(tmp_path):
+    page = _grid_page(tmp_path, [("Single", 1, "$15,750"), ("65 or older", 2, "$17,750")])
+    # the printed table shows "Single" once; the model repeats it on the row it spans
+    t, stats = pv.place_cells(_model_table([("Under these rules",), ("Single", "$15,750", ""),
+                                            ("Single", "$17,750", "")]), page)
+    assert t.rows[0] == ["Under these rules"]
+    assert [r[1:] for r in t.rows[1:]] == [["$15,750", ""], ["", "$17,750"]]
+    assert stats["unverified"] == 0
+
+
+def test_a_table_with_empty_cells_it_cannot_check_is_dropped(tmp_path):
+    page = _grid_page(tmp_path, [("You have plan one", 1, "Yes")])
+    # the mark isn't on the page as text (a scan whose OCR skipped the tick): don't guess
+    t, stats = pv.place_cells(_model_table([("You have plan one", "✓", "")]), page)
+    assert t is None and stats["unverified"] == 1
+
+
+def test_a_full_table_it_cannot_check_is_kept_as_read(tmp_path):
+    page = _grid_page(tmp_path, [])
+    t, _ = pv.place_cells(_model_table([("Row one", "1", "2")]), page)
+    assert t is not None and t.rows == [["Row one", "1", "2"]]
+
+
+def test_the_chunks_step_drops_unchecked_tables_and_counts_moves(tmp_path, monkeypatch):
+    _grid_page(tmp_path, [("You have plan one", 2, "Yes")])
+    path = str(tmp_path / "grid.pdf")
+    monkeypatch.setattr(pv, "parse", lambda dl, p: ([_model_table([("You have plan one", "Yes", "")]),
+                                                     _model_table([("Ghost row", "✓", "")])], []))
+    items, stats = pv.chunks_from(path, {1: "<doclang/>"}, {})
+    assert stats["tables"] == 1 and stats["tables_dropped"] == 1 and stats["cells_moved"] == 2
+    assert "Plan A pays: (empty) · Plan B pays: Yes" in items[0]["text"]
