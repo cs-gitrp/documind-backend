@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import random
 import shutil
 import statistics
@@ -49,7 +50,7 @@ HERE = Path(__file__).resolve().parent
 INDEX = HERE / ".index"
 SCANS = HERE / ".scans"
 OUTPUTS = HERE / "model_outputs"
-CORPUS = Path("G:/chandan/.cache/training-corpus")
+CORPUS = Path(os.getenv("TRAINING_CORPUS", "G:/chandan/.cache/training-corpus"))   # training/corpus.py fetches it
 CONDITIONS = ("digital", "digital+vision", "scanned", "scanned+vision")
 TOP_K = 5
 

@@ -119,6 +119,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--confirm", action="store_true", help="run the LLM confirmation of statement candidates")
     args = ap.parse_args()
+    if args.confirm:
+        from evals import patient
+
+        patient.install()                  # the judge waits out rate limits instead of skipping the step
     rng = random.Random(0)
     rows, tp, fp, fn, cand_hits, cand_total = [], 0, 0, 0, 0, 0
     for doc in DOCS:
