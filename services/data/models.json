@@ -50,8 +50,7 @@
   },
   "facts": [
    "Alone: 83% agreement with the LLM verifier (target 90%: not met)",
-   "Decides 52% of claims itself, agreeing 94%",
-   "49% fewer verifier LLM calls",
+   "Only its confident yes is trusted (since 11 Dec): right 55 of 57 times on unseen claims; anything else goes to the LLM",
    "135 ms per claim on CPU"
   ],
   "size_mb": 284,
