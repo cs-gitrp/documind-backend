@@ -11,7 +11,7 @@
 | compare | done | 1 | 2026-12-11 22:07 UTC | 0 min |
 | compare_model | done | 1 | 2026-12-11 22:10 UTC | 2 min |
 | notebook | done | 1 | 2026-12-11 23:04 UTC | 54 min |
-| maps | paused | 1 | 2026-12-12 02:05 UTC | time budget used; the next run continues it |
+| maps | running | 2 | 2026-12-12 02:06 UTC |  |
 | study | waiting | 0 |  |  |
 | redteam_views | running | 2 | 2026-12-10 13:50 UTC |  |
 | redteam_2_1 | waiting | 0 |  |  |
