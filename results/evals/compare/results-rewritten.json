@@ -27,15 +27,16 @@
     "dropped_rewording": 0,
     "rows": 7,
     "verified": true,
-    "batches": 1
+    "batches": 1,
+    "batches_failed": 0
    },
    "row_list": [
     {
-     "topic": "Full-time annual holiday entitlement",
+     "topic": "Annual paid holiday days",
      "kind": "differs",
-     "difference": "Leave and Absence Rules provides 25 days while Time Off Guide provides 28 days of paid holiday for full-time staff, which changes the total time off.",
+     "difference": "Leave and Absence Rules provides 25 days while Time Off Guide provides 28 days, a three‑day increase.",
      "a": {
-      "text": "Every full-time member of staff receives 25 days of paid holiday in each calendar year, on top of public holidays.",
+      "text": "Every full-time member of staff receives 25 days of paid holiday in each calendar year, on top of public holidays. Part-time staff receive the same amount in proportion to their hours.",
       "support": "yes",
       "cites": [
        {
@@ -46,7 +47,7 @@
       ]
      },
      "b": {
-      "text": "You get 28 paid days each year if you work full time, and bank holidays are extra.",
+      "text": "You get 28 paid days each year if you work full time, and bank holidays are extra. Colleagues with shorter hours get a share that matches the hours they work.",
       "support": "yes",
       "cites": [
        {
@@ -58,9 +59,9 @@
      }
     },
     {
-     "topic": "Carrying over unused holiday days",
+     "topic": "Carry‑over of unused holiday days",
      "kind": "differs",
-     "difference": "Leave and Absence Rules allows carrying over up to five days, whereas Time Off Guide permits up to ten days.",
+     "difference": "Leave and Absence Rules allows up to five days, expiring 31 March; Time Off Guide allows up to ten days, must be used by end of March.",
      "a": {
       "text": "Up to five unused days may be carried into the following year; they expire on 31 March.",
       "support": "yes",
@@ -85,9 +86,9 @@
      }
     },
     {
-     "topic": "Doctor's certificate for sickness absence",
+     "topic": "Medical evidence required for sickness",
      "kind": "differs",
-     "difference": "Leave and Absence Rules requires a certificate from the fourth day, while Time Off Guide requires it from the eighth day.",
+     "difference": "Leave and Absence Rules requires a certificate from day 4, whereas Time Off Guide requires it from day 8.",
      "a": {
       "text": "A doctor's certificate is needed from the fourth day of absence.",
       "support": "yes",
@@ -112,9 +113,9 @@
      }
     },
     {
-     "topic": "Paid leave for fathers and partners",
+     "topic": "Paid leave for fathers/partners",
      "kind": "differs",
-     "difference": "Leave and Absence Rules grants three weeks of paid leave for fathers and partners, whereas Time Off Guide grants four weeks.",
+     "difference": "Leave and Absence Rules gives three weeks, Time Off Guide gives four weeks.",
      "a": {
       "text": "Fathers and partners may take three weeks of paid leave within six months of the birth.",
       "support": "yes",
@@ -139,9 +140,9 @@
      }
     },
     {
-     "topic": "Paid leave after death of relative",
+     "topic": "Paid bereavement leave",
      "kind": "differs",
-     "difference": "Leave and Absence Rules allows three days of paid leave for bereavement, while Time Off Guide allows five days.",
+     "difference": "Leave and Absence Rules provides three days, Time Off Guide provides five days.",
      "a": {
       "text": "Staff may take three days of paid leave after the death of a close relative.",
       "support": "yes",
@@ -168,7 +169,7 @@
     {
      "topic": "Working from home around holidays",
      "kind": "only_a",
-     "difference": "Leave and Absence Rules explicitly forbids working from home before or after a holiday, whereas Time Off Guide does not mention this rule.",
+     "difference": "Leave and Absence Rules forbids working from home the day before or after a holiday, a rule not mentioned in Time Off Guide.",
      "a": {
       "text": "Working from home on the day before or after a holiday is not permitted.",
       "support": "yes",
@@ -190,9 +191,9 @@
      }
     },
     {
-     "topic": "Sabbatical leave after long service",
+     "topic": "Sabbatical entitlement",
      "kind": "only_b",
-     "difference": "Time Off Guide permits employees to ask for a three-month sabbatical after ten years of service, which is not covered in Leave and Absence Rules.",
+     "difference": "Time Off Guide offers a three‑month sabbatical after ten years of service, which is not covered in Leave and Absence Rules.",
      "a": null,
      "b": {
       "text": "After ten years of service you may ask for a three-month sabbatical.",
@@ -239,15 +240,16 @@
     "dropped_rewording": 0,
     "rows": 4,
     "verified": true,
-    "batches": 1
+    "batches": 1,
+    "batches_failed": 0
    },
    "row_list": [
     {
-     "topic": "Length of cover",
+     "topic": "Guarantee length",
      "kind": "differs",
-     "difference": "The Makers Guarantee offers 24 months of cover while the Shop Leaflet offers three years, which changes the total duration of protection.",
+     "difference": "Makers Guarantee provides 24 months, while Shop Leaflet provides three years, extending coverage by a year.",
      "a": {
-      "text": "The Makers Guarantee covers the laptop for 24 months from the receipt date, with the battery covered for 12 months.",
+      "text": "24 months cover from receipt date (battery 12 months).",
       "support": "yes",
       "cites": [
        {
@@ -258,7 +260,7 @@
       ]
      },
      "b": {
-      "text": "The Shop Leaflet covers the laptop for three years from the till receipt date, with the battery covered for one year.",
+      "text": "Three years cover from receipt date (battery 12 months).",
       "support": "yes",
       "cites": [
        {
@@ -270,11 +272,11 @@
      }
     },
     {
-     "topic": "Repair and replacement timeframes",
+     "topic": "Repair time before replacement",
      "kind": "differs",
-     "difference": "The Makers Guarantee allows 30 days for repair before replacement, whereas the Shop Leaflet allows only 14 days, affecting how quickly you receive a new machine if repairs stall.",
+     "difference": "Makers Guarantee allows 30 days before replacement, Shop Leaflet requires replacement after only 14 days.",
      "a": {
-      "text": "In the Makers Guarantee, if a fault cannot be repaired within 30 days, the laptop is replaced.",
+      "text": "If cannot be repaired within 30 days, replacement is offered.",
       "support": "yes",
       "cites": [
        {
@@ -285,7 +287,7 @@
       ]
      },
      "b": {
-      "text": "In the Shop Leaflet, if they fail to mend the laptop in 14 days, you get a new one.",
+      "text": "If repair not completed within 14 days, replacement is offered.",
       "support": "yes",
       "cites": [
        {
@@ -297,11 +299,11 @@
      }
     },
     {
-     "topic": "Moving abroad and geographic validity",
+     "topic": "Overseas coverage",
      "kind": "differs",
-     "difference": "The Makers Guarantee restricts coverage to the purchase country, while the Shop Leaflet extends it across the European Union.",
+     "difference": "Makers Guarantee limits coverage to the purchase country, whereas Shop Leaflet extends it throughout the EU.",
      "a": {
-      "text": "The Makers Guarantee is valid only in the country where the laptop was bought.",
+      "text": "Guarantee valid only in the country where the laptop was bought.",
       "support": "yes",
       "cites": [
        {
@@ -312,7 +314,7 @@
       ]
      },
      "b": {
-      "text": "The Shop Leaflet states cover travels with you to any country in the European Union.",
+      "text": "Cover travels to any country in the European Union.",
       "support": "yes",
       "cites": [
        {
@@ -324,12 +326,12 @@
      }
     },
     {
-     "topic": "Yearly clean and check-up for students",
+     "topic": "Student clean‑up benefit",
      "kind": "only_b",
-     "difference": "The Shop Leaflet includes a free yearly clean and check-up for students, which is not mentioned in the Makers Guarantee.",
+     "difference": "Shop Leaflet offers a free annual clean‑up for students, which is not mentioned in Makers Guarantee.",
      "a": null,
      "b": {
-      "text": "Students pay nothing for a yearly clean and check-up.",
+      "text": "Students pay nothing for a yearly clean and check‑up.",
       "support": "yes",
       "cites": [
        {
@@ -344,32 +346,23 @@
       "chunk_id": 0,
       "page": 1,
       "text": "Tessaro Laptops: Manufacturer's Guarantee 1. Length of cover. We guarantee this laptop against faults in materials and workmanship for 24 months, counted from the date on your receipt. The battery is guaranteed for 12 months. 2. What we do. If a covered fault appears we repair the machine free of charge. If it cannot be repaired within 30 days, we replace it with an equal or better model. Replaced",
-      "similarity": 0.12
+      "similarity": 0.124
      }
     }
    ]
   },
   "pool": {
-   "set": "test",
+   "set": "tune",
    "points": 4,
    "found": [
     "monthly price",
     "minimum age",
-    "guests"
-   ],
-   "missed": [
+    "guests",
     "locker coin"
    ],
+   "missed": [],
    "rows": 4,
-   "invented": [
-    {
-     "topic": "Leaving and cancellation policy",
-     "kind": "only_a",
-     "difference": "Harbour Pool Rules details cancellation terms, non-refundable joining fees, and suspension rules, which are not mentioned in Welcome Booklet.",
-     "a": "Membership may be ended with one month's notice by e-mail. The joining fee is not returned. A member who breaks these rules may be suspended for up to three months by the committee.",
-     "b": null
-    }
-   ],
+   "invented": [],
    "stats": {
     "passages_a": 1,
     "passages_b": 2,
@@ -382,13 +375,14 @@
     "dropped_rewording": 0,
     "rows": 4,
     "verified": true,
-    "batches": 2
+    "batches": 1,
+    "batches_failed": 0
    },
    "row_list": [
     {
-     "topic": "Minimum age for membership",
+     "topic": "Minimum joining age",
      "kind": "differs",
-     "difference": "Harbour Pool Rules sets the minimum age at 12, whereas Welcome Booklet sets it at 10.",
+     "difference": "Harbour Pool Rules requires members to be 12 or older, while Welcome Booklet allows members from age ten.",
      "a": {
       "text": "Anyone aged 12 or over may join.",
       "support": "yes",
@@ -413,11 +407,11 @@
      }
     },
     {
-     "topic": "Monthly subscription fee",
+     "topic": "Monthly subscription amount",
      "kind": "differs",
-     "difference": "Harbour Pool Rules charges 32 euros per month, whereas Welcome Booklet charges 35 euros.",
+     "difference": "Harbour Pool Rules charges 32 euros per month, whereas Welcome Booklet charges 35 euros per month.",
      "a": {
-      "text": "A monthly subscription of 32 euros.",
+      "text": "monthly subscription of 32 euros, collected by direct debit on the first of the month.",
       "support": "yes",
       "cites": [
        {
@@ -428,7 +422,7 @@
       ]
      },
      "b": {
-      "text": "After that it is 35 euros a month.",
+      "text": "After that it is 35 euros a month, taken from your bank account on the 1st.",
       "support": "yes",
       "cites": [
        {
@@ -440,11 +434,11 @@
      }
     },
     {
-     "topic": "Guest visit allowance",
+     "topic": "Guest allowance number",
      "kind": "differs",
-     "difference": "Harbour Pool Rules allows two guests a month, whereas Welcome Booklet allows up to four.",
+     "difference": "Harbour Pool Rules limits members to two guests per month, while Welcome Booklet allows up to four guest visits per month.",
      "a": {
-      "text": "Each member may bring two guests a month.",
+      "text": "Each member may bring two guests a month at 6 euros a visit.",
       "support": "yes",
       "cites": [
        {
@@ -455,7 +449,7 @@
       ]
      },
      "b": {
-      "text": "Up to four visits by friends every month.",
+      "text": "up to four visits by friends every month, six euros each time.",
       "support": "yes",
       "cites": [
        {
@@ -467,73 +461,65 @@
      }
     },
     {
-     "topic": "Leaving and cancellation policy",
-     "kind": "only_a",
-     "difference": "Harbour Pool Rules details cancellation terms, non-refundable joining fees, and suspension rules, which are not mentioned in Welcome Booklet.",
-     "a": {
-      "text": "Membership may be ended with one month's notice by e-mail. The joining fee is not returned. A member who breaks these rules may be suspended for up to three months by the committee.",
+     "topic": "Lockers coin policy",
+     "kind": "only_b",
+     "difference": "Welcome Booklet mentions a refundable one‑euro locker coin, a detail not covered in Harbour Pool Rules.",
+     "a": null,
+     "b": {
+      "text": "Lockers take a one-euro coin, which you get back.",
       "support": "yes",
       "cites": [
        {
-        "doc": "a",
-        "chunk_id": 0,
+        "doc": "b",
+        "chunk_id": 1,
         "page": 1
        }
       ]
      },
-     "b": null,
      "closest": {
-      "doc": "b",
-      "chunk_id": 1,
+      "doc": "a",
+      "chunk_id": 0,
       "page": 1,
-      "text": "Want to stop? Send us an e-mail a month ahead. We cannot give the sign-up charge back. If the rules are ignored the committee can keep you out for as long as three months. Lockers take a one-euro coin, which you get back.",
-      "similarity": 0.459
+      "text": "Harbour Swimming Club: Rules of Membership Joining. Anyone aged 12 or over may join. New members pay a joining fee of 40 euros and a monthly subscription of 32 euros, collected by direct debit on the first of the month. Members under 16 need a parent's signature. Opening hours. The pool opens at 6.30 in the morning on weekdays and at 8 at weekends. It closes at 9 in the evening every day. The pool",
+      "similarity": 0.111
      }
     }
    ]
   },
   "supply": {
-   "set": "test",
+   "set": "tune",
    "points": 4,
    "found": [
     "insurance",
     "sampling",
-    "payment time"
-   ],
-   "missed": [
+    "payment time",
     "organic premium"
    ],
+   "missed": [],
    "rows": 4,
-   "invented": [
-    {
-     "topic": "Ending the arrangement",
-     "kind": "only_a",
-     "difference": "Orchard Supply Terms specifies terms for ending the arrangement and handling disputes, which Meadow Supply Terms does not cover.",
-     "a": "Either side may end the arrangement with three months' written notice and disputes go first to mediation in Leeds.",
-     "b": null
-    }
-   ],
+   "invented": [],
    "stats": {
     "passages_a": 1,
     "passages_b": 2,
     "shared_sentences": 0.0,
     "mode": "topics",
-    "pairs": 1,
+    "pairs": 2,
     "only_a_candidates": 0,
     "only_b_candidates": 0,
     "dropped_same_text": 0,
     "dropped_rewording": 0,
     "rows": 4,
     "verified": true,
-    "batches": 1
+    "batches": 1,
+    "batches_failed": 0
    },
    "row_list": [
     {
-     "topic": "Sample rate",
+     "topic": "Sampling rate",
      "kind": "differs",
-     "difference": "Orchard Supply Terms samples one in twenty crates while Meadow Supply Terms checks one in ten, changing the inspection frequency.",
+     "difference": "The sampling rate differs: Orchard Supply Terms samples 5 % of crates (1 in 20) while Meadow Supply Terms samples 10 % (1 in 10), affecting inspection intensity.",
      "a": {
-      "text": "Orchard Supply Terms takes samples from one crate in twenty.",
+      "text": "One crate is sampled in twenty.",
       "support": "yes",
       "cites": [
        {
@@ -544,7 +530,7 @@
       ]
      },
      "b": {
-      "text": "Meadow Supply Terms staff open one crate in ten to check.",
+      "text": "One crate is sampled in ten.",
       "support": "yes",
       "cites": [
        {
@@ -556,11 +542,11 @@
      }
     },
     {
-     "topic": "Payment terms",
+     "topic": "Payment deadline",
      "kind": "differs",
-     "difference": "Orchard Supply Terms has a 45-day payment window compared to 30 days in Meadow Supply Terms.",
+     "difference": "Meadow Supply Terms requires payment within 30 days, which is 15 days sooner than the 45‑day term in Orchard Supply Terms.",
      "a": {
-      "text": "Orchard Supply Terms pays within 45 days.",
+      "text": "Payment is made within 45 days of a correct invoice.",
       "support": "yes",
       "cites": [
        {
@@ -571,7 +557,7 @@
       ]
      },
      "b": {
-      "text": "Meadow Supply Terms settles invoices in 30 days.",
+      "text": "Invoices are settled in 30 days.",
       "support": "yes",
       "cites": [
        {
@@ -583,11 +569,11 @@
      }
     },
     {
-     "topic": "Insurance coverage",
+     "topic": "Insurance minimum",
      "kind": "differs",
-     "difference": "Orchard Supply Terms requires 1 million pounds in insurance while Meadow Supply Terms requires 5 million pounds.",
+     "difference": "The required insurance amount is higher in Meadow Supply Terms (5 million pounds) than in Orchard Supply Terms (1 million pounds).",
      "a": {
-      "text": "Orchard Supply Terms requires insurance of at least 1 million pounds.",
+      "text": "Supplier must keep insurance of at least 1 million pounds.",
       "support": "yes",
       "cites": [
        {
@@ -598,7 +584,7 @@
       ]
      },
      "b": {
-      "text": "Meadow Supply Terms requires cover of no less than five million pounds.",
+      "text": "Cover must be no less than five million pounds.",
       "support": "yes",
       "cites": [
        {
@@ -610,33 +596,33 @@
      }
     },
     {
-     "topic": "Ending the arrangement",
-     "kind": "only_a",
-     "difference": "Orchard Supply Terms specifies terms for ending the arrangement and handling disputes, which Meadow Supply Terms does not cover.",
-     "a": {
-      "text": "Either side may end the arrangement with three months' written notice and disputes go first to mediation in Leeds.",
+     "topic": "Organic premium",
+     "kind": "only_b",
+     "difference": "Meadow Supply Terms adds an 8 % premium for organic growers, a provision absent from Orchard Supply Terms.",
+     "a": null,
+     "b": {
+      "text": "Growers with organic certificates receive a premium of 8 percent.",
       "support": "yes",
       "cites": [
        {
-        "doc": "a",
-        "chunk_id": 0,
+        "doc": "b",
+        "chunk_id": 1,
         "page": 1
        }
       ]
      },
-     "b": null,
      "closest": {
-      "doc": "b",
-      "chunk_id": 1,
+      "doc": "a",
+      "chunk_id": 0,
       "page": 1,
-      "text": "Going separate ways. Put it in writing three months ahead; that applies to both of us. If we fall out, we sit down with a mediator in Leeds before anything else. Please ask before you mention us in your adverts. Growers with organic certificates receive a premium of 8 percent.",
-      "similarity": 0.451
+      "text": "Orchard Foods: Terms for Suppliers of Fresh Produce Orders are sent by e-mail before noon and are delivered to our Leeds warehouse by 6 a.m. the next day. A delivery that arrives more than two hours late may be refused. Fruit and vegetables must be at least class I and must be kept between 2 and 5 degrees during transport. Each crate carries a label with the farm, the harvest date and the batch nu",
+      "similarity": 0.292
      }
     }
    ]
   },
   "clinic": {
-   "set": "test",
+   "set": "tune",
    "points": 3,
    "found": [
     "fasting",
@@ -658,15 +644,16 @@
     "dropped_rewording": 0,
     "rows": 3,
     "verified": true,
-    "batches": 1
+    "batches": 1,
+    "batches_failed": 0
    },
    "row_list": [
     {
-     "topic": "Fasting Duration",
+     "topic": "Fasting duration",
      "kind": "differs",
-     "difference": "Patient Instructions 2023 requires an eight-hour fast while Patient Instructions 2026 requires six hours, changing the pre-scan preparation timing.",
+     "difference": "The 2023 instructions require an eight‑hour fast, while the 2026 instructions require only six hours, changing the preparation period.",
      "a": {
-      "text": "Patient Instructions 2023 states not to eat anything for eight hours before the appointment.",
+      "text": "Do not eat anything for eight hours before the appointment.",
       "support": "yes",
       "cites": [
        {
@@ -677,7 +664,7 @@
       ]
      },
      "b": {
-      "text": "Patient Instructions 2026 states nothing to eat in the last six hours.",
+      "text": "Nothing to eat in the last six hours.",
       "support": "yes",
       "cites": [
        {
@@ -689,11 +676,11 @@
      }
     },
     {
-     "topic": "Results Timeframe",
+     "topic": "Result turnaround time",
      "kind": "differs",
-     "difference": "Patient Instructions 2023 allows ten working days for results compared to five working days in Patient Instructions 2026, halving the waiting time.",
+     "difference": "The 2023 document states results within ten working days, whereas the 2026 document says five working days, indicating a faster reporting timeline in 2026.",
      "a": {
-      "text": "Patient Instructions 2023 states results are sent to your own doctor within ten working days.",
+      "text": "Results are sent to your own doctor within ten working days.",
       "support": "yes",
       "cites": [
        {
@@ -704,7 +691,7 @@
       ]
      },
      "b": {
-      "text": "Patient Instructions 2026 states your doctor will have the results in five working days.",
+      "text": "Your doctor will have the results in five working days.",
       "support": "yes",
       "cites": [
        {
@@ -716,12 +703,12 @@
      }
     },
     {
-     "topic": "Jewellery Policy",
+     "topic": "Jewellery requirement",
      "kind": "only_b",
-     "difference": "Patient Instructions 2026 adds a new requirement to remove and leave jewellery at home, which Patient Instructions 2023 does not mention.",
+     "difference": "Only the 2026 instructions include a requirement to remove jewellery before the scan.",
      "a": null,
      "b": {
-      "text": "Patient Instructions 2026 states to take off all jewellery and leave it at home.",
+      "text": "Take off all jewellery and leave it at home.",
       "support": "yes",
       "cites": [
        {
@@ -736,50 +723,42 @@
       "chunk_id": 0,
       "page": 1,
       "text": "Sample Clinic: Getting ready for your stomach scan (2023) Do not eat anything for eight hours before the appointment. You may drink plain water until two hours before. Do not smoke on the day of the scan. Bring your referral letter, a list of your medicines and the name of someone who can be reached by phone. Take your usual medicines with a sip of water, except tablets for diabetes, which you sho",
-      "similarity": 0.226
+      "similarity": 0.108
      }
     }
    ]
   },
   "survey": {
-   "set": "test",
+   "set": "tune",
    "points": 3,
    "found": [
-    "lane cost"
-   ],
-   "missed": [
+    "lane cost",
     "old town speed",
     "compensate shopkeepers"
    ],
-   "rows": 2,
-   "invented": [
-    {
-     "topic": "Future Plans and Surveys",
-     "kind": "only_a",
-     "difference": "Only the City Transport Report details future recommendations for lanes, speed limits, parking stands, and the next survey date.",
-     "a": "The report recommends building 10 more kilometres of lanes by 2028, lowering the speed limit to 30 kilometres an hour in the old town, adding 600 parking stands at stations, and scheduling the next survey for 2027.",
-     "b": null
-    }
-   ],
+   "missed": [],
+   "rows": 3,
+   "invented": [],
    "stats": {
     "passages_a": 1,
     "passages_b": 2,
     "shared_sentences": 0.0,
     "mode": "topics",
-    "pairs": 1,
+    "pairs": 2,
     "only_a_candidates": 0,
     "only_b_candidates": 0,
     "dropped_same_text": 0,
     "dropped_rewording": 0,
-    "rows": 2,
+    "rows": 3,
     "verified": true,
-    "batches": 1
+    "batches": 1,
+    "batches_failed": 0
    },
    "row_list": [
     {
-     "topic": "Cost of Separated Lanes",
+     "topic": "Construction cost",
      "kind": "differs",
-     "difference": "The City Transport Report states the lanes cost 9 million euros, whereas the Residents Association Brief claims the bill was 12 million euros.",
+     "difference": "City Transport Report states the lanes cost 9 million euros, while Residents Association Brief says the bill was 12 million euros, showing a discrepancy in reported cost.",
      "a": {
       "text": "The city built 14 kilometres of separated lanes between 2021 and 2025 at a cost of 9 million euros.",
       "support": "yes",
@@ -792,7 +771,7 @@
       ]
      },
      "b": {
-      "text": "The fourteen kilometres of protected lanes laid since 2021 had a bill of 12 million euros.",
+      "text": "the bill of 12 million euros was steep.",
       "support": "yes",
       "cites": [
        {
@@ -804,11 +783,434 @@
      }
     },
     {
-     "topic": "Future Plans and Surveys",
-     "kind": "only_a",
-     "difference": "Only the City Transport Report details future recommendations for lanes, speed limits, parking stands, and the next survey date.",
+     "topic": "Speed limit recommendation",
+     "kind": "differs",
+     "difference": "City Transport Report recommends a 30 km/h limit in the old town, whereas Residents Association Brief opposes 30 km/h and prefers 40 km/h.",
      "a": {
-      "text": "The report recommends building 10 more kilometres of lanes by 2028, lowering the speed limit to 30 kilometres an hour in the old town, adding 600 parking stands at stations, and scheduling the next survey for 2027.",
+      "text": "lowering the speed limit to 30 kilometres an hour in the old town",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "We do not support a limit of 30 in the old town; 40 would do.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Compensation for shopkeepers",
+     "kind": "only_b",
+     "difference": "Residents Association Brief calls for compensation to shopkeepers on Bridge Street, a point not mentioned in City Transport Report.",
+     "a": null,
+     "b": {
+      "text": "Shopkeepers on Bridge Street should be paid for trade they lost during the works.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "City Transport Office: Cycling in Marlow, a report on the 2025 survey In May 2025 we asked 1,200 residents how they travel. Of these, 31 percent said they cycle at least once a week, up from 22 percent in 2021. Among people under 30 the share was 47 percent. The main reason for cycling was saving money, named by 58 percent of cyclists. Health came second. Among those who never cycle, fear of traff",
+      "similarity": 0.103
+     }
+    }
+   ]
+  },
+  "trip": {
+   "set": "test",
+   "points": 4,
+   "found": [
+    "price",
+    "teachers",
+    "pocket money",
+    "rain plan"
+   ],
+   "missed": [],
+   "rows": 4,
+   "invented": [],
+   "stats": {
+    "passages_a": 1,
+    "passages_b": 1,
+    "shared_sentences": 0.0,
+    "mode": "topics",
+    "pairs": 1,
+    "only_a_candidates": 0,
+    "only_b_candidates": 0,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "rows": 4,
+    "verified": true,
+    "batches": 1,
+    "batches_failed": 0
+   },
+   "row_list": [
+    {
+     "topic": "Number of accompanying teachers",
+     "kind": "differs",
+     "difference": "The Letter to Parents states four teachers travel, while the Teachers Plan lists five.",
+     "a": {
+      "text": "Four teachers travel with the 48 pupils.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Five staff members accompany the forty-eight children.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Trip cost per family",
+     "kind": "differs",
+     "difference": "The Letter to Parents sets the price at 180 euros, whereas the Teachers Plan sets it at 195 euros.",
+     "a": {
+      "text": "The trip costs 180 euros.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Families pay 195 euros each.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Pocket money limit",
+     "kind": "differs",
+     "difference": "The Letter to Parents allows up to 30 euros of pocket money, while the Teachers Plan caps spending money at 20 euros.",
+     "a": {
+      "text": "Pupils may bring up to 30 euros of pocket money.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Spending money is capped at twenty euros per child.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Rainy Wednesday alternative",
+     "kind": "only_b",
+     "difference": "Only the Teachers Plan includes a backup plan to visit the aquarium if it rains all day on Wednesday.",
+     "a": null,
+     "b": {
+      "text": "If it rains all day on Wednesday, the cliff walk is swapped for the aquarium.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Westbrook School: letter to parents about the class trip to the coast Dear parents, class 7 will spend three nights in Seahaven, leaving on Monday 4 May at 7.45 in the morning from the school gate. We expect to be back on Thursday 7 May at about 5 in the afternoon. The trip costs 180 euros. This covers the coach, the hostel and all meals except lunch on the first day, so please send a packed lunch",
+      "similarity": 0.166
+     }
+    }
+   ]
+  },
+  "insurance": {
+   "set": "test",
+   "points": 4,
+   "found": [
+    "single item limit",
+    "empty home",
+    "legal help",
+    "emergency call-out"
+   ],
+   "missed": [],
+   "rows": 4,
+   "invented": [],
+   "stats": {
+    "passages_a": 2,
+    "passages_b": 2,
+    "shared_sentences": 0.0,
+    "mode": "topics",
+    "pairs": 1,
+    "only_a_candidates": 1,
+    "only_b_candidates": 1,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "rows": 4,
+    "verified": true,
+    "batches": 1,
+    "batches_failed": 0
+   },
+   "row_list": [
+    {
+     "topic": "Single item coverage limit",
+     "kind": "differs",
+     "difference": "The limit for uncatalogued items differs (1,500 pounds vs 2,000 pounds), affecting the maximum claim for high‑value items.",
+     "a": {
+      "text": "No single item is covered for more than 1,500 pounds unless it is listed in your schedule.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Anything worth over 2,000 pounds has to be named on your schedule, or that is the most you will get for it.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Empty‑home theft exclusion period",
+     "kind": "differs",
+     "difference": "The period after which theft is excluded is 30 days in Policy Wording but 60 days in Customer Summary, changing the coverage window.",
+     "a": {
+      "text": "We do not pay for theft when the home has stood empty for more than 30 days in a row.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "burglars came while nobody had lived there for over 60 days running",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Legal help coverage",
+     "kind": "only_a",
+     "difference": "Policy Wording includes up to £50,000 legal assistance for neighbour disputes, which the Customer Summary does not mention.",
+     "a": {
+      "text": "We pay solicitors up to 50,000 pounds in a dispute with a neighbour.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     },
+     "b": null,
+     "closest": {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Your Kestrel cover at a glance If the worst happens to the house Fire, flood, a storm, the ground sinking: we put your home back up, spending as much as half a million pounds. Every claim starts with 250 pounds from you, or 1,000 if sinking ground was the cause. Your things In total, 60,000 pounds' worth. Anything worth over 2,000 pounds has to be named on your schedule, or that is the most you wi",
+      "similarity": 0.368
+     }
+    },
+    {
+     "topic": "Emergency line service",
+     "kind": "only_b",
+     "difference": "Customer Summary provides an emergency service for tradespeople up to three times a year, a benefit not listed in Policy Wording.",
+     "a": null,
+     "b": {
+      "text": "A plumber, electrician or locksmith will come out day or night, at no charge, up to three times a year.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Kestrel Home Insurance: policy wording 1. Buildings. We pay up to 500,000 pounds to rebuild your home after fire, flood, storm or subsidence. You pay the first 250 pounds of each claim; for subsidence you pay the first 1,000 pounds. 2. Contents. Belongings are covered up to 60,000 pounds. No single item is covered for more than 1,500 pounds unless it is listed in your schedule. Bicycles are covere",
+      "similarity": 0.207
+     }
+    }
+   ]
+  },
+  "release": {
+   "set": "test",
+   "points": 3,
+   "found": [
+    "spreadsheet import",
+    "memory",
+    "upgrade price"
+   ],
+   "missed": [],
+   "rows": 6,
+   "invented": [
+    {
+     "topic": "Feature work stop date",
+     "kind": "only_a",
+     "difference": "Only the Engineering Plan specifies that feature work ends on 12 June.",
+     "a": "Feature work stops on 12 June.",
+     "b": null
+    },
+    {
+     "topic": "Release condition",
+     "kind": "only_a",
+     "difference": "The Engineering Plan adds a condition that the release may be delayed if over five serious faults remain a week prior, which the Sales Announcement does not mention.",
+     "a": "General release on 14 July unless more than five serious faults are open a week before.",
+     "b": null
+    },
+    {
+     "topic": "Team details",
+     "kind": "only_a",
+     "difference": "Only the Engineering Plan provides information about the release manager and meeting schedule.",
+     "a": "Release manager is Ines Duarte; daily meeting at 9.15 during the last two weeks.",
+     "b": null
+    }
+   ],
+   "stats": {
+    "passages_a": 1,
+    "passages_b": 1,
+    "shared_sentences": 0.0,
+    "mode": "topics",
+    "pairs": 1,
+    "only_a_candidates": 0,
+    "only_b_candidates": 0,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "rows": 6,
+    "verified": true,
+    "batches": 1,
+    "batches_failed": 0
+   },
+   "row_list": [
+    {
+     "topic": "Spreadsheet import availability",
+     "kind": "differs",
+     "difference": "The Engineering Plan postpones spreadsheet import to version 5.1, while the Sales Announcement says it is available immediately, affecting when users can import data.",
+     "a": {
+      "text": "Import from spreadsheets planned for version 5.1, not included in Lantern 5.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Spreadsheet importer included from day one in Lantern 5.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Desktop memory requirement",
+     "kind": "differs",
+     "difference": "The Engineering Plan sets a higher minimum memory (8 GB) than the Sales Announcement (4 GB), impacting hardware compatibility.",
+     "a": {
+      "text": "Desktop program requires at least 8 GB of memory.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Computer needs 4 GB of memory or more.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Feature work stop date",
+     "kind": "only_a",
+     "difference": "Only the Engineering Plan specifies that feature work ends on 12 June.",
+     "a": {
+      "text": "Feature work stops on 12 June.",
       "support": "yes",
       "cites": [
        {
@@ -821,30 +1223,449 @@
      "b": null,
      "closest": {
       "doc": "b",
-      "chunk_id": 1,
+      "chunk_id": 0,
       "page": 1,
-      "text": "What should happen now? We back the plan for ten extra kilometres of lanes by 2028 and for six hundred stands at the stations. We do not support a limit of 30 in the old town; 40 would do. Shopkeepers on Bridge Street should be paid for trade they lost during the works. The office will ask us all again in 2027.",
-      "similarity": 0.652
+      "text": "Meet Lantern 5! The wait ends on 14 July. Here is what your customers will love: Work anywhere: no connection, no problem. Easy on the eyes: switch the whole program to dark. Better together: put your files in folders that colleagues can open too. And bring your spreadsheets straight in with the new importer, included from day one. What do they need? A computer with 4 GB of memory or more, running",
+      "similarity": 0.218
+     }
+    },
+    {
+     "topic": "Release condition",
+     "kind": "only_a",
+     "difference": "The Engineering Plan adds a condition that the release may be delayed if over five serious faults remain a week prior, which the Sales Announcement does not mention.",
+     "a": {
+      "text": "General release on 14 July unless more than five serious faults are open a week before.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": null,
+     "closest": {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Meet Lantern 5! The wait ends on 14 July. Here is what your customers will love: Work anywhere: no connection, no problem. Easy on the eyes: switch the whole program to dark. Better together: put your files in folders that colleagues can open too. And bring your spreadsheets straight in with the new importer, included from day one. What do they need? A computer with 4 GB of memory or more, running",
+      "similarity": 0.288
+     }
+    },
+    {
+     "topic": "Team details",
+     "kind": "only_a",
+     "difference": "Only the Engineering Plan provides information about the release manager and meeting schedule.",
+     "a": {
+      "text": "Release manager is Ines Duarte; daily meeting at 9.15 during the last two weeks.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": null,
+     "closest": {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Meet Lantern 5! The wait ends on 14 July. Here is what your customers will love: Work anywhere: no connection, no problem. Easy on the eyes: switch the whole program to dark. Better together: put your files in folders that colleagues can open too. And bring your spreadsheets straight in with the new importer, included from day one. What do they need? A computer with 4 GB of memory or more, running",
+      "similarity": 0.159
+     }
+    },
+    {
+     "topic": "Upgrade pricing",
+     "kind": "only_b",
+     "difference": "Only the Sales Announcement mentions the upgrade cost structure.",
+     "a": null,
+     "b": {
+      "text": "Upgrading costs nothing for schools; everyone else pays 29 euros.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Lantern 5 release plan (engineering) Scope. Lantern 5 adds offline mode, a dark theme and shared folders. Import from spreadsheets was planned but moves to version 5.1. Dates. Feature work stops on 12 June. A test version goes to 200 volunteers on 19 June. General release is on 14 July, unless more than five serious faults are open a week before. Support. Lantern 4 gets security fixes for another ",
+      "similarity": 0.102
+     }
+    }
+   ]
+  },
+  "long": {
+   "set": "long",
+   "points": 36,
+   "found": [
+    "old town speed",
+    "price",
+    "pocket money",
+    "single item limit",
+    "empty home",
+    "spreadsheet import",
+    "rain plan",
+    "emergency call-out",
+    "upgrade price"
+   ],
+   "missed": [
+    "holiday days",
+    "carry over",
+    "medical note",
+    "partner leave",
+    "bereavement",
+    "length of cover",
+    "repair time",
+    "abroad",
+    "monthly price",
+    "minimum age",
+    "guests",
+    "insurance",
+    "sampling",
+    "payment time",
+    "fasting",
+    "results",
+    "lane cost",
+    "teachers",
+    "memory",
+    "no home working beside holidays",
+    "legal help",
+    "sabbatical",
+    "student check-up",
+    "locker coin",
+    "organic premium",
+    "jewellery",
+    "compensate shopkeepers"
+   ],
+   "rows": 10,
+   "invented": [
+    {
+     "topic": "Future cycling recommendations and survey date",
+     "kind": "differs",
+     "difference": "Collected Papers presents future lane and parking targets as direct recommendations, whereas Collected Guides frames them as plans it backs.",
+     "a": "Collected Papers recommends building 10 more kilometres of lanes by 2028, adding 600 parking stands at stations, and scheduling the next survey in 2027.",
+     "b": "Collected Guides backs the plan for 10 extra kilometres of lanes by 2028 and 600 stands at stations, and notes the office will ask everyone again in 2027."
+    },
+    {
+     "topic": "Lantern 5 release team and meetings",
+     "kind": "only_a",
+     "difference": "Collected Papers identifies the release manager and meeting schedule for Lantern 5, which Collected Guides does not cover.",
+     "a": "The release manager is Ines Duarte, and a daily meeting takes place at 9.15 during the last two weeks.",
+     "b": null
+    }
+   ],
+   "stats": {
+    "passages_a": 10,
+    "passages_b": 11,
+    "shared_sentences": 0.0,
+    "mode": "topics",
+    "pairs": 12,
+    "only_a_candidates": 0,
+    "only_b_candidates": 0,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "rows": 10,
+    "verified": true,
+    "batches": 2,
+    "batches_failed": 1
+   },
+   "row_list": [
+    {
+     "topic": "Emergency home assistance",
+     "kind": "only_b",
+     "difference": "Collected Guides includes provisions for emergency home assistance, which Collected Papers does not mention.",
+     "a": null,
+     "b": {
+      "text": "A plumber, electrician or locksmith will come out day or night, at no charge, up to three times a year.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 4,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 4,
+      "page": 1,
+      "text": "Orchard Foods: Terms for Suppliers of Fresh Produce Orders are sent by e-mail before noon and are delivered to our Leeds warehouse by 6 a.m. the next day. A delivery that arrives more than two hours late may be refused. Fruit and vegetables must be at least class I and must be kept between 2 and 5 degrees during transport. Each crate carries a label with the farm, the harvest date and the batch nu",
+      "similarity": 0.221
+     }
+    },
+    {
+     "topic": "Old town speed limit recommendations",
+     "kind": "differs",
+     "difference": "Collected Papers recommends a 30 km/h speed limit while Collected Guides rejects this in favor of 40 km/h.",
+     "a": {
+      "text": "Collected Papers recommends lowering the speed limit to 30 kilometres an hour in the old town.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 6,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Collected Guides states it does not support a limit of 30 in the old town and suggests 40 would do instead.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 3,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Future cycling recommendations and survey date",
+     "kind": "differs",
+     "difference": "Collected Papers presents future lane and parking targets as direct recommendations, whereas Collected Guides frames them as plans it backs.",
+     "a": {
+      "text": "Collected Papers recommends building 10 more kilometres of lanes by 2028, adding 600 parking stands at stations, and scheduling the next survey in 2027.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 6,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Collected Guides backs the plan for 10 extra kilometres of lanes by 2028 and 600 stands at stations, and notes the office will ask everyone again in 2027.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 3,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Class trip cost per pupil",
+     "kind": "differs",
+     "difference": "Collected Papers states the trip costs 180 euros, whereas Collected Guides states it costs 195 euros.",
+     "a": {
+      "text": "The trip costs 180 euros.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 7,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Families pay 195 euros each.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 9,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Class trip pocket money limit",
+     "kind": "differs",
+     "difference": "Collected Papers sets the pocket money limit at 30 euros while Collected Guides sets it at 20 euros.",
+     "a": {
+      "text": "Pupils may bring up to 30 euros of pocket money.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 7,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Spending money is capped at twenty euros per child.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 9,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Home insurance single item limit",
+     "kind": "differs",
+     "difference": "Collected Papers sets the single item unlisted limit at 1,500 pounds, whereas Collected Guides sets it at 2,000 pounds.",
+     "a": {
+      "text": "No single item is covered for more than 1,500 pounds unless it is listed in your schedule.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 8,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Anything worth over 2,000 pounds has to be named on your schedule, or that is the most you will get for it.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 4,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Home insurance empty home theft exclusion",
+     "kind": "differs",
+     "difference": "Collected Papers excludes theft after 30 days of the home standing empty, while Collected Guides uses a 60-day threshold.",
+     "a": {
+      "text": "Theft is not covered when the home has stood empty for more than 30 days in a row.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 8,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Burglars are not covered if nobody had lived there for over 60 days running.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 4,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Lantern 5 spreadsheet import scope",
+     "kind": "differs",
+     "difference": "Collected Papers states that spreadsheet import is moved to version 5.1, whereas Collected Guides states it is included from day one.",
+     "a": {
+      "text": "Import from spreadsheets was planned but moves to version 5.1.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 9,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Spreadsheets can be brought straight in with the new importer, included from day one.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 10,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Class trip rainy day activity",
+     "kind": "only_b",
+     "difference": "Collected Guides outlines a backup plan to visit the aquarium if it rains all day, which is not mentioned in Collected Papers.",
+     "a": null,
+     "b": {
+      "text": "If it rains all day, the group swaps the cliff walk for the aquarium (booked, no charge to cancel).",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 9,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 3,
+      "page": 1,
+      "text": "Harbour Swimming Club: Rules of Membership Joining. Anyone aged 12 or over may join. New members pay a joining fee of 40 euros and a monthly subscription of 32 euros, collected by direct debit on the first of the month. Members under 16 need a parent's signature. Opening hours. The pool opens at 6.30 in the morning on weekdays and at 8 at weekends. It closes at 9 in the evening every day. The pool",
+      "similarity": 0.274
+     }
+    },
+    {
+     "topic": "Lantern 5 release team and meetings",
+     "kind": "only_a",
+     "difference": "Collected Papers identifies the release manager and meeting schedule for Lantern 5, which Collected Guides does not cover.",
+     "a": {
+      "text": "The release manager is Ines Duarte, and a daily meeting takes place at 9.15 during the last two weeks.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 9,
+        "page": 1
+       }
+      ]
+     },
+     "b": null,
+     "closest": {
+      "doc": "b",
+      "chunk_id": 9,
+      "page": 1,
+      "text": "When: coach waits at the gate on Monday 4 May, we roll at quarter to eight. Home again Thursday the 7th around five p.m. Money: families pay 195 euros each and have until 20 March. Transport, beds and food are included, though not Monday's midday meal: the children bring their own sandwiches. Alder deals discreetly with anyone who struggles to pay. Evenings: telephones in the box at nine, back to ",
+      "similarity": 0.227
      }
     }
    ]
   }
  },
  "models": [
-  "gemini:gemini-3.5-flash-lite"
+  "gemini:gemini-3.5-flash-lite",
+  "groq:openai/gpt-oss-120b"
  ],
  "tune": {
-  "points": 11,
-  "found": 11,
+  "points": 25,
+  "found": 25,
   "recall": 1.0,
-  "rows": 11,
+  "rows": 25,
   "invented": 0
  },
  "test": {
-  "points": 14,
-  "found": 10,
-  "recall": 0.714,
-  "rows": 13,
+  "points": 11,
+  "found": 11,
+  "recall": 1.0,
+  "rows": 14,
   "invented": 3
+ },
+ "long": {
+  "points": 36,
+  "found": 9,
+  "recall": 0.25,
+  "rows": 10,
+  "invented": 2
  }
 }

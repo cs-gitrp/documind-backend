@@ -10,7 +10,7 @@
 | diagrams | done | 2 | 2026-12-11 22:07 UTC | 62 min |
 | compare | done | 1 | 2026-12-11 22:07 UTC | 0 min |
 | compare_model | done | 1 | 2026-12-12 07:12 UTC | 0 min |
-| compare_rewritten | running | 1 | 2026-12-12 07:12 UTC |  |
+| compare_rewritten | done | 1 | 2026-12-12 08:02 UTC | 50 min |
 | notebook | done | 1 | 2026-12-11 23:04 UTC | 54 min |
 | maps | paused | 2 | 2026-12-12 07:06 UTC | time budget used; the next run continues it |
 | study | waiting | 0 |  |  |
