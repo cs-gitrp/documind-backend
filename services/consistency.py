@@ -24,12 +24,14 @@ from services import artifacts, features, jobs
 logger = logging.getLogger(__name__)
 features.register("consistency", default=True)
 
-VERSION = "2"           # 2: pairs judged in context and in batches; unread verdicts reported
+VERSION = "3"           # 2: pairs judged in context and in batches; 3: short documents compared within a passage
 PAIR_SIMILARITY = 0.78
 MAX_CONFIRM = 20       # pairs the LLM confirms
 BATCH = 5              # pairs per call: twenty verdicts in one reply ran past its length limit and were all lost
 BEFORE, AFTER = 450, 150   # characters of surrounding text shown with each statement
 REGION = 5             # passages in a row that count as one place in the document ...
+SHORT = 8              # up to this many passages, statements in the same passage are compared too: a one-page lease is
+                       # one passage (in a longer document that mostly pairs up the rows of one table or example)
 PER_REGION = 2         # ... and the pairs one place may take before the others get their turn
 
 _SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9(\"'])")
@@ -133,7 +135,7 @@ def why_suspicious(a: str, b: str) -> str | None:
     return None
 
 
-def statement_candidates(sents: list[dict]) -> list[dict]:
+def statement_candidates(sents: list[dict], short: bool = False) -> list[dict]:
     if len(sents) < 2:
         return []
     from services.embeddings import get_model
@@ -143,7 +145,7 @@ def statement_candidates(sents: list[dict]) -> list[dict]:
     out = []
     for i, j in zip(*np.where(np.triu(sims, 1) >= PAIR_SIMILARITY), strict=True):
         a, b = sents[i], sents[j]
-        if a["chunk_id"] == b["chunk_id"] or a["text"] == b["text"]:
+        if (a["chunk_id"] == b["chunk_id"] and not short) or a["text"] == b["text"]:
             continue
         reason = why_suspicious(a["text"], b["text"])
         if reason:
@@ -304,7 +306,7 @@ def build(doc_id: str, filename: str, file_path: str | None, report: jobs.Report
     report("Checking numbers and references", 10)
     findings = number_findings(chunks) + gap_findings(chunks, pdf_outline(file_path) or [])
     report("Comparing statements across the document", 40)
-    cands = statement_candidates(sentences(chunks))
+    cands = statement_candidates(sentences(chunks), short=len(chunks) <= SHORT)
     report("Confirming possible contradictions", 70)
     confirmed, unchecked = confirm(cands)
     stats = {"passages": len(chunks), "candidates": len(cands), "checked": len(cands) - unchecked, "confirmed": len(confirmed),

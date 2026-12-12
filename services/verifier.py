@@ -104,8 +104,8 @@ def split_claims(answer: str) -> list[dict]:
     for raw in _SENTENCES.split(answer):
         s = re.sub(r"^[\s>*#\-•\d.)]+", "", raw).strip()
         cited = sorted({int(a or b) for a, b in _CITE.findall(s)})
-        text = re.sub(r"\s+([.,;:!?])", r"\1", _CITE.sub("", s)).strip()
-        if len(text.split()) < 4:
+        text = re.sub(r"\s+([.,;:!?])", r"\1", _CITE.sub("", s)).replace("**", "").strip()
+        if len(text.split()) < 4 or (not cited and text.endswith(":")):     # "Based on the document:"
             continue
         out.append({"text": text, "cited": cited, "negative": bool(_NOT_SAID.search(text) and _DOC_WORD.search(text))})
     return out
