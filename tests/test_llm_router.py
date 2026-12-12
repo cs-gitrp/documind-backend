@@ -105,3 +105,18 @@ def test_retry_hint_is_the_soonest_any_model_frees_up(env):
     with pytest.raises(router.AllProvidersFailed) as e:
         router.complete("answer", [{"role": "user", "content": "q"}])
     assert e.value.retry_after_s == pytest.approx(1.5)
+
+
+def test_a_busy_model_is_never_waited_for_while_another_can_answer(env):
+    asked = []
+
+    def client(provider, retries):
+        asked.append(retries)
+        return FakeClient(provider, [], fail=True)
+
+    env.setattr(router, "_client", client)
+    env.setenv("GROQ_API_KEY", "g")
+    env.setenv("LLM_MAX_RETRIES", "4")
+    with pytest.raises(router.AllProvidersFailed):
+        router.complete("answer", [{"role": "user", "content": "hi"}])
+    assert len(asked) > 1 and asked[-1] == 4 and set(asked[:-1]) == {0}
