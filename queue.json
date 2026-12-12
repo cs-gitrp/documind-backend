@@ -143,9 +143,9 @@
  },
  "maps@3": {
   "runs": 2,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-12 02:06 UTC",
+  "state": "paused",
+  "detail": "time budget used; the next run continues it",
+  "at": "2026-12-12 07:06 UTC",
   "crashes": 0
  }
 }
