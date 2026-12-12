@@ -174,8 +174,9 @@ def _create(role: str, messages: list[dict], stream: bool, **kwargs: Any) -> tup
     retry_after: float | None = None
     for i, c in enumerate(cands):
         is_last = i == len(cands) - 1
-        # Retry hard only when nothing else is left; otherwise fail over quickly.
-        retries = last_retries if is_last else 1
+        # Retry only when nothing else is left. Any retry here waits as long as a busy model asks (48 s on 11 Dec), while
+        # the next model in line could answer at once.
+        retries = last_retries if is_last else 0
         params = {**PROVIDERS[c.provider].extra.get(role, {}), **kwargs}
         try:
             resp = _client(c.provider, retries).chat.completions.create(
