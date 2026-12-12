@@ -12,7 +12,7 @@
 | compare_model | done | 1 | 2026-12-12 12:19 UTC | 0 min |
 | compare_rewritten | crashed | 1 | 2026-12-12 12:21 UTC | exit 1: parts could not be read in ['long']; nothing written, run again |
 | notebook | done | 1 | 2026-12-11 23:04 UTC | 54 min |
-| maps | paused | 3 | 2026-12-12 12:11 UTC | time budget used; the next run continues it |
+| maps | running | 4 | 2026-12-12 12:21 UTC |  |
 | study | waiting | 0 |  |  |
 | redteam_views | running | 2 | 2026-12-10 13:50 UTC |  |
 | redteam_2_1 | waiting | 0 |  |  |
