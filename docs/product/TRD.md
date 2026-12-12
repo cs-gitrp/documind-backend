@@ -263,6 +263,19 @@ hides what the backend can't serve. Lets each feature ship dark, then go live.
 - Script: two speakers, 3–5 minutes, structured contract with a citation per line, verified by M2.
 - Synthesis: Kokoro (Python) on ZeroGPU in one `@spaces.GPU(duration≈30)` call; fallback Kokoro on CPU in a
   background job. Output MP3 as a `DocArtifact` file; player with a synced, cited transcript.
+- **As built (7-8 Dec 2026):** Kokoro-82M int8 through kokoro-onnx on the **CPU** in a background job, not on ZeroGPU:
+  its ~5 GPU-minutes a day are kept for reading scanned tables and charts (U1), and the CPU is fast enough. The
+  verified unit is an exchange (the host's question + the guest's cited answer), kept or dropped together so a
+  dropped claim never leaves a question hanging; intro and outro are fixed text with no facts; nothing is synthesised
+  unless the checker ran. Model files are downloaded once and checked against pinned SHA-256. kokoro-onnx's
+  phonemizer (espeak-ng) is GPL-3: it runs on the server and isn't distributed with DocuMind, which stays MIT.
+
+| S6 measured (`python -m evals.audio.run`, 3 benchmark docs, 8 Dec 2026) | Result |
+|---|---|
+| Length | 3.5 / 4.2 / 5.0 min (464 / 512 / 600 words), target 3-5 min. A first run that only asked to "aim for 450-650 words" gave 2.7-3.1 min (~350 words); the prompt now asks for 10-12 exchanges of 3-4 sentences |
+| Verification | 10 / 10 / 11 exchanges kept; 2 unsupported dropped in one document |
+| Speech accuracy | Groq Whisper's transcript of the MP3 vs the script: WER 3.8% / 2.1% / 0.65% (numbers and names read correctly) |
+| Speed | synthesis 0.42-0.46x real time on a laptop CPU (a 4-minute overview in under 2 minutes) |
 
 ### U1 Scanned PDFs, tables and charts
 
