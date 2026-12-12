@@ -159,9 +159,10 @@ def root():
 
 @app.get("/health")
 def health():
-    from services import admission, llm_router, persistence, queue
+    from services import admission, llm_router, persistence, queue, shared
 
-    return {"healthy": True, "mcp": bool(MCP_ROUTES), **({"mcp_error": MCP_ERROR} if MCP_ERROR else {}),
+    return {"healthy": True, **shared.status(),            # R5: which replica answered; Redis up/down/off
+            "mcp": bool(MCP_ROUTES), **({"mcp_error": MCP_ERROR} if MCP_ERROR else {}),
             "persistence": persistence.status(),
             "answers": admission.status(),                # answers streaming now, the cap, and how many were turned away
             "queue": queue.stats(),                       # R5: workers and jobs by status

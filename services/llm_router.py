@@ -157,31 +157,55 @@ _failures: Counter[str] = Counter()          # consecutive non-rate-limit failur
 FAIL_THRESHOLD, FAIL_COOLDOWN_S, MAX_COOLDOWN_S = 3, 30.0, 3600.0
 
 
+# With several replicas (REDIS_URL), cool-downs are shared through services/shared.py: the replica that hits a
+# rate limit spares the others the round trip. Each process still keeps its own copy as the fallback.
 def _cool(c: "Candidate", seconds: float) -> None:
+    from services import shared
+
+    seconds = min(seconds, MAX_COOLDOWN_S)
     with _lock:
-        _cooldown[f"{c.provider}:{c.model}"] = time.monotonic() + min(seconds, MAX_COOLDOWN_S)
+        _cooldown[f"{c.provider}:{c.model}"] = time.monotonic() + seconds
+    shared.cool(f"llm:{c.provider}:{c.model}", seconds)
 
 
 def _healthy(c: "Candidate") -> None:
+    from services import shared
+
+    key = f"{c.provider}:{c.model}"
     with _lock:
-        _cooldown.pop(f"{c.provider}:{c.model}", None)
-        _failures.pop(f"{c.provider}:{c.model}", None)
+        had = _cooldown.pop(key, None) is not None or _failures.pop(key, None) is not None
+    if had:
+        shared.clear(f"llm:{key}")
+
+
+def _cooling_until(keys: list[str]) -> dict[str, float]:
+    """key -> monotonic time it may be tried again: the later of this process's view and the shared one."""
+    from services import shared
+
+    now = time.monotonic()
+    with _lock:
+        out = {k: _cooldown.get(k, 0.0) for k in keys}
+    for k, left in (shared.cooling([f"llm:{k}" for k in keys]) or {}).items():
+        k = k.removeprefix("llm:")
+        out[k] = max(out.get(k, 0.0), now + left)
+    return out
 
 
 def _order(cands: list["Candidate"]) -> list["Candidate"]:
     """Candidates not cooling down, in their order; if all are cooling, the soonest to recover first."""
     now = time.monotonic()
-    with _lock:
-        ready = [c for c in cands if _cooldown.get(f"{c.provider}:{c.model}", 0) <= now]
-        if ready:
-            return ready
-        return sorted(cands, key=lambda c: _cooldown.get(f"{c.provider}:{c.model}", 0))[:1]
+    until = _cooling_until([f"{c.provider}:{c.model}" for c in cands])
+    ready = [c for c in cands if until[f"{c.provider}:{c.model}"] <= now]
+    if ready:
+        return ready
+    return sorted(cands, key=lambda c: until[f"{c.provider}:{c.model}"])[:1]
 
 
 def breaker_state() -> dict:
     now = time.monotonic()
-    with _lock:
-        return {k: round(t - now) for k, t in _cooldown.items() if t > now}
+    keys = {f"{c.provider}:{c.model}" for role in ROLES for c in candidates(role)} | set(_cooldown)
+    until = _cooling_until(sorted(keys))
+    return {k: round(t - now) for k, t in until.items() if t > now}
 
 
 _clients: dict[tuple[str, int], openai.OpenAI] = {}
@@ -259,9 +283,12 @@ def _create(role: str, messages: list[dict], stream: bool, **kwargs: Any) -> tup
             if isinstance(e, openai.RateLimitError):
                 _cool(c, hint if hint is not None else FAIL_COOLDOWN_S)
             elif not isinstance(e, (openai.AuthenticationError, openai.NotFoundError, openai.BadRequestError)):
+                from services import shared
+
                 with _lock:
                     _failures[f"{c.provider}:{c.model}"] += 1
                     n = _failures[f"{c.provider}:{c.model}"]
+                n = shared.count_failure(f"llm:{c.provider}:{c.model}") or n     # across replicas when shared
                 if n >= FAIL_THRESHOLD:
                     _cool(c, FAIL_COOLDOWN_S)
             if hint is not None:
