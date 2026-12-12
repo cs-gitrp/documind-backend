@@ -305,9 +305,9 @@ hides what the backend can't serve. Lets each feature ship dark, then go live.
 - **Pairing:** Settings in the web app shows a short code that links the extension to the same client ID,
   so documents appear in both.
 - Citations: scroll to the passage on the page via text fragments (`#:~:text=`) or in-page highlight.
-- Permissions: `activeTab`, `sidePanel`, `storage`; host permission only for the API.
+- Permissions: `activeTab`, `sidePanel`, `storage`; host permission only for the API (built: `scripting` added, see section 13).
 - **Distribution at ₹0:** Microsoft Edge Add-ons and Firefox Add-ons are free to publish; the Chrome Web Store
-  charges a one-time developer fee, so for Chrome we ship a signed ZIP on GitHub Releases (load unpacked).
+  charges a one-time developer fee, so for Chrome we ship the ZIP on GitHub Releases (load unpacked).
 
 ### D5 Import from a link
 
@@ -412,7 +412,8 @@ baseline, limits, licence). The backend downloads pinned revisions at startup (s
 | POST/DELETE | `/api/share` · `/api/share/{id}` | Share links (D3) |
 | GET | `/api/share/{id}` | Public read-only payload |
 | GET | `/api/export/{session_id}.md` | Markdown export (D3) |
-| POST | `/api/extension/pair` | Pairing code → client ID (D4) |
+| POST | `/api/pair/start` · `/api/pair/claim` | Pairing code → client ID (D4; built path) |
+| POST | `/api/documents/import-text` | Text captured by the extension, with page breaks and video times (D4) |
 | POST | `/api/documents/import-url` | Import a web page or PDF link (D5) |
 | POST | `/api/documents/import-drive` | Import a picked Google Drive file (D6) |
 | POST/DELETE | `/api/account/claim` · `/api/account` | Claim device data; delete account and data (A1) |
@@ -663,3 +664,33 @@ Pending on free-tier quota: `evals/templates`, `evals/actions` (precision of ite
 |---|---|---|
 | Clean text on 18 sites (14 tuning + 4 held-out .gov) | 16/18 = 88.9% overall; tuning 13/14, held-out 3/4. **Every failure is a site refusing automated clients (403: cloudflare.com, ftc.gov); 16/16 fetched pages are clean** | >= 90% of a test set |
 | Corrections to the test set | "Popular" was a bad boilerplate marker (it matched the article's own "popularised"); replaced by real site chrome. The .gov banner filter was added after the tuning set showed the leak, then checked on the held-out sites | |
+
+### Phase 8 (early): D4 browser extension (built 5 Dec 2026)
+
+Lives in `documind-AI/extension` (plain ES modules, no bundler; `node build.mjs` makes the Chromium and Firefox
+builds and their ZIPs). Server side: `POST /api/pair/start` and `/api/pair/claim` (the path in section 8 changed),
+`POST /api/documents/import-text`, and the existing chunk, chat, upload, import-url and voice endpoints.
+
+| Area | Built | Why / change from the design |
+|---|---|---|
+| Panel | Chromium side panel; Firefox sidebar; toolbar button or Alt+Shift+D. Answers stream with citations; each document keeps its own chat | |
+| Permissions | `activeTab`, `scripting`, `storage` (+ `sidePanel` on Chromium); host permission only for the API; `optional_host_permissions` asked for one site at a time when the click grant doesn't cover a tab | **Added `scripting`**: activeTab alone can't run the reader in the page. Firefox manifest declares `data_collection_permissions` (page content and address, sent only on Add or ask) and needs Firefox 140+ |
+| Web pages | Mozilla Readability in the tab; text split at headings into "pages"; sent with `import-text` (`\f` page breaks), so the server never fetches the page and logged-in pages work | Content is untrusted like any upload (fenced, scanned) |
+| PDFs | The PDF URL goes to `import-url` (SSRF guard, OCR) | Citations open DocuMind's viewer (the browser's PDF viewer can't be scripted) and read "p.N" |
+| YouTube | Transcript read from the page's transcript panel (new `transcript-segment-view-model` and old renderer); every part carries its start time; citations play the video from that moment, in the panel and in the web app ("At m:ss", `&t=`) | **Changed:** the captions track (`timedtext`) now returns an empty body without YouTube's proof-of-origin token, so the panel is read instead |
+| Highlight | Citation click finds the full cited passage on the page (ignoring case, whitespace and punctuation differences) and marks it with the CSS Custom Highlight API (falls back to `<mark>`), scrolling it into view; elsewhere opens the page with a text fragment | |
+| Pairing | Web app Settings shows an 8-character code (no 0/O/1/I/L), 10-minute TTL, one active code per client, stored as a SHA-256 hash, claimed once (conditional update), claim rate-limited per IP; the extension then uses the web app's library | A1 turns this into sign-in when an account exists |
+| Voice | Mic button records with MediaRecorder and uses `/api/voice/transcribe`; the first use opens a small extension page to ask for the microphone, since a side panel can't show the prompt | |
+| Packaging | Reproducible ZIPs written by `build.mjs` itself | `tar -a` only makes ZIPs with Windows' bsdtar; GNU tar silently wrote tarballs. Found by unzipping the build |
+
+| Checked (5 Dec 2026) | Result |
+|---|---|
+| Edge, real pages (local backend) | Wikipedia article added → asked → citation highlighted on the page; YouTube video added as 18 timed parts, citation seeks to 1:07; PDF added, citation shows p.1 and opens the DocuMind viewer; voice question transcribed exactly; pairing joins the web app's library and its evidence panel shows "At 1:09" with `&t=69s` |
+| Firefox 161 | Installed from the ZIP; same article flow passes (CSS highlights present) |
+| `web-ext lint` (Firefox build) | 0 errors; 4 warnings, all understood: no Android minimum (desktop only, no sidebar there), a guarded `sidePanel` call, two `innerHTML` uses inside Mozilla's own Readability |
+| Backend | `tests/test_extension_api.py` (10): a code links once, a new code cancels the old, expired and malformed codes fail, guessing is rate-limited, captured sections and source kept, only http(s) links kept as sources, video start times kept, too little text refused, plain-text files still one page |
+| Not automated | The one-site permission prompt and the toolbar click (test builds add `<all_urls>` instead, `node build.mjs --test`); store review |
+
+**Distribution at ₹0:** Microsoft Edge Add-ons and Firefox Add-ons are free; both need the owner's account to
+submit. The Chrome Web Store charges a one-time US$5 fee, so Chrome and Brave users load the Chromium ZIP
+unpacked (Developer mode → Load unpacked) from GitHub Releases; no signing is needed for that.
