@@ -17,6 +17,7 @@ import datetime as dt
 import hashlib
 import logging
 import re
+import time
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -143,6 +144,24 @@ def candidates(chunks: list[dict]) -> list[dict]:
     return [c for c in chunks if _CUE.search(c["chunk"])]
 
 
+RETRY_WAIT = 65          # seconds: free models' per-minute limits clear within a minute
+
+
+def _read(window: list[dict], tries: int = 2):
+    """The items in one part of the document, checked; a part that couldn't be read or checked is tried once more. None
+    if it still can't be: "no deadlines" must never mean "the model was busy"."""
+    for attempt in range(1, tries + 1):
+        try:
+            r = structured.generate(Items, TASK, window, role="rewrite", max_tokens=3000)
+            if r.verified:                          # a checklist promises its items are in the document
+                return r
+        except structured.StructuredError as e:
+            logger.warning("actions window failed (attempt %d): %s", attempt, e)
+        if attempt < tries:
+            time.sleep(RETRY_WAIT)
+    return None
+
+
 def build(doc_id: str, report: jobs.Report) -> jobs.BuildOutput:
     import config
     from services.brief import _spread, load_chunks
@@ -161,13 +180,9 @@ def build(doc_id: str, report: jobs.Report) -> jobs.BuildOutput:
     seen: set[str] = set()
     for wi, w in enumerate(windows):
         report(f"Reading part {wi + 1} of {len(windows)}", 5 + 85 * wi / max(len(windows), 1))
-        try:
-            r = structured.generate(Items, TASK, w, role="rewrite", max_tokens=3000)
-        except structured.StructuredError as e:
-            logger.warning("actions window %d failed: %s", wi, e)
-            continue
-        if not r.verified:
-            stats["windows_unverified"] += 1       # a checklist promises its items are in the document
+        r = _read(w, tries=2 if stats["windows_unverified"] < 2 else 1)      # still busy after two waits: don't wait ten times
+        if r is None:
+            stats["windows_unverified"] += 1
             continue
         models += r.models
         stats["dropped_unsupported"] += r.dropped_unsupported
@@ -191,7 +206,7 @@ def build(doc_id: str, report: jobs.Report) -> jobs.BuildOutput:
                           "cites": [{"chunk_id": w[c - 1]["chunk_id"], "page": w[c - 1]["page"]} for c in it.cites if 1 <= c <= len(w)],
                           "support": it.support})
     if not items and stats["windows_unverified"] == len(windows) and windows:
-        raise jobs.UserFacingError("Could not check the actions against the document right now. Try again later.")
+        raise jobs.UserFacingError("Could not read the document's actions right now: the free AI models are busy. Try again in a few minutes.")
     items.sort(key=lambda x: (x["date"] is None, x["date"] or "", x["cites"][0]["chunk_id"] if x["cites"] else 0))
     return jobs.BuildOutput(payload={"items": items, "stats": stats}, models=sorted(set(models)))
 

@@ -303,3 +303,24 @@ def test_a_confident_no_from_the_small_model_never_removes_a_statement(monkeypat
     assert structured.verify_statements(item, [{"chunk": PASSAGE}]) == ["yes"]
     monkeypatch.setattr(structured, "llm_verify_statements", lambda items, passages: None)      # no LLM: not checked, so kept
     assert structured.verify_statements(item * 2, [{"chunk": PASSAGE}]) is None
+
+
+def test_a_lead_in_line_is_not_a_claim():
+    from services.verifier import split_claims
+
+    claims = split_claims("Based on the provided document:\n\n* **Deposit amount:** 4,800 euros [1].\n"
+                          "* **Manager:** The document does not say who the manager is.")
+    assert [(c["text"], c["negative"]) for c in claims] == [
+        ("Deposit amount: 4,800 euros.", False), ("Manager: The document does not say who the manager is.", True)]
+
+
+def test_only_a_message_that_asks_two_things_goes_to_the_agent():
+    from services.intent import settle
+
+    one = ["Which measure deals with regular safety evaluation and ensuring the system can fail safely?",
+           "Why might risk metrics differ between the developer and the deployer of an AI system?", "Who is responsible for repairs and maintenance?"]
+    two = ["How much revenue did they make, and how fast did it grow?", "Compare the gold and silver plans.", "What is the notice period? And can it be waived?",
+           "किराया कितना है और कब देना होता है?", "rent kitna hai aur kab dena hota hai?"]
+    assert [settle("multi_part", t) for t in one] == ["fact"] * 3
+    assert [settle("multi_part", t) for t in two] == ["multi_part"] * 5
+    assert settle("summary", one[0]) == "summary"
