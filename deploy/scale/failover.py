@@ -30,7 +30,7 @@ def sh(*args: str) -> str:
 def job(c: httpx.Client, doc: str) -> dict:
     """The document's job row, read through psql in the postgres container."""
     out = sh(*COMPOSE, "exec", "-T", "postgres", "psql", "-U", "documind", "-d", "documind", "-At", "-F", "|", "-c",
-             f"SELECT status, attempts, owner, error FROM jobs WHERE ref = '{doc}' ORDER BY created_at DESC LIMIT 1")
+             f"SELECT status, attempts, owner, error FROM jobs WHERE ref = '{doc}' AND kind = 'ingest' ORDER BY created_at DESC LIMIT 1")
     status, attempts, owner, error = (out.split("|") + ["", "", "", ""])[:4]
     return {"status": status, "attempts": attempts, "owner": owner, "error": error}
 
@@ -47,11 +47,14 @@ def worker_kill(scan: Path) -> None:
         time.sleep(0.5)
     time.sleep(8)                                          # a few pages into the OCR
     before = job(c, doc)
-    sh("docker", "kill", sh(*COMPOSE, "ps", "-q", "worker"))
+    worker = sh(*COMPOSE, "ps", "-q", "worker")
+    sh("docker", "kill", worker)
     killed = time.time()
     print(f"worker killed {killed - t0:.0f} s after upload while the job ran (attempt {before['attempts']}, "
           f"owner {before['owner'].split(':')[0]})", flush=True)
-    sh(*COMPOSE, "up", "-d", "worker")                     # what `restart: unless-stopped` does on a crash
+    # Docker doesn't auto-restart a container stopped with `docker kill` (that counts as a manual stop), so
+    # start it again, as the restart policy does after a real crash.
+    sh("docker", "start", worker)
     status, requeued_at = None, None
     while time.time() - killed < 900:
         j = job(c, doc)

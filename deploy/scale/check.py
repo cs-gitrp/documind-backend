@@ -34,6 +34,10 @@ def main() -> None:
     ok(h["redis"] == "up" and h["queue"]["workers"] == 0, "API replicas: Redis up, no job workers of their own")
 
     client = f"check-{uuid.uuid4().hex[:8]}"
+    t0 = time.time()                                       # the worker seeds the demo documents after it starts
+    while time.time() - t0 < 180 and not any(d["id"] == NORTHWIND and d["status"] == "indexed"
+                                             for d in c.get("/api/documents/", headers={"X-Client-Id": client}).json()):
+        time.sleep(2)
     with c.stream("POST", "/api/chat/", json={"query": "What was Northwind's revenue in Q3 2026?", "document_id": NORTHWIND,
                                              "mode": "rag"}, headers={"X-Client-Id": client}) as r:
         body = "".join(r.iter_text())
