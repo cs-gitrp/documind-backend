@@ -143,10 +143,11 @@
  },
  "maps@3": {
   "runs": 6,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-12 22:26 UTC",
-  "crashes": 0
+  "state": "done",
+  "detail": "19 min",
+  "at": "2026-12-12 22:44 UTC",
+  "crashes": 0,
+  "code": "8d14222"
  },
  "compare_model@3": {
   "runs": 1,

@@ -1,43 +1,46 @@
 {
  "maps": {
   "nist-ai-rmf-1.0.pdf": {
-   "nodes": 52,
-   "edges": 57,
-   "communities": 10,
+   "unjudged": 0,
+   "nodes": 30,
+   "edges": 51,
+   "communities": 5,
    "nodes_cited": 1.0,
    "judged": 40,
-   "supported": 1.0,
-   "fully_supported": 0.925,
+   "supported": 0.975,
+   "fully_supported": 0.9,
    "stats": {
     "windows": 12,
     "passages": 136,
     "dropped_uncited": 0,
-    "dropped_unsupported": 82,
+    "dropped_unsupported": 60,
     "windows_verified": 12
    }
   },
   "nist-csf-2.0.pdf": {
-   "nodes": 32,
-   "edges": 20,
-   "communities": 14,
+   "unjudged": 0,
+   "nodes": 53,
+   "edges": 66,
+   "communities": 11,
    "nodes_cited": 1.0,
    "judged": 40,
-   "supported": 0.975,
-   "fully_supported": 0.975,
+   "supported": 0.925,
+   "fully_supported": 0.875,
    "stats": {
     "windows": 10,
     "passages": 92,
     "dropped_uncited": 0,
-    "dropped_unsupported": 17,
+    "dropped_unsupported": 35,
     "windows_verified": 10
    }
   },
   "northwind-q3-2026.txt": {
-   "nodes": 4,
-   "edges": 2,
-   "communities": 2,
+   "unjudged": 0,
+   "nodes": 9,
+   "edges": 5,
+   "communities": 4,
    "nodes_cited": 1.0,
-   "judged": 6,
+   "judged": 14,
    "supported": 1.0,
    "fully_supported": 1.0,
    "stats": {
