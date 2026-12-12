@@ -28,18 +28,26 @@ import json
 import logging
 import os
 import threading
+import time
 import uuid
 from collections.abc import Callable
 
 from sqlalchemy import Column, DateTime, Integer, String, Text, func
 
-from models.database import Base, SessionLocal, engine
+from models.database import Base, SessionLocal, create_tables
+from services.shared import INSTANCE
 
 logger = logging.getLogger(__name__)
 
 PRIORITY_UPLOAD, PRIORITY_REQUESTED, PRIORITY_BACKGROUND = 0, 1, 2
 MAX_ATTEMPTS = 2
 POLL_SECONDS = 2.0
+# Leases (R5, several processes): a running job belongs to the process that claimed it, which refreshes its
+# heartbeat every HEARTBEAT_S. A job whose heartbeat is older than LEASE_S lost its process and is queued
+# again, by whichever process notices first. One process restarting never touches another's live jobs.
+HEARTBEAT_S = float(os.getenv("JOB_HEARTBEAT_SECONDS", "5"))
+LEASE_S = float(os.getenv("JOB_LEASE_SECONDS", "30"))
+SWEEP_S = 10.0
 
 
 class Job(Base):
@@ -57,9 +65,11 @@ class Job(Base):
     created_at = Column(DateTime, default=lambda: dt.datetime.now(dt.timezone.utc))
     started_at = Column(DateTime)
     finished_at = Column(DateTime)
+    owner = Column(String)                                     # the process running it (services/shared.INSTANCE)
+    heartbeat_at = Column(DateTime)                            # refreshed while it runs; stale = its process died
 
 
-Base.metadata.create_all(bind=engine, tables=[Job.__table__])
+create_tables([Job.__table__])
 
 Handler = Callable[[Job], None]
 _handlers: dict[str, Handler] = {}
@@ -109,7 +119,8 @@ def enqueue(kind: str, ref: str, *, client_id: str | None = None, priority: int 
 
 
 def _workers() -> int:
-    return len(_threads) or int(os.getenv("JOB_WORKERS", "2"))
+    started = sum(1 for t in _threads if t.name.startswith("job-worker"))
+    return started or int(os.getenv("JOB_WORKERS", "2"))
 
 
 def _claim() -> str | None:
@@ -128,8 +139,9 @@ def _claim() -> str | None:
         for job in sorted(queued, key=lambda j: (j.priority, running.get(j.client_id, 0), j.created_at)):
             if reserve and job.priority >= PRIORITY_BACKGROUND:
                 continue
+            now = dt.datetime.now(dt.timezone.utc)
             n = (db.query(Job).filter(Job.id == job.id, Job.status == "queued")
-                 .update({"status": "running", "started_at": dt.datetime.now(dt.timezone.utc),
+                 .update({"status": "running", "started_at": now, "heartbeat_at": now, "owner": INSTANCE,
                           "attempts": Job.attempts + 1}, synchronize_session=False))
             db.commit()
             if n == 1:                                    # another worker didn't take it first
@@ -157,7 +169,8 @@ def _run(job_id: str) -> None:
             return
         if job.status == "queued":                         # inline mode: claim it here
             job.status, job.attempts = "running", (job.attempts or 0) + 1
-            job.started_at = dt.datetime.now(dt.timezone.utc)
+            job.started_at = job.heartbeat_at = dt.datetime.now(dt.timezone.utc)
+            job.owner = INSTANCE
             db.commit()
             db.refresh(job)                               # commit expired the attributes; load them before detaching
         db.expunge(job)
@@ -167,12 +180,49 @@ def _run(job_id: str) -> None:
     if fn is None:
         _finish(job_id, "failed", f"no handler for {job.kind}")
         return
+    with _running_lock:
+        _running.add(job_id)
     try:
         fn(job)
         _finish(job_id, "done")
     except Exception as e:  # noqa: BLE001  (a job must never take a worker down)
         logger.exception("job %s (%s %s) failed", job_id, job.kind, job.ref)
         _finish(job_id, "failed", f"{type(e).__name__}: {e}"[:500])
+    finally:
+        with _running_lock:
+            _running.discard(job_id)
+
+
+_running: set[str] = set()                 # jobs this process is running (their heartbeats are ours to send)
+_running_lock = threading.Lock()
+_last_sweep = 0.0
+
+
+def _heartbeat() -> None:
+    """Refresh the leases of this process's running jobs; every SWEEP_S, re-queue jobs whose lease expired."""
+    global _last_sweep
+    while not _stop.wait(HEARTBEAT_S):
+        with _running_lock:
+            mine = list(_running)
+        if mine:
+            db = SessionLocal()
+            try:
+                db.query(Job).filter(Job.id.in_(mine), Job.status == "running").update(
+                    {"heartbeat_at": dt.datetime.now(dt.timezone.utc)}, synchronize_session=False)
+                db.commit()
+            except Exception as e:  # noqa: BLE001 — a missed beat is fine; the lease is several beats long
+                logger.warning("job heartbeat failed: %s", e)
+            finally:
+                db.close()
+        if time.monotonic() - _last_sweep > SWEEP_S:
+            _last_sweep = time.monotonic()
+            try:
+                out = recover()
+                if out["requeued"] or out["failed"]:
+                    logger.info("job leases expired: %s", out)
+                    _wake.set()
+            except Exception as e:  # noqa: BLE001
+                logger.warning("job lease sweep failed: %s", e)
 
 
 def _worker() -> None:
@@ -193,10 +243,16 @@ def start(workers: int | None = None) -> None:
         if _threads:
             return
         _stop.clear()
-        for i in range(workers or int(os.getenv("JOB_WORKERS", "2"))):
+        n = int(os.getenv("JOB_WORKERS", "2")) if workers is None else workers
+        # JOB_WORKERS=0: an API-only replica (deploy/scale/): it queues jobs, a worker process runs them.
+        for i in range(n):
             t = threading.Thread(target=_worker, name=f"job-worker-{i}", daemon=True)
             t.start()
             _threads.append(t)
+        if n:
+            hb = threading.Thread(target=_heartbeat, name="job-heartbeat", daemon=True)
+            hb.start()
+            _threads.append(hb)
     _wake.set()
 
 
@@ -212,18 +268,23 @@ def stop(timeout: float = 5.0) -> None:
 
 def recover() -> dict:
     """
-    After a restart: jobs that were running died with the old process. Queue them again (they restart from
-    the beginning; handlers are idempotent), or fail them after MAX_ATTEMPTS. Returns counts.
+    Running jobs whose process died: queue them again (they restart from the beginning; handlers are
+    idempotent), or fail them after MAX_ATTEMPTS. A job is dead when its lease expired (no heartbeat for
+    LEASE_S) or it has no lease (claimed by code older than leases). Live jobs of other processes, and of this
+    one, are left alone, so any process may call this at any time: at startup and on every sweep. Returns counts.
     """
     db = SessionLocal()
     try:
         out = {"requeued": 0, "failed": 0, "waiting": db.query(Job).filter(Job.status == "queued").count()}
-        for job in db.query(Job).filter(Job.status == "running").all():
+        cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(seconds=LEASE_S)
+        dead = (db.query(Job).filter(Job.status == "running")
+                .filter((Job.heartbeat_at.is_(None)) | (Job.heartbeat_at < cutoff)))
+        for job in dead.all():
             if (job.attempts or 0) >= MAX_ATTEMPTS:
                 job.status, job.error = "failed", "interrupted by restarts too many times"
                 out["failed"] += 1
             else:
-                job.status = "queued"
+                job.status, job.owner, job.heartbeat_at = "queued", None, None
                 out["requeued"] += 1
         db.commit()
         return out

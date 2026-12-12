@@ -41,8 +41,9 @@ BURST = {
     "answer": (6, 20),
     "upload": (5, 15),
     "voice": (10, 30),
+    "pair": (5, 5),          # pairing-code claims (D4): guessing is impractical at this rate
 }
-_WHAT = {"answer": "questions", "upload": "uploads", "voice": "voice questions"}
+_WHAT = {"answer": "questions", "upload": "uploads", "voice": "voice questions", "pair": "pairing attempts"}
 
 
 class TokenBucket:
@@ -73,7 +74,18 @@ def _burst(action: str, scope: str) -> int:
 
 
 def _check_burst(action: str, keys: list[tuple[str, str]], now: float | None = None) -> None:
-    """Take one token from every bucket (client and IP) or raise 429 with the wait; nothing is taken on refusal."""
+    """Take one token from every bucket (client and IP) or raise 429 with the wait; nothing is taken on refusal.
+    With REDIS_URL the buckets are shared by every replica (services/shared.py); without it, or if Redis
+    fails, each process keeps its own."""
+    from services import shared
+
+    shared_wait = shared.take_tokens([(f"{action}:{scope}:{ident}", _burst(action, scope)) for scope, ident in keys])
+    if shared_wait is not None:
+        if shared_wait > 0:
+            wait = math.ceil(shared_wait)
+            raise HTTPException(429, f"Too many {_WHAT[action]} in a minute. Try again in {wait} s.",
+                                headers={"Retry-After": str(wait)})
+        return
     now = time.monotonic() if now is None else now
     with _bucket_lock:
         if len(_buckets) > MAX_BUCKETS:                     # idle buckets are full anyway: forget them
@@ -140,7 +152,7 @@ def check_and_count(action: str, client_id: str | None, ip: str | None) -> None:
         for key, _ in keys:
             db.execute(text(
                 "INSERT INTO usage_counters (day, key, count) VALUES (:d, :k, 1) "
-                "ON CONFLICT(day, key) DO UPDATE SET count = count + 1"
+                "ON CONFLICT(day, key) DO UPDATE SET count = usage_counters.count + 1"
             ), {"d": day, "k": key})
         # Old days are useless; keep the table small.
         db.execute(text("DELETE FROM usage_counters WHERE day < :d"), {"d": day})

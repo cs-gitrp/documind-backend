@@ -263,6 +263,19 @@ hides what the backend can't serve. Lets each feature ship dark, then go live.
 - Script: two speakers, 3–5 minutes, structured contract with a citation per line, verified by M2.
 - Synthesis: Kokoro (Python) on ZeroGPU in one `@spaces.GPU(duration≈30)` call; fallback Kokoro on CPU in a
   background job. Output MP3 as a `DocArtifact` file; player with a synced, cited transcript.
+- **As built (7-8 Dec 2026):** Kokoro-82M int8 through kokoro-onnx on the **CPU** in a background job, not on ZeroGPU:
+  its ~5 GPU-minutes a day are kept for reading scanned tables and charts (U1), and the CPU is fast enough. The
+  verified unit is an exchange (the host's question + the guest's cited answer), kept or dropped together so a
+  dropped claim never leaves a question hanging; intro and outro are fixed text with no facts; nothing is synthesised
+  unless the checker ran. Model files are downloaded once and checked against pinned SHA-256. kokoro-onnx's
+  phonemizer (espeak-ng) is GPL-3: it runs on the server and isn't distributed with DocuMind, which stays MIT.
+
+| S6 measured (`python -m evals.audio.run`, 3 benchmark docs, 8 Dec 2026) | Result |
+|---|---|
+| Length | 3.5 / 4.2 / 5.0 min (464 / 512 / 600 words), target 3-5 min. A first run that only asked to "aim for 450-650 words" gave 2.7-3.1 min (~350 words); the prompt now asks for 10-12 exchanges of 3-4 sentences |
+| Verification | 10 / 10 / 11 exchanges kept; 2 unsupported dropped in one document |
+| Speech accuracy | Groq Whisper's transcript of the MP3 vs the script: WER 3.8% / 2.1% / 0.65% (numbers and names read correctly) |
+| Speed | synthesis 0.42-0.46x real time on a laptop CPU (a 4-minute overview in under 2 minutes) |
 
 ### U1 Scanned PDFs, tables and charts
 
@@ -305,9 +318,9 @@ hides what the backend can't serve. Lets each feature ship dark, then go live.
 - **Pairing:** Settings in the web app shows a short code that links the extension to the same client ID,
   so documents appear in both.
 - Citations: scroll to the passage on the page via text fragments (`#:~:text=`) or in-page highlight.
-- Permissions: `activeTab`, `sidePanel`, `storage`; host permission only for the API.
+- Permissions: `activeTab`, `sidePanel`, `storage`; host permission only for the API (built: `scripting` added, see section 13).
 - **Distribution at ₹0:** Microsoft Edge Add-ons and Firefox Add-ons are free to publish; the Chrome Web Store
-  charges a one-time developer fee, so for Chrome we ship a signed ZIP on GitHub Releases (load unpacked).
+  charges a one-time developer fee, so for Chrome we ship the ZIP on GitHub Releases (load unpacked).
 
 ### D5 Import from a link
 
@@ -412,7 +425,8 @@ baseline, limits, licence). The backend downloads pinned revisions at startup (s
 | POST/DELETE | `/api/share` · `/api/share/{id}` | Share links (D3) |
 | GET | `/api/share/{id}` | Public read-only payload |
 | GET | `/api/export/{session_id}.md` | Markdown export (D3) |
-| POST | `/api/extension/pair` | Pairing code → client ID (D4) |
+| POST | `/api/pair/start` · `/api/pair/claim` | Pairing code → client ID (D4; built path) |
+| POST | `/api/documents/import-text` | Text captured by the extension, with page breaks and video times (D4) |
 | POST | `/api/documents/import-url` | Import a web page or PDF link (D5) |
 | POST | `/api/documents/import-drive` | Import a picked Google Drive file (D6) |
 | POST/DELETE | `/api/account/claim` · `/api/account` | Claim device data; delete account and data (A1) |
@@ -610,6 +624,23 @@ Pending on free-tier quota: `evals/templates`, `evals/actions` (precision of ite
 | Degraded office scans (150 dpi gray, 0.4-0.8 deg skew, noise, blur, JPEG 60) | Hit@5 100%, MRR 97% of born digital (0.897 vs 0.924, CI includes 0); no question lost, only rank swaps | >= 90% |
 | Live upload through the UI (6-page scan, one page upside down) | indexed in 46 s with live progress; the source viewer highlights the exact cited passage on the scan | |
 
+**U1 GPU part as built (5-8 Dec 2026): tables and charts from page images** (`services/page_vision.py`)
+
+| Area | Built | Why |
+|---|---|---|
+| Which pages | After indexing, a background job picks at most VISION_MAX_PAGES (12) pages likely to hold tables or charts: PyMuPDF's table finder and vector-drawing density on born-digital pages, ruling lines on scans (a page too large to render is never picked) | GPU time is ~5 min/day |
+| Tables | Granite Docling v2 500M (Apache-2.0) converts each page image to DocLang; each table row becomes a chunk that names its columns ("Your situation: ... · Medicare pays first: ✓") | Text extraction keeps the ticks but loses which column they sit under |
+| Placement check | `place_cells` moves each short value (tick, number, word) to the column its words sit under on the page, from the page's own word positions; a table with empty cells whose values can't be checked is dropped (a shifted tick would say the opposite) | On Medicare's "who pays first" table the model put ticks one column off. On scans the OCR layer can't place them, so those tables are dropped rather than risk being wrong |
+| Charts | Granite Vision 5.0 (4B) `<chart2summary>` on each chart Docling found, cropped at 288 dpi; the chunk says its description was generated from the image | Docling's own picture descriptions gave three different line charts the same wrong text. `<chart2csv>` was dropped: it returned smooth month-by-month series far more precise than the plot can show, i.e. invented |
+| Runtime | Torch only inside the GPU functions (requirements-gpu.txt on the Space); declared durations 60 s (pages) / 45 s (charts); no GPU or budget spent = the document keeps its text index | The API process stays torch-free |
+| Launch | **Dark** (`vision_pages` off by default; FEATURE_VISION_PAGES=1 per deployment). Hugging Face now requires PRO for new Gradio Spaces, so there is no free test Space: ZeroGPU timings, the daily cap and the fallback are measured on the production Space with the flag on and a throwaway visitor | ₹0 constraint |
+
+| Measured (U1 GPU) | Result |
+|---|---|
+| Kaggle T4 (bf16) timings | page model load 14 s, 20-32 s a page (70 s for a dense tax page); chart model load 46 s, 43-73 s a chart summary. ZeroGPU's card is several times faster: to be measured on the Space before the flag goes on for everyone |
+| Retrieval, 23 table/chart questions (`evals/tables`) | value in a top-5 chunk: born digital 92% with or without the page models; **scans 67% -> 83% with them**; right page in the top 5 unchanged (96-100%) |
+| Answers with and without the page models | pending: the answer eval waits on the pinned judge's free quota |
+
 ### C4 Learn beyond the document (built 5 Dec 2026, after the ZeroGPU measurement)
 
 | Area | Built | Why |
@@ -634,7 +665,11 @@ Pending on free-tier quota: `evals/templates`, `evals/actions` (precision of ite
 | Burst limits | Per-minute token buckets per client and per IP (answers 6/20, uploads 5/15, voice 10/30), in memory; every 429 (burst or daily) carries Retry-After; the web app shows "Limit reached" with the wait | A script could spend a visitor's daily allowance in seconds and push the free LLMs into per-minute limits for everyone |
 | Circuit breakers | LLM router: a rate-limited model is skipped for the time the provider asks (cap 1 h), 3 consecutive 5xx/timeouts skip it for 30 s, auth/config errors never trip it, and when every model is cooling the soonest is still tried. Web providers: skipped 60 s after a failure (300 s after a 429), cached results still served | Groq's daily cap lasted all afternoon on 5 Dec: every question paid a round trip and a retry to a model that would refuse |
 | Load test | `evals/load` with a load-test LLM (`FAKE_LLM=1`, canned answer streamed at a realistic pace) so it measures DocuMind, not a provider | |
-| Redis / docker-compose scaled profile | **Not built yet**: Docker isn't available on the dev machine, and the scaled setup must be tested end to end before it's claimed | |
+| Scaled profile (`deploy/scale/`, built 7 Dec 2026) | docker compose: nginx (least connections, unbuffered streams) → 2 API replicas (`JOB_WORKERS=0`), 1 worker (jobs, demo data, pruning), PostgreSQL, Redis, one shared data volume. Same image and code as the Space | |
+| Shared state | Redis (`services/shared.py`, optional): burst-limit token buckets taken atomically by a Lua script across replicas; LLM and web-provider cool-downs shared. Without `REDIS_URL`, or when Redis is down, each process falls back to its own memory and `/health` says so | **Changed from the plan** (queue and caches in Redis): the queue stays in the database, see docs/adr/0001-queue-in-the-database-not-kafka.md; caches were already in the database |
+| Job leases | `jobs.owner` + `heartbeat_at` (beat every 5 s); any process re-queues jobs whose heartbeat is 30 s stale, at startup and on a 10 s sweep | Startup used to re-queue every running job: with replicas, one restart would have re-run jobs another process was still running |
+| PostgreSQL | Schema changes under an advisory lock; upserts name the table (`usage_counters.count`); the whole suite runs on PostgreSQL (`TEST_DATABASE_URL`): 614 pass, 2 SQLite-only skip | Found by running it: three containers raced `CREATE TABLE`, and `count = count + 1` is ambiguous on PostgreSQL |
+| Connection pool fix (affects the Space too) | The chat handler ended its transaction only when it renamed the session, so a streamed answer held its connection for the whole stream while the answer cache waited for a second; sessions now don't expire objects on commit; pool 10 + 30 by env (`DB_POOL_SIZE`, `DB_MAX_OVERFLOW`); `/health` shows the pool; `kill -USR1` dumps every thread's stack | Locust: one process collapsed at ~40 concurrent answers (15-60 s waits, 7-19% errors). Found with the stack dump: every waiting thread was in the pool, every connection held by a suspended stream |
 
 | Measured (R5, 20 questions, 2 users, one run each) | First answer text p50 / p95 | Full answer p50 / p95 | 10 scanned uploads indexed |
 |---|---|---|---|
@@ -642,6 +677,22 @@ Pending on free-tier quota: `evals/templates`, `evals/actions` (precision of ite
 | **Queue, 2 workers, 10 concurrent scanned uploads** | **1.35 / 1.63 s** | **2.32 / 2.45 s** | **156 s** |
 | Unbounded (10 workers, like one thread per upload) | 1.40 / 2.39 s | 2.34 / 3.22 s | 168 s |
 | Restart mid-indexing (5 uploads, server killed) | all 5 indexed after restart; 2 interrupted jobs re-ran (attempt 2), 0 failed | | |
+
+| Measured (R5 scaled profile, Locust, load-test LLM, one 12-core PC for everything) | Answers | Answers/s | First text p50 / p95 | Failures |
+|---|---|---|---|---|
+| 60 visitors, 1 replica (before the pool fix) | 91 | 0.9 | 0.32 / 59 s | 19% |
+| 60 visitors, 1 replica | 2,583 | 22 | 0.30 / 0.55 s | 0 |
+| 60 visitors, 2 replicas | 2,690 | 22 | 0.29 / 0.61 s | 0 (offered load is the limit) |
+| **150 visitors, 1 replica** | 5,093 | 43 | 0.81 / 1.2 s | 0 |
+| **150 visitors, 2 replicas** | 6,520 | 54 | **0.33 / 0.63 s** | 0 |
+| 60 visitors, 2 replicas, one killed at 40 s | 2,264 | 23 | 0.28 / 0.54 s | 9 of 2,272 (0.4%): 8 × 502 sent to the dead replica, 1 stream cut |
+
+| Checked (deploy/scale/check.py, failover.py) | Result |
+|---|---|
+| Requests spread over replicas; burst limit shared | 6 answers then 429 with Retry-After, though consecutive questions hit different replicas |
+| Upload on a replica, indexed by the worker, listed by every replica | indexed in 2-3 s |
+| Worker killed mid-OCR (32-page scan) | lease expired and job re-queued 30 s after the kill; indexed 140 s after, attempt 2, ran once |
+| Redis stopped | answers still served, `/health` "down"; back to "up" when Redis returned |
 
 ### Learned models, second round (5 Dec 2026)
 
@@ -663,3 +714,33 @@ Pending on free-tier quota: `evals/templates`, `evals/actions` (precision of ite
 |---|---|---|
 | Clean text on 18 sites (14 tuning + 4 held-out .gov) | 16/18 = 88.9% overall; tuning 13/14, held-out 3/4. **Every failure is a site refusing automated clients (403: cloudflare.com, ftc.gov); 16/16 fetched pages are clean** | >= 90% of a test set |
 | Corrections to the test set | "Popular" was a bad boilerplate marker (it matched the article's own "popularised"); replaced by real site chrome. The .gov banner filter was added after the tuning set showed the leak, then checked on the held-out sites | |
+
+### Phase 8 (early): D4 browser extension (built 5 Dec 2026)
+
+Lives in `documind-AI/extension` (plain ES modules, no bundler; `node build.mjs` makes the Chromium and Firefox
+builds and their ZIPs). Server side: `POST /api/pair/start` and `/api/pair/claim` (the path in section 8 changed),
+`POST /api/documents/import-text`, and the existing chunk, chat, upload, import-url and voice endpoints.
+
+| Area | Built | Why / change from the design |
+|---|---|---|
+| Panel | Chromium side panel; Firefox sidebar; toolbar button or Alt+Shift+D. Answers stream with citations; each document keeps its own chat | |
+| Permissions | `activeTab`, `scripting`, `storage` (+ `sidePanel` on Chromium); host permission only for the API; `optional_host_permissions` asked for one site at a time when the click grant doesn't cover a tab | **Added `scripting`**: activeTab alone can't run the reader in the page. Firefox manifest declares `data_collection_permissions` (page content and address, sent only on Add or ask) and needs Firefox 140+ |
+| Web pages | Mozilla Readability in the tab; text split at headings into "pages"; sent with `import-text` (`\f` page breaks), so the server never fetches the page and logged-in pages work | Content is untrusted like any upload (fenced, scanned) |
+| PDFs | The PDF URL goes to `import-url` (SSRF guard, OCR) | Citations open DocuMind's viewer (the browser's PDF viewer can't be scripted) and read "p.N" |
+| YouTube | Transcript read from the page's transcript panel (new `transcript-segment-view-model` and old renderer); every part carries its start time; citations play the video from that moment, in the panel and in the web app ("At m:ss", `&t=`) | **Changed:** the captions track (`timedtext`) now returns an empty body without YouTube's proof-of-origin token, so the panel is read instead |
+| Highlight | Citation click finds the full cited passage on the page (ignoring case, whitespace and punctuation differences) and marks it with the CSS Custom Highlight API (falls back to `<mark>`), scrolling it into view; elsewhere opens the page with a text fragment | |
+| Pairing | Web app Settings shows an 8-character code (no 0/O/1/I/L), 10-minute TTL, one active code per client, stored as a SHA-256 hash, claimed once (conditional update), claim rate-limited per IP; the extension then uses the web app's library | A1 turns this into sign-in when an account exists |
+| Voice | Mic button records with MediaRecorder and uses `/api/voice/transcribe`; the first use opens a small extension page to ask for the microphone, since a side panel can't show the prompt | |
+| Packaging | Reproducible ZIPs written by `build.mjs` itself | `tar -a` only makes ZIPs with Windows' bsdtar; GNU tar silently wrote tarballs. Found by unzipping the build |
+
+| Checked (5 Dec 2026) | Result |
+|---|---|
+| Edge, real pages (local backend) | Wikipedia article added → asked → citation highlighted on the page; YouTube video added as 18 timed parts, citation seeks to 1:07; PDF added, citation shows p.1 and opens the DocuMind viewer; voice question transcribed exactly; pairing joins the web app's library and its evidence panel shows "At 1:09" with `&t=69s` |
+| Firefox 161 | Installed from the ZIP; same article flow passes (CSS highlights present) |
+| `web-ext lint` (Firefox build) | 0 errors; 4 warnings, all understood: no Android minimum (desktop only, no sidebar there), a guarded `sidePanel` call, two `innerHTML` uses inside Mozilla's own Readability |
+| Backend | `tests/test_extension_api.py` (10): a code links once, a new code cancels the old, expired and malformed codes fail, guessing is rate-limited, captured sections and source kept, only http(s) links kept as sources, video start times kept, too little text refused, plain-text files still one page |
+| Not automated | The one-site permission prompt and the toolbar click (test builds add `<all_urls>` instead, `node build.mjs --test`); store review |
+
+**Distribution at ₹0:** Microsoft Edge Add-ons and Firefox Add-ons are free; both need the owner's account to
+submit. The Chrome Web Store charges a one-time US$5 fee, so Chrome and Brave users load the Chromium ZIP
+unpacked (Developer mode → Load unpacked) from GitHub Releases; no signing is needed for that.

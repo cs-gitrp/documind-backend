@@ -33,7 +33,7 @@ from dataclasses import asdict, dataclass
 import httpx
 from sqlalchemy import Column, DateTime, Integer, String, Text
 
-from models.database import Base, SessionLocal, engine
+from models.database import Base, SessionLocal, create_tables
 from services import features
 from services.coverage import SILENT, plain
 
@@ -74,7 +74,7 @@ class WebUsage(Base):
     count = Column(Integer, default=0)
 
 
-Base.metadata.create_all(bind=engine, tables=[WebCache.__table__, WebUsage.__table__])
+create_tables([WebCache.__table__, WebUsage.__table__])
 
 
 # ── Providers ────────────────────────────────────────────────────────────
@@ -201,13 +201,18 @@ DOWN_S, RATE_LIMITED_S = 60.0, 300.0
 def _try(name: str, query: str) -> list[WebPage] | None:
     import time
 
+    from services import shared
+
+    # Down here, or (with several replicas) down for another replica: skip the live call either way.
+    down = _down_until.get(name, 0) > time.monotonic() or bool(shared.cooling([f"web:{name}"]))
     try:
-        return _cached_search(name, query, skip_live=_down_until.get(name, 0) > time.monotonic())
+        return _cached_search(name, query, skip_live=down)
     except _Skipped:
         return None
     except Exception as e:  # noqa: BLE001  (a provider being down must not break the answer)
         limited = isinstance(e, httpx.HTTPStatusError) and e.response.status_code == 429
         _down_until[name] = time.monotonic() + (RATE_LIMITED_S if limited else DOWN_S)
+        shared.cool(f"web:{name}", RATE_LIMITED_S if limited else DOWN_S)
         logger.warning("web search via %s failed (skipped for %ds): %s", name, RATE_LIMITED_S if limited else DOWN_S, e)
         return None
 

@@ -1,0 +1,7 @@
+# The Space's GPU tasks only (U1 tables and charts: services/page_vision.py imports these inside its
+# @spaces.GPU functions; the API process never imports them). deploy/hf/build_space.py appends this file to
+# the Space's requirements. torch is left unpinned: ZeroGPU supports specific versions and the platform's
+# resolver picks one.
+torch
+transformers>=5.23.0,<6
+accelerate

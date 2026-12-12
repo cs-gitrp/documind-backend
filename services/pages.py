@@ -50,13 +50,15 @@ class PageTooLarge(ValueError):
     """The page can't be rendered within MAX_RENDER_PIXELS even at MIN_RENDER_DPI."""
 
 
-def render_dpi(page: fitz.Page, dpi: int, max_pixels: int | None = None) -> int:
-    """`dpi`, lowered so the page renders within `max_pixels` (MAX_RENDER_PIXELS); raises PageTooLarge when even
-    MIN_RENDER_DPI would be over it."""
+def render_dpi(page: fitz.Page, dpi: int, max_pixels: int | None = None, clip: fitz.Rect | None = None,
+               min_dpi: int | None = None) -> int:
+    """`dpi`, lowered so the page (or `clip` on it) renders within `max_pixels` (MAX_RENDER_PIXELS); raises
+    PageTooLarge when even `min_dpi` (MIN_RENDER_DPI, or `dpi` if lower) would be over it."""
     max_pixels = max_pixels or MAX_RENDER_PIXELS
-    area = (page.rect.width / 72) * (page.rect.height / 72)            # square inches
+    rect = clip or page.rect
+    area = (rect.width / 72) * (rect.height / 72)                      # square inches
     fit = int((max_pixels / area) ** 0.5) if area > 0 else dpi
-    if min(dpi, fit) < MIN_RENDER_DPI:
+    if min(dpi, fit) < min(dpi, min_dpi or MIN_RENDER_DPI):
         raise PageTooLarge(f"page {page.number + 1} is too large to render ({page.rect.width:.0f} x {page.rect.height:.0f} pt)")
     return min(dpi, fit)
 

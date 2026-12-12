@@ -71,7 +71,7 @@ def add(resource: str, amount: float) -> None:
         try:
             db.execute(text(
                 "INSERT INTO usage_counters (day, key, count) VALUES (:d, :k, :n) "
-                "ON CONFLICT(day, key) DO UPDATE SET count = count + :n"
+                "ON CONFLICT(day, key) DO UPDATE SET count = usage_counters.count + :n"
             ), {"d": _today(), "k": f"quota:{resource}", "n": n})
             db.commit()
         finally:

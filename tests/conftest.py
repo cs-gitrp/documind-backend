@@ -8,7 +8,11 @@ import sys
 import tempfile
 
 _TMP = tempfile.mkdtemp(prefix="documind-tests-")
-os.environ["DATABASE_URL"] = f"sqlite:///{os.path.join(_TMP, 'test.db')}"
+# TEST_DATABASE_URL runs the suite on another database (R5: PostgreSQL, as in deploy/scale/), e.g.
+#   docker run -d --rm -p 127.0.0.1:5433:5432 -e POSTGRES_PASSWORD=test postgres:16-alpine
+#   TEST_DATABASE_URL=postgresql+psycopg://postgres:test@127.0.0.1:5433/postgres pytest
+# It must be a throwaway database: every table is dropped first.
+os.environ["DATABASE_URL"] = os.getenv("TEST_DATABASE_URL") or f"sqlite:///{os.path.join(_TMP, 'test.db')}"
 os.environ["INDEX_DIR"] = os.path.join(_TMP, "indexes")
 os.environ["UPLOAD_DIR"] = os.path.join(_TMP, "uploads")
 os.environ["ARTIFACT_DIR"] = os.path.join(_TMP, "artifacts")
@@ -20,6 +24,7 @@ os.environ["LANGFUSE_PUBLIC_KEY"] = ""
 os.environ["LANGFUSE_SECRET_KEY"] = ""
 # No model warm-up, demo ingestion or data mirroring during tests; limits tested explicitly.
 os.environ["DOCUMIND_BACKGROUND"] = "0"
+os.environ["DOCUMIND_WARMUP"] = "0"
 os.environ["HF_DATA_REPO"] = ""
 os.environ["LIMITS_ENABLED"] = "0"
 # A developer's .env may hold the live dataset key (config.py loads .env, which never overrides what's set here);
@@ -38,6 +43,12 @@ os.makedirs(os.environ["INDEX_DIR"], exist_ok=True)
 os.makedirs(os.environ["UPLOAD_DIR"], exist_ok=True)
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+if os.getenv("TEST_DATABASE_URL"):
+    from sqlalchemy import create_engine, text  # noqa: E402
+
+    with create_engine(os.environ["TEST_DATABASE_URL"]).begin() as _c:
+        _c.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public"))
 
 
 import pytest  # noqa: E402

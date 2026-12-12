@@ -8,7 +8,8 @@ what the Space doesn't run (tests, CI, other deploy kits, Docker files), and wri
 
 * README.md: the Space config header (Gradio on ZeroGPU, Python 3.12, entry app.py)
 * requirements.txt: ours minus the packages the Spaces platform manages itself
-  (gradio, spaces, huggingface_hub; pinning those breaks the Space runtime)
+  (gradio, spaces, huggingface_hub; pinning those breaks the Space runtime), plus requirements-gpu.txt
+  (torch + transformers for the GPU tasks; the API process itself never imports them)
 
 Used for the first manual upload and by .github/workflows/deploy-space.yml.
 """
@@ -24,7 +25,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 GRADIO_VERSION = "6.33.0"     # must stay < 7: the `spaces` ZeroGPU patches apply only to Gradio 6
-SKIP_PREFIXES = ("tests/", ".github/", "deploy/", "docs/", "docker-compose", "Dockerfile", "requirements-dev", "requirements-eval")
+SKIP_PREFIXES = ("tests/", ".github/", "deploy/", "docs/", "docker-compose", "Dockerfile", "requirements-dev", "requirements-eval", "requirements-scale",
+                 "requirements-gpu")
 PLATFORM_MANAGED = ("gradio", "spaces", "huggingface_hub", "huggingface-hub")
 # Spaces install gradio[mcp], which pins mcp<2. Our pinned MCP 2.x is left out of requirements and
 # installed by app.py at startup from .space-mcp-version (see app._ensure_mcp2).
@@ -97,6 +99,8 @@ def build(out: Path, ref: str) -> list[str]:
             data = z.read(info)
             if name == "requirements.txt":
                 text = data.decode("utf-8")
+                if "requirements-gpu.txt" in z.namelist():
+                    text = text.rstrip() + "\n\n" + z.read("requirements-gpu.txt").decode("utf-8")
                 (out / ".space-mcp-version").write_text(mcp_version(text) + "\n", encoding="utf-8")
                 written.append(".space-mcp-version")
                 data = space_requirements(text).encode("utf-8")

@@ -1,0 +1,74 @@
+{
+ "summary": {
+  "docs": 3,
+  "built": 3,
+  "mean_wer": 0.0218,
+  "audio_minutes": [
+   3.5,
+   4.2,
+   5.0
+  ],
+  "realtime_factor_mean": 0.44,
+  "exchanges": [
+   10,
+   10,
+   11
+  ]
+ },
+ "rows": [
+  {
+   "doc": "northwind-q3-2026.txt",
+   "exchanges": 10,
+   "dropped_unsupported": 0,
+   "dropped_uncited": 0,
+   "words": 464,
+   "audio_s": 210.5,
+   "synthesis_s": 87.7,
+   "realtime_factor": 0.42,
+   "wer": 0.0378,
+   "whisper": "whisper-large-v3-turbo",
+   "models": [
+    "gemini:gemini-3.5-flash-lite",
+    "kokoro-82m-v1.0-int8"
+   ],
+   "total_s": 96.7,
+   "mp3_kb": 1566
+  },
+  {
+   "doc": "nist-ai-rmf-1.0.pdf",
+   "exchanges": 10,
+   "dropped_unsupported": 2,
+   "dropped_uncited": 0,
+   "words": 512,
+   "audio_s": 250.7,
+   "synthesis_s": 115.0,
+   "realtime_factor": 0.46,
+   "wer": 0.0212,
+   "whisper": "whisper-large-v3-turbo",
+   "models": [
+    "gemini:gemini-3.5-flash-lite",
+    "kokoro-82m-v1.0-int8"
+   ],
+   "total_s": 126.3,
+   "mp3_kb": 1881
+  },
+  {
+   "doc": "nist-csf-2.0.pdf",
+   "exchanges": 11,
+   "dropped_unsupported": 0,
+   "dropped_uncited": 0,
+   "words": 600,
+   "audio_s": 300.9,
+   "synthesis_s": 133.4,
+   "realtime_factor": 0.44,
+   "wer": 0.0065,
+   "whisper": "whisper-large-v3-turbo",
+   "models": [
+    "gemini:gemini-3.5-flash-lite",
+    "kokoro-82m-v1.0-int8"
+   ],
+   "total_s": 143.0,
+   "mp3_kb": 2241
+  }
+ ]
+}

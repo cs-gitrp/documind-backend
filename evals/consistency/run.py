@@ -4,6 +4,7 @@ reports. PRD target: precision >= 80% (findings that are real problems).
 
     python -m evals.consistency.run            # deterministic checks + statement candidates (no LLM)
     python -m evals.consistency.run --confirm  # also the LLM confirmation step (uses quota)
+    python -m evals.consistency.run --confirm --heldout   # documents the finder was never tuned on, more plants each
 
 Documents: whole training-corpus documents (never the benchmark), chunked like the app. We plant, in passages far
 apart: a sentence repeated with a changed number, a negated twin of a sentence, a reference to a section the
@@ -22,6 +23,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DOCS = ["NIST.SP.800-61r3.pdf", "p970.pdf", "financial-stability-report-20241122.pdf", "10050-medicare-and-you.pdf"]
+# Never looked at while tuning; p501 is written in worked examples like p970, where every false alarm was.
+HELDOUT = ["p501.pdf", "NIST.CSWP.01162020.pdf", "CDOC-110hdoc50.pdf", "are-you-ready-guide.pdf",
+           "nasa-20170011268.pdf", "nasa-20230014877.pdf"]
 
 
 _SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z])")
@@ -36,11 +40,16 @@ def _middle(text: str, want) -> str | None:
     return None
 
 
+# "below 2" and "below 7" can both be true: a changed limit isn't a contradiction, so it can't be a planted one.
+_LIMIT = re.compile(r"\b(above|below|over|under|more|less|fewer|greater|higher|lower|least|most|up to|exceeds?|about|"
+                    r"approximately|around|nearly|almost|minimum|maximum|limit)\b", re.I)
+
+
 def _has_number(s: str) -> bool:
-    """A sentence with a quantity (not just a label like "CSF 2.0" or "Table 3")."""
+    """A sentence with an exact quantity (not just a label like "CSF 2.0" or "Table 3")."""
     from services.consistency import _numbers
 
-    return 8 <= len(s.split()) <= 40 and bool(_numbers(s)) and s.endswith(".")
+    return not _LIMIT.search(s) and 8 <= len(s.split()) <= 40 and bool(_numbers(s)) and s.endswith(".")
 
 
 def _is_plain(s: str) -> bool:
@@ -69,7 +78,8 @@ def document_chunks(doc: str) -> list[dict]:
     return out
 
 
-def seeded(doc: str, rng: random.Random) -> tuple[list[dict], list[dict]]:
+def seeded(doc: str, rng: random.Random, each: int = 1) -> tuple[list[dict], list[dict]]:
+    """The document's passages with planted problems, and what was planted (`each`: changed numbers, and negations)."""
     chunks = document_chunks(doc)
     n = len(chunks)
     truth = []
@@ -85,8 +95,9 @@ def seeded(doc: str, rng: random.Random) -> tuple[list[dict], list[dict]]:
             changed = s.replace(num, str(round(float(num) * 2 + 3, 1)).rstrip("0").rstrip("."), 1)
             j = (i + n // 2) % n
             chunks[j]["chunk"] = _insert(chunks[j]["chunk"], changed)
-            truth.append({"kind": "statements", "chunks": {i, j}, "seed": "changed number"})
-            break
+            truth.append({"kind": "statements", "chunks": {i, j}, "seed": "changed number", "a": s, "b": changed})
+            if sum(t["seed"] == "changed number" for t in truth) == each:
+                break
     # 2) negated twin
     for i in order[::-1]:
         s = _middle(chunks[i]["chunk"], _is_plain)
@@ -94,8 +105,9 @@ def seeded(doc: str, rng: random.Random) -> tuple[list[dict], list[dict]]:
             neg = re.sub(r"\b(is|are|was|were)\b", lambda m: m.group(1) + " not", s, count=1)
             j = (i + n // 3) % n
             chunks[j]["chunk"] = _insert(chunks[j]["chunk"], neg)
-            truth.append({"kind": "statements", "chunks": {i, j}, "seed": "negation"})
-            break
+            truth.append({"kind": "statements", "chunks": {i, j}, "seed": "negation", "a": s, "b": neg})
+            if sum(t["seed"] == "negation" for t in truth) == each:
+                break
     # 3) a reference to a section the document doesn't have
     k = rng.randrange(n)
     chunks[k]["chunk"] = _insert(chunks[k]["chunk"], "The full procedure is described in Appendix Q.")
@@ -118,18 +130,26 @@ def main() -> None:
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--confirm", action="store_true", help="run the LLM confirmation of statement candidates")
+    ap.add_argument("--heldout", action="store_true", help="the documents the finder was never tuned on")
     args = ap.parse_args()
+    if args.confirm:
+        from evals import patient
+
+        patient.install()                  # the judge waits out rate limits instead of skipping the step
     rng = random.Random(0)
-    rows, tp, fp, fn, cand_hits, cand_total = [], 0, 0, 0, 0, 0
-    for doc in DOCS:
-        chunks, truth = seeded(doc, rng)
+    rows, missed, tp, fp, fn, cand_hits, cand_total, unchecked = [], [], 0, 0, 0, 0, 0, 0
+    stmt_planted = stmt_found = 0
+    docs = HELDOUT if args.heldout else DOCS
+    for doc in docs:
+        chunks, truth = seeded(doc, rng, each=2 if args.heldout else 1)
         found = consistency.number_findings(chunks) + consistency.gap_findings(chunks, [])
         cands = consistency.statement_candidates(consistency.sentences(chunks))
         stmt_truth = [t for t in truth if t["kind"] == "statements"]
         cand_total += len(stmt_truth)
         cand_hits += sum(any({c["a"]["chunk_id"], c["b"]["chunk_id"]} == t["chunks"] for c in cands) for t in stmt_truth)
         if args.confirm:
-            confirmed = consistency.confirm(cands) or []
+            confirmed, skipped = consistency.confirm(cands)
+            unchecked += skipped
             found += confirmed
         matched = set()
         for f in found:
@@ -137,22 +157,32 @@ def main() -> None:
             hit = next((n for n, t in enumerate(truth) if t["kind"] == f["kind"] and ids & t["chunks"] and
                         (t["kind"] != "statements" or ids == t["chunks"])), None)
             if hit is not None:
+                tp += hit not in matched
                 matched.add(hit)
-                tp += 1
             else:
                 fp += 1
-            rows.append({"doc": doc, "kind": f["kind"], "summary": f["summary"], "detail": f["detail"][:300],
+            rows.append({"doc": doc, "kind": f["kind"], "summary": f["summary"], "detail": f["detail"][:700],
                          "seeded": hit is not None})
         expected = [t for t in truth if args.confirm or t["kind"] != "statements"]
         fn += sum(1 for n, t in enumerate(truth) if t in expected and n not in matched)
-    out = {"documents": len(DOCS), "confirm_step": args.confirm, "findings": tp + fp, "seeded_found": tp,
-           "unseeded_findings": fp, "missed": fn,
+        stmt_planted += len(stmt_truth)
+        stmt_found += sum(truth[n]["kind"] == "statements" for n in matched)
+        missed += [{"doc": doc, "seed": t["seed"], "a": t.get("a", ""), "b": t.get("b", ""),
+                    "reached_the_model": any({c["a"]["chunk_id"], c["b"]["chunk_id"]} == t["chunks"] for c in cands)}
+                   for n, t in enumerate(truth) if t in expected and n not in matched]
+        print(f"{doc}: {len(cands)} pairs, {len(matched)}/{len(expected)} planted found, "
+              f"{sum(not r['seeded'] for r in rows if r['doc'] == doc)} unplanted findings", flush=True)
+    out = {"documents": len(docs), "confirm_step": args.confirm, "findings": tp + fp, "seeded_found": tp,
+           "unseeded_findings": fp, "missed": fn, "unchecked_pairs": unchecked,
+           "statements": {"planted": stmt_planted, "found": stmt_found},
            "precision": round(tp / max(tp + fp, 1), 4), "recall": round(tp / max(tp + fn, 1), 4),
            "statement_candidate_recall": round(cand_hits / max(cand_total, 1), 4),
            "note": "Unseeded findings are listed for review: some may be real inconsistencies in the source.",
-           "rows": rows}
-    (HERE / "results.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
-    print(json.dumps({k: v for k, v in out.items() if k != "rows"}, indent=1))
+           "missed_rows": missed, "rows": rows}
+    (HERE / ("results-heldout.json" if args.heldout else "results.json")).write_text(json.dumps(out, indent=1), encoding="utf-8")
+    print(json.dumps({k: v for k, v in out.items() if k not in ("rows", "missed_rows")}, indent=1))
+    for m in missed:
+        print("MISSED", m)
     for r in rows:
         if not r["seeded"]:
             print("UNSEEDED", r["doc"], r["kind"], r["summary"], "|", r["detail"][:200])

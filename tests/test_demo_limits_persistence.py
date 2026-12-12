@@ -5,6 +5,7 @@ The Hugging Face API is faked; the database is conftest's throwaway SQLite.
 
 import datetime
 import io
+import os
 import uuid
 from pathlib import Path
 
@@ -149,6 +150,7 @@ def mirror(monkeypatch):
     return fake
 
 
+@pytest.mark.skipif(not os.environ["DATABASE_URL"].startswith("sqlite"), reason="dataset snapshots copy the SQLite file; off on other databases by design")
 def test_sync_commits_only_changes_and_propagates_deletions(mirror):
     f = Path(UPLOAD_DIR) / "persist-test.txt"
     f.write_text("one")

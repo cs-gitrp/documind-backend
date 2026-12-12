@@ -2,6 +2,7 @@ import json
 import logging
 import os
 import uuid
+from typing import Literal
 
 import httpx
 from fastapi import (
@@ -22,6 +23,7 @@ from models.database import Document, get_db, utc_iso
 from services import (  # some modules register their feature flags at startup
     features,
     links,
+    page_vision,
     queue,
 )
 
@@ -71,6 +73,64 @@ def rename_document(
         "success": True
     }
     
+class ImportPage(BaseModel):
+    text: str
+    start_s: float | None = None          # YouTube: where this part of the transcript starts, in seconds
+
+
+class ImportText(BaseModel):
+    title: str
+    url: str | None = None
+    kind: Literal["page", "youtube"] = "page"
+    pages: list[ImportPage]
+
+
+MAX_IMPORT_PAGES = 2000
+
+
+@router.post("/import-text")
+def import_text(body: ImportText, request: Request, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    """
+    D4: text the browser extension captured from the page the user is on (readable article text, or a YouTube
+    video's transcript in timed parts). The browser already has the content, so nothing is fetched here: pages that
+    need a login or JavaScript work, and YouTube isn't asked from a cloud IP. Pages are kept (a form feed separates
+    them in the stored .txt) so citations point at the right part; for a video each part keeps its start time.
+    """
+    check_and_count("upload", x_client_id, _client_ip(request))
+    pages = [" ".join(p.text.split()) if body.kind == "youtube" else p.text.replace("\f", " ").strip() for p in body.pages]
+    keep = [i for i, t in enumerate(pages) if t]
+    if not keep or len(body.pages) > MAX_IMPORT_PAGES:
+        raise HTTPException(400, "Nothing readable was captured from this page." if not keep else "That page is too long to import.")
+    pages = [pages[i] for i in keep]
+    data = "\f".join(pages).encode("utf-8")
+    if len(" ".join(pages).split()) < 20:
+        raise HTTPException(400, "Too little text was captured from this page to answer questions about it.")
+    if len(data) > MAX_FILE_MB * 1024 * 1024:
+        raise HTTPException(413, f"That page is larger than {MAX_FILE_MB} MB.")
+    used = sum(d.file_size or 0 for d in db.query(Document).filter(Document.client_id == x_client_id).all()) if x_client_id else 0
+    if used + len(data) > MAX_LIBRARY_MB * 1024 * 1024:
+        raise HTTPException(413, f"Your library is limited to {MAX_LIBRARY_MB} MB. Delete a document to make room.")
+    url = body.url.strip() if body.url and body.url.strip().lower().startswith(("http://", "https://")) else None
+    report = None
+    if body.kind == "youtube":
+        starts = [body.pages[i].start_s for i in keep]
+        if any(s is None or s < 0 for s in starts):
+            raise HTTPException(400, "Every transcript part needs its start time.")
+        report = json.dumps({"source": "youtube", "timestamps": [round(float(s), 1) for s in starts]})
+    from services import url_import
+
+    name = url_import.filename_for(body.title.strip()[:200] or "Captured page", "txt")
+    doc_id = str(uuid.uuid4())
+    save_path = os.path.join(UPLOAD_DIR, f"{doc_id}.txt")
+    with open(save_path, "wb") as f:
+        f.write(data)
+    db.add(Document(id=doc_id, filename=name, file_type="txt", file_size=len(data), status="processing",
+                    client_id=x_client_id, source_url=url, ingest_report=report))
+    db.commit()
+    queue.enqueue("ingest", doc_id, client_id=x_client_id, priority=queue.PRIORITY_UPLOAD, payload={"path": save_path, "ext": "txt"})
+    return {"id": doc_id, "filename": name, "status": "processing", "source_url": url, "pages": len(pages)}
+
+
 class ImportUrl(BaseModel):
     url: str
 
@@ -178,6 +238,30 @@ def _ingest_job(job) -> None:
     process_document(job.ref, p["path"], p["ext"])
 
 
+@queue.handler("vision")
+def _vision_job(job) -> None:
+    p = json.loads(job.payload or "{}")
+    try:
+        result = page_vision.enrich(job.ref, p["path"], p.get("kinds") or [])
+    except Exception:  # noqa: BLE001 — the text index stays; the document never fails because of this step
+        logger.exception("vision step failed for %s", job.ref)
+        result = {"status": "failed"}
+    from models.database import SessionLocal
+
+    db = SessionLocal()
+    try:
+        doc = db.query(Document).filter(Document.id == job.ref).first()
+        if doc:
+            report = json.loads(doc.ingest_report) if doc.ingest_report else {}
+            report["vision"] = result
+            doc.ingest_report = json.dumps(report)
+            if result.get("total_chunks"):
+                doc.chunk_count = result["total_chunks"]
+            db.commit()
+    finally:
+        db.close()
+
+
 def process_document(doc_id: str, file_path: str, file_type: str):
     from models.database import SessionLocal
     db = SessionLocal()
@@ -210,6 +294,10 @@ def process_document(doc_id: str, file_path: str, file_type: str):
             doc.file_size = os.path.getsize(file_path)     # the OCR text layer changes the stored file
         db.commit()
         _start_brief(db, doc)
+        if file_type == "pdf":
+            # U1: tables and charts read from page images on the GPU, after the text index is usable.
+            queue.enqueue("vision", doc_id, client_id=doc.client_id, priority=queue.PRIORITY_BACKGROUND,
+                          payload={"path": file_path, "kinds": (result.get("report") or {}).get("kinds") or []})
     except Exception as e:
         logger.exception("indexing failed for %s", doc_id)
         db.rollback()
@@ -236,6 +324,8 @@ def _report_fields(d: Document) -> dict:
         out["ocr_skipped_pages"] = r["skipped_pages"]
     if r.get("error"):
         out["error"] = r["error"]
+    if r.get("source") == "youtube" and r.get("timestamps"):
+        out["media"] = {"kind": "youtube", "timestamps": r["timestamps"]}     # D4: page n starts at timestamps[n-1] s
     return out
 
 

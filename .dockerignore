@@ -6,4 +6,15 @@ __pycache__/
 .gitignore
 .env
 *.db
-*.sqlite
+*.sqlite# Local state and large caches: never part of an image (deploy/scale builds from this directory)
+data/
+training/**/.checkpoints/
+training/**/data/
+training/**/model/
+evals/**/.cache/
+evals/**/.index/
+evals/**/.scans/
+evals/tables/model_outputs/
+.cache/
+docs/media/
+tests/
