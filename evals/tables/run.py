@@ -186,10 +186,11 @@ def answer(q: dict, condition: str, cache: A.Cache) -> dict:
 
 def answer_scores(qs: list[dict], limit: int | None) -> dict:
     cache = A.Cache("tables-answers.json")
-    out = {}
-    for c in CONDITIONS:
-        rows = []
-        for q in qs[:limit]:
+    # Conditions take turns per question, so a free tier slowing down mid-run affects all four alike.
+    out: dict[str, list] = {c: [] for c in CONDITIONS}
+    for q in qs[:limit]:
+        for c in CONDITIONS:
+            rows = out[c]
             ans = answer(q, c, cache)
             v = A.judge(q, ans, cache).get("verdict") or {}
             correct = A.SCORE.get(v.get("correct"), 0.0)
@@ -198,7 +199,6 @@ def answer_scores(qs: list[dict], limit: int | None) -> dict:
                          "used_vision": any(ch.get("kind") for ch in ans["chunks"]), "answer": ans["text"][:400],
                          "model": ans["model"]})
             print(c, q["id"], correct, flush=True)
-        out[c] = rows
     return out
 
 
