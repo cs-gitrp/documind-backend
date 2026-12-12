@@ -18,12 +18,6 @@
 | Diagrams: statements backed by the document | 43 of 43 (100%) | 92% to 100% | see the result file | 2026-12-11 | 6101e2f |
 | Compare (two versions): planted differences found | 17 of 17 (100%) | 82% to 100% | gpt-oss-20b | 2026-12-11 | 6101e2f |
 | Compare (two versions): rows that are real differences | 17 of 17 (100%) | 82% to 100% | gpt-oss-20b | 2026-12-11 | 6101e2f |
-| Compare (two versions, as if unrelated): planted differences found | 17 of 17 (100%) | 82% to 100% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-12 | 4954129 |
-| Compare (two versions, as if unrelated): rows that are real differences | 17 of 18 (94%) | 74% to 99% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-12 | 4954129 |
-| Compare (different documents): differences found | 11 of 11 (100%) | 74% to 100% | gemini-3.5-flash-lite, gpt-oss-120b | 2026-12-12 | 4954129 |
-| Compare (different documents): rows that are real differences | 11 of 14 (79%) | 52% to 92% | gemini-3.5-flash-lite, gpt-oss-120b | 2026-12-12 | 4954129 |
-| Compare (different documents, long): differences found | 9 of 36 (25%) | 14% to 41% | gemini-3.5-flash-lite, gpt-oss-120b | 2026-12-12 | 4954129 |
-| Compare (different documents, long): rows that are real differences | 8 of 10 (80%) | 49% to 94% | gemini-3.5-flash-lite, gpt-oss-120b | 2026-12-12 | 4954129 |
 | Notebook report: sentences backed by the pins | 30 of 30 (100%) | 89% to 100% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-11 | 6101e2f |
 
 Statements are judged by gpt-oss-120b ("yes" or "partial" counts as backed). Not listed: evals still to run.
