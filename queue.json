@@ -142,10 +142,10 @@
   "code": "6101e2f"
  },
  "maps@3": {
-  "runs": 2,
-  "state": "paused",
-  "detail": "time budget used; the next run continues it",
-  "at": "2026-12-12 07:06 UTC",
+  "runs": 3,
+  "state": "running",
+  "detail": "",
+  "at": "2026-12-12 08:02 UTC",
   "crashes": 0
  },
  "compare_model@3": {
