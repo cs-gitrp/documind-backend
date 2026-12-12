@@ -8,7 +8,8 @@ as a background job after indexing:
 1. pick the pages likely to hold tables or charts (`select_pages`: PyMuPDF's table finder and vector-drawing
    density on born-digital pages, ruling lines on scanned ones), at most VISION_MAX_PAGES per document;
 2. on the GPU, Granite Docling v2 converts each picked page image to DocLang (`convert_pages`), and Granite
-   Vision 5.0 summarises each chart it found and reads its data (`describe_charts`);
+   Vision 5.0 summarises each chart it found (`describe_charts`; its chart-to-CSV output was dropped: it invented
+   values the plot can't show);
 3. each table becomes chunks whose rows name their columns ("Your situation: … · Medicare pays first: ✓"),
    each chart a chunk that says its description was generated from the image; both are added to the
    document's index next to the text chunks (`add_chunks`), with kind "table" / "figure" in the meta.
