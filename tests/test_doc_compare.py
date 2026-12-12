@@ -218,8 +218,8 @@ def test_a_reworded_sentence_is_dropped_even_beside_a_real_change(monkeypatch):
         return {"topic": "t", "kind": "differs", "difference": "d",
                 "a": {"text": old, "cites": cite}, "b": {"text": new, "cites": [{**cite[0], "doc": "b"}]}}
 
-    rows = [row("The framework is designed to help organisations of every size manage their risks.",
-                "The framework is designed to assist organisations of every size manage their risks."),
+    rows = [row("The framework is designed to help organisations manage their risks.",        # quotes may leave words out
+                "The framework is designed to assist organisations manage their risks."),
             row("Ideally the framework will be used alongside the other risks of the enterprise.",
                 "Ideally the framework may be used alongside the other risks of the enterprise.")]
     a_text = dc._flat(a[0]["chunk"])

@@ -157,8 +157,11 @@ def _quoted(changed: list[vd.Unit], side: dict | None) -> list[vd.Unit]:
     """The changed sentences this side's quote is made of, or all of them when the quote matches none."""
     if not side or not changed:
         return changed
-    keys = [u.key for u in vd.units({1: side.get("text") or ""}) if len(u.key) > 12]
-    mine = [u for u in changed if any(k in u.key or u.key in k for k in keys)]
+    mine: list[vd.Unit] = []
+    for q in (u for u in vd.units({1: side.get("text") or ""}) if len(u.key) > 12):   # quotes may leave words out
+        best = max(changed, key=lambda u: vd.similarity(q, u))
+        if vd.similarity(q, best) >= vd.PAIR_MIN and best not in mine:
+            mine.append(best)
     return mine or changed
 
 
