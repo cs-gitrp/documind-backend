@@ -30,5 +30,7 @@ def load_document(file_path: str, file_type: str):
         with open(file_path, "r", encoding="utf-8") as f:
             text = f.read()
         check_text([{"text": text}])
-        return [{"page": 1, "text": text}], 1
+        # A form feed separates pages (D4 imports: a page's sections, a video's minutes); plain .txt has none.
+        parts = text.split("\f") if "\f" in text else [text]
+        return [{"page": i + 1, "text": t} for i, t in enumerate(parts)], len(parts)
     raise ValueError(f"Unsupported file type: {file_type}")

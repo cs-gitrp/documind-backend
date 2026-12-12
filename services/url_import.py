@@ -165,5 +165,5 @@ def extract(fetched: Fetched) -> tuple[str, str]:
 
 
 def filename_for(title: str, ext: str) -> str:
-    safe = re.sub(r"[^\w\s.,()-]+", "", title).strip()[:90] or "Imported page"
+    safe = re.sub(r"\s+", " ", re.sub(r"[^\w\s.,()-]+", "", title)).strip()[:90] or "Imported page"
     return f"{safe}.{ext}"
