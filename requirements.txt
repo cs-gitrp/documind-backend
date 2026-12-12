@@ -29,6 +29,7 @@ trafilatura==2.4.0         # D5 import from a link: main text of a web page (Apa
 python-docx==1.2.0
 langchain-text-splitters==1.1.2
 PyYAML==6.0.3             # D2 templates (services/data/templates/*.yaml)
+docling-core==2.109.0      # U1 tables and charts: reads the page model's DocLang output (MIT)
 
 # Retrieval
 numpy==2.4.6

@@ -75,6 +75,7 @@ def _dense_retrieve(index, meta, query: str, top_k: int) -> list[dict]:
     """Standard FAISS L2 search → returns list of {chunk, chunk_id, page, score}."""
     chunks = meta["chunks"]
     pages  = meta.get("pages", [1] * len(chunks))
+    kinds  = meta.get("kinds")
     qvec   = get_model().encode([query]).astype(np.float32)
     distances, indices = index.search(qvec, top_k)
     results = []
@@ -85,6 +86,7 @@ def _dense_retrieve(index, meta, query: str, top_k: int) -> list[dict]:
                 "chunk":    chunks[idx],
                 "chunk_id": int(idx),
                 "page":     pages[idx],
+                **({"kind": kinds[idx]} if kinds and kinds[idx] != "text" else {}),   # U1: table / figure
                 "score":    float(distances[0][rank]),
                 "dense_rank": rank,
             })
@@ -95,6 +97,7 @@ def _bm25_retrieve(meta, query: str, top_k: int) -> list[dict]:
     """BM25 Okapi retrieval over tokenised chunk corpus."""
     chunks = meta["chunks"]
     pages  = meta.get("pages", [1] * len(chunks))
+    kinds  = meta.get("kinds")
     # Simple whitespace tokenisation (good enough; you can swap in spaCy)
     tokenised_corpus = [c.lower().split() for c in chunks]
     bm25 = BM25Okapi(tokenised_corpus)
@@ -107,6 +110,7 @@ def _bm25_retrieve(meta, query: str, top_k: int) -> list[dict]:
             "chunk":    chunks[idx],
             "chunk_id": int(idx),
             "page":     pages[idx],
+            **({"kind": kinds[idx]} if kinds and kinds[idx] != "text" else {}),
             "score":    float(scores[idx]),
             "bm25_rank": rank,
         })

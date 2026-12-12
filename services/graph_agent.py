@@ -335,6 +335,7 @@ def _source(p: dict, doc_id: str) -> dict:
         "rerank_score": round(float(p.get("rerank_score", 0)), 4),
         "text": p["chunk"][:300],
         **passage_flags(p["chunk"]),
+        **({"kind": p["kind"]} if p.get("kind") else {}),
     }
 
 

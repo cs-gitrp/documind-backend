@@ -23,6 +23,7 @@ from models.database import Document, get_db, utc_iso
 from services import (  # some modules register their feature flags at startup
     features,
     links,
+    page_vision,
     queue,
 )
 
@@ -237,6 +238,30 @@ def _ingest_job(job) -> None:
     process_document(job.ref, p["path"], p["ext"])
 
 
+@queue.handler("vision")
+def _vision_job(job) -> None:
+    p = json.loads(job.payload or "{}")
+    try:
+        result = page_vision.enrich(job.ref, p["path"], p.get("kinds") or [])
+    except Exception:  # noqa: BLE001 — the text index stays; the document never fails because of this step
+        logger.exception("vision step failed for %s", job.ref)
+        result = {"status": "failed"}
+    from models.database import SessionLocal
+
+    db = SessionLocal()
+    try:
+        doc = db.query(Document).filter(Document.id == job.ref).first()
+        if doc:
+            report = json.loads(doc.ingest_report) if doc.ingest_report else {}
+            report["vision"] = result
+            doc.ingest_report = json.dumps(report)
+            if result.get("total_chunks"):
+                doc.chunk_count = result["total_chunks"]
+            db.commit()
+    finally:
+        db.close()
+
+
 def process_document(doc_id: str, file_path: str, file_type: str):
     from models.database import SessionLocal
     db = SessionLocal()
@@ -269,6 +294,10 @@ def process_document(doc_id: str, file_path: str, file_type: str):
             doc.file_size = os.path.getsize(file_path)     # the OCR text layer changes the stored file
         db.commit()
         _start_brief(db, doc)
+        if file_type == "pdf":
+            # U1: tables and charts read from page images on the GPU, after the text index is usable.
+            queue.enqueue("vision", doc_id, client_id=doc.client_id, priority=queue.PRIORITY_BACKGROUND,
+                          payload={"path": file_path, "kinds": (result.get("report") or {}).get("kinds") or []})
     except Exception as e:
         logger.exception("indexing failed for %s", doc_id)
         db.rollback()
