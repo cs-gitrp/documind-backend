@@ -34,7 +34,7 @@ from collections.abc import Callable
 
 from sqlalchemy import Column, DateTime, Integer, String, Text, func
 
-from models.database import Base, SessionLocal, create_tables
+from models.database import Base, SessionLocal
 from services.shared import INSTANCE
 
 logger = logging.getLogger(__name__)
@@ -69,7 +69,6 @@ class Job(Base):
     heartbeat_at = Column(DateTime)                            # refreshed while it runs; stale = its process died
 
 
-create_tables([Job.__table__])
 
 Handler = Callable[[Job], None]
 _handlers: dict[str, Handler] = {}

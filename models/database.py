@@ -232,7 +232,17 @@ def create_tables(tables=None) -> None:
         Base.metadata.create_all(bind=engine, tables=tables)
 
 
+# Modules with tables of their own. Their tables are made here, at startup after the saved data is restored, never when
+# a module is imported: a table made at import time opened the database before the restore replaced it (an outage on
+# 11 Dec 2026), or before its folder existed (12 Dec).
+TABLE_MODULES = ("services.answer_cache", "services.pairing", "services.queue", "services.web_lookup")
+
+
 def init_db():
+    import importlib
+
+    for name in TABLE_MODULES:
+        importlib.import_module(name)
     with schema_lock():
         Base.metadata.create_all(bind=engine)
         _add_missing_columns()

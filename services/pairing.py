@@ -20,7 +20,7 @@ import secrets
 
 from sqlalchemy import Boolean, Column, DateTime, String
 
-from models.database import Base, SessionLocal, create_tables
+from models.database import Base, SessionLocal
 
 ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 LENGTH = 8
@@ -35,7 +35,6 @@ class PairCode(Base):
     used = Column(Boolean, nullable=False, default=False)
 
 
-create_tables([PairCode.__table__])
 
 
 def _hash(code: str) -> str:
