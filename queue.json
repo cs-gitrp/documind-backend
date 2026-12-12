@@ -171,5 +171,12 @@
   "at": "2026-12-12 12:19 UTC",
   "crashes": 0,
   "code": "cdd892d"
+ },
+ "compare_rewritten@2": {
+  "runs": 1,
+  "state": "running",
+  "detail": "",
+  "at": "2026-12-12 12:19 UTC",
+  "crashes": 0
  }
 }
