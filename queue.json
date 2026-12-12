@@ -147,5 +147,12 @@
   "detail": "time budget used; the next run continues it",
   "at": "2026-12-12 07:06 UTC",
   "crashes": 0
+ },
+ "compare_model@3": {
+  "runs": 1,
+  "state": "running",
+  "detail": "",
+  "at": "2026-12-12 07:11 UTC",
+  "crashes": 0
  }
 }
