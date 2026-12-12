@@ -30,8 +30,14 @@ jobs:
       - name: Check setup
         id: ready
         run: |
+          # A CI run that finishes after a newer commit reached main would deploy older code over newer: only main's
+          # newest commit is deployed (12 Dec 2026, a deploy of the previous merge replaced the latest one).
+          latest=$(git ls-remote origin refs/heads/main | cut -f1)
           if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE" ]; then
             echo "::notice::HF_TOKEN secret or HF_SPACE variable not set; skipping deploy."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          elif [ "$(git rev-parse HEAD)" != "$latest" ]; then
+            echo "::notice::$(git rev-parse --short HEAD) is no longer main's newest commit; skipping deploy."
             echo "go=false" >> "$GITHUB_OUTPUT"
           else
             echo "go=true" >> "$GITHUB_OUTPUT"
@@ -48,4 +54,4 @@ jobs:
           pip install -q "huggingface_hub>=1.0"
           python deploy/hf/build_space.py /tmp/space
           hf upload "$HF_SPACE" /tmp/space . --repo-type space --delete "*" \
-            --commit-message "deploy ${GITHUB_SHA::7} from GitHub"
+            --commit-message "deploy $(git rev-parse --short HEAD) from GitHub"
