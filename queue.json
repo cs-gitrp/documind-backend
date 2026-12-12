@@ -195,5 +195,12 @@
   "at": "2026-12-12 17:29 UTC",
   "crashes": 0,
   "code": "8d14222"
+ },
+ "study@3": {
+  "runs": 1,
+  "state": "running",
+  "detail": "",
+  "at": "2026-12-12 22:44 UTC",
+  "crashes": 0
  }
 }

@@ -13,6 +13,6 @@
 | compare_rewritten | done | 1 | 2026-12-12 17:29 UTC | 4 min |
 | notebook | done | 1 | 2026-12-11 23:04 UTC | 54 min |
 | maps | done | 6 | 2026-12-12 22:44 UTC | 19 min |
-| study | waiting | 0 |  |  |
+| study | running | 1 | 2026-12-12 22:44 UTC |  |
 | redteam_views | running | 2 | 2026-12-10 13:50 UTC |  |
 | redteam_2_1 | waiting | 0 |  |  |
