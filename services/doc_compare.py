@@ -368,6 +368,7 @@ def compare(a_chunks: list[dict], b_chunks: list[dict], a_name: str, b_name: str
     va, vb = _embed([c["chunk"] for c in a_all]), _embed([c["chunk"] for c in b_all])
     a_text, b_text = _flat(" ".join(c["chunk"] for c in a_chunks)), _flat(" ".join(c["chunk"] for c in b_chunks))
     batches: list[tuple[list[dict], list[dict]]] = []
+    halves: dict[int, list] = {}      # batch number -> its passage pairs, so a batch no model could answer can be split
     stats = {"passages_a": len(a_chunks), "passages_b": len(b_chunks)}
     shared = min(_shared(a_all, b_text), _shared(b_all, a_text)) if a_all and b_all else 0.0
     stats["shared_sentences"] = round(shared, 3)
@@ -392,19 +393,23 @@ def compare(a_chunks: list[dict], b_chunks: list[dict], a_name: str, b_name: str
             whole_a, whole_b = {i for i, _, _ in found} | set(alone_a), {j for _, j, _ in found} | set(alone_b)
             batches.append(([a_all[i] for i in sorted(whole_a)], [b_all[j] for j in sorted(whole_b)]))
             found, alone_a, alone_b = [], [], []
+        def by_pairs(chunk: list) -> tuple[list[dict], list[dict]]:
+            return ([a_all[i] for i in sorted({i for i, _, _ in chunk})], [b_all[j] for j in sorted({j for _, j, _ in chunk})])
+
         for s in range(0, len(found), BATCH):
-            chunk = found[s:s + BATCH]
-            ia = sorted({i for i, _, _ in chunk})
-            ib = sorted({j for _, j, _ in chunk})
-            batches.append(([a_all[i] for i in ia], [b_all[j] for j in ib]))
+            halves[len(batches)] = found[s:s + BATCH]
+            batches.append(by_pairs(found[s:s + BATCH]))
         if alone_a or alone_b:
             # with the closest passages of the other document, so "only here" isn't said of something it covers too
             sim = va @ vb.T if len(a_all) and len(b_all) else np.zeros((len(a_all), len(b_all)))
             near_a = {int(i) for j in alone_b for i in np.argsort(-sim[:, j])[:2]}
             near_b = {int(j) for i in alone_a for j in np.argsort(-sim[i])[:2]}
             batches.append(([a_all[i] for i in sorted({*alone_a, *near_a})], [b_all[j] for j in sorted({*alone_b, *near_b})]))
-    rows, models, verified, failed = [], [], True, 0
-    for n, (pa, pb) in enumerate(batches, 1):
+    rows, models, verified, failed, split = [], [], True, 0, 0
+    n = 0
+    while n < len(batches):
+        pa, pb = batches[n]
+        n += 1
         if not pa and not pb:
             continue
         if report:
@@ -418,6 +423,13 @@ def compare(a_chunks: list[dict], b_chunks: list[dict], a_name: str, b_name: str
                 logger.warning("compare batch %d failed (attempt %d): %s", n, attempt, e)
             if attempt == 1:
                 time.sleep(RETRY_WAIT)
+        if part is None and len(halves.get(n - 1, [])) > 1:
+            # A model that answers nothing for many pairs at once (its output budget spent) can answer half as many.
+            chunk = halves.pop(n - 1)
+            logger.warning("compare batch %d failed; splitting its %d pairs in two", n, len(chunk))
+            batches += [by_pairs(chunk[: len(chunk) // 2]), by_pairs(chunk[len(chunk) // 2:])]   # split once only
+            split += 1
+            continue
         if part is None:
             failed += 1
             continue
@@ -425,19 +437,19 @@ def compare(a_chunks: list[dict], b_chunks: list[dict], a_name: str, b_name: str
         rows += got
         verified = verified and ok
         models += [m for m in used if m not in models]
-    if failed and failed == len(batches):           # never "no differences" when nothing could be compared
+    if failed and failed == len(batches) - split:           # never "no differences" when nothing could be compared
         raise jobs.UserFacingError("The free AI models are busy right now. Try again in a few minutes.")
     rows, same, reworded = _grounded(rows, a_all, b_all, a_text, b_text)
     rows = _dedupe(_absent(rows, a_all, b_all, va, vb))
     stats.update(dropped_same_text=same, dropped_rewording=reworded)
     rows.sort(key=lambda r: min([c["chunk_id"] for c in ((r["a"] or r["b"]) or {}).get("cites", [])] or [0]))
-    stats.update(rows=len(rows), verified=verified, batches=len(batches), batches_failed=failed)
+    stats.update(rows=len(rows), verified=verified, batches=len(batches) - split, batches_failed=failed)
     return {"rows": rows, "stats": stats, "models": models, "topic": topic}
 
 
 # ── The artifact ─────────────────────────────────────────────────────────
 
-VERSION = "4"           # 3: names without extensions. 4: no passage left out; "only here" checked against the other
+VERSION = "5"           # 3: names without extensions. 4: no passage left out; "only here" checked against the other. 5: a batch no model answers is split once
 
 
 def _check(params: dict) -> str | None:
