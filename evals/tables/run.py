@@ -220,7 +220,7 @@ def summarize(qs: list[dict], ret: dict | None, ans: dict | None) -> dict:
         for a, b in (("digital", "digital+vision"), ("scanned", "scanned+vision")):
             x = [r["correct"] for r in ans[a]]
             y = [r["correct"] for r in ans[b]]
-            by[f"{b} vs {a}"] = {"diff": round(statistics.mean(y) - statistics.mean(x), 3), "ci": paired_bootstrap(x, y)}
+            by[f"{b} vs {a}"] = {"diff": round(statistics.mean(y) - statistics.mean(x), 3), "ci": paired_bootstrap(y, x)}      # y - x, like diff
         rep["answers"] = by
     return rep
 
@@ -235,7 +235,7 @@ def to_markdown(rep: dict, build_info: dict) -> str:
             lines.append(f"| {c} | {a['correct']:.0%} | " + " | ".join(f"{a['by_kind'].get(k, 0):.0%}" for k in rep["kinds"]) + f" | {a['abstained']} |")
         for k in ("digital+vision vs digital", "scanned+vision vs scanned"):
             d = rep["answers"][k]
-            lines.append(f"\n{k}: {d['diff']:+.0%} (95% CI {d['ci'][0]:+.0%} to {d['ci'][1]:+.0%})")
+            lines.append(f"\n{k}: {d['diff']:+.0%} (95% CI {d['ci']['lo']:+.0%} to {d['ci']['hi']:+.0%})")
     if "retrieval" in rep:
         lines += ["", "| Condition | Right page in top 5 | Value in a top-5 chunk |", "|---|---|---|"]
         for c in CONDITIONS:
