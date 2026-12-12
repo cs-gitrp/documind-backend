@@ -153,6 +153,15 @@ def _changed(chunks: list[dict], other_text: str) -> list[vd.Unit]:
     return out
 
 
+def _quoted(changed: list[vd.Unit], side: dict | None) -> list[vd.Unit]:
+    """The changed sentences this side's quote is made of, or all of them when the quote matches none."""
+    if not side or not changed:
+        return changed
+    keys = [u.key for u in vd.units({1: side.get("text") or ""}) if len(u.key) > 12]
+    mine = [u for u in changed if any(k in u.key or u.key in k for k in keys)]
+    return mine or changed
+
+
 def _shared(chunks: list[dict], other_text: str) -> float:
     keys = [u.key for c in chunks for u in vd.units({1: c["chunk"]}) if len(u.key) > 12]
     return sum(k in other_text for k in keys) / len(keys) if keys else 0.0
@@ -266,6 +275,8 @@ def _grounded(rows: list[dict], a: list[dict], b: list[dict], a_text: str, b_tex
         if (r["kind"] == "only_a" and not ca) or (r["kind"] == "only_b" and not cb) or (not ca and not cb):
             same += 1
             continue
+        # A passage can hold other edits too: judge the sentences the row quotes, not every change around them.
+        ca, cb = _quoted(ca, r["a"]), _quoted(cb, r["b"])
         if r["kind"] == "differs" and ca and cb and len(ca) == len(cb):
             changes = []
             for u in ca:

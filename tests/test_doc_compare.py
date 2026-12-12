@@ -196,3 +196,34 @@ def test_two_differences_in_one_pair_of_passages_are_both_kept():
     margin, churn = row("Gross margin rose to 72 percent.", "Gross margin fell to 72 percent."), row("Churn was 2.4 percent.", "Churn was 4 percent.")
     again = row("The gross margin rose to 72 percent.", "Gross margin fell to 72 percent.")
     assert dc._dedupe([margin, churn, again]) == [margin, churn]
+
+
+def test_a_reworded_sentence_is_dropped_even_beside_a_real_change(monkeypatch):
+    from services import versions
+
+    a = _chunks(["The framework is designed to help organisations of every size manage their risks. "
+                 "Ideally the framework will be used alongside the other risks of the enterprise."])
+    b = _chunks(["The framework is designed to assist organisations of every size manage their risks. "
+                 "Ideally the framework may be used alongside the other risks of the enterprise."])
+
+    def review(changes, report=None):
+        for ch in changes:
+            ch.material = False
+        return len(changes), []
+
+    monkeypatch.setattr(versions, "review", review)
+    cite = [{"doc": "a", "chunk_id": 0, "page": 1}]
+
+    def row(old, new):
+        return {"topic": "t", "kind": "differs", "difference": "d",
+                "a": {"text": old, "cites": cite}, "b": {"text": new, "cites": [{**cite[0], "doc": "b"}]}}
+
+    rows = [row("The framework is designed to help organisations of every size manage their risks.",
+                "The framework is designed to assist organisations of every size manage their risks."),
+            row("Ideally the framework will be used alongside the other risks of the enterprise.",
+                "Ideally the framework may be used alongside the other risks of the enterprise.")]
+    a_text = dc._flat(a[0]["chunk"])
+    b_text = dc._flat(b[0]["chunk"])
+    kept, same, reworded = dc._grounded(rows, a, b, a_text, b_text)
+    assert reworded == 1 and same == 0
+    assert [r["a"]["text"] for r in kept] == [rows[1]["a"]["text"]]
