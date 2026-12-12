@@ -1,6 +1,7 @@
 import datetime
 import os
 import uuid
+from contextlib import contextmanager
 
 from sqlalchemy import (
     Column,
@@ -204,9 +205,37 @@ def _add_missing_columns():
                 if col.name not in existing and col.nullable and not col.primary_key:
                     conn.execute(text(f'ALTER TABLE "{table.name}" ADD COLUMN "{col.name}" {col.type.compile(engine.dialect)}'))
 
+# Several processes start at once in the scaled profile (deploy/scale/): on PostgreSQL two concurrent
+# CREATE TABLEs for the same table fail ("duplicate key ... pg_type"), so schema changes take a lock and run
+# one process at a time (each then finds the tables made). SQLite (one process) needs none.
+_SCHEMA_LOCK_ID = 7_265_001
+
+
+@contextmanager
+def schema_lock():
+    if engine.dialect.name != "postgresql":
+        yield
+        return
+    with engine.connect() as conn:
+        conn.execute(text("SELECT pg_advisory_lock(:k)"), {"k": _SCHEMA_LOCK_ID})
+        conn.commit()
+        try:
+            yield
+        finally:
+            conn.execute(text("SELECT pg_advisory_unlock(:k)"), {"k": _SCHEMA_LOCK_ID})
+            conn.commit()
+
+
+def create_tables(tables=None) -> None:
+    """create_all for these tables (all when None), safe with other processes starting at the same time."""
+    with schema_lock():
+        Base.metadata.create_all(bind=engine, tables=tables)
+
+
 def init_db():
-    Base.metadata.create_all(bind=engine)
-    _add_missing_columns()
+    with schema_lock():
+        Base.metadata.create_all(bind=engine)
+        _add_missing_columns()
     db = SessionLocal()
     if not db.query(RAGSettings).first():
         db.add(RAGSettings())

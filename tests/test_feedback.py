@@ -2,6 +2,7 @@
 
 import datetime
 import json
+import os
 import re
 import uuid
 
@@ -148,6 +149,7 @@ def test_missing_columns_are_added_to_an_old_database(tmp_path, monkeypatch):
         assert c.execute(text("SELECT content FROM messages WHERE id='m1'")).scalar() == "hello"   # data kept
 
 
+@pytest.mark.skipif(not os.environ["DATABASE_URL"].startswith("sqlite"), reason="the review export reads the SQLite file directly")
 def test_review_export_writes_thumbs_down_cases(client, chat, tmp_path):
     from evals.review import export as review
 
