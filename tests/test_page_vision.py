@@ -15,6 +15,12 @@ import pytest
 from services import gpu
 from services import page_vision as pv
 
+
+@pytest.fixture
+def vision_on(monkeypatch):
+    """The page reader launches dark (off by default); these tests switch it on like a deployment would."""
+    monkeypatch.setenv("FEATURE_VISION_PAGES", "1")
+
 FIX = Path(__file__).parent / "fixtures" / "vision"
 
 
@@ -163,12 +169,12 @@ def test_scanned_pages_are_picked_by_their_ruling_lines(tmp_path):
 
 # ── The job ──
 
-def test_without_a_gpu_the_job_stops_before_reading_anything(tmp_path, monkeypatch):
+def test_without_a_gpu_the_job_stops_before_reading_anything(vision_on, tmp_path, monkeypatch):
     monkeypatch.setattr(pv, "select_pages", lambda *a, **k: pytest.fail("pages chosen without a GPU"))
     assert pv.enrich("x", "missing.pdf", []) == {"status": "no_gpu"}
 
 
-def test_with_a_gpu_the_job_reads_the_picked_pages_and_indexes_tables_and_charts(tmp_path, monkeypatch):
+def test_with_a_gpu_the_job_reads_the_picked_pages_and_indexes_tables_and_charts(vision_on, tmp_path, monkeypatch):
     path = _pdf(tmp_path, ["text"] * 15)
     monkeypatch.setattr(pv.gpu, "available", lambda: True)
     monkeypatch.setattr(pv, "select_pages", lambda p, k: [10, 15])
@@ -194,7 +200,7 @@ def test_with_a_gpu_the_job_reads_the_picked_pages_and_indexes_tables_and_charts
     assert {i["page"] for i in added["items"] if i["kind"] == "figure"} == {15}
 
 
-def test_tables_still_go_in_when_the_chart_model_has_no_gpu_left(tmp_path, monkeypatch):
+def test_tables_still_go_in_when_the_chart_model_has_no_gpu_left(vision_on, tmp_path, monkeypatch):
     path = _pdf(tmp_path, ["text"] * 15)
     monkeypatch.setattr(pv.gpu, "available", lambda: True)
     monkeypatch.setattr(pv, "select_pages", lambda p, k: [10, 15])
@@ -306,3 +312,11 @@ def test_the_chunks_step_drops_unchecked_tables_and_counts_moves(tmp_path, monke
     items, stats = pv.chunks_from(path, {1: "<doclang/>"}, {})
     assert stats["tables"] == 1 and stats["tables_dropped"] == 1 and stats["cells_moved"] == 2
     assert "Plan A pays: (empty) · Plan B pays: Yes" in items[0]["text"]
+
+
+def test_the_page_reader_is_off_unless_a_deployment_switches_it_on(monkeypatch, tmp_path):
+    monkeypatch.delenv("FEATURE_VISION_PAGES", raising=False)
+    from services import features
+
+    assert features.enabled("vision_pages") is False
+    assert pv.enrich("job", str(tmp_path / "x.pdf"), []) == {"status": "off"}
