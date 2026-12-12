@@ -24,6 +24,7 @@ os.environ["LANGFUSE_PUBLIC_KEY"] = ""
 os.environ["LANGFUSE_SECRET_KEY"] = ""
 # No model warm-up, demo ingestion or data mirroring during tests; limits tested explicitly.
 os.environ["DOCUMIND_BACKGROUND"] = "0"
+os.environ["DOCUMIND_WARMUP"] = "0"
 os.environ["HF_DATA_REPO"] = ""
 os.environ["LIMITS_ENABLED"] = "0"
 # A developer's .env may hold the live dataset key (config.py loads .env, which never overrides what's set here);
