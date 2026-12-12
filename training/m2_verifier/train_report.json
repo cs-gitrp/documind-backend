@@ -1,25 +1,19 @@
 {
  "base": "cross-encoder/nli-deberta-v3-xsmall",
- "epochs": 3,
- "lr": 2e-05,
- "batch": 16,
+ "epochs": 2,
+ "lr": 3e-05,
  "max_len": 384,
- "n_train": 1054,
- "n_val": 136,
- "n_test": 288,
- "class_weights": [
-  0.495,
-  1.179,
-  7.638
- ],
- "zero_shot_val": {
-  "accuracy": 0.3529,
-  "macro_f1": 0.3531
- },
- "best": {
-  "epoch": 2,
-  "val_accuracy": 0.8088,
-  "val_macro_f1": 0.6114
- },
- "train_minutes": 24.3
+ "labelled": 1190,
+ "augmented": 3971,
+ "cv_accuracy": 0.8882,
+ "cv_macro_f1": 0.6864,
+ "yes_at": 0.995,
+ "cv_yes_right": 183,
+ "cv_yes_total": 192,
+ "also_tried": {
+  "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli": {
+   "cv_accuracy": 0.9084,
+   "why_not": "three times as slow and 739 MB; with only a confident yes trusted, no more reliable"
+  }
+ }
 }

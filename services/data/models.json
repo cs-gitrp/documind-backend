@@ -38,7 +38,7 @@
   "name": "Claim verifier",
   "role": "Checks each sentence of an answer against its passage; the LLM gets only the unsure ones",
   "base": "cross-encoder/nli-deberta-v3-xsmall",
-  "method": "fine-tuned on LLM-verifier labels, ONNX",
+  "method": "fine-tuned on LLM-verifier labels and altered sentences, ONNX",
   "status": "hybrid",
   "languages": [
    "en"
@@ -52,14 +52,15 @@
    "baseline_name": "LLM verifier alone"
   },
   "facts": [
-   "Alone: 83% agreement with the LLM verifier (target 90%: not met)",
-   "Only its confident yes is trusted (since 11 Dec): right 55 of 57 times on unseen claims; anything else goes to the LLM",
-   "135 ms per claim on CPU"
+   "Alone: 89% agreement with the LLM verifier on 288 unseen claims (target 90%: not met)",
+   "Only its confident yes is trusted: right 51 of 53 times",
+   "Accepts 58% of true claims without an LLM call",
+   "131 ms per claim on CPU"
   ],
   "size_mb": 284,
   "hub": {
    "repo": "cs-hug/documind-verifier",
-   "revision": "d869bc3834dc7ddd6e5906fdfbfbab2c55fe866e"
+   "revision": "23f6bb60725d41d4c2e58d2500f654a79a990a8d"
   }
  },
  {

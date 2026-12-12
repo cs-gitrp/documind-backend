@@ -198,6 +198,8 @@ PASSAGE = ("Northwind Analytics reported third-quarter revenue of 48.2 million d
 
 
 class FakeVerifier:
+    yes_at = 0.96
+
     """yes for claims about revenue, unsure about Atlas, no otherwise."""
 
     def judge(self, claim, passages):
@@ -294,6 +296,8 @@ def test_a_confident_no_from_the_small_model_never_removes_a_statement(monkeypat
     from services import structured, verifier
 
     class Rejects:
+        yes_at = 0.96
+
         def judge(self, claim, passages):
             return verifier.Verdict("no", 0.99, "")
 
@@ -324,3 +328,14 @@ def test_only_a_message_that_asks_two_things_goes_to_the_agent():
     assert [settle("multi_part", t) for t in one] == ["fact"] * 3
     assert [settle("multi_part", t) for t in two] == ["multi_part"] * 5
     assert settle("summary", one[0]) == "summary"
+
+
+def test_the_model_says_from_which_confidence_its_yes_is_trusted(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from services import verifier
+
+    said = iter([verifier.Verdict("yes", 0.99, "q"), verifier.Verdict("yes", 0.996, "q"), verifier.Verdict("no", 1.0, "")])
+    monkeypatch.setattr(verifier, "get_model", lambda: SimpleNamespace(yes_at=0.995, judge=lambda claim, ctx: next(said)))
+    got = verifier.verify_items([("a", [1]), ("b", [1]), ("c", [1])], ["passage"])
+    assert [v.label if v else None for v in got] == [None, "yes", None]         # unsure or "no": the LLM decides

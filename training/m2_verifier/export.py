@@ -40,8 +40,10 @@ def main() -> None:
                           opset_version=17, dynamo=False)
     id2label = {int(k): v.lower() for k, v in model.config.id2label.items()}
     labels = [NLI_TO_APP.get(id2label[i], id2label[i]) for i in range(len(id2label))]
-    (out / "verifier.json").write_text(json.dumps({"labels": labels, "max_len": args.max_len, "base": args.model,
-                                                   "inputs": names}, indent=1), encoding="utf-8")
+    path = Path(__file__).with_name("train_report.json")             # `yes_at`: from which confidence the app trusts a "yes"
+    trained = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    (out / "verifier.json").write_text(json.dumps({"labels": labels, "max_len": args.max_len, "yes_at": trained.get("yes_at"),
+                                                   "base": trained.get("base", args.model), "inputs": names}, indent=1), encoding="utf-8")
     print("labels", labels, "inputs", names, "size MB", round((out / "model.onnx").stat().st_size / 1e6))
 
 

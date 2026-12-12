@@ -699,7 +699,7 @@ Pending on free-tier quota: `evals/templates`, `evals/actions` (precision of ite
 | Model | Result | Decision |
 |---|---|---|
 | M1 intent (2,227 examples, was 908) | macro-F1 0.845 vs rules 0.659 (+0.19, CI +0.13 to +0.25; was 0.809); Hindi 0.84 vs 0.52, Hinglish 0.78 vs 0.57; 0/240 answerable messages left unanswered; 5.6 ms | ships (replaces the first M1) |
-| M2 verifier (1,478 teacher-labelled pairs, 70/10/20 by passage) | alone: 83% agreement with the LLM verifier (target 90% **not met**; "partial" has 8 test examples and is the weak class). As used, model when confidence >= 0.96 (set on validation) else LLM: decides 52% of claims at 94% agreement; on 72 hand-labelled pairs the hybrid agrees with the human 90.3% vs the LLM alone 88.9%, with 49% fewer verifier LLM calls | hybrid only, threshold 0.96 (was 0.85); more human labels (target 200) before the claim is made in public |
+| M2 verifier (1,478 pairs labelled by the LLM verifier; retrained 11 Dec) | alone: 88.9% agreement with the LLM verifier on 288 unseen claims (95% interval 85 to 92%; target 90% **not met**), 88.9% with a person on 72. As used, only a "yes" from confidence 0.995 is trusted (51 of 53 right) and all else goes to the LLM: 90.3% with a person, as against 88.9% for the LLM alone; 17% fewer verifier calls | The first model (83%) also decided "no" alone, and rejected 38 of 369 sentences copied word for word from their passage, which the app then deleted. A check of the LLM's quotes had mislabelled 84 training pairs. DeBERTa-base does better alone (91.7%) but is three times as slow and, with only "yes" trusted, no more reliable |
 
 ### Phase 8 (early): D5 import from a link (built 5 Dec 2026, ahead of order: no LLM or deploy needed)
 
