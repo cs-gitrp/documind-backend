@@ -635,7 +635,11 @@ Pending on free-tier quota: `evals/templates`, `evals/actions` (precision of ite
 | Burst limits | Per-minute token buckets per client and per IP (answers 6/20, uploads 5/15, voice 10/30), in memory; every 429 (burst or daily) carries Retry-After; the web app shows "Limit reached" with the wait | A script could spend a visitor's daily allowance in seconds and push the free LLMs into per-minute limits for everyone |
 | Circuit breakers | LLM router: a rate-limited model is skipped for the time the provider asks (cap 1 h), 3 consecutive 5xx/timeouts skip it for 30 s, auth/config errors never trip it, and when every model is cooling the soonest is still tried. Web providers: skipped 60 s after a failure (300 s after a 429), cached results still served | Groq's daily cap lasted all afternoon on 5 Dec: every question paid a round trip and a retry to a model that would refuse |
 | Load test | `evals/load` with a load-test LLM (`FAKE_LLM=1`, canned answer streamed at a realistic pace) so it measures DocuMind, not a provider | |
-| Redis / docker-compose scaled profile | **Not built yet**: Docker isn't available on the dev machine, and the scaled setup must be tested end to end before it's claimed | |
+| Scaled profile (`deploy/scale/`, built 7 Dec 2026) | docker compose: nginx (least connections, unbuffered streams) → 2 API replicas (`JOB_WORKERS=0`), 1 worker (jobs, demo data, pruning), PostgreSQL, Redis, one shared data volume. Same image and code as the Space | |
+| Shared state | Redis (`services/shared.py`, optional): burst-limit token buckets taken atomically by a Lua script across replicas; LLM and web-provider cool-downs shared. Without `REDIS_URL`, or when Redis is down, each process falls back to its own memory and `/health` says so | **Changed from the plan** (queue and caches in Redis): the queue stays in the database, see docs/adr/0001-queue-in-the-database-not-kafka.md; caches were already in the database |
+| Job leases | `jobs.owner` + `heartbeat_at` (beat every 5 s); any process re-queues jobs whose heartbeat is 30 s stale, at startup and on a 10 s sweep | Startup used to re-queue every running job: with replicas, one restart would have re-run jobs another process was still running |
+| PostgreSQL | Schema changes under an advisory lock; upserts name the table (`usage_counters.count`); the whole suite runs on PostgreSQL (`TEST_DATABASE_URL`): 614 pass, 2 SQLite-only skip | Found by running it: three containers raced `CREATE TABLE`, and `count = count + 1` is ambiguous on PostgreSQL |
+| Connection pool fix (affects the Space too) | The chat handler ended its transaction only when it renamed the session, so a streamed answer held its connection for the whole stream while the answer cache waited for a second; sessions now don't expire objects on commit; pool 10 + 30 by env (`DB_POOL_SIZE`, `DB_MAX_OVERFLOW`); `/health` shows the pool; `kill -USR1` dumps every thread's stack | Locust: one process collapsed at ~40 concurrent answers (15-60 s waits, 7-19% errors). Found with the stack dump: every waiting thread was in the pool, every connection held by a suspended stream |
 
 | Measured (R5, 20 questions, 2 users, one run each) | First answer text p50 / p95 | Full answer p50 / p95 | 10 scanned uploads indexed |
 |---|---|---|---|
@@ -643,6 +647,22 @@ Pending on free-tier quota: `evals/templates`, `evals/actions` (precision of ite
 | **Queue, 2 workers, 10 concurrent scanned uploads** | **1.35 / 1.63 s** | **2.32 / 2.45 s** | **156 s** |
 | Unbounded (10 workers, like one thread per upload) | 1.40 / 2.39 s | 2.34 / 3.22 s | 168 s |
 | Restart mid-indexing (5 uploads, server killed) | all 5 indexed after restart; 2 interrupted jobs re-ran (attempt 2), 0 failed | | |
+
+| Measured (R5 scaled profile, Locust, load-test LLM, one 12-core PC for everything) | Answers | Answers/s | First text p50 / p95 | Failures |
+|---|---|---|---|---|
+| 60 visitors, 1 replica (before the pool fix) | 91 | 0.9 | 0.32 / 59 s | 19% |
+| 60 visitors, 1 replica | 2,583 | 22 | 0.30 / 0.55 s | 0 |
+| 60 visitors, 2 replicas | 2,690 | 22 | 0.29 / 0.61 s | 0 (offered load is the limit) |
+| **150 visitors, 1 replica** | 5,093 | 43 | 0.81 / 1.2 s | 0 |
+| **150 visitors, 2 replicas** | 6,520 | 54 | **0.33 / 0.63 s** | 0 |
+| 60 visitors, 2 replicas, one killed at 40 s | 2,264 | 23 | 0.28 / 0.54 s | 9 of 2,272 (0.4%): 8 × 502 sent to the dead replica, 1 stream cut |
+
+| Checked (deploy/scale/check.py, failover.py) | Result |
+|---|---|
+| Requests spread over replicas; burst limit shared | 6 answers then 429 with Retry-After, though consecutive questions hit different replicas |
+| Upload on a replica, indexed by the worker, listed by every replica | indexed in 2-3 s |
+| Worker killed mid-OCR (32-page scan) | lease expired and job re-queued 30 s after the kill; indexed 140 s after, attempt 2, ran once |
+| Redis stopped | answers still served, `/health` "down"; back to "up" when Redis returned |
 
 ### Learned models, second round (5 Dec 2026)
 
