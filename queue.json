@@ -189,9 +189,10 @@
  },
  "compare_rewritten@3": {
   "runs": 1,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-12 17:25 UTC",
-  "crashes": 0
+  "state": "done",
+  "detail": "4 min",
+  "at": "2026-12-12 17:29 UTC",
+  "crashes": 0,
+  "code": "8d14222"
  }
 }

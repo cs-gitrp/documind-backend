@@ -1104,37 +1104,18 @@
   },
   "release": {
    "set": "test",
-   "points": 3,
+   "points": 6,
    "found": [
     "spreadsheet import",
     "memory",
+    "feature freeze",
+    "delay condition",
+    "release team",
     "upgrade price"
    ],
    "missed": [],
    "rows": 6,
-   "invented": [
-    {
-     "topic": "Feature work stop date",
-     "kind": "only_a",
-     "difference": "Only the Engineering Plan specifies that feature work ends on 12 June.",
-     "a": "Feature work stops on 12 June.",
-     "b": null
-    },
-    {
-     "topic": "Release condition",
-     "kind": "only_a",
-     "difference": "The Engineering Plan adds a condition that the release may be delayed if over five serious faults remain a week prior, which the Sales Announcement does not mention.",
-     "a": "General release on 14 July unless more than five serious faults are open a week before.",
-     "b": null
-    },
-    {
-     "topic": "Team details",
-     "kind": "only_a",
-     "difference": "Only the Engineering Plan provides information about the release manager and meeting schedule.",
-     "a": "Release manager is Ines Duarte; daily meeting at 9.15 during the last two weeks.",
-     "b": null
-    }
-   ],
+   "invented": [],
    "stats": {
     "passages_a": 1,
     "passages_b": 1,
@@ -1305,19 +1286,8 @@
   },
   "long": {
    "set": "long",
-   "points": 36,
+   "points": 39,
    "found": [
-    "old town speed",
-    "price",
-    "pocket money",
-    "single item limit",
-    "empty home",
-    "spreadsheet import",
-    "rain plan",
-    "emergency call-out",
-    "upgrade price"
-   ],
-   "missed": [
     "holiday days",
     "carry over",
     "medical note",
@@ -1326,27 +1296,41 @@
     "length of cover",
     "repair time",
     "abroad",
-    "monthly price",
     "minimum age",
-    "guests",
     "insurance",
     "sampling",
     "payment time",
     "fasting",
     "results",
     "lane cost",
-    "teachers",
-    "memory",
+    "old town speed",
+    "price",
+    "pocket money",
+    "single item limit",
+    "empty home",
+    "spreadsheet import",
     "no home working beside holidays",
-    "legal help",
     "sabbatical",
     "student check-up",
-    "locker coin",
     "organic premium",
     "jewellery",
-    "compensate shopkeepers"
+    "compensate shopkeepers",
+    "rain plan",
+    "emergency call-out",
+    "upgrade price"
    ],
-   "rows": 10,
+   "missed": [
+    "monthly price",
+    "guests",
+    "teachers",
+    "memory",
+    "legal help",
+    "feature freeze",
+    "delay condition",
+    "release team",
+    "locker coin"
+   ],
+   "rows": 33,
    "invented": [
     {
      "topic": "Future cycling recommendations and survey date",
@@ -1356,10 +1340,17 @@
      "b": "Collected Guides backs the plan for 10 extra kilometres of lanes by 2028 and 600 stands at stations, and notes the office will ask everyone again in 2027."
     },
     {
-     "topic": "Lantern 5 release team and meetings",
+     "topic": "City survey on cycling",
      "kind": "only_a",
-     "difference": "Collected Papers identifies the release manager and meeting schedule for Lantern 5, which Collected Guides does not cover.",
-     "a": "The release manager is Ines Duarte, and a daily meeting takes place at 9.15 during the last two weeks.",
+     "difference": "Collected Papers reports the statistics from the May 2025 city survey on cycling, which Collected Guides does not mention.",
+     "a": "In May 2025, 1,200 residents were surveyed, revealing that 31 percent cycle weekly (up from 22 percent in 2021) and 47 percent of under-30s cycle.",
+     "b": null
+    },
+    {
+     "topic": "Cycling infrastructure costs and accidents",
+     "kind": "only_a",
+     "difference": "Collected Papers details past lane construction costs and accident reductions, which are absent in Collected Guides.",
+     "a": "Between 2021 and 2025, the city built 14 kilometres of separated lanes for 9 million euros, and cycling accidents requiring hospital treatment fell from 86 to 61.",
      "b": null
     }
    ],
@@ -1373,12 +1364,432 @@
     "only_b_candidates": 0,
     "dropped_same_text": 0,
     "dropped_rewording": 0,
-    "rows": 10,
+    "rows": 33,
     "verified": true,
-    "batches": 2,
-    "batches_failed": 1
+    "batches": 3,
+    "batches_failed": 0
    },
    "row_list": [
+    {
+     "topic": "Annual holiday entitlement",
+     "kind": "differs",
+     "difference": "Collected Papers provides 25 days of paid holiday while Collected Guides provides 28 days, affecting total annual time off.",
+     "a": {
+      "text": "Collected Papers states that full-time staff receive 25 days of paid holiday each year, plus public holidays.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Collected Guides states that full-time staff get 28 paid days each year, with bank holidays extra.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 5,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Unused holiday carryover limit",
+     "kind": "differs",
+     "difference": "Collected Papers permits carrying over up to five unused days while Collected Guides permits up to ten days.",
+     "a": {
+      "text": "Collected Papers allows up to five unused holiday days to be carried into the following year, expiring on 31 March.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Collected Guides allows up to ten leftover days to be moved into the next year, provided they are used by the end of March.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 5,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Medical certificate requirement for sickness",
+     "kind": "differs",
+     "difference": "Collected Papers requires a medical certificate starting on the fourth day of absence whereas Collected Guides requires it from the eighth day.",
+     "a": {
+      "text": "Collected Papers states that a doctor's certificate is needed from the fourth day of absence.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Collected Guides states that a medical note is required from the eighth day of absence.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 5,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Partner leave",
+     "kind": "differs",
+     "difference": "Collected Papers grants three weeks of paid leave for fathers and partners while Collected Guides grants four weeks.",
+     "a": {
+      "text": "Collected Papers states fathers and partners may take three weeks of paid leave within six months of the birth.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Collected Guides states the other parent gets four paid weeks, to be used in the six months after the baby arrives.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 5,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Student laptop clean",
+     "kind": "only_b",
+     "difference": "Collected Guides offers free yearly clean and check-ups for students, a benefit absent from Collected Papers.",
+     "a": null,
+     "b": {
+      "text": "Collected Guides states that students pay nothing for a yearly clean and check-up.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 7,
+      "page": 1,
+      "text": "Westbrook School: letter to parents about the class trip to the coast Dear parents, class 7 will spend three nights in Seahaven, leaving on Monday 4 May at 7.45 in the morning from the school gate. We expect to be back on Thursday 7 May at about 5 in the afternoon. The trip costs 180 euros. This covers the coach, the hostel and all meals except lunch on the first day, so please send a packed lunch",
+      "similarity": 0.262
+     }
+    },
+    {
+     "topic": "Bereavement leave",
+     "kind": "differs",
+     "difference": "Collected Papers allows three days of paid bereavement leave whereas Collected Guides allows five days.",
+     "a": {
+      "text": "Collected Papers states staff may take three days of paid leave after the death of a close relative.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Collected Guides states staff can have five days off with pay when someone close to them dies.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 6,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Working from home around holidays",
+     "kind": "only_a",
+     "difference": "Collected Papers restricts working from home before or after a holiday, a restriction not found in Collected Guides.",
+     "a": {
+      "text": "Collected Papers states that working from home on the day before or after a holiday is not permitted.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     },
+     "b": null,
+     "closest": {
+      "doc": "b",
+      "chunk_id": 5,
+      "page": 1,
+      "text": "Time Off at Northfield: A Guide for Staff If you are unwell Ring your manager by nine in the morning on day one. You only have to send us a medical note once you have been away for a full week: from the eighth day we must have one. For eight weeks we keep paying you everything you normally earn, and for the eight weeks that follow we pay half. Holidays You get 28 paid days each year if you work fu",
+      "similarity": 0.311
+     }
+    },
+    {
+     "topic": "Laptop guarantee duration",
+     "kind": "differs",
+     "difference": "Collected Papers sets the laptop guarantee at 24 months while Collected Guides sets it at three years.",
+     "a": {
+      "text": "Collected Papers guarantees the laptop against faults for 24 months from the receipt date.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 2,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Collected Guides covers the laptop for three years from the day on the till receipt.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Repair timeframe for replacement",
+     "kind": "differs",
+     "difference": "Collected Papers allows 30 days for repairs before replacement while Collected Guides allows only 14 days.",
+     "a": {
+      "text": "Collected Papers states that if a laptop cannot be repaired within 30 days, it is replaced.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 2,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Collected Guides states that if they fail to mend it in 14 days, the customer gets a new one.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Guarantee geographic scope",
+     "kind": "differs",
+     "difference": "Collected Papers limits the guarantee to the purchase country whereas Collected Guides extends it to any European Union country.",
+     "a": {
+      "text": "Collected Papers states the guarantee is valid only in the country where the laptop was bought.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 2,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Collected Guides states the cover travels with the owner to any country in the European Union.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Organic certificate premium for growers",
+     "kind": "only_b",
+     "difference": "Collected Guides mentions a grower premium for organic certificates, which Collected Papers does not cover.",
+     "a": null,
+     "b": {
+      "text": "Growers with organic certificates receive a premium of 8 percent.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 2,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 4,
+      "page": 1,
+      "text": "Orchard Foods: Terms for Suppliers of Fresh Produce Orders are sent by e-mail before noon and are delivered to our Leeds warehouse by 6 a.m. the next day. A delivery that arrives more than two hours late may be refused. Fruit and vegetables must be at least class I and must be kept between 2 and 5 degrees during transport. Each crate carries a label with the farm, the harvest date and the batch nu",
+      "similarity": 0.277
+     }
+    },
+    {
+     "topic": "Club minimum age",
+     "kind": "differs",
+     "difference": "Collected Papers sets the minimum club joining age at 12 whereas Collected Guides sets it at 10.",
+     "a": {
+      "text": "Collected Papers states anyone aged 12 or over may join the swimming club.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 3,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Collected Guides states a person needs to be at least ten years old to be a member.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 6,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Shopkeeper compensation for roadworks",
+     "kind": "only_b",
+     "difference": "Collected Guides includes a statement that Bridge Street shopkeepers should be compensated for lost trade during works, which Collected Papers does not mention.",
+     "a": null,
+     "b": {
+      "text": "Shopkeepers on Bridge Street should be paid for trade they lost during the works.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 3,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 1,
+      "page": 1,
+      "text": "Other absences. Staff may take three days of paid leave after the death of a close relative. Jury service is paid in full. Unpaid leave of up to one month can be granted by the head of department. Working from home on the day before or after a holiday is not permitted. Tessaro Laptops: Manufacturer's Guarantee",
+      "similarity": 0.25
+     }
+    },
+    {
+     "topic": "Fresh produce crate sampling rate",
+     "kind": "differs",
+     "difference": "Collected Papers specifies a sampling rate of one crate in twenty, while Collected Guides specifies one in ten.",
+     "a": {
+      "text": "Collected Papers states that samples are taken from one crate in twenty.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 4,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Collected Guides states that staff open one crate in ten to check.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Invoice payment terms for suppliers",
+     "kind": "differs",
+     "difference": "Collected Papers provides a 45-day payment window, whereas Collected Guides provides a 30-day window.",
+     "a": {
+      "text": "Collected Papers states that invoices are paid within 45 days.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 4,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Collected Guides states that invoices in order are settled in 30 days.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Insurance cover for suppliers",
+     "kind": "differs",
+     "difference": "Collected Papers requires at least 1 million pounds in insurance, whereas Collected Guides requires at least 5 million pounds.",
+     "a": {
+      "text": "Collected Papers requires insurance of at least 1 million pounds.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 4,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Collected Guides requires cover of no less than five million pounds.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     }
+    },
     {
      "topic": "Emergency home assistance",
      "kind": "only_b",
@@ -1401,6 +1812,60 @@
       "page": 1,
       "text": "Orchard Foods: Terms for Suppliers of Fresh Produce Orders are sent by e-mail before noon and are delivered to our Leeds warehouse by 6 a.m. the next day. A delivery that arrives more than two hours late may be refused. Fruit and vegetables must be at least class I and must be kept between 2 and 5 degrees during transport. Each crate carries a label with the farm, the harvest date and the batch nu",
       "similarity": 0.221
+     }
+    },
+    {
+     "topic": "Stomach scan fasting duration before appointment",
+     "kind": "differs",
+     "difference": "Collected Papers requires an 8-hour fasting period before the scan, while Collected Guides requires 6 hours.",
+     "a": {
+      "text": "Collected Papers states not to eat anything for eight hours before.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 5,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Collected Guides states nothing to eat in the last six hours.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 8,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Stomach scan results delivery time",
+     "kind": "differs",
+     "difference": "Collected Papers states results take up to ten working days, while Collected Guides states five working days.",
+     "a": {
+      "text": "Collected Papers states results are sent within ten working days.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 5,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Collected Guides states the doctor will have results in five working days.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 7,
+        "page": 1
+       }
+      ]
      }
     },
     {
@@ -1455,6 +1920,105 @@
         "page": 1
        }
       ]
+     }
+    },
+    {
+     "topic": "Marlow cycling lane costs",
+     "kind": "differs",
+     "difference": "Collected Papers records the lane construction cost as 9 million euros, whereas Collected Guides records it as 12 million euros.",
+     "a": {
+      "text": "Collected Papers states the lanes cost 9 million euros.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 6,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Collected Guides states the bill was 12 million euros.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 2,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "City survey on cycling",
+     "kind": "only_a",
+     "difference": "Collected Papers reports the statistics from the May 2025 city survey on cycling, which Collected Guides does not mention.",
+     "a": {
+      "text": "In May 2025, 1,200 residents were surveyed, revealing that 31 percent cycle weekly (up from 22 percent in 2021) and 47 percent of under-30s cycle.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 6,
+        "page": 1
+       }
+      ]
+     },
+     "b": null,
+     "closest": {
+      "doc": "b",
+      "chunk_id": 2,
+      "page": 1,
+      "text": "Going separate ways. Put it in writing three months ahead; that applies to both of us. If we fall out, we sit down with a mediator in Leeds before anything else. Please ask before you mention us in your adverts. Growers with organic certificates receive a premium of 8 percent. Pedalling ahead? What the Marlow cycling figures mean for residents A briefing by the Residents' Association Let us start ",
+      "similarity": 0.498
+     }
+    },
+    {
+     "topic": "Cycling infrastructure costs and accidents",
+     "kind": "only_a",
+     "difference": "Collected Papers details past lane construction costs and accident reductions, which are absent in Collected Guides.",
+     "a": {
+      "text": "Between 2021 and 2025, the city built 14 kilometres of separated lanes for 9 million euros, and cycling accidents requiring hospital treatment fell from 86 to 61.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 6,
+        "page": 1
+       }
+      ]
+     },
+     "b": null,
+     "closest": {
+      "doc": "b",
+      "chunk_id": 2,
+      "page": 1,
+      "text": "Going separate ways. Put it in writing three months ahead; that applies to both of us. If we fall out, we sit down with a mediator in Leeds before anything else. Please ask before you mention us in your adverts. Growers with organic certificates receive a premium of 8 percent. Pedalling ahead? What the Marlow cycling figures mean for residents A briefing by the Residents' Association Let us start ",
+      "similarity": 0.548
+     }
+    },
+    {
+     "topic": "Sabbatical leave provision",
+     "kind": "only_b",
+     "difference": "Collected Guides includes provisions for a three-month sabbatical after ten years of service, which is not mentioned in Collected Papers.",
+     "a": null,
+     "b": {
+      "text": "Collected Guides states that after ten years of service an employee may ask for a three-month sabbatical.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 6,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 1,
+      "page": 1,
+      "text": "Other absences. Staff may take three days of paid leave after the death of a close relative. Jury service is paid in full. Unpaid leave of up to one month can be granted by the head of department. Working from home on the day before or after a holiday is not permitted. Tessaro Laptops: Manufacturer's Guarantee",
+      "similarity": 0.399
      }
     },
     {
@@ -1566,6 +2130,30 @@
      }
     },
     {
+     "topic": "Stomach scan jewellery instructions",
+     "kind": "only_b",
+     "difference": "Collected Guides instructs patients to remove and leave jewellery at home, a detail absent in Collected Papers.",
+     "a": null,
+     "b": {
+      "text": "Take off all jewellery and leave it at home.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 8,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 8,
+      "page": 1,
+      "text": "Kestrel Home Insurance: policy wording 1. Buildings. We pay up to 500,000 pounds to rebuild your home after fire, flood, storm or subsidence. You pay the first 250 pounds of each claim; for subsidence you pay the first 1,000 pounds. 2. Contents. Belongings are covered up to 60,000 pounds. No single item is covered for more than 1,500 pounds unless it is listed in your schedule. Bicycles are covere",
+      "similarity": 0.194
+     }
+    },
+    {
      "topic": "Lantern 5 spreadsheet import scope",
      "kind": "differs",
      "difference": "Collected Papers states that spreadsheet import is moved to version 5.1, whereas Collected Guides states it is included from day one.",
@@ -1617,27 +2205,27 @@
      }
     },
     {
-     "topic": "Lantern 5 release team and meetings",
-     "kind": "only_a",
-     "difference": "Collected Papers identifies the release manager and meeting schedule for Lantern 5, which Collected Guides does not cover.",
-     "a": {
-      "text": "The release manager is Ines Duarte, and a daily meeting takes place at 9.15 during the last two weeks.",
+     "topic": "Lantern 5 pricing and school upgrade cost",
+     "kind": "only_b",
+     "difference": "Collected Guides states that upgrading to Lantern 5 costs nothing for schools and 29 euros for everyone else, which Collected Papers omits.",
+     "a": null,
+     "b": {
+      "text": "Upgrading costs nothing for schools; everyone else pays 29 euros.",
       "support": "yes",
       "cites": [
        {
-        "doc": "a",
-        "chunk_id": 9,
+        "doc": "b",
+        "chunk_id": 10,
         "page": 1
        }
       ]
      },
-     "b": null,
      "closest": {
-      "doc": "b",
-      "chunk_id": 9,
+      "doc": "a",
+      "chunk_id": 7,
       "page": 1,
-      "text": "When: coach waits at the gate on Monday 4 May, we roll at quarter to eight. Home again Thursday the 7th around five p.m. Money: families pay 195 euros each and have until 20 March. Transport, beds and food are included, though not Monday's midday meal: the children bring their own sandwiches. Alder deals discreetly with anyone who struggles to pay. Evenings: telephones in the box at nine, back to ",
-      "similarity": 0.227
+      "text": "Westbrook School: letter to parents about the class trip to the coast Dear parents, class 7 will spend three nights in Seahaven, leaving on Monday 4 May at 7.45 in the morning from the school gate. We expect to be back on Thursday 7 May at about 5 in the afternoon. The trip costs 180 euros. This covers the coach, the hostel and all meals except lunch on the first day, so please send a packed lunch",
+      "similarity": 0.355
      }
     }
    ]
@@ -1645,7 +2233,8 @@
  },
  "models": [
   "gemini:gemini-3.5-flash-lite",
-  "groq:openai/gpt-oss-120b"
+  "groq:openai/gpt-oss-120b",
+  "groq:openai/gpt-oss-20b"
  ],
  "tune": {
   "points": 25,
@@ -1655,17 +2244,17 @@
   "invented": 0
  },
  "test": {
-  "points": 11,
-  "found": 11,
+  "points": 14,
+  "found": 14,
   "recall": 1.0,
   "rows": 14,
-  "invented": 3
+  "invented": 0
  },
  "long": {
-  "points": 36,
-  "found": 9,
-  "recall": 0.25,
-  "rows": 10,
-  "invented": 2
+  "points": 39,
+  "found": 30,
+  "recall": 0.769,
+  "rows": 33,
+  "invented": 3
  }
 }

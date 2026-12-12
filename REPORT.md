@@ -20,6 +20,10 @@
 | Compare (two versions): rows that are real differences | 17 of 17 (100%) | 82% to 100% | gpt-oss-20b | 2026-12-11 | 6101e2f |
 | Compare (two versions, as if unrelated): planted differences found | 17 of 17 (100%) | 82% to 100% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-12 | 8d14222 |
 | Compare (two versions, as if unrelated): rows that are real differences | 17 of 17 (100%) | 82% to 100% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-12 | 8d14222 |
+| Compare (different documents): differences found | 14 of 14 (100%) | 78% to 100% | gemini-3.5-flash-lite, gpt-oss-120b, gpt-oss-20b | 2026-12-12 | 8d14222 |
+| Compare (different documents): rows that are real differences | 14 of 14 (100%) | 78% to 100% | gemini-3.5-flash-lite, gpt-oss-120b, gpt-oss-20b | 2026-12-12 | 8d14222 |
+| Compare (different documents, long): differences found | 30 of 39 (77%) | 62% to 87% | gemini-3.5-flash-lite, gpt-oss-120b, gpt-oss-20b | 2026-12-12 | 8d14222 |
+| Compare (different documents, long): rows that are real differences | 30 of 33 (91%) | 76% to 97% | gemini-3.5-flash-lite, gpt-oss-120b, gpt-oss-20b | 2026-12-12 | 8d14222 |
 | Notebook report: sentences backed by the pins | 30 of 30 (100%) | 89% to 100% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-11 | 6101e2f |
 
 Statements are judged by gpt-oss-120b ("yes" or "partial" counts as backed). Not listed: evals still to run.
