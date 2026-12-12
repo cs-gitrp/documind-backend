@@ -125,3 +125,13 @@ def test_keys_rotate_new_first_old_still_reads(dataset, monkeypatch):
     (Path(UPLOAD_DIR) / "secret-note.txt").unlink()
     assert _restore() is True
     assert (Path(UPLOAD_DIR) / "secret-note.txt").read_bytes() == SECRET
+
+
+def test_loading_the_app_opens_no_database():
+    import subprocess
+    import sys
+
+    code = ("import main; from models.database import engine; "
+            "assert engine.pool.checkedin() + engine.pool.checkedout() == 0, 'a module touched the database on import'")
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr[-800:]

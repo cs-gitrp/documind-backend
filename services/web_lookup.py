@@ -33,7 +33,7 @@ from dataclasses import asdict, dataclass
 import httpx
 from sqlalchemy import Column, DateTime, Integer, String, Text
 
-from models.database import Base, SessionLocal, create_tables
+from models.database import Base, SessionLocal
 from services import features
 from services.coverage import SILENT, plain
 
@@ -74,7 +74,6 @@ class WebUsage(Base):
     count = Column(Integer, default=0)
 
 
-create_tables([WebCache.__table__, WebUsage.__table__])
 
 
 # ── Providers ────────────────────────────────────────────────────────────
