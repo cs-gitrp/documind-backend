@@ -174,9 +174,9 @@
  },
  "compare_rewritten@2": {
   "runs": 1,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-12 12:19 UTC",
-  "crashes": 0
+  "state": "crashed",
+  "detail": "exit 1: parts could not be read in ['long']; nothing written, run again",
+  "at": "2026-12-12 12:21 UTC",
+  "crashes": 1
  }
 }
