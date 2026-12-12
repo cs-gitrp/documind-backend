@@ -28,7 +28,10 @@
    "0 of 240 answerable messages left unanswered"
   ],
   "size_mb": 182,
-  "hub": null
+  "hub": {
+   "repo": "cs-hug/documind-intent",
+   "revision": "bd8a4c05a11801074647342855d0aa5425bbac80"
+  }
  },
  {
   "id": "M2",
@@ -54,7 +57,10 @@
    "135 ms per claim on CPU"
   ],
   "size_mb": 284,
-  "hub": null
+  "hub": {
+   "repo": "cs-hug/documind-verifier",
+   "revision": "d869bc3834dc7ddd6e5906fdfbfbab2c55fe866e"
+  }
  },
  {
   "id": "M3",
@@ -96,6 +102,9 @@
    "Keeps 44 of 46 correct entities"
   ],
   "size_mb": 581,
-  "hub": null
+  "hub": {
+   "repo": "cs-hug/documind-entities",
+   "revision": "d8e30253a8a42af1fcf971eec51843dc190f363a"
+  }
  }
 ]
