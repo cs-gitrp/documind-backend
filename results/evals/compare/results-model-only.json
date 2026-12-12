@@ -1,8 +1,8 @@
 {
- "recall": 0.941,
+ "recall": 1.0,
  "material_seeds": 17,
  "invented_rows": 1,
- "rows": 17,
+ "rows": 18,
  "wording_seeds": 4,
  "wording_reported": 1,
  "targets": {
@@ -29,11 +29,12 @@
     "only_b_candidates": 0,
     "dropped_same_text": 1,
     "dropped_rewording": 2,
-    "rows": 9,
+    "rows": 10,
     "verified": true,
-    "batches": 2
+    "batches": 2,
+    "batches_failed": 0
    },
-   "rows": 9,
+   "rows": 10,
    "invented": 1
   },
   "northwind-q3-2026.txt": {
@@ -53,7 +54,8 @@
     "dropped_rewording": 0,
     "rows": 8,
     "verified": true,
-    "batches": 1
+    "batches": 1,
+    "batches_failed": 0
    },
    "rows": 8,
    "invented": 0
@@ -109,7 +111,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    8
+    9
    ]
   },
   {
@@ -239,7 +241,9 @@
     "within"
    ],
    "doc": "nist-csf-2.0.pdf",
-   "found_by": []
+   "found_by": [
+    8
+   ]
   },
   {
    "kind": "number",
@@ -594,6 +598,32 @@
       "page": 9
      }
     ]
+   },
+   "doc": "nist-csf-2.0.pdf",
+   "invented": false
+  },
+  {
+   "topic": "Supplier incident reporting",
+   "kind": "only_b",
+   "difference": "nist-csf-2.0.pdf (B) includes a requirement for suppliers to report incidents within 24 hours, which is absent in nist-csf-2.0.pdf (A).",
+   "a": null,
+   "b": {
+    "text": "Every supplier must report a security incident to the customer within 24 hours.",
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 25,
+      "page": 10
+     }
+    ]
+   },
+   "closest": {
+    "doc": "a",
+    "chunk_id": 22,
+    "page": 9,
+    "text": "DETECT enables the timely discovery and analysis of anomalies, indicators of compromise, and other potentially adverse events that may indicate that cybersecurity attacks and incidents are occurring. This Function supports successful incident response and recovery activities. \u2022 RESPOND (RS) \u2014 Actions regarding a detected cybersecurity incident are taken. RESPOND supports the ability to contain the",
+    "similarity": 0.363
    },
    "doc": "nist-csf-2.0.pdf",
    "invented": false

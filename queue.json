@@ -150,9 +150,10 @@
  },
  "compare_model@3": {
   "runs": 1,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-12 07:11 UTC",
-  "crashes": 0
+  "state": "done",
+  "detail": "0 min",
+  "at": "2026-12-12 07:12 UTC",
+  "crashes": 0,
+  "code": "4954129"
  }
 }
