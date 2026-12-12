@@ -3,14 +3,11 @@ Score M2 the way the app runs it (services/verifier.py on ONNX Runtime).
 
   VERIFIER_MODEL_DIR=training/m2_verifier/model python -m training.m2_verifier.evaluate [--llm-timing 10]
 
-1. Agreement with the LLM verifier on held-out passages (test split): 3-way accuracy, macro-F1, Cohen's kappa,
-   and supported-vs-not. Target (PRD M2): >= 90%.
-2. Confidence threshold, chosen on the validation split only: the lowest threshold whose confident verdicts
-   agree with the LLM >= 95%. Reported on test: share of claims the model decides (no LLM call) and their
-   agreement.
-3. Hand-labelled set (data/human_test.jsonl, 200 pairs from test passages): accuracy against the human label
-   for the LLM alone, the model alone, and the shipped hybrid (model when confident, LLM otherwise).
-4. Speed per claim: model vs the LLM verifier (timed on a few real calls). Target: >= 10x faster.
+The app trusts only a confident "yes" (from `yes_at` in verifier.json, set by train.py's cross-validation); every other
+claim goes to the LLM. Nothing here chooses anything: three sets the model never saw are scored once.
+  test    the test split of pairs.jsonl (LLM labels): accuracy (target, PRD M2: >= 90%) and how often a trusted yes is right
+  human   72 of those pairs labelled by hand: the model, the LLM, and the two together as the app uses them
+  held    sentences copied from, or damaged versions of, passages in four documents that gave no training pair
 Writes training/m2_verifier/results.json.
 """
 
@@ -18,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import statistics
 import time
@@ -25,118 +23,78 @@ from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LABELS = ("yes", "partial", "no")
 
 
-def _acc(g: list[str], p: list[str]) -> float:
-    return round(sum(a == b for a, b in zip(g, p)) / max(len(g), 1), 4)
+def interval(k: int, n: int) -> list[float]:
+    """95% Wilson interval."""
+    if not n:
+        return [0.0, 1.0]
+    p, z = k / n, 1.96
+    mid, half = (p + z * z / 2 / n) / (1 + z * z / n), z * math.sqrt(p * (1 - p) / n + z * z / 4 / n / n) / (1 + z * z / n)
+    return [round(mid - half, 3), round(mid + half, 3)]
 
 
-def _bin(lbl: str) -> str:
-    return "supported" if lbl in ("yes", "partial") else "no"
+def rate(hits: list[bool]) -> dict:
+    return {"right": sum(hits), "n": len(hits), "rate": round(sum(hits) / len(hits), 4) if hits else None, "ci": interval(sum(hits), len(hits))}
 
 
-def _macro_f1(g: list[str], p: list[str]) -> float:
-    f = []
-    for lbl in LABELS:
-        tp = sum(a == lbl and b == lbl for a, b in zip(g, p))
-        fp = sum(a != lbl and b == lbl for a, b in zip(g, p))
-        fn = sum(a == lbl and b != lbl for a, b in zip(g, p))
-        f.append(2 * tp / max(2 * tp + fp + fn, 1))
-    return round(sum(f) / len(f), 4)
-
-
-def _kappa(g: list[str], p: list[str]) -> float:
-    n = len(g)
-    po = sum(a == b for a, b in zip(g, p)) / n
-    cg, cp = Counter(g), Counter(p)
-    pe = sum(cg[lbl] * cp[lbl] for lbl in LABELS) / (n * n)
-    return round((po - pe) / (1 - pe), 4) if pe < 1 else 1.0
-
-
-def _verdicts(model, rows: list[dict]) -> tuple[list[str], list[float], list[float]]:
-    labels, conf, ms = [], [], []
-    model.judge("warm up the model", ["A warm-up passage."])
-    for r in rows:
-        t = time.perf_counter()
-        v = model.judge(r["claim"], [r["passage"]])
-        ms.append((time.perf_counter() - t) * 1000)
-        labels.append(v.label)
-        conf.append(v.confidence)
-    return labels, conf, ms
+def score(rows: list[dict], key: str, said: list[str], conf: list[float], yes_at: float) -> dict:
+    gold = [r[key] for r in rows]
+    trusted = [g == "yes" for g, s, c in zip(gold, said, conf) if s == "yes" and c >= yes_at]
+    true = [s == "yes" and c >= yes_at for g, s, c in zip(gold, said, conf) if g == "yes"]
+    return {"accuracy": rate([g == s for g, s in zip(gold, said)]), "trusted_yes": rate(trusted), "true_claims_trusted": rate(true),
+            "confusion": dict(Counter(f"{g}->{s}" for g, s in zip(gold, said) if g != s))}
 
 
 def main() -> None:
     from services.verifier import Verifier
+    from training.m2_verifier.augment import load_extra
     from training.m2_verifier.train import load, split
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("--llm-timing", type=int, default=10, help="real LLM verifier calls to time (0 to skip)")
+    ap.add_argument("--llm-timing", type=int, default=0, help="real LLM verifier calls to time")
     args = ap.parse_args()
     model = Verifier(Path(os.environ["VERIFIER_MODEL_DIR"]))
     sets = split()
-    report: dict = {"sizes": {k: len(v) for k, v in sets.items()},
-                    "label_mix_test": dict(Counter(r["label"] for r in sets["test"])),
-                    "teachers": dict(Counter(r.get("teacher", "?") for r in sets["train"] + sets["val"] + sets["test"]))}
+    test, human, held = sets["test"], load("human_test.jsonl"), load_extra("held")
+    model.judge("warm up the model", ["A warm-up passage."])
+    ms: list[float] = []
 
-    # 2. Threshold on validation.
-    vp, vc, _ = _verdicts(model, sets["val"])
-    vg = [r["label"] for r in sets["val"]]
-    threshold = 1.0
-    for t in [x / 100 for x in range(50, 100)]:
-        sel = [i for i, c in enumerate(vc) if c >= t]
-        if len(sel) >= 20 and _acc([vg[i] for i in sel], [vp[i] for i in sel]) >= 0.95:
-            threshold = t
-            break
-    report["threshold"] = {"value": threshold, "chosen_on": "val", "rule": "lowest with >= 95% agreement on confident verdicts"}
+    def judge(rows: list[dict]) -> tuple[list[str], list[float]]:
+        out = []
+        for r in rows:
+            t = time.perf_counter()
+            out.append(model.judge(r["claim"], [r["passage"]]))
+            ms.append((time.perf_counter() - t) * 1000)
+        return [v.label for v in out], [v.confidence for v in out]
 
-    # 1. Agreement on test.
-    tp, tc, tms = _verdicts(model, sets["test"])
-    tg = [r["label"] for r in sets["test"]]
-    sel = [i for i, c in enumerate(tc) if c >= threshold]
-    report["agreement_test"] = {
-        "accuracy": _acc(tg, tp), "macro_f1": _macro_f1(tg, tp), "kappa": _kappa(tg, tp),
-        "supported_vs_not": _acc([_bin(x) for x in tg], [_bin(x) for x in tp]),
-        "confident_share": round(len(sel) / len(tg), 4),
-        "confident_accuracy": _acc([tg[i] for i in sel], [tp[i] for i in sel]),
-        "confusion": dict(Counter(f"{g}->{p}" for g, p in zip(tg, tp) if g != p)),
-    }
-    tms.sort()
-    report["model_ms_per_claim"] = {"p50": round(tms[len(tms) // 2], 1), "p95": round(tms[int(len(tms) * 0.95)], 1)}
-
-    # 3. Hand-labelled set.
-    human = load("human_test.jsonl")
+    report: dict = {"sizes": {k: len(v) for k, v in sets.items()}, "yes_at": model.yes_at,
+                    "teachers": dict(Counter(r.get("teacher", "?") for v in sets.values() for r in v)),
+                    "test": score(test, "label", *judge(test), model.yes_at)}
+    ms.sort()
+    report["model_ms_per_claim"] = {"p50": round(ms[len(ms) // 2], 1), "p95": round(ms[int(len(ms) * 0.95)], 1)}
     if human:
-        hp, hc, _ = _verdicts(model, human)
-        hg = [r["human_label"] for r in human]
-        hl = [r["label"] for r in human]                      # the LLM teacher's label
-        hybrid = [p if c >= threshold else llm for p, c, llm in zip(hp, hc, hl)]
-        report["human_test"] = {
-            "n": len(human), "llm_vs_human": _acc(hg, hl), "model_vs_human": _acc(hg, hp), "hybrid_vs_human": _acc(hg, hybrid),
-            "llm_vs_human_binary": _acc([_bin(x) for x in hg], [_bin(x) for x in hl]),
-            "model_vs_human_binary": _acc([_bin(x) for x in hg], [_bin(x) for x in hp]),
-            "hybrid_vs_human_binary": _acc([_bin(x) for x in hg], [_bin(x) for x in hybrid]),
-            "llm_calls_saved": round(sum(c >= threshold for c in hc) / len(hc), 4),
-        }
-
-    # 4. LLM speed on real calls (one passage's claims per call, like the app's batched check).
+        said, conf = judge(human)
+        both = [s if s == "yes" and c >= model.yes_at else r["label"] for r, s, c in zip(human, said, conf)]
+        report["human"] = {**score(human, "human_label", said, conf, model.yes_at), "llm": rate([r["human_label"] == r["label"] for r in human]),
+                           "as_used": rate([r["human_label"] == b for r, b in zip(human, both)]),
+                           "llm_calls_saved": round(sum(s == "yes" and c >= model.yes_at for s, c in zip(said, conf)) / len(human), 4)}
+    if held:
+        report["held"] = score(held, "label", *judge(held), model.yes_at)
     if args.llm_timing:
         import config  # noqa: F401  (loads .env)
         from services.structured import llm_verify_statements
 
-        by_pid: dict[str, list[dict]] = {}
-        for r in sets["test"]:
-            by_pid.setdefault(r["pid"], []).append(r)
+        by_passage: dict[str, list[dict]] = {}
+        for r in test:
+            by_passage.setdefault(r["pid"], []).append(r)
         per_claim = []
-        for rows in list(by_pid.values())[: args.llm_timing]:
+        for rows in list(by_passage.values())[: args.llm_timing]:
             t = time.perf_counter()
-            out = llm_verify_statements([(r["claim"], [1]) for r in rows], [{"chunk": rows[0]["passage"]}])
-            if out is not None:
+            if llm_verify_statements([(r["claim"], [1]) for r in rows], [{"chunk": rows[0]["passage"]}]) is not None:
                 per_claim.append((time.perf_counter() - t) * 1000 / len(rows))
         if per_claim:
-            llm = statistics.median(per_claim)
-            report["llm_ms_per_claim"] = round(llm, 1)
-            report["speedup"] = round(llm / report["model_ms_per_claim"]["p50"], 1)
+            report["llm_ms_per_claim"] = round(statistics.median(per_claim), 1)
     (HERE / "results.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     print(json.dumps(report, indent=1))
 

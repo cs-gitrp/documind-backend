@@ -4,48 +4,136 @@
   "val": 136,
   "test": 288
  },
- "label_mix_test": {
-  "no": 192,
-  "yes": 88,
-  "partial": 8
- },
+ "yes_at": 0.995,
  "teachers": {
   "groq:openai/gpt-oss-120b": 360,
   "gemini:gemini-3.5-flash-lite": 1118
  },
- "threshold": {
-  "value": 0.96,
-  "chosen_on": "val",
-  "rule": "lowest with >= 95% agreement on confident verdicts"
- },
- "agreement_test": {
-  "accuracy": 0.8299,
-  "macro_f1": 0.6227,
-  "kappa": 0.6671,
-  "supported_vs_not": 0.8438,
-  "confident_share": 0.5208,
-  "confident_accuracy": 0.94,
+ "test": {
+  "accuracy": {
+   "right": 256,
+   "n": 288,
+   "rate": 0.8889,
+   "ci": [
+    0.847,
+    0.92
+   ]
+  },
+  "trusted_yes": {
+   "right": 51,
+   "n": 53,
+   "rate": 0.9623,
+   "ci": [
+    0.872,
+    0.99
+   ]
+  },
+  "true_claims_trusted": {
+   "right": 51,
+   "n": 88,
+   "rate": 0.5795,
+   "ci": [
+    0.475,
+    0.677
+   ]
+  },
   "confusion": {
-   "no->yes": 11,
-   "no->partial": 24,
+   "no->partial": 7,
+   "partial->no": 11,
    "yes->no": 7,
-   "partial->no": 3,
-   "partial->yes": 3,
-   "yes->partial": 1
+   "partial->yes": 5,
+   "no->yes": 2
   }
  },
  "model_ms_per_claim": {
-  "p50": 135.2,
-  "p95": 422.6
+  "p50": 131.4,
+  "p95": 185.1
  },
- "human_test": {
-  "n": 72,
-  "llm_vs_human": 0.8889,
-  "model_vs_human": 0.8056,
-  "hybrid_vs_human": 0.9028,
-  "llm_vs_human_binary": 0.8889,
-  "model_vs_human_binary": 0.8056,
-  "hybrid_vs_human_binary": 0.9028,
-  "llm_calls_saved": 0.4861
+ "human": {
+  "accuracy": {
+   "right": 64,
+   "n": 72,
+   "rate": 0.8889,
+   "ci": [
+    0.796,
+    0.943
+   ]
+  },
+  "trusted_yes": {
+   "right": 12,
+   "n": 12,
+   "rate": 1.0,
+   "ci": [
+    0.757,
+    1.0
+   ]
+  },
+  "true_claims_trusted": {
+   "right": 12,
+   "n": 21,
+   "rate": 0.5714,
+   "ci": [
+    0.365,
+    0.755
+   ]
+  },
+  "confusion": {
+   "no->partial": 1,
+   "partial->no": 6,
+   "yes->no": 1
+  },
+  "llm": {
+   "right": 64,
+   "n": 72,
+   "rate": 0.8889,
+   "ci": [
+    0.796,
+    0.943
+   ]
+  },
+  "as_used": {
+   "right": 65,
+   "n": 72,
+   "rate": 0.9028,
+   "ci": [
+    0.813,
+    0.952
+   ]
+  },
+  "llm_calls_saved": 0.1667
+ },
+ "held": {
+  "accuracy": {
+   "right": 754,
+   "n": 775,
+   "rate": 0.9729,
+   "ci": [
+    0.959,
+    0.982
+   ]
+  },
+  "trusted_yes": {
+   "right": 321,
+   "n": 322,
+   "rate": 0.9969,
+   "ci": [
+    0.983,
+    0.999
+   ]
+  },
+  "true_claims_trusted": {
+   "right": 321,
+   "n": 374,
+   "rate": 0.8583,
+   "ci": [
+    0.819,
+    0.89
+   ]
+  },
+  "confusion": {
+   "no->yes": 13,
+   "yes->no": 5,
+   "no->partial": 3
+  }
  }
 }

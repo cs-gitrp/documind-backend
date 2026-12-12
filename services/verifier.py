@@ -26,10 +26,9 @@ features.register("fast_verifier", default=True)
 
 MODEL_REPO = os.getenv("VERIFIER_MODEL_REPO", "cs-hug/documind-verifier")
 MODEL_REVISION = os.getenv("VERIFIER_MODEL_REVISION", "main")
-# Below this the model's verdict goes to the LLM (set on validation data; see training/m2_verifier).
-# Measured on the validation split (training/m2_verifier/results.json): the lowest threshold whose confident
-# verdicts agree with the LLM verifier >= 95% (0.94 on test, 52% of claims decided without an LLM call).
-CONFIDENCE = float(os.getenv("VERIFIER_CONFIDENCE", "0.96"))
+# From this confidence a "yes" is trusted without asking the LLM, for a model whose verifier.json doesn't say (`yes_at`,
+# set by training/m2_verifier/train.py: the lowest at which it is right >= 95% of the time on documents it never saw).
+CONFIDENCE = 0.96
 
 _SENTENCES = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])|\n+")
 _CITE = re.compile(r"\[(\d{1,2})\]|【(\d{1,2})(?:†[^】]*)?】")
@@ -57,6 +56,7 @@ class Verifier:
         cfg = json.loads((path / "verifier.json").read_text(encoding="utf-8"))
         self.labels: list[str] = cfg["labels"]
         self.max_len = int(cfg.get("max_len", 384))
+        self.yes_at = float(os.getenv("VERIFIER_CONFIDENCE") or cfg.get("yes_at") or CONFIDENCE)
         self.tokenizer = Tokenizer.from_file(str(path / "tokenizer.json"))
         self.tokenizer.enable_truncation(max_length=self.max_len, strategy="only_first")
         self.tokenizer.enable_padding(pad_id=self.tokenizer.token_to_id("[PAD]") or 0, pad_token="[PAD]")
@@ -82,7 +82,7 @@ class Verifier:
         """The best verdict over the passages the claim cites (a claim needs only one passage to back it)."""
         if not passages:
             return Verdict("no", 1.0, "")
-        p = self.probs([(text, claim) for text in passages])
+        p = self.probs([(" ".join(text.split()), claim) for text in passages])        # one line, as in training
         yes, partial = self.labels.index("yes"), self.labels.index("partial")
         best = int(np.argmax(p[:, yes] + 0.5 * p[:, partial]))
         i = int(p[best].argmax())
@@ -154,5 +154,5 @@ def verify_items(items: list[tuple[str, list[int]]], passages: list[str]) -> lis
     for claim, cites in items:
         ctx = [passages[c - 1] for c in cites if 1 <= c <= len(passages)] or passages
         v = model.judge(claim, ctx)
-        out.append(v if v.label == "yes" and v.confidence >= CONFIDENCE else None)
+        out.append(v if v.label == "yes" and v.confidence >= model.yes_at else None)
     return out

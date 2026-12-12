@@ -66,44 +66,50 @@ def _speed_row(r: dict) -> str:
     p50 = r.get("model_ms_per_claim", {}).get("p50")
     if p50 is None:
         return "| Speed per claim on CPU | not measured |"
-    if r.get("llm_ms_per_claim") and r.get("speedup"):
-        return f"| Speed per claim on CPU vs the LLM | {p50:.0f} ms vs {r['llm_ms_per_claim']:.0f} ms ({r['speedup']}x faster) |"
+    if r.get("llm_ms_per_claim"):
+        return f"| Speed per claim on CPU vs the LLM | {p50:.0f} ms vs {r['llm_ms_per_claim']:.0f} ms |"
     return f"| Speed per claim on CPU | {p50:.0f} ms (the LLM verifier hasn't been timed yet) |"
 
 
-def _target_note(a: dict) -> str:
-    acc = a.get("accuracy", 0)
-    if acc >= 0.90:
-        return f"Meets the project's target of 90% agreement with the LLM verifier ({acc:.1%})."
-    return (f"**Below the project's target** of 90% agreement with the LLM verifier on its own ({acc:.1%}). DocuMind "
-            "therefore trusts it only above the confidence threshold and sends every other claim to the LLM.")
+def _rate(x: dict) -> str:
+    lo, hi = x.get("ci", [0, 1])
+    return f"{x.get('rate') or 0:.1%} ({x.get('right', 0)} of {x.get('n', 0)}; 95% interval {lo:.0%} to {hi:.0%})"
+
+
+def _target_note(accuracy: float) -> str:
+    if accuracy >= 0.90:
+        return f"Meets the project's target of 90% agreement with the LLM verifier ({accuracy:.1%})."
+    return (f"**Below the project's target** of 90% agreement with the LLM verifier on its own ({accuracy:.1%}). DocuMind "
+            "therefore trusts only a confident `yes` and sends every other claim to the LLM, so the model alone never "
+            "rejects a statement.")
 
 
 def verifier_card() -> tuple[Path, list[str]]:
     out = HERE / "m2_verifier" / "model"
-    r = _json(HERE / "m2_verifier" / "results.json")
-    a, h = r.get("agreement_test", {}), r.get("human_test", {})
+    r, t = _json(HERE / "m2_verifier" / "results.json"), _json(HERE / "m2_verifier" / "train_report.json")
+    test, human, held = r.get("test", {}), r.get("human", {}), r.get("held", {})
     write_card(
         out, license="apache-2.0", languages="[en]", base="cross-encoder/nli-deberta-v3-xsmall", pipeline_tag="text-classification",
         title="DocuMind claim verifier (M2)",
         summary="Given a passage and a claim, says whether the passage supports the claim: `yes`, `partial` (the core is "
-                "there but a detail isn't) or `no`. DocuMind checks answers with it first and asks an LLM only about the "
-                "claims it is unsure of.",
+                "there but a detail isn't) or `no`. DocuMind checks statements with it first: a confident `yes` is accepted, "
+                "and every other claim goes to an LLM.",
         folder="m2_verifier",
-        data=f"{r.get('sizes', {}).get('train', '?')} (passage, claim) training pairs. Claims of mixed faithfulness were "
-             "written by an LLM about passages of public-domain documents; every pair was labelled by DocuMind's LLM "
-             "verifier (its evidence quote checked against the passage). Splits are by passage. "
-             f"{h.get('n', '?')} test pairs were also labelled by hand.",
-        results=f"| Metric | Result |\n|---|---|\n| Agreement with the LLM verifier (held-out passages) | **{a.get('accuracy', 0):.1%}** "
-                f"(supported vs not: {a.get('supported_vs_not', 0):.1%}, kappa {a.get('kappa', 0):.2f}) |\n"
-                f"| Claims decided without an LLM call (confidence >= {r.get('threshold', {}).get('value', '?')}) | "
-                f"{a.get('confident_share', 0):.0%}, agreeing {a.get('confident_accuracy', 0):.1%} |\n"
-                f"| Hand-labelled set: LLM / model / model+LLM | {h.get('llm_vs_human', 0):.1%} / {h.get('model_vs_human', 0):.1%} / "
-                f"{h.get('hybrid_vs_human', 0):.1%} |\n" + _speed_row(r) + "\n\n" + _target_note(a),
-        usage="`model.onnx` + `tokenizer.json` + `verifier.json` (output index -> label). Input pair is (passage, claim), "
-              f"passage truncated to 384 tokens. See `services/verifier.py` in [{REPO}]({REPO}).",
-        limits="English passages. Sentence-level claims; long multi-fact sentences are harder. 'partial' is the least "
-               "reliable label, which is why low-confidence verdicts go to the LLM.",
+        data=f"{t.get('labelled', '?')} (passage, claim) pairs written by an LLM about public-domain documents and labelled by "
+             "DocuMind's LLM verifier (its evidence quote checked against the passage), plus sentences copied from passages "
+             f"and the same kind of sentence with one thing changed ({t.get('augmented', '?')} pairs). Splits are by passage; the base "
+             "model and the confidence threshold come from cross-validation with whole documents held out. The test sets were "
+             "only scored.",
+        results=f"| Metric | Result |\n|---|---|\n| Agreement with the LLM verifier, unseen passages | **{_rate(test.get('accuracy', {}))}** |\n"
+                f"| Agreement with a person | {_rate(human.get('accuracy', {}))}; the LLM verifier: {_rate(human.get('llm', {}))} |\n"
+                f"| A `yes` from confidence {r.get('yes_at', '?')} is right | {_rate(test.get('trusted_yes', {}))} |\n"
+                f"| True claims accepted without an LLM call | {_rate(test.get('true_claims_trusted', {}))} |\n"
+                f"| Copied and altered sentences, unseen documents | {_rate(held.get('accuracy', {}))} |\n" + _speed_row(r)
+                + "\n\n" + _target_note(test.get("accuracy", {}).get("rate") or 0),
+        usage="`model.onnx` + `tokenizer.json` + `verifier.json` (output index -> label; `yes_at`, the confidence from which a "
+              f"`yes` is trusted). Input pair is (passage, claim), passage truncated to 384 tokens. See `services/verifier.py` in [{REPO}]({REPO}).",
+        limits="English passages. Sentence-level claims; long multi-fact sentences are harder. Its main mistake is a claim that "
+               "swaps who did what. `partial` is the least reliable label.",
         license_note="Apache-2.0, like the base model.",
     )
     return out, ["model.onnx", "tokenizer.json", "verifier.json"]
@@ -158,7 +164,7 @@ def summary(published: dict[str, str] | None = None) -> list[dict]:
     n1 = sum(1 for line in (HERE / "m1_intent" / "data" / "train.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()) \
         if (HERE / "m1_intent" / "data" / "train.jsonl").exists() else None
     r2 = _json(HERE / "m2_verifier" / "results.json")
-    a2, h2 = r2.get("agreement_test", {}), r2.get("human_test", {})
+    a2, h2 = r2.get("test", {}), r2.get("human", {})
     r4 = _json(HERE / "m4_entities" / "heldout.json").get("result", {})
     p4 = _json(HERE / "m4_entities" / "parity.json").get("model-fp32.onnx", {})
     return [
@@ -174,14 +180,15 @@ def summary(published: dict[str, str] | None = None) -> list[dict]:
                    f"{r1.get('routing', {}).get('no_answer_routed', '?')} of {r1.get('routing', {}).get('answerable', '?')} answerable messages left unanswered"],
          "size_mb": round(r1["model_mb"]) if r1.get("model_mb") else None, "hub": hub("M1", "documind-intent")},
         {"id": "M2", "name": "Claim verifier", "role": "Checks each sentence of an answer against its passage; the LLM gets only the unsure ones",
-         "base": "cross-encoder/nli-deberta-v3-xsmall", "method": "fine-tuned on LLM-verifier labels, ONNX",
+         "base": "cross-encoder/nli-deberta-v3-xsmall", "method": "fine-tuned on LLM-verifier labels and altered sentences, ONNX",
          "status": "hybrid", "languages": ["en"], "license": "Apache-2.0",
-         "headline": {"metric": f"agreement with {h2.get('n', '?')} hand-labelled claims",
-                      "model": h2.get("hybrid_vs_human"), "model_name": "model + LLM", "baseline": h2.get("llm_vs_human"),
+         "headline": {"metric": f"agreement with {h2.get('accuracy', {}).get('n', '?')} hand-labelled claims",
+                      "model": h2.get("as_used", {}).get("rate"), "model_name": "model + LLM", "baseline": h2.get("llm", {}).get("rate"),
                       "baseline_name": "LLM verifier alone"},
-         "facts": [f"Alone: {a2.get('accuracy', 0):.0%} agreement with the LLM verifier (target 90%: not met)" if a2 else None,
-                   f"Decides {a2.get('confident_share', 0):.0%} of claims itself, agreeing {a2.get('confident_accuracy', 0):.0%}" if a2 else None,
-                   f"{h2.get('llm_calls_saved', 0):.0%} fewer verifier LLM calls" if h2 else None,
+         "facts": [f"Alone: {a2['accuracy']['rate']:.0%} agreement with the LLM verifier on {a2['accuracy']['n']} unseen claims (target 90%: "
+                   f"{'met' if a2['accuracy']['rate'] >= 0.9 else 'not met'})" if a2 else None,
+                   f"Only its confident yes is trusted: right {a2['trusted_yes']['right']} of {a2['trusted_yes']['n']} times" if a2 else None,
+                   f"Accepts {a2['true_claims_trusted']['rate']:.0%} of true claims without an LLM call" if a2 else None,
                    f"{r2.get('model_ms_per_claim', {}).get('p50', 0):.0f} ms per claim on CPU" if r2 else None],
          "size_mb": _mb(HERE / "m2_verifier" / "model" / "model.onnx"), "hub": hub("M2", "documind-verifier")},
         {"id": "M3", "name": "Search embeddings", "role": "Retrieval tuned on non-benchmark documents; ships only if the benchmark improves",
