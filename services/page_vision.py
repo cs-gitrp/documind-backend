@@ -56,7 +56,13 @@ FIGURE_NOTE = "Described by an AI model from the chart image; values are approxi
 
 def _ruling_lines(page: fitz.Page) -> int:
     """Long straight dark runs on a 50 dpi render: table rules, chart axes and frames (scanned pages)."""
-    pix = page.get_pixmap(dpi=50, colorspace=fitz.csGRAY)
+    from services.pages import PageTooLarge, render_dpi
+
+    try:
+        dpi = render_dpi(page, 50)          # a page too large to render is never picked for the page models
+    except PageTooLarge:
+        return 0
+    pix = page.get_pixmap(dpi=dpi, colorspace=fitz.csGRAY)
     dark = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.h, pix.w) < 200
     count = 0
     for m, size in ((dark, pix.w), (dark.T, pix.h)):
@@ -102,8 +108,10 @@ def select_pages(path: str, kinds: list[str], limit: int = MAX_PAGES, scan_limit
 
 
 def render(path: str, pages: list[int], dpi: int = PAGE_DPI) -> list[bytes]:
+    from services.pages import render_dpi
+
     doc = fitz.open(path)
-    return [doc[p - 1].get_pixmap(dpi=dpi).tobytes("png") for p in pages]
+    return [doc[p - 1].get_pixmap(dpi=render_dpi(doc[p - 1], dpi, min_dpi=1)).tobytes("png") for p in pages]
 
 
 # ── 2. The models (GPU; CPU only when VISION_CPU=1) ──
@@ -438,6 +446,8 @@ def figure_chunks(f: Figure, chart: dict, max_chars: int = 1024) -> list[str]:
 
 
 def crops(path: str, figures: list[Figure]) -> list[bytes]:
+    from services.pages import render_dpi
+
     doc = fitz.open(path)
     out = []
     for f in figures:
@@ -445,7 +455,7 @@ def crops(path: str, figures: list[Figure]) -> list[bytes]:
         W, H = page.rect.width, page.rect.height
         x0, y0, x1, y1 = f.box
         clip = fitz.Rect(x0 / GRID * W, y0 / GRID * H, x1 / GRID * W, y1 / GRID * H)
-        out.append(page.get_pixmap(dpi=CHART_DPI, clip=clip).tobytes("png"))
+        out.append(page.get_pixmap(dpi=render_dpi(page, CHART_DPI, clip=clip, min_dpi=1), clip=clip).tobytes("png"))
     return out
 
 

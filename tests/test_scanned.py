@@ -204,3 +204,14 @@ def test_a_scanned_pdf_is_ocred_in_the_limited_child_process(tmp_path, monkeypat
     assert report["ocr_pages"] == 1 and seen == ["Reading scanned page 1 of 1"]
     assert _words(TEXT)[:4] == _words(page_texts[0]["text"])[:4]
     assert _words(TEXT)[:4] == _words(fitz.open(path)[0].get_text())[:4]          # the text layer was written
+
+
+def test_vision_renders_are_capped_too():
+    from services import page_vision
+
+    doc = fitz.open()
+    doc.new_page(width=14400, height=14400)
+    assert page_vision._ruling_lines(doc[0]) == 0                # too large: never picked for the page models
+    clip = fitz.Rect(0, 0, 7200, 7200)                           # a 100-inch chart crop at 288 dpi: 829 M pixels
+    dpi = pages.render_dpi(doc[0], page_vision.CHART_DPI, clip=clip, min_dpi=1)
+    assert (100 * dpi) ** 2 <= pages.MAX_RENDER_PIXELS
