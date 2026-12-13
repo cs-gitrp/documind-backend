@@ -26,5 +26,7 @@
 | Compare (different documents, long): rows that are real differences | 30 of 33 (91%) | 76% to 97% | gemini-3.5-flash-lite, gpt-oss-120b, gpt-oss-20b | 2026-12-12 | 8d14222 |
 | Notebook report: sentences backed by the pins | 30 of 30 (100%) | 89% to 100% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-11 | 6101e2f |
 | Concept maps: statements backed by the document | 90 of 94 (96%) | 90% to 98% | see the result file | 2026-12-12 | 8d14222 |
+| Study mode: quiz answers backed by the document | 22 of 23 (96%) | 79% to 99% | see the result file | 2026-12-13 | 8d14222 |
+| Study mode: flashcards backed by the document | 34 of 34 (100%) | 90% to 100% | see the result file | 2026-12-13 | 8d14222 |
 
 Statements are judged by gpt-oss-120b ("yes" or "partial" counts as backed). Not listed: evals still to run.

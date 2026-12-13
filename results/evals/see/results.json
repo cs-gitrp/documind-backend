@@ -54,35 +54,44 @@
  },
  "study": {
   "nist-ai-rmf-1.0.pdf": {
-   "questions": 8,
-   "cards": 8,
-   "judged": 8,
-   "answers_supported": 1.0,
+   "questions": 7,
+   "cards": 10,
+   "judged": 7,
+   "cards_judged": 10,
+   "unjudged": 0,
+   "cards_supported": 1.0,
+   "answers_supported": 0.8571,
    "stats": {
     "passages": 24,
     "of": 136,
+    "dropped_uncited": 0,
+    "dropped_unsupported": 3,
+    "dropped_malformed": 0
+   }
+  },
+  "nist-csf-2.0.pdf": {
+   "questions": 8,
+   "cards": 12,
+   "judged": 8,
+   "cards_judged": 12,
+   "unjudged": 0,
+   "cards_supported": 1.0,
+   "answers_supported": 1.0,
+   "stats": {
+    "passages": 24,
+    "of": 92,
     "dropped_uncited": 0,
     "dropped_unsupported": 0,
     "dropped_malformed": 0
    }
   },
-  "nist-csf-2.0.pdf": {
-   "questions": 6,
-   "cards": 12,
-   "judged": 6,
-   "answers_supported": 0.8333,
-   "stats": {
-    "passages": 24,
-    "of": 92,
-    "dropped_uncited": 0,
-    "dropped_unsupported": 2,
-    "dropped_malformed": 0
-   }
-  },
   "northwind-q3-2026.txt": {
    "questions": 8,
-   "cards": 10,
+   "cards": 12,
    "judged": 8,
+   "cards_judged": 12,
+   "unjudged": 0,
+   "cards_supported": 1.0,
    "answers_supported": 1.0,
    "stats": {
     "passages": 2,
