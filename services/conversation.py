@@ -121,6 +121,17 @@ def wants_reasoning(query: str) -> bool:
     return bool(_OPINION.search(query))
 
 
+# A passage the user quotes ("Explain this part: “...”", the extension's selection actions). Unclosed counts too: a
+# selection cut at 400 letters ends in "…”" or nothing.
+QUOTED = re.compile(r'“[^”]*(?:”|$)|„[^“”]*(?:[“”]|$)|«[^»]*(?:»|$)|"[^"]*"')   # a lone " may be inches
+QUOTE_WORDS = 6
+
+
+def quotes_a_passage(query: str) -> bool:
+    """True when the message quotes a passage: it says what it's about, so it needs no follow-up rewrite."""
+    return any(len(m.group(0).split()) >= QUOTE_WORDS for m in QUOTED.finditer(query))
+
+
 # How-to-answer phrases that only add noise to a search ("based on your reasoning, not the docs, …").
 _META = re.compile(
     r"\b(based on|using|with|from) your (own )?(reasoning|opinion|judg(e)?ment|view|knowledge)\b"
@@ -224,10 +235,12 @@ def prepare_turn(query: str, history: list[dict] | None, language: str | None = 
 
 def _prepare(query: str, hist: list[dict]) -> Turn:
     reasoning = wants_reasoning(query)
-    if not hist:
+    if not hist or quotes_a_passage(query):
+        # A quoted passage is its own subject: the rewrite reduced "Explain this part: “<three sentences>”" to
+        # "What does the passage mean?", and search found the reference list (12 Dec 2026).
         # The answer step keeps "in your opinion": without it, "Which risk is the most serious?" reads as a
         # fact question the document doesn't answer, and the model refuses. Only retrieval drops it.
-        return Turn(query, query, reasoning, [])
+        return Turn(query, query, reasoning, hist)
 
     from services.claim_check import parse_json_object
     from services.llm_router import AllProvidersFailed, complete
@@ -254,6 +267,10 @@ def _prepare(query: str, hist: list[dict]) -> Turn:
 
 FOLLOWUP_RULE = """This continues a conversation (earlier turns are above). Use them to understand what the question
 refers to, but take every fact from the passages below, not from earlier answers."""
+
+QUOTE_RULE = """The user quoted text from the document. Find it in the passages and do what they ask with it (explain it,
+simplify it, summarise it, say what it means), using those passages and citing them. That counts as found: reply
+"I cannot find this information" only if the quoted text is in none of the passages."""
 
 REASONING_RULE = f"""The user is asking for your judgement. First state the relevant facts from the passages, with citations.
 Then add a short section that starts with the line **{REASONING_HEADING}** and answer the question
@@ -288,6 +305,10 @@ def extra_rules(turn: Turn | None) -> str:
     parts = []
     if turn.history:
         parts.append(FOLLOWUP_RULE)
+    if quotes_a_passage(turn.original):
+        # "Explain this part: <passage>" as a follow-up got "I cannot find this information" 3 times in 5, with the
+        # passage first in the context: an explanation isn't literally in the document (12 Dec 2026)
+        parts.append(QUOTE_RULE)
     if turn.reasoning:
         parts.append(REASONING_RULE)
     if turn.spoken:

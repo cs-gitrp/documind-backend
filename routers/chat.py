@@ -338,6 +338,11 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
         except FileNotFoundError:
             raise HTTPException(404, "Document index not found. Please re-upload.")
 
+    if not turn.visual and routing.whole_summary(turn.question):
+        # "Give me the main points" has nothing to search for: its five best matches were five stray passages (figs in
+        # religion, for the whole Wikipedia article). Passages from end to end instead (12 Dec 2026).
+        chunks = _spread_passages(req.document_id) or chunks
+
     # Injection-hardened prompt: rules in the system message, passages fenced (services/injection.py).
     messages, fence = build_messages(question, chunks, response_mode, turn=turn)
 
@@ -432,6 +437,20 @@ _HISTORY_CHARS = 2000        # per message, keeps the prompt small on the free t
 def _dumps(value) -> str:
     """json.dumps that also handles numpy scalars from the retriever."""
     return json.dumps(value, default=lambda v: v.item() if isinstance(v, np.generic) else v)
+
+
+OVERVIEW_PASSAGES = 10
+
+
+def _spread_passages(doc_id: str) -> list[dict]:
+    """OVERVIEW_PASSAGES passages evenly from the start of the document to its end; [] without an index."""
+    from config import INDEX_DIR
+    from services.brief import _spread, load_chunks
+
+    try:
+        return _spread(load_chunks(doc_id, INDEX_DIR), OVERVIEW_PASSAGES)
+    except FileNotFoundError:
+        return []
 
 
 def _get_owned_session(db: Session, session_id: str, client_id: str | None) -> ChatSession:

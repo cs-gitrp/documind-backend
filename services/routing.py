@@ -98,6 +98,16 @@ def whole_document(text: str) -> bool:
     return not re.findall(r"[^\W\d_]{3,}", rest)
 
 
+# A summary asked for in so many words: whole_document() alone also passes "What is it?"
+_SUMMARY_ASK = re.compile(r"\b(summar\w*|overview|tl;?dr|gist|recap|nutshell|takeaways?|(key|main) (points?|ideas|facts)|saransh|sankshep)\b",
+                          re.I)
+
+
+def whole_summary(text: str) -> bool:
+    """'Give me the main points', 'Summarise this': the whole document, with nothing in it to search for."""
+    return bool(_SUMMARY_ASK.search(text)) and whole_document(text)
+
+
 def decide(query: str, turn, brief_ready: bool) -> Route:
     """`turn` is the prepared turn (services/conversation.py): follow-ups are routed on the rewritten question."""
     if turn.smalltalk:

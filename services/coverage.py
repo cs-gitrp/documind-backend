@@ -34,13 +34,25 @@ _WH = r"(what|how|why|which|who|whom|when|where|does|do|is|are|can|should|will|d
 
 
 def split_parts(question: str) -> list[str]:
-    """Rule-based split into sub-questions: '?' boundaries, then 'and/also <wh-word>'. One part if none."""
+    """Rule-based split into sub-questions: '?' boundaries, then 'and/also <wh-word>'. One part if none.
+    A quoted passage is never cut: "…since ancient times and is now widely grown…" isn't two questions."""
+    from services.conversation import QUOTED
+
     q = " ".join(question.split())
-    parts = [p.strip(" ,;") for p in re.split(r"\?\s*", q) if p.strip(" ,;")]
+    quotes: list[str] = []
+
+    def hide(m: re.Match) -> str:
+        quotes.append(m.group(0))
+        return f"\x00{len(quotes) - 1}\x00"
+
+    def shown(part: str) -> str:
+        return re.sub(r"\x00(\d+)\x00", lambda m: quotes[int(m.group(1))], part)
+
+    parts = [p.strip(" ,;") for p in re.split(r"\?\s*", QUOTED.sub(hide, q)) if p.strip(" ,;")]
     out: list[str] = []
     for p in parts:
         pieces = re.split(rf",?\s+\b(?:and|also|plus|as well as)\b\s+(?={_WH}\b)", p, flags=re.I)
-        out += [x.strip(" ,;") for x in pieces if len(x.split()) >= 2]
+        out += [shown(x.strip(" ,;")) for x in pieces if len(x.split()) >= 2]
     return out or [q]
 
 

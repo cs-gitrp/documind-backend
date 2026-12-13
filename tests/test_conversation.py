@@ -111,6 +111,35 @@ def test_followup_is_rewritten_with_one_llm_call(monkeypatch):
     assert turn.reasoning and len(turn.history) == 2
 
 
+FIG = ("Explain this part in plain words: “The fig is the edible fruit of Ficus carica (the common fig), a species of tree "
+       "or shrub in the flowering plant family Moraceae, native to the Mediterranean region. It has been cultivated since "
+       "ancient times and is now widely grown throughout the world. Ficus carica is the type species of the genus Ficus, whi…”")
+
+
+@pytest.mark.parametrize("q", [FIG, FIG[:-2], 'What does "the Tenant shall keep the garden tidy at all times" mean?'])
+def test_a_quoted_passage_is_never_rewritten(monkeypatch, q):
+    # the rewrite once turned the extension's "Explain this part: <passage>" into "What does the passage mean in plain
+    # words?", and search found the reference list instead (12 Dec 2026)
+    def boom(*a, **kw):
+        raise AssertionError("no rewrite for a quoted passage")
+
+    monkeypatch.setattr("services.llm_router.complete", boom)
+    turn = prepare_turn(q, [{"role": "user", "content": "When are figs in season?"}, {"role": "assistant", "content": "August [1]."}])
+    assert turn.question == q == turn.search and len(turn.history) == 2
+
+
+@pytest.mark.parametrize("q", ['Is a 12" pipe enough for the drain?', "What does “force majeure” cover?", "explain that"])
+def test_short_or_no_quotes_still_rewrite(q):
+    assert not conversation.quotes_a_passage(q)
+
+
+def test_a_quoted_passage_counts_as_found_in_the_answer_prompt():
+    # as a follow-up, the explanation of a passage that was first in the context got "I cannot find" 3 times in 5
+    quoted = conversation.extra_rules(conversation.Turn(FIG, FIG, False, []))
+    assert conversation.QUOTE_RULE in quoted
+    assert conversation.QUOTE_RULE not in conversation.extra_rules(conversation.Turn("What is a fig?", "What is a fig?", False, []))
+
+
 def test_followup_falls_back_to_the_message_when_the_llm_is_down(monkeypatch):
     from services.llm_router import AllProvidersFailed
 

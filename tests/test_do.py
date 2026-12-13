@@ -173,6 +173,12 @@ from services import coverage  # noqa: E402
     ("What is the rent? When is it due?", ["What is the rent", "When is it due"]),
     ("What is risk tolerance?", ["What is risk tolerance"]),
     ("Compare the gold and silver plans", ["Compare the gold and silver plans"]),
+    # a quoted passage is one piece, closed or cut off (12 Dec 2026: split at "...since ancient times | and is now...")
+    ("Explain this: “It was cultivated in ancient times and is now grown everywhere. Is it native?”",
+     ["Explain this: “It was cultivated in ancient times and is now grown everywhere. Is it native?”"]),
+    ("Explain this: “It was cultivated in ancient times and is now grown everywhere…",
+     ["Explain this: “It was cultivated in ancient times and is now grown everywhere…"]),
+    ('What does "pay rent and is late" mean, and when is it due?', ['What does "pay rent and is late" mean', "when is it due"]),
 ])
 def test_questions_split_into_parts(q, parts):
     assert coverage.split_parts(q) == parts
