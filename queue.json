@@ -211,5 +211,12 @@
   "at": "2026-12-14 06:38 UTC",
   "crashes": 0,
   "code": "dd19f55"
+ },
+ "compare_rewritten@4": {
+  "runs": 1,
+  "state": "running",
+  "detail": "",
+  "at": "2026-12-14 06:38 UTC",
+  "crashes": 0
  }
 }
