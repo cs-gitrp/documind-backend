@@ -246,9 +246,10 @@
  },
  "compare_rewritten@6": {
   "runs": 1,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-14 07:28 UTC",
-  "crashes": 0
+  "state": "done",
+  "detail": "2 min",
+  "at": "2026-12-14 07:30 UTC",
+  "crashes": 0,
+  "code": "56a6d62"
  }
 }
