@@ -3,12 +3,15 @@ D4 pairing: connect the browser extension to this browser's library (services/pa
 
 POST /api/pair/start   (X-Client-Id)  -> {"code": "XXXX-XXXX", "expires_in": 600}
 POST /api/pair/claim   {"code": ...}  -> {"client_id": ...}   (single use; rate-limited per IP)
+
+A1: when the code was shown by a signed-in web app, the extension gets a device key (dvl_..., revocable from
+Settings) instead of the account key, and uses it as its X-Client-Id like any client id.
 """
 
 from fastapi import APIRouter, Header, HTTPException, Request
 from pydantic import BaseModel
 
-from services import features, limits, pairing
+from services import accounts, features, limits, pairing
 
 router = APIRouter(prefix="/api/pair", tags=["pairing"])
 features.register("pairing", default=True)
@@ -33,4 +36,6 @@ def claim(body: Claim, request: Request):
     client_id = pairing.claim(body.code)
     if client_id is None:
         raise HTTPException(404, "That code isn't valid or has expired. Show a new code in DocuMind's Settings.")
+    if accounts.is_account(client_id):
+        client_id = accounts.create_link(client_id, "extension")["key"]
     return {"client_id": client_id}
