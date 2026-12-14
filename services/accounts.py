@@ -35,7 +35,7 @@ import uuid
 import jwt
 from sqlalchemy import Column, DateTime, String
 
-from models.database import Base, SessionLocal, engine
+from models.database import Base, SessionLocal
 
 logger = logging.getLogger(__name__)
 
@@ -67,7 +67,6 @@ class DeviceLink(Base):
     last_used_at = Column(DateTime)
 
 
-Base.metadata.create_all(bind=engine, tables=[User.__table__, DeviceLink.__table__])
 
 
 class AuthError(Exception):
