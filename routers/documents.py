@@ -217,6 +217,47 @@ def import_drive(body: ImportDrive, request: Request, x_client_id: str | None = 
     return {"id": doc_id, "filename": picked.name, "status": "processing", "source_url": picked.link}
 
 
+features.register("dropbox_import", default=True)  # the web app also needs its Dropbox app key to show it
+
+
+class ImportDropbox(BaseModel):
+    url: str
+    name: str
+
+
+@router.post("/import-dropbox")
+def import_dropbox(body: ImportDropbox, request: Request, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    """
+    A file picked in the Dropbox Chooser: its temporary direct link is downloaded once (services/dropbox_import.py).
+    DocuMind holds no Dropbox sign-in. Then the same queue as an upload.
+    """
+    from services import dropbox_import
+
+    check_and_count("upload", x_client_id, _client_ip(request))
+    used = sum(d.file_size or 0 for d in db.query(Document).filter(Document.client_id == x_client_id).all()) if x_client_id else 0
+    room = MAX_LIBRARY_MB * 1024 * 1024 - used
+    if room <= 0:
+        raise HTTPException(413, f"Your library is limited to {MAX_LIBRARY_MB} MB. Delete a document to make room.")
+    try:
+        picked = dropbox_import.fetch(body.url.strip(), body.name.strip(), MAX_FILE_MB * 1024 * 1024)
+    except dropbox_import.DropboxRefused as e:
+        raise HTTPException(400, str(e)) from e
+    except httpx.HTTPError as e:
+        raise HTTPException(502, "Dropbox couldn't be reached right now. Try again in a minute.") from e
+    if len(picked.data) > room:
+        raise HTTPException(413, f"Your library is limited to {MAX_LIBRARY_MB} MB. Delete a document to make room.")
+    doc_id = str(uuid.uuid4())
+    save_path = os.path.join(UPLOAD_DIR, f"{doc_id}.{picked.ext}")
+    with open(save_path, "wb") as f:
+        f.write(picked.data)
+    db.add(Document(id=doc_id, filename=picked.name, file_type=picked.ext, file_size=len(picked.data),
+                    status="processing", client_id=x_client_id, origin="dropbox"))
+    db.commit()
+    queue.enqueue("ingest", doc_id, client_id=x_client_id, priority=queue.PRIORITY_UPLOAD,
+                  payload={"path": save_path, "ext": picked.ext})
+    return {"id": doc_id, "filename": picked.name, "status": "processing", "origin": "dropbox"}
+
+
 @router.post("/upload")
 async def upload_document(
     request: Request,
@@ -384,6 +425,7 @@ def list_documents(x_client_id: str | None = Header(None), db: Session = Depends
             # R5: place in line for indexing (0 = running, 1 = next, n = n-1 start first); only while processing
             "queue_position": queue.position(d.id) if d.status == "processing" else None,
             "source_url": d.source_url,
+            "origin": d.origin,
             **_report_fields(d),
             "upload_date": utc_iso(d.upload_date),
             "download_token": links.sign(d.id),       # the original file opens with this, for 24 h (services/links.py)
