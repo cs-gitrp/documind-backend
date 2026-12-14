@@ -284,7 +284,15 @@ def claim_device(user_id: str, device_id: str) -> dict:
 
 def delete_account(user_id: str) -> dict:
     """Everything the account owns: documents (files, indexes, artifacts), chats, votes, share links, links, user."""
-    from models.database import ChatSession, DocArtifact, Document, Feedback, Message, ShareLink, UsageCounter
+    from models.database import (
+        ChatSession,
+        DocArtifact,
+        Document,
+        Feedback,
+        Message,
+        ShareLink,
+        UsageCounter,
+    )
     from services import answer_cache, persistence
     from services.artifacts import delete_for_doc
     from services.pairing import PairCode

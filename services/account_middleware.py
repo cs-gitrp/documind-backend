@@ -23,6 +23,9 @@ from services import accounts
 _DROP = (b"x-client-id", b"x-documind-device", b"authorization")
 # Endpoints that don't act for a caller. Claiming a pairing code is how an unlinked extension recovers.
 ANONYMOUS_PATHS = {"/api/pair/claim"}
+# Operator endpoints: their Authorization header is the ADMIN_TOKEN (routers/eval.py require_admin), not a sign-in,
+# so it is passed through untouched; X-Client-Id is still resolved as usual.
+OPERATOR_PREFIXES = ("/api/eval",)
 
 
 class AccountMiddleware:
@@ -41,6 +44,9 @@ class AccountMiddleware:
             return next((v.decode("latin-1") for k, v in headers if k == name), "").strip()
 
         auth, cid = get(b"authorization"), get(b"x-client-id")
+        operator = scope["path"].startswith(OPERATOR_PREFIXES)
+        if operator:
+            auth = ""
         device = None
         try:
             if auth[:7].lower() == "bearer ":
@@ -55,7 +61,7 @@ class AccountMiddleware:
                 return await self.app(scope, receive, send)
         except accounts.AuthError as e:
             return await JSONResponse({"detail": str(e)}, status_code=401)(scope, receive, send)
-        rewritten = [(k, v) for k, v in headers if k not in _DROP]
+        rewritten = [(k, v) for k, v in headers if k not in _DROP or (operator and k == b"authorization")]
         rewritten.append((b"x-client-id", owner.encode("latin-1")))
         if device:
             rewritten.append((b"x-documind-device", device.encode("latin-1")))
