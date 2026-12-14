@@ -1395,7 +1395,6 @@
     "bereavement",
     "length of cover",
     "repair time",
-    "abroad",
     "monthly price",
     "minimum age",
     "guests",
@@ -1404,8 +1403,9 @@
     "payment time",
     "fasting",
     "results",
+    "lane cost",
     "old town speed",
-    "price",
+    "teachers",
     "pocket money",
     "single item limit",
     "empty home",
@@ -1413,7 +1413,6 @@
     "memory",
     "no home working beside holidays",
     "legal help",
-    "feature freeze",
     "release team",
     "sabbatical",
     "student check-up",
@@ -1426,76 +1425,13 @@
     "upgrade price"
    ],
    "missed": [
-    "lane cost",
-    "teachers",
+    "abroad",
+    "price",
+    "feature freeze",
     "delay condition"
    ],
-   "rows": 52,
-   "invented": [
-    {
-     "topic": "Cycling hospitalizations",
-     "kind": "only_b",
-     "difference": "Collected Guides provides statistics on cycling hospitalizations, while Collected Papers contains no information on this topic.",
-     "a": null,
-     "b": "Four years ago 86 cyclists ended up in hospital after a crash; this year it was 61."
-    },
-    {
-     "topic": "Ending the arrangement",
-     "kind": "differs",
-     "difference": "Collected Papers and Collected Guides both state a three-month notice period, but Collected Guides phrases it as applying to both parties while Collected Papers specifies written notice.",
-     "a": "Either side may end the arrangement with three months' written notice.",
-     "b": "Put it in writing three months ahead; that applies to both of us."
-    },
-    {
-     "topic": "Advertising permission",
-     "kind": "differs",
-     "difference": "Collected Papers forbids using the name in advertising without permission, while Collected Guides asks to be asked before being mentioned in adverts.",
-     "a": "The supplier may not use our name in advertising without permission.",
-     "b": "Please ask before you mention us in your adverts."
-    },
-    {
-     "topic": "Stomach scan preparation and restrictions",
-     "kind": "differs",
-     "difference": "Collected Papers contains detailed pre-scan instructions including fasting, drinking water, and no smoking, while Collected Guides only covers post-scan recovery instructions.",
-     "a": "Do not eat anything for eight hours before the appointment. You may drink plain water until two hours before. Do not smoke on the day of the scan.",
-     "b": "You may feel sleepy for as long as twelve hours, so do not drive: arrange a lift."
-    },
-    {
-     "topic": "Changing a stomach scan appointment",
-     "kind": "only_a",
-     "difference": "Collected Papers specifies the 48-hour notice required to change an appointment, while Collected Guides omits this information.",
-     "a": "To change the appointment, ring at least 48 hours before.",
-     "b": null
-    },
-    {
-     "topic": "Trip return time",
-     "kind": "differs",
-     "difference": "Collected Papers states the return is expected at about 5 in the afternoon, whereas Collected Guides states it is around five p.m.",
-     "a": "We expect to be back on Thursday 7 May at about 5 in the afternoon.",
-     "b": "Home again Thursday the 7th around five p.m."
-    },
-    {
-     "topic": "Pool rules",
-     "kind": "only_b",
-     "difference": "Collected Guides specifies swimming pool rules, which are not mentioned in Collected Papers.",
-     "a": null,
-     "b": "Pool manners: rinse off first, leave street shoes in the changing room, and dive at the deep end only."
-    },
-    {
-     "topic": "Accompanying staff and medication",
-     "kind": "only_a",
-     "difference": "Collected Papers details the number of teachers and medication procedures, which Collected Guides does not mention.",
-     "a": "Four teachers travel with the 48 pupils. Any child who needs medicine must hand it to Mr Rowe, labelled with the child's name.",
-     "b": null
-    },
-    {
-     "topic": "Insurance policy wording",
-     "kind": "only_a",
-     "difference": "Collected Papers includes full insurance policy wording terms, whereas Collected Guides only gives a brief glance summary of house cover.",
-     "a": "Kestrel Home Insurance: policy wording Buildings.",
-     "b": null
-    }
-   ],
+   "rows": 37,
+   "invented": [],
    "stats": {
     "passages_a": 10,
     "passages_b": 11,
@@ -1510,16 +1446,16 @@
     "dropped_same_text": 0,
     "dropped_rewording": 0,
     "dropped_same_fact": 1,
-    "rows": 52,
+    "rows": 37,
     "verified": true,
-    "batches": 8,
+    "batches": 3,
     "batches_failed": 0
    },
    "row_list": [
     {
-     "topic": "Annual holiday days",
+     "topic": "Annual Holiday Entitlement",
      "kind": "differs",
-     "difference": "Collected Papers provides 25 holiday days plus public holidays, whereas Collected Guides provides 28 days plus bank holidays.",
+     "difference": "Collected Papers provides 25 days of paid holiday while Collected Guides provides 28 days plus bank holidays.",
      "a": {
       "text": "Every full-time member of staff receives 25 days of paid holiday in each calendar year, on top of public holidays.",
       "quoted": true,
@@ -1546,11 +1482,11 @@
      }
     },
     {
-     "topic": "Carrying over unused holiday days",
+     "topic": "Carrying Over Unused Holiday Days",
      "kind": "differs",
-     "difference": "Collected Papers limits carryover to five days, whereas Collected Guides permits up to ten days.",
+     "difference": "Collected Papers allows carrying over up to five unused holiday days whereas Collected Guides allows up to ten.",
      "a": {
-      "text": "Up to five unused days may be carried into the following year; they expire on 31 March.",
+      "text": "Up to five unused days may be carried into the following year.",
       "quoted": true,
       "support": "yes",
       "cites": [
@@ -1575,9 +1511,9 @@
      }
     },
     {
-     "topic": "Doctor's certificate for sickness",
+     "topic": "Doctor's Certificate Requirement for Sickness",
      "kind": "differs",
-     "difference": "Collected Papers requires a medical certificate starting on day four, whereas Collected Guides requires it starting on day eight.",
+     "difference": "Collected Papers requires a doctor's certificate from the fourth day of absence while Collected Guides requires one from the eighth day.",
      "a": {
       "text": "A doctor's certificate is needed from the fourth day of absence.",
       "quoted": true,
@@ -1591,7 +1527,7 @@
       ]
      },
      "b": {
-      "text": "Collected Guides requires a medical note from the eighth day of absence.",
+      "text": "A medical note is required from the eighth day of absence.",
       "quoted": false,
       "support": "yes",
       "cites": [
@@ -1604,9 +1540,9 @@
      }
     },
     {
-     "topic": "Leave for fathers and partners",
+     "topic": "Paid Leave for Fathers and Partners",
      "kind": "differs",
-     "difference": "Collected Papers grants three weeks of paid leave for fathers and partners, whereas Collected Guides grants four weeks.",
+     "difference": "Collected Papers grants fathers and partners three weeks of paid leave whereas Collected Guides grants four weeks.",
      "a": {
       "text": "Fathers and partners may take three weeks of paid leave within six months of the birth.",
       "quoted": true,
@@ -1633,9 +1569,9 @@
      }
     },
     {
-     "topic": "Laptop student perk",
+     "topic": "Annual Clean and Check-up for Students",
      "kind": "only_b",
-     "difference": "Collected Guides includes a free yearly clean and check-up for students, which is absent in Collected Papers.",
+     "difference": "Collected Guides states that students pay nothing for a yearly clean and check-up, which Collected Papers does not mention.",
      "a": null,
      "b": {
       "text": "Students pay nothing for a yearly clean and check-up.",
@@ -1658,9 +1594,9 @@
      }
     },
     {
-     "topic": "Paid leave after a relative's death",
+     "topic": "Paid Leave After Death of Relative",
      "kind": "differs",
-     "difference": "Collected Papers offers three days of paid leave for bereavement, whereas Collected Guides offers five days.",
+     "difference": "Collected Papers offers three days of paid leave after a close relative's death compared to five days in Collected Guides.",
      "a": {
       "text": "Staff may take three days of paid leave after the death of a close relative.",
       "quoted": true,
@@ -1687,9 +1623,9 @@
      }
     },
     {
-     "topic": "Working from home near holidays",
+     "topic": "Working From Home Near Holidays",
      "kind": "only_a",
-     "difference": "Collected Papers prohibits working from home before or after a holiday, a restriction not mentioned in Collected Guides.",
+     "difference": "Collected Papers prohibits working from home on the day before or after a holiday, a restriction not found in Collected Guides.",
      "a": {
       "text": "Working from home on the day before or after a holiday is not permitted.",
       "quoted": true,
@@ -1712,11 +1648,11 @@
      }
     },
     {
-     "topic": "Laptop guarantee length",
+     "topic": "Laptop Guarantee Duration",
      "kind": "differs",
-     "difference": "Collected Papers specifies a 24-month guarantee for the laptop, whereas Collected Guides states a three-year term, which changes the duration of protection.",
+     "difference": "Collected Papers offers a 24-month laptop guarantee whereas Collected Guides offers three years of cover.",
      "a": {
-      "text": "We guarantee this laptop against faults in materials and workmanship for 24 months, counted from the date on your receipt. The battery is guaranteed for 12 months.",
+      "text": "We guarantee this laptop against faults in materials and workmanship for 24 months, counted from the date on your receipt.",
       "quoted": true,
       "support": "yes",
       "cites": [
@@ -1728,7 +1664,7 @@
       ]
      },
      "b": {
-      "text": "Three years from the day on your till receipt. Batteries wear out, so those are covered for one year.",
+      "text": "Three years from the day on your till receipt.",
       "quoted": true,
       "support": "yes",
       "cites": [
@@ -1741,9 +1677,9 @@
      }
     },
     {
-     "topic": "Laptop repair timeframe",
+     "topic": "Laptop Repair Time Limit for Replacement",
      "kind": "differs",
-     "difference": "Collected Papers allows 30 days for repairs before replacement, while Collected Guides shortens this window to 14 days.",
+     "difference": "Collected Papers allows 30 days for a repair before replacement whereas Collected Guides allows 14 days.",
      "a": {
       "text": "If it cannot be repaired within 30 days, we replace it with an equal or better model.",
       "quoted": true,
@@ -1757,7 +1693,7 @@
       ]
      },
      "b": {
-      "text": "We mend it at no cost to you. Should we fail to do so in 14 days, you get a new one that is at least as good.",
+      "text": "Should we fail to do so in 14 days, you get a new one that is at least as good.",
       "quoted": true,
       "support": "yes",
       "cites": [
@@ -1770,38 +1706,9 @@
      }
     },
     {
-     "topic": "Laptop foreign validity",
-     "kind": "differs",
-     "difference": "Collected Papers restricts cover to the purchase country, whereas Collected Guides extends it to any European Union country.",
-     "a": {
-      "text": "The guarantee is valid only in the country where the laptop was bought.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "a",
-        "chunk_id": 2,
-        "page": 1
-       }
-      ]
-     },
-     "b": {
-      "text": "Your cover travels with you to any country in the European Union.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "b",
-        "chunk_id": 0,
-        "page": 1
-       }
-      ]
-     }
-    },
-    {
-     "topic": "Organic premium",
+     "topic": "Organic Produce Premium",
      "kind": "only_b",
-     "difference": "Collected Guides mentions an 8 percent premium for organic growers, which Collected Papers does not cover.",
+     "difference": "Collected Guides mentions an 8 percent premium for organic growers, which Collected Papers does not include.",
      "a": null,
      "b": {
       "text": "Growers with organic certificates receive a premium of 8 percent.",
@@ -1824,34 +1731,9 @@
      }
     },
     {
-     "topic": "Cycling hospitalizations",
-     "kind": "only_b",
-     "difference": "Collected Guides provides statistics on cycling hospitalizations, while Collected Papers contains no information on this topic.",
-     "a": null,
-     "b": {
-      "text": "Four years ago 86 cyclists ended up in hospital after a crash; this year it was 61.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "b",
-        "chunk_id": 2,
-        "page": 1
-       }
-      ]
-     },
-     "closest": {
-      "doc": "a",
-      "chunk_id": 6,
-      "page": 1,
-      "text": "City Transport Office: Cycling in Marlow, a report on the 2025 survey In May 2025 we asked 1,200 residents how they travel. Of these, 31 percent said they cycle at least once a week, up from 22 percent in 2021. Among people under 30 the share was 47 percent. The main reason for cycling was saving money, named by 58 percent of cyclists. Health came second. Among those who never cycle, fear of traff",
-      "similarity": 0.492
-     }
-    },
-    {
-     "topic": "Swimming club minimum age",
+     "topic": "Minimum Age for Swimming Club Membership",
      "kind": "differs",
-     "difference": "Collected Papers sets the minimum age at 12, whereas Collected Guides allows members starting from age 10.",
+     "difference": "Collected Papers sets the minimum membership age at 12 whereas Collected Guides sets it at 10.",
      "a": {
       "text": "Joining. Anyone aged 12 or over may join.",
       "quoted": true,
@@ -1878,9 +1760,9 @@
      }
     },
     {
-     "topic": "Swimming club monthly fee",
+     "topic": "Swimming Club Monthly Subscription",
      "kind": "differs",
-     "difference": "Collected Papers charges 32 euros monthly, while Collected Guides charges 35 euros monthly.",
+     "difference": "Collected Papers charges a monthly subscription of 32 euros while Collected Guides charges 35 euros.",
      "a": {
       "text": "New members pay a joining fee of 40 euros and a monthly subscription of 32 euros, collected by direct debit on the first of the month.",
       "quoted": true,
@@ -1894,8 +1776,8 @@
       ]
      },
      "b": {
-      "text": "The monthly cost is 35 euros.",
-      "quoted": false,
+      "text": "After that it is 35 euros a month, taken from your bank account on the 1st.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1907,9 +1789,9 @@
      }
     },
     {
-     "topic": "Swimming club guest limit",
+     "topic": "Monthly Guest Visits at Swimming Club",
      "kind": "differs",
-     "difference": "Collected Papers limits guests to two a month, whereas Collected Guides permits up to four visits per month.",
+     "difference": "Collected Papers allows members to bring two guests a month whereas Collected Guides allows up to four visits by friends.",
      "a": {
       "text": "Each member may bring two guests a month at 6 euros a visit.",
       "quoted": true,
@@ -1936,38 +1818,9 @@
      }
     },
     {
-     "topic": "Guests",
-     "kind": "differs",
-     "difference": "Collected Papers allows members to bring two guests a month, whereas Collected Guides allows up to four visits by friends every month.",
-     "a": {
-      "text": "Each member may bring two guests a month at 6 euros a visit.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "a",
-        "chunk_id": 3,
-        "page": 1
-       }
-      ]
-     },
-     "b": {
-      "text": "Up to four visits by friends every month, six euros each time.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "b",
-        "chunk_id": 7,
-        "page": 1
-       }
-      ]
-     }
-    },
-    {
-     "topic": "Shopkeeper compensation for lost trade",
+     "topic": "Compensation for Shopkeepers",
      "kind": "only_b",
-     "difference": "Collected Guides mentions compensating shopkeepers for lost trade, a point entirely absent from Collected Papers.",
+     "difference": "Collected Guides calls for compensation for shopkeepers, whereas Collected Papers makes no mention of it.",
      "a": null,
      "b": {
       "text": "Shopkeepers on Bridge Street should be paid for trade they lost during the works.",
@@ -1990,92 +1843,9 @@
      }
     },
     {
-     "topic": "Cycling survey and infrastructure plans",
-     "kind": "only_b",
-     "difference": "Collected Guides covers cycling survey results and infrastructure plans, which do not appear in Collected Papers.",
-     "a": null,
-     "b": {
-      "text": "Details cycling survey results, plans for extra lanes, station stands, speed limits, and Bridge Street shopkeepers.",
-      "quoted": false,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "b",
-        "chunk_id": 3,
-        "page": 1
-       }
-      ]
-     },
-     "closest": {
-      "doc": "a",
-      "chunk_id": 6,
-      "page": 1,
-      "text": "City Transport Office: Cycling in Marlow, a report on the 2025 survey In May 2025 we asked 1,200 residents how they travel. Of these, 31 percent said they cycle at least once a week, up from 22 percent in 2021. Among people under 30 the share was 47 percent. The main reason for cycling was saving money, named by 58 percent of cyclists. Health came second. Among those who never cycle, fear of traff",
-      "similarity": 0.579
-     }
-    },
-    {
-     "topic": "Insurance",
+     "topic": "Produce Sampling Rate",
      "kind": "differs",
-     "difference": "Collected Papers requires at least 1 million pounds of insurance, while Collected Guides requires no less than five million pounds.",
-     "a": {
-      "text": "The supplier keeps insurance of at least 1 million pounds.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "a",
-        "chunk_id": 4,
-        "page": 1
-       }
-      ]
-     },
-     "b": {
-      "text": "Carry cover of no less than five million pounds.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "b",
-        "chunk_id": 1,
-        "page": 1
-       }
-      ]
-     }
-    },
-    {
-     "topic": "Payment Terms",
-     "kind": "differs",
-     "difference": "Collected Papers pays correct invoices within 45 days, whereas Collected Guides settles them in 30 days.",
-     "a": {
-      "text": "We pay within 45 days of receiving a correct invoice.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "a",
-        "chunk_id": 4,
-        "page": 1
-       }
-      ]
-     },
-     "b": {
-      "text": "Invoices that are in order get settled in 30 days.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "b",
-        "chunk_id": 1,
-        "page": 1
-       }
-      ]
-     }
-    },
-    {
-     "topic": "Crate Sampling",
-     "kind": "differs",
-     "difference": "Collected Papers samples one crate in twenty, while Collected Guides checks one crate in ten.",
+     "difference": "Collected Papers inspects one in twenty crates while Collected Guides inspects one in ten.",
      "a": {
       "text": "We take samples from one crate in twenty.",
       "quoted": true,
@@ -2102,11 +1872,11 @@
      }
     },
     {
-     "topic": "Ending the arrangement",
+     "topic": "Invoice Payment Period",
      "kind": "differs",
-     "difference": "Collected Papers and Collected Guides both state a three-month notice period, but Collected Guides phrases it as applying to both parties while Collected Papers specifies written notice.",
+     "difference": "Collected Papers pays within 45 days whereas Collected Guides settles invoices in 30 days.",
      "a": {
-      "text": "Either side may end the arrangement with three months' written notice.",
+      "text": "We pay within 45 days of receiving a correct invoice.",
       "quoted": true,
       "support": "yes",
       "cites": [
@@ -2118,94 +1888,7 @@
       ]
      },
      "b": {
-      "text": "Put it in writing three months ahead; that applies to both of us.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "b",
-        "chunk_id": 2,
-        "page": 1
-       }
-      ]
-     }
-    },
-    {
-     "topic": "Dispute resolution",
-     "kind": "differs",
-     "difference": "Collected Papers states disputes go first to mediation in Leeds, whereas Collected Guides states that if they fall out they sit down with a mediator in Leeds before anything else.",
-     "a": {
-      "text": "Disputes go first to mediation in Leeds.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "a",
-        "chunk_id": 4,
-        "page": 1
-       }
-      ]
-     },
-     "b": {
-      "text": "If we fall out, we sit down with a mediator in Leeds before anything else.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "b",
-        "chunk_id": 2,
-        "page": 1
-       }
-      ]
-     }
-    },
-    {
-     "topic": "Advertising permission",
-     "kind": "differs",
-     "difference": "Collected Papers forbids using the name in advertising without permission, while Collected Guides asks to be asked before being mentioned in adverts.",
-     "a": {
-      "text": "The supplier may not use our name in advertising without permission.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "a",
-        "chunk_id": 4,
-        "page": 1
-       }
-      ]
-     },
-     "b": {
-      "text": "Please ask before you mention us in your adverts.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "b",
-        "chunk_id": 2,
-        "page": 1
-       }
-      ]
-     }
-    },
-    {
-     "topic": "Produce quality, transport temperature, and labeling",
-     "kind": "differs",
-     "difference": "Collected Guides says staff open one crate in ten to check, whereas Collected Papers says staff take samples from one crate in twenty.",
-     "a": {
-      "text": "Fruit and vegetables must be at least class I and must be kept between 2 and 5 degrees during transport. Each crate carries a label with the farm, the harvest date and the batch number. We take samples from one crate in twenty.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "a",
-        "chunk_id": 4,
-        "page": 1
-       }
-      ]
-     },
-     "b": {
-      "text": "Our staff open one crate in ten to check.",
+      "text": "Invoices that are in order get settled in 30 days.",
       "quoted": true,
       "support": "yes",
       "cites": [
@@ -2218,11 +1901,11 @@
      }
     },
     {
-     "topic": "Produce payment terms and late interest",
+     "topic": "Price Fixing Duration",
      "kind": "differs",
-     "difference": "Collected Papers states payment is within 45 days, whereas Collected Guides states payment is within 30 days.",
+     "difference": "Collected Papers fixes prices for six months while Collected Guides agrees them twice a year.",
      "a": {
-      "text": "We pay within 45 days of receiving a correct invoice. Prices are fixed for six months at a time. If we pay late, the supplier may charge interest of 2 percent a month.",
+      "text": "Prices are fixed for six months at a time.",
       "quoted": true,
       "support": "yes",
       "cites": [
@@ -2234,7 +1917,7 @@
       ]
      },
      "b": {
-      "text": "Invoices that are in order get settled in 30 days. We agree prices twice a year and they hold until the next round. Should we miss the date, you are free to add two percent for each month.",
+      "text": "We agree prices twice a year and they hold until the next round.",
       "quoted": true,
       "support": "yes",
       "cites": [
@@ -2247,11 +1930,11 @@
      }
     },
     {
-     "topic": "Supplier insurance, safety reporting, and records",
+     "topic": "Supplier Insurance Coverage",
      "kind": "differs",
-     "difference": "Collected Papers states insurance of at least 1 million pounds, whereas Collected Guides states cover of no less than five million pounds.",
+     "difference": "Collected Papers requires 1 million pounds of insurance compared to 5 million pounds in Collected Guides.",
      "a": {
-      "text": "The supplier keeps insurance of at least 1 million pounds and tells us within 24 hours of any food safety problem. Records are kept for five years.",
+      "text": "The supplier keeps insurance of at least 1 million pounds and tells us within 24 hours of any food safety problem.",
       "quoted": true,
       "support": "yes",
       "cites": [
@@ -2263,7 +1946,7 @@
       ]
      },
      "b": {
-      "text": "If anything could make a customer ill, we must hear about it inside a day. Hold on to your paperwork for five years, and carry cover of no less than five million pounds.",
+      "text": "Hold on to your paperwork for five years, and carry cover of no less than five million pounds.",
       "quoted": true,
       "support": "yes",
       "cites": [
@@ -2276,12 +1959,12 @@
      }
     },
     {
-     "topic": "Emergency line service",
+     "topic": "Emergency home services",
      "kind": "only_b",
-     "difference": "Collected Guides includes a free emergency repair service that Collected Papers does not cover.",
+     "difference": "Collected Guides includes free emergency visits from tradespeople, which Collected Papers does not mention.",
      "a": null,
      "b": {
-      "text": "Emergency line A plumber, electrician or locksmith will come out day or night, at no charge, up to three times a year.",
+      "text": "A plumber, electrician or locksmith will come out day or night, at no charge, up to three times a year.",
       "quoted": true,
       "support": "yes",
       "cites": [
@@ -2297,15 +1980,15 @@
       "chunk_id": 4,
       "page": 1,
       "text": "Orchard Foods: Terms for Suppliers of Fresh Produce Orders are sent by e-mail before noon and are delivered to our Leeds warehouse by 6 a.m. the next day. A delivery that arrives more than two hours late may be refused. Fruit and vegetables must be at least class I and must be kept between 2 and 5 degrees during transport. Each crate carries a label with the farm, the harvest date and the batch nu",
-      "similarity": 0.266
+      "similarity": 0.221
      }
     },
     {
-     "topic": "Stomach scan preparation and restrictions",
+     "topic": "Fasting Period Before Stomach Scan",
      "kind": "differs",
-     "difference": "Collected Papers contains detailed pre-scan instructions including fasting, drinking water, and no smoking, while Collected Guides only covers post-scan recovery instructions.",
+     "difference": "Collected Papers requires an eight-hour fast before the scan while Collected Guides specifies six hours.",
      "a": {
-      "text": "Do not eat anything for eight hours before the appointment. You may drink plain water until two hours before. Do not smoke on the day of the scan.",
+      "text": "Do not eat anything for eight hours before the appointment.",
       "quoted": true,
       "support": "yes",
       "cites": [
@@ -2317,22 +2000,22 @@
       ]
      },
      "b": {
-      "text": "You may feel sleepy for as long as twelve hours, so do not drive: arrange a lift.",
+      "text": "* Nothing to eat in the last six hours.",
       "quoted": true,
       "support": "yes",
       "cites": [
        {
         "doc": "b",
-        "chunk_id": 7,
+        "chunk_id": 8,
         "page": 1
        }
       ]
      }
     },
     {
-     "topic": "Stomach scan results timeframe",
+     "topic": "Stomach Scan Results Timing",
      "kind": "differs",
-     "difference": "Collected Papers states results are sent to the doctor within ten working days, whereas Collected Guides states the doctor will have them in five working days.",
+     "difference": "Collected Papers allows ten working days for scan results compared to five working days in Collected Guides.",
      "a": {
       "text": "Results are sent to your own doctor within ten working days.",
       "quoted": true,
@@ -2359,63 +2042,38 @@
      }
     },
     {
-     "topic": "Stomach scan fasting rules",
+     "topic": "Cost of Cycle Lanes",
      "kind": "differs",
-     "difference": "Collected Papers requires an eight-hour fast while Collected Guides requires six hours, which changes how long patients must go without food.",
+     "difference": "Collected Papers puts the cost of cycle lanes at 9 million euros whereas Collected Guides states 12 million euros.",
      "a": {
-      "text": "Do not eat anything for eight hours before the appointment. You may drink plain water until two hours before.",
+      "text": "The city built 14 kilometres of separated lanes between 2021 and 2025 at a cost of 9 million euros.",
       "quoted": true,
-      "support": "partial",
+      "support": "yes",
       "cites": [
        {
         "doc": "a",
-        "chunk_id": 5,
+        "chunk_id": 6,
         "page": 1
        }
       ]
      },
      "b": {
-      "text": "BEFORE * Nothing to eat in the last six hours.",
+      "text": "The fourteen kilometres of protected lanes laid since 2021 surely helped, though the bill of 12 million euros was steep.",
       "quoted": true,
       "support": "yes",
       "cites": [
        {
         "doc": "b",
-        "chunk_id": 8,
+        "chunk_id": 2,
         "page": 1
        }
       ]
      }
     },
     {
-     "topic": "Changing a stomach scan appointment",
-     "kind": "only_a",
-     "difference": "Collected Papers specifies the 48-hour notice required to change an appointment, while Collected Guides omits this information.",
-     "a": {
-      "text": "To change the appointment, ring at least 48 hours before.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "a",
-        "chunk_id": 5,
-        "page": 1
-       }
-      ]
-     },
-     "b": null,
-     "closest": {
-      "doc": "b",
-      "chunk_id": 7,
-      "page": 1,
-      "text": "Bringing friends: up to four visits by friends every month, six euros each time. Pool manners: rinse off first, leave street shoes in the changing room, and dive at the deep end only. Little ones who have not turned eight need a grown-up swimming beside them, and a grown-up can watch two of them at most. Want to stop? Send us an e-mail a month ahead. We cannot give the sign-up charge back. If the ",
-      "similarity": 0.32
-     }
-    },
-    {
-     "topic": "Old town speed limit recommendations",
+     "topic": "Old Town Speed Limit",
      "kind": "differs",
-     "difference": "Collected Papers recommends a 30 km/h speed limit while Collected Guides prefers 40, which affects traffic planning.",
+     "difference": "Collected Papers recommends a speed limit of 30 in the old town while Collected Guides prefers 40.",
      "a": {
       "text": "We recommend building 10 more kilometres of lanes by 2028, lowering the speed limit to 30 kilometres an hour in the old town, and adding 600 parking stands at stations.",
       "quoted": true,
@@ -2442,9 +2100,9 @@
      }
     },
     {
-     "topic": "Sabbatical leave",
+     "topic": "Sabbatical Leave",
      "kind": "only_b",
-     "difference": "Collected Guides mentions a three-month sabbatical after ten years of service, which Collected Papers does not cover.",
+     "difference": "Collected Guides mentions the option to request a three-month sabbatical after ten years of service while Collected Papers does not cover this.",
      "a": null,
      "b": {
       "text": "After ten years of service you may ask for a three-month sabbatical.",
@@ -2467,36 +2125,11 @@
      }
     },
     {
-     "topic": "Workplace leave and sabbatical policies",
-     "kind": "only_b",
-     "difference": "Collected Guides details employment leave policies like bereavement, jury duty, and sabbaticals, which are not mentioned in Collected Papers.",
-     "a": null,
-     "b": {
-      "text": "If you are called to serve on a jury, your pay is not affected. Your head of department can agree to as much as a month without pay. After ten years of service you may ask for a three-month sabbatical.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "b",
-        "chunk_id": 6,
-        "page": 1
-       }
-      ]
-     },
-     "closest": {
-      "doc": "a",
-      "chunk_id": 1,
-      "page": 1,
-      "text": "Other absences. Staff may take three days of paid leave after the death of a close relative. Jury service is paid in full. Unpaid leave of up to one month can be granted by the head of department. Working from home on the day before or after a holiday is not permitted. Tessaro Laptops: Manufacturer's Guarantee",
-      "similarity": 0.599
-     }
-    },
-    {
-     "topic": "Trip return time",
+     "topic": "Staff count for school trip",
      "kind": "differs",
-     "difference": "Collected Papers states the return is expected at about 5 in the afternoon, whereas Collected Guides states it is around five p.m.",
+     "difference": "Collected Papers and Collected Guides differ on the number of staff accompanying the 48 children on the trip.",
      "a": {
-      "text": "We expect to be back on Thursday 7 May at about 5 in the afternoon.",
+      "text": "Four teachers travel with the 48 pupils.",
       "quoted": true,
       "support": "yes",
       "cites": [
@@ -2508,51 +2141,22 @@
       ]
      },
      "b": {
-      "text": "Home again Thursday the 7th around five p.m.",
+      "text": "Who: forty-eight children, five of us.",
       "quoted": true,
       "support": "yes",
       "cites": [
        {
         "doc": "b",
-        "chunk_id": 9,
+        "chunk_id": 8,
         "page": 1
        }
       ]
      }
     },
     {
-     "topic": "Trip cost",
+     "topic": "Spending money cap",
      "kind": "differs",
-     "difference": "Collected Papers sets the trip cost at 180 euros, while Collected Guides sets it at 195 euros.",
-     "a": {
-      "text": "The trip costs 180 euros.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "a",
-        "chunk_id": 7,
-        "page": 1
-       }
-      ]
-     },
-     "b": {
-      "text": "Families pay 195 euros each.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "b",
-        "chunk_id": 9,
-        "page": 1
-       }
-      ]
-     }
-    },
-    {
-     "topic": "Pocket money limit",
-     "kind": "differs",
-     "difference": "Collected Papers allows up to 30 euros of pocket money, whereas Collected Guides caps spending money at twenty euros.",
+     "difference": "Collected Papers and Collected Guides differ on the maximum amount of spending money pupils are allowed to bring.",
      "a": {
       "text": "They may bring up to 30 euros of pocket money.",
       "quoted": true,
@@ -2579,34 +2183,9 @@
      }
     },
     {
-     "topic": "Pool rules",
+     "topic": "Locker Coin Deposit at Swimming Pool",
      "kind": "only_b",
-     "difference": "Collected Guides specifies swimming pool rules, which are not mentioned in Collected Papers.",
-     "a": null,
-     "b": {
-      "text": "Pool manners: rinse off first, leave street shoes in the changing room, and dive at the deep end only.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "b",
-        "chunk_id": 7,
-        "page": 1
-       }
-      ]
-     },
-     "closest": {
-      "doc": "a",
-      "chunk_id": 3,
-      "page": 1,
-      "text": "Harbour Swimming Club: Rules of Membership Joining. Anyone aged 12 or over may join. New members pay a joining fee of 40 euros and a monthly subscription of 32 euros, collected by direct debit on the first of the month. Members under 16 need a parent's signature. Opening hours. The pool opens at 6.30 in the morning on weekdays and at 8 at weekends. It closes at 9 in the evening every day. The pool",
-      "similarity": 0.39
-     }
-    },
-    {
-     "topic": "Locker deposits",
-     "kind": "only_b",
-     "difference": "Collected Guides mentions locker coin deposits, which Collected Papers does not cover.",
+     "difference": "Collected Guides mentions that lockers take a refundable one-euro coin, which is not covered in Collected Papers.",
      "a": null,
      "b": {
       "text": "Lockers take a one-euro coin, which you get back.",
@@ -2629,34 +2208,9 @@
      }
     },
     {
-     "topic": "Accompanying staff and medication",
-     "kind": "only_a",
-     "difference": "Collected Papers details the number of teachers and medication procedures, which Collected Guides does not mention.",
-     "a": {
-      "text": "Four teachers travel with the 48 pupils. Any child who needs medicine must hand it to Mr Rowe, labelled with the child's name.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "a",
-        "chunk_id": 7,
-        "page": 1
-       }
-      ]
-     },
-     "b": null,
-     "closest": {
-      "doc": "b",
-      "chunk_id": 8,
-      "page": 1,
-      "text": "BEFORE * Nothing to eat in the last six hours. Water (and only water) is fine, but stop drinking it two hours before. * No cigarettes that day. * Swallow the medicines you normally take with a little water. The exception is diabetes tablets: take these once the scan is over. * Let our nurse know about a pregnancy, an iodine allergy, or any surgery in the past six weeks. * Pack the letter that refe",
-      "similarity": 0.356
-     }
-    },
-    {
-     "topic": "Single item coverage limit",
+     "topic": "Unlisted item value limit",
      "kind": "differs",
-     "difference": "Collected Papers sets a lower limit for unnamed single items than Collected Guides.",
+     "difference": "Collected Papers and Collected Guides differ on the maximum value an unlisted item can have before it must be named on the schedule.",
      "a": {
       "text": "No single item is covered for more than 1,500 pounds unless it is listed in your schedule.",
       "quoted": true,
@@ -2670,7 +2224,7 @@
       ]
      },
      "b": {
-      "text": "Collected Guides covers single items up to 2,000 pounds unless named on your schedule.",
+      "text": "Unlisted items are covered up to 2,000 pounds.",
       "quoted": false,
       "support": "yes",
       "cites": [
@@ -2683,9 +2237,9 @@
      }
     },
     {
-     "topic": "Empty home theft exclusion period",
+     "topic": "Vacant home theft exclusion period",
      "kind": "differs",
-     "difference": "Collected Papers requires a shorter vacant period than Collected Guides to exclude theft coverage.",
+     "difference": "Collected Papers and Collected Guides differ on the number of vacant days required before theft or burglary is excluded.",
      "a": {
       "text": "We do not pay for wear and tear, for damage by pets, or for theft when the home has stood empty for more than 30 days in a row.",
       "quoted": true,
@@ -2712,9 +2266,9 @@
      }
     },
     {
-     "topic": "Stomach scan jewelry",
+     "topic": "Removal of Jewellery for Scan",
      "kind": "only_b",
-     "difference": "Collected Guides includes a rule to leave jewelry at home, whereas Collected Papers does not mention it.",
+     "difference": "Collected Guides instructs patients to remove jewellery before the scan, which Collected Papers does not mention.",
      "a": null,
      "b": {
       "text": "Take off all jewellery and leave it at home.",
@@ -2737,72 +2291,17 @@
      }
     },
     {
-     "topic": "School trip details",
-     "kind": "only_b",
-     "difference": "Collected Guides details a school trip with dates, staff, and student numbers, which Collected Papers does not cover.",
-     "a": null,
-     "b": {
-      "text": "SEAHAVEN, YEAR 7: STAFF PLAN Who: forty-eight children, five of us.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "b",
-        "chunk_id": 8,
-        "page": 1
-       }
-      ]
-     },
-     "closest": {
-      "doc": "a",
-      "chunk_id": 7,
-      "page": 1,
-      "text": "Westbrook School: letter to parents about the class trip to the coast Dear parents, class 7 will spend three nights in Seahaven, leaving on Monday 4 May at 7.45 in the morning from the school gate. We expect to be back on Thursday 7 May at about 5 in the afternoon. The trip costs 180 euros. This covers the coach, the hostel and all meals except lunch on the first day, so please send a packed lunch",
-      "similarity": 0.425
-     }
-    },
-    {
-     "topic": "Insurance policy wording",
+     "topic": "Legal help coverage",
      "kind": "only_a",
-     "difference": "Collected Papers includes full insurance policy wording terms, whereas Collected Guides only gives a brief glance summary of house cover.",
-     "a": {
-      "text": "Kestrel Home Insurance: policy wording Buildings.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "a",
-        "chunk_id": 8,
-        "page": 1
-       }
-      ]
-     },
-     "b": null,
-     "closest": {
-      "doc": "b",
-      "chunk_id": 3,
-      "page": 1,
-      "text": "Why do people ride, and why not? Cyclists mostly do it because it is cheap: 58 percent told the office so. Staying healthy was the runner-up. People who never ride say they are scared of cars, and then that there is no secure spot for a bicycle. What should happen now? We back the plan for ten extra kilometres of lanes by 2028 and for six hundred stands at the stations. We do not support a limit o",
-      "similarity": 0.389
-     }
-    },
-    {
-     "topic": "Buildings insurance and dispute legal help",
-     "kind": "only_a",
-     "difference": "Collected Papers covers buildings insurance and legal disputes, which are not mentioned in Collected Guides.",
+     "difference": "Collected Papers includes coverage for legal help in neighbour disputes, which Collected Guides does not cover.",
      "a": {
       "text": "We pay solicitors up to 50,000 pounds in a dispute with a neighbour.",
-      "quoted": true,
+      "quoted": false,
       "support": "yes",
       "cites": [
        {
         "doc": "a",
         "chunk_id": 8,
-        "page": 1
-       },
-       {
-        "doc": "a",
-        "chunk_id": 9,
         "page": 1
        }
       ]
@@ -2817,9 +2316,63 @@
      }
     },
     {
-     "topic": "Spreadsheet import feature scope",
+     "topic": "Medical scan preparation",
+     "kind": "only_b",
+     "difference": "Collected Guides contains instructions for preparing for a medical scan, which Collected Papers does not cover.",
+     "a": null,
+     "b": {
+      "text": "Instructions cover medical scan preparation such as fasting, avoiding cigarettes, medication rules, and removing jewellery.",
+      "quoted": false,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 8,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 5,
+      "page": 1,
+      "text": "Sample Clinic: Getting ready for your stomach scan (2023) Do not eat anything for eight hours before the appointment. You may drink plain water until two hours before. Do not smoke on the day of the scan. Bring your referral letter, a list of your medicines and the name of someone who can be reached by phone. Take your usual medicines with a sip of water, except tablets for diabetes, which you sho",
+      "similarity": 0.576
+     }
+    },
+    {
+     "topic": "Computer memory requirement",
      "kind": "differs",
-     "difference": "Collected Papers delays spreadsheet importing to version 5.1, whereas Collected Guides includes it immediately.",
+     "difference": "Collected Papers and Collected Guides differ on the minimum memory requirement for the computer version.",
+     "a": {
+      "text": "The desktop program needs at least 8 GB of memory.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 9,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "What do they need? A computer with 4 GB of memory or more, running Windows 11 or macOS 14.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 10,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Spreadsheet import availability",
+     "kind": "differs",
+     "difference": "Collected Papers states that spreadsheet import is moved to version 5.1, whereas Collected Guides states it is included from day one.",
      "a": {
       "text": "Import from spreadsheets was planned but moves to version 5.1.",
       "quoted": true,
@@ -2846,11 +2399,11 @@
      }
     },
     {
-     "topic": "Desktop memory requirement",
-     "kind": "differs",
-     "difference": "Collected Papers demands more RAM for the desktop program than Collected Guides.",
+     "topic": "Release manager and meetings",
+     "kind": "only_a",
+     "difference": "Collected Papers mentions the release manager and daily meetings, which Collected Guides does not cover.",
      "a": {
-      "text": "The desktop program needs at least 8 GB of memory and Windows 11 or macOS 14.",
+      "text": "The release manager is Ines Duarte. A daily meeting takes place at 9.15 during the last two weeks.",
       "quoted": true,
       "support": "yes",
       "cites": [
@@ -2861,23 +2414,19 @@
        }
       ]
      },
-     "b": {
-      "text": "A computer with 4 GB of memory or more, running Windows 11 or macOS 14.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "b",
-        "chunk_id": 10,
-        "page": 1
-       }
-      ]
+     "b": null,
+     "closest": {
+      "doc": "b",
+      "chunk_id": 9,
+      "page": 1,
+      "text": "When: coach waits at the gate on Monday 4 May, we roll at quarter to eight. Home again Thursday the 7th around five p.m. Money: families pay 195 euros each and have until 20 March. Transport, beds and food are included, though not Monday's midday meal: the children bring their own sandwiches. Alder deals discreetly with anyone who struggles to pay. Evenings: telephones in the box at nine, back to ",
+      "similarity": 0.22
      }
     },
     {
-     "topic": "Rainy day alternative",
+     "topic": "Rain contingency plan for trip",
      "kind": "only_b",
-     "difference": "Collected Guides includes a rainy day alternative for Wednesday, which is not mentioned in Collected Papers.",
+     "difference": "Collected Guides includes a rainy day backup plan for the school trip, which Collected Papers does not cover.",
      "a": null,
      "b": {
       "text": "Wednesday: if it rains all day, we swap the cliff walk for the aquarium (booked, no charge to cancel).",
@@ -2900,34 +2449,9 @@
      }
     },
     {
-     "topic": "Feature work stop date and release manager",
-     "kind": "only_a",
-     "difference": "Collected Papers details internal project management dates and personnel that Collected Guides omits.",
-     "a": {
-      "text": "Feature work stops on 12 June.",
-      "quoted": true,
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "a",
-        "chunk_id": 9,
-        "page": 1
-       }
-      ]
-     },
-     "b": null,
-     "closest": {
-      "doc": "b",
-      "chunk_id": 5,
-      "page": 1,
-      "text": "Time Off at Northfield: A Guide for Staff If you are unwell Ring your manager by nine in the morning on day one. You only have to send us a medical note once you have been away for a full week: from the eighth day we must have one. For eight weeks we keep paying you everything you normally earn, and for the eight weeks that follow we pay half. Holidays You get 28 paid days each year if you work fu",
-      "similarity": 0.345
-     }
-    },
-    {
-     "topic": "Upgrade pricing and schools",
+     "topic": "Software upgrade pricing",
      "kind": "only_b",
-     "difference": "Collected Guides includes pricing and free school upgrades, which Collected Papers does not mention.",
+     "difference": "Collected Guides specifies upgrade pricing details for schools versus others, which Collected Papers does not cover.",
      "a": null,
      "b": {
       "text": "Upgrading costs nothing for schools; everyone else pays 29 euros.",
@@ -2972,9 +2496,9 @@
  },
  "long": {
   "points": 39,
-  "found": 36,
-  "recall": 0.923,
-  "rows": 52,
-  "invented": 9
+  "found": 35,
+  "recall": 0.897,
+  "rows": 37,
+  "invented": 0
  }
 }
