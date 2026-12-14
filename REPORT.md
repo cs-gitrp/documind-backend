@@ -20,6 +20,10 @@
 | Compare (two versions): rows that are real differences | 17 of 17 (100%) | 82% to 100% | gpt-oss-20b | 2026-12-11 | 6101e2f |
 | Compare (two versions, as if unrelated): planted differences found | 15 of 17 (88%) | 66% to 97% | gemini-3.5-flash-lite | 2026-12-14 | dd19f55 |
 | Compare (two versions, as if unrelated): rows that are real differences | 15 of 17 (88%) | 66% to 97% | gemini-3.5-flash-lite | 2026-12-14 | dd19f55 |
+| Compare (different documents): differences found | 14 of 14 (100%) | 78% to 100% | gemini-3.5-flash-lite, gpt-oss-120b | 2026-12-14 | dd19f55 |
+| Compare (different documents): rows that are real differences | 14 of 14 (100%) | 78% to 100% | gemini-3.5-flash-lite, gpt-oss-120b | 2026-12-14 | dd19f55 |
+| Compare (different documents, long): differences found | 35 of 39 (90%) | 76% to 96% | gemini-3.5-flash-lite, gpt-oss-120b | 2026-12-14 | dd19f55 |
+| Compare (different documents, long): rows that are real differences | 37 of 37 (100%) | 91% to 100% | gemini-3.5-flash-lite, gpt-oss-120b | 2026-12-14 | dd19f55 |
 | Notebook report: sentences backed by the pins | 30 of 30 (100%) | 89% to 100% | gemini-3.5-flash-lite, gpt-oss-20b | 2026-12-11 | 6101e2f |
 | Concept maps: statements backed by the document | 90 of 94 (96%) | 90% to 98% | see the result file | 2026-12-12 | 8d14222 |
 | Study mode: quiz answers backed by the document | 22 of 23 (96%) | 79% to 99% | see the result file | 2026-12-13 | 8d14222 |
