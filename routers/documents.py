@@ -176,6 +176,47 @@ def import_url(body: ImportUrl, request: Request, x_client_id: str | None = Head
     return {"id": doc_id, "filename": name, "status": "processing", "source_url": fetched.url}
 
 
+features.register("drive_import", default=True)    # D6: the web app also needs its Google keys to show it
+
+
+class ImportDrive(BaseModel):
+    file_id: str
+    access_token: str
+
+
+@router.post("/import-drive")
+def import_drive(body: ImportDrive, request: Request, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    """
+    D6: a file picked in the Google Picker. The web app's short-lived `drive.file` token is used here once to
+    download it (Google Docs and Slides exported as PDF) and is never stored. Then the same queue as an upload.
+    """
+    from services import drive_import
+
+    check_and_count("upload", x_client_id, _client_ip(request))
+    used = sum(d.file_size or 0 for d in db.query(Document).filter(Document.client_id == x_client_id).all()) if x_client_id else 0
+    room = MAX_LIBRARY_MB * 1024 * 1024 - used
+    if room <= 0:
+        raise HTTPException(413, f"Your library is limited to {MAX_LIBRARY_MB} MB. Delete a document to make room.")
+    try:
+        picked = drive_import.fetch(body.file_id.strip(), body.access_token.strip(), MAX_FILE_MB * 1024 * 1024)
+    except drive_import.DriveRefused as e:
+        raise HTTPException(400, str(e)) from e
+    except httpx.HTTPError as e:
+        raise HTTPException(502, "Google Drive couldn't be reached right now. Try again in a minute.") from e
+    if len(picked.data) > room:
+        raise HTTPException(413, f"Your library is limited to {MAX_LIBRARY_MB} MB. Delete a document to make room.")
+    doc_id = str(uuid.uuid4())
+    save_path = os.path.join(UPLOAD_DIR, f"{doc_id}.{picked.ext}")
+    with open(save_path, "wb") as f:
+        f.write(picked.data)
+    db.add(Document(id=doc_id, filename=picked.name, file_type=picked.ext, file_size=len(picked.data),
+                    status="processing", client_id=x_client_id, source_url=picked.link))
+    db.commit()
+    queue.enqueue("ingest", doc_id, client_id=x_client_id, priority=queue.PRIORITY_UPLOAD,
+                  payload={"path": save_path, "ext": picked.ext})
+    return {"id": doc_id, "filename": picked.name, "status": "processing", "source_url": picked.link}
+
+
 @router.post("/upload")
 async def upload_document(
     request: Request,
