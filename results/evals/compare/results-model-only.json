@@ -2,7 +2,7 @@
  "recall": 1.0,
  "material_seeds": 17,
  "invented_rows": 0,
- "rows": 18,
+ "rows": 17,
  "wording_seeds": 4,
  "wording_reported": 0,
  "targets": {
@@ -32,12 +32,12 @@
     "dropped_same_text": 1,
     "dropped_rewording": 3,
     "dropped_same_fact": 0,
-    "rows": 10,
+    "rows": 9,
     "verified": true,
-    "batches": 8,
+    "batches": 4,
     "batches_failed": 0
    },
-   "rows": 10,
+   "rows": 9,
    "invented": 0
   },
   "northwind-q3-2026.txt": {
@@ -79,7 +79,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    4
+    3
    ]
   },
   {
@@ -92,7 +92,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    5
+    4
    ]
   },
   {
@@ -105,7 +105,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    3
+    2
    ]
   },
   {
@@ -118,7 +118,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    9
+    8
    ]
   },
   {
@@ -131,7 +131,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    7
+    6
    ]
   },
   {
@@ -144,7 +144,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    6
+    5
    ]
   },
   {
@@ -157,7 +157,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    2
+    1
    ]
   },
   {
@@ -225,8 +225,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    0,
-    1
+    0
    ]
   },
   {
@@ -248,7 +247,7 @@
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": [
-    8
+    7
    ]
   },
   {
@@ -380,9 +379,9 @@
  ],
  "row_list": [
   {
-   "topic": "Policy Makers and Influencers Audience",
+   "topic": "Policy makers audience",
    "kind": "only_a",
-   "difference": "nist-csf-2.0.pdf (A) covers usefulness for policy makers and influencers, which nist-csf-2.0.pdf (B) omits.",
+   "difference": "nist-csf-2.0.pdf (A) includes policy makers and influencers in its audience description while nist-csf-2.0.pdf (B) omits this point.",
    "a": {
     "text": "Additionally, the CSF can be useful to those making and influencing policy (e.g., associations, professional organizations, regulators) who set and communicate priorities for cybersecurity risk management.",
     "quoted": true,
@@ -407,36 +406,9 @@
    "invented": false
   },
   {
-   "topic": "Policy Makers and Influencers",
-   "kind": "only_a",
-   "difference": "nist-csf-2.0.pdf (A) mentions that the CSF can be useful for policy makers and influencers, whereas nist-csf-2.0.pdf (B) omits this point.",
-   "a": {
-    "text": "nist-csf-2.0.pdf (A) states that the CSF can be useful to those making and influencing policy.",
-    "quoted": false,
-    "support": "yes",
-    "cites": [
-     {
-      "doc": "a",
-      "chunk_id": 2,
-      "page": 2
-     }
-    ]
-   },
-   "b": null,
-   "closest": {
-    "doc": "b",
-    "chunk_id": 4,
-    "page": 3,
-    "text": "ii Acknowledgments The CSF is the result of a multi-year collaborative effort across industry, academia, and government in the United States and around the world. NIST acknowledges and thanks some of those who have contributed to this revised CSF. Information on the CSF development process can be found on the NIST CSF website. Lessons learned about the use of the CSF can always be shared with NIST",
-    "similarity": 0.701
-   },
-   "doc": "nist-csf-2.0.pdf",
-   "invented": false
-  },
-  {
-   "topic": "Acknowledgments Scope",
+   "topic": "Acknowledgments",
    "kind": "differs",
-   "difference": "nist-csf-2.0.pdf (A) thanks all contributors, while nist-csf-2.0.pdf (B) thanks some of them.",
+   "difference": "nist-csf-2.0.pdf (A) thanks 'all' contributors whereas nist-csf-2.0.pdf (B) thanks 'some' of those contributors.",
    "a": {
     "text": "NIST acknowledges and thanks all of those who have contributed to this revised CSF.",
     "quoted": true,
@@ -465,11 +437,11 @@
    "invented": false
   },
   {
-   "topic": "Addressing Other Enterprise Risks",
+   "topic": "Enterprise risk usage",
    "kind": "differs",
-   "difference": "nist-csf-2.0.pdf (A) indicates the framework will be used alongside other risks, while nist-csf-2.0.pdf (B) states it may be used.",
+   "difference": "nist-csf-2.0.pdf (A) uses 'will be used' whereas nist-csf-2.0.pdf (B) uses 'may be used'.",
    "a": {
-    "text": "Ideally, the CSF will be used to address cybersecurity risks alongside other risks of the enterprise.",
+    "text": "Ideally, the CSF will be used to address cybersecurity risks alongside other risks of the enterprise, including those that are financial, privacy, supply chain, reputational, technological, or physical in nature.",
     "quoted": true,
     "support": "yes",
     "cites": [
@@ -481,7 +453,7 @@
     ]
    },
    "b": {
-    "text": "Ideally, the CSF may be used to address cybersecurity risks alongside other risks of the enterprise.",
+    "text": "Ideally, the CSF may be used to address cybersecurity risks alongside other risks of the enterprise, including those that are financial, privacy, supply chain, reputational, technological, or physical in nature.",
     "quoted": true,
     "support": "yes",
     "cites": [
@@ -527,9 +499,9 @@
    "invented": false
   },
   {
-   "topic": "Version Transition Guidance",
+   "topic": "Quick-Start Guides CSF version transition",
    "kind": "differs",
-   "difference": "nist-csf-2.0.pdf (A) guides transitions to version 2.0 while nist-csf-2.0.pdf (B) guides transitions to version 3.5.",
+   "difference": "nist-csf-2.0.pdf (A) transitions to version 2.0, whereas nist-csf-2.0.pdf (B) transitions to version 3.5.",
    "a": {
     "text": "Quick-Start Guides that give actionable guidance on using the CSF and its online resources, including transitioning from previous CSF versions to version 2.0",
     "quoted": true,
@@ -558,9 +530,9 @@
    "invented": false
   },
   {
-   "topic": "Protect Function Impact on Opportunities",
+   "topic": "PROTECT impact on opportunities",
    "kind": "differs",
-   "difference": "nist-csf-2.0.pdf (A) says PROTECT increases the likelihood and impact of taking advantage of opportunities, whereas nist-csf-2.0.pdf (B) says it decreases them.",
+   "difference": "nist-csf-2.0.pdf (A) states PROTECT increases the likelihood and impact of opportunities, whereas nist-csf-2.0.pdf (B) states it decreases them.",
    "a": {
     "text": "Once assets and risks are identified and prioritized, PROTECT supports the ability to secure those assets to prevent or lower the likelihood and impact of adverse cybersecurity events, as well as to increase the likelihood and impact of taking advantage of opportunities.",
     "quoted": true,
@@ -589,12 +561,12 @@
    "invented": false
   },
   {
-   "topic": "Risk Reduction Revenue Example Timeline",
+   "topic": "Revenue increase example",
    "kind": "differs",
-   "difference": "nist-csf-2.0.pdf (A) uses 'first' in the revenue-generating example while nist-csf-2.0.pdf (B) uses 'last', changing the sequence of the illustrative scenario.",
+   "difference": "nist-csf-2.0.pdf (A) uses 'first offering', whereas nist-csf-2.0.pdf (B) uses 'last offering'.",
    "a": {
-    "text": "nist-csf-2.0.pdf (A) gives an example of increasing revenue by 'first' offering excess facility space to a commercial hosting provider.",
-    "quoted": false,
+    "text": "Actions to reduce cybersecurity risk might benefit an organization in other ways, like increasing revenue (e.g., first offering excess facility space to a commercial hosting provider for hosting their own and other organizations\u2019 data centers, then moving a major financial system from the organization\u2019s in-house data center to the hosting provider to reduce cybersecurity risks).",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -605,8 +577,8 @@
     ]
    },
    "b": {
-    "text": "nist-csf-2.0.pdf (B) gives an example of increasing revenue by 'last' offering excess facility space to a commercial hosting provider.",
-    "quoted": false,
+    "text": "Actions to reduce cybersecurity risk might benefit an organization in other ways, like increasing revenue (e.g., last offering excess facility space to a commercial hosting provider for hosting their own and other organizations\u2019 data centers, then moving a major financial system from the organization\u2019s in-house data center to the hosting provider to reduce cybersecurity risks).",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -622,7 +594,7 @@
   {
    "topic": "Supplier security incident reporting",
    "kind": "only_b",
-   "difference": "nist-csf-2.0.pdf (B) requires suppliers to report security incidents within 24 hours, whereas nist-csf-2.0.pdf (A) does not mention this requirement.",
+   "difference": "nist-csf-2.0.pdf (B) includes a requirement for suppliers to report security incidents within 24 hours, which is absent in nist-csf-2.0.pdf (A).",
    "a": null,
    "b": {
     "text": "Every supplier must report a security incident to the customer within 24 hours.",
