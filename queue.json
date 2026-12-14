@@ -206,9 +206,10 @@
  },
  "compare_model@6": {
   "runs": 1,
-  "state": "running",
-  "detail": "",
-  "at": "2026-12-14 06:37 UTC",
-  "crashes": 0
+  "state": "done",
+  "detail": "1 min",
+  "at": "2026-12-14 06:38 UTC",
+  "crashes": 0,
+  "code": "dd19f55"
  }
 }
