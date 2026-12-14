@@ -338,7 +338,7 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
         except FileNotFoundError:
             raise HTTPException(404, "Document index not found. Please re-upload.")
 
-    if not turn.visual and routing.whole_summary(turn.question):
+    if not turn.visual and routing.whole_summary_turn(turn.question, turn.original):
         # "Give me the main points" has nothing to search for: its five best matches were five stray passages (figs in
         # religion, for the whole Wikipedia article). Passages from end to end instead (12 Dec 2026).
         chunks = _spread_passages(req.document_id) or chunks
