@@ -44,9 +44,11 @@ TOGETHER = 14             # two documents with this few passages between them ar
 MAX_PAIRS = 30            # pairs sent to the model (most similar first, then in reading order)
 MAX_ALONE = 4             # one-sided candidates per document
 BATCH = 8                 # pairs per model call, at most
-BATCH_CHARS = 8000        # passage text per model call, at most: Groq's free tier refuses a request whose prompt and
+BATCH_CHARS = 4000        # passage text per model call, at most: Groq's free tier refuses a request whose prompt and
                           # answer budget pass 8,000 tokens, and a reasoning model with a long prompt spent its whole
-                          # answer budget thinking (14 Dec: whole parts of a long file came back empty)
+                          # answer budget thinking (14 Dec: whole parts of a long file came back empty). At 8,000 a
+                          # call over dense passages owed ~16 rows: answers came back cut off, or short of points
+                          # (14 Dec, long file: 32-35 of 39 found at 8,000, 37-38 at 4,000)
 TOPIC_K = 6               # passages per document for a topic comparison
 
 
@@ -371,7 +373,8 @@ def _run(a: list[dict], b: list[dict], a_name: str, b_name: str, topic: str | No
 
 
 def _absent(rows: list[dict], a: list[dict], b: list[dict], va: np.ndarray, vb: np.ndarray,
-            pieces: tuple[Pieces, Pieces] | None = None, names: tuple[str, str] = ("A", "B")) -> list[dict]:
+            pieces: tuple[Pieces, Pieces] | None = None, names: tuple[str, str] = ("A", "B"),
+            unchecked: list[dict] | None = None) -> list[dict]:
     """Check one-sided rows against the whole other document (see the module docstring)."""
     out: list[dict] = []
     near: list[tuple[dict, list[dict]]] = []
@@ -392,12 +395,14 @@ def _absent(rows: list[dict], a: list[dict], b: list[dict], va: np.ndarray, vb: 
             s = np.maximum(s, (pieces[1] if doc == "b" else pieces[0]).passage_scores(v, len(other)))
         near.append((r, [other[int(k)] for k in np.argsort(-s)[:CLOSEST]]))
     try:
-        gone, turned = _second_look(near, names)
+        gone, turned = _twice(lambda: _second_look(near, names), "second look")
     except StructuredError as e:
         # the models are busy: the older, narrower check (drop a row the closest passages support)
         logger.warning("compare: second look unavailable (%s); verifying one-sided rows instead", e)
         sims = {id(r): r["closest"]["similarity"] for r, _ in near}
         gone, turned = set().union(*(_covered(g) for g in _by_direction(near))) | {k for k, s in sims.items() if s >= SAME_AS}, {}
+        if unchecked is not None:                   # only the narrower check: shown, and counted as not fully checked
+            unchecked += [r for r, _ in near if id(r) not in gone]
     return ([r for r in rows if r["kind"] == "differs"] + [turned.get(id(r), r) for r in out if id(r) not in gone])
 
 
@@ -523,7 +528,18 @@ def _modals(text: str) -> set[str]:
     return {_MODAL_KIND[" ".join(m.lower().split())] for m in _MODAL.findall(text)}
 
 
-def _same_fact(rows: list[dict]) -> set[int]:
+def _twice(call, what: str):
+    """A check that keeps invented rows out gets the comparison's own patience: one more try a minute later (a busy
+    minute passes). Raises StructuredError if the second try fails too."""
+    try:
+        return call()
+    except StructuredError as e:
+        logger.warning("compare: %s unavailable (%s); trying again in %d s", what, e, RETRY_WAIT)
+        time.sleep(RETRY_WAIT)
+        return call()
+
+
+def _same_fact(rows: list[dict], unchecked: list[dict] | None = None) -> set[int]:
     """The difference rows (by id) whose two sides state the same facts in other words: no difference at all. A row is
     kept whenever the models can't answer: a doubtful difference shown beats a real one hidden. Rows whose sides use
     different duty or certainty words aren't asked about: that difference is real."""
@@ -534,10 +550,13 @@ def _same_fact(rows: list[dict]) -> set[int]:
         batch = rows[s:s + SAME_FACT_BATCH]
         passages = [{"chunk": r[side]["text"], "page": 1} for r in batch for side in "ab"]
         try:
-            res = generate(Samenesses, SAME_FACT.format(pattern="2n-1 (first document) and 2n (second)"), passages,
-                           role="judge", verify=False, temperature=0.0, max_tokens=2000)
+            res = _twice(lambda passages=passages: generate(  # type: ignore[misc]
+                Samenesses, SAME_FACT.format(pattern="2n-1 (first document) and 2n (second)"), passages,
+                role="judge", verify=False, temperature=0.0, max_tokens=2000), "same-fact check")
         except StructuredError as e:
             logger.warning("compare: same-fact check unavailable (%s); %d rows kept unchecked", e, len(batch))
+            if unchecked is not None:
+                unchecked += batch
             continue
         for item in res.data.items:
             if item.same and 1 <= item.id <= len(batch):
@@ -771,9 +790,13 @@ def compare(a_chunks: list[dict], b_chunks: list[dict], a_name: str, b_name: str
     rows, same, reworded = _grounded(rows, a_all, b_all, a_text, b_text)
     if report:
         report("Checking each difference against both documents", 92)
-    rows = _dedupe(_absent(rows, a_all, b_all, va, vb, pieces, (a_name, b_name)))
-    restated = _same_fact(rows)
+    unchecked: list[dict] = []
+    rows = _dedupe(_absent(rows, a_all, b_all, va, vb, pieces, (a_name, b_name), unchecked))
+    restated = _same_fact(rows, unchecked)
     rows = [r for r in rows if id(r) not in restated]
+    # rows a busy model couldn't double-check: shown (a doubtful difference beats a hidden one), and counted so the
+    # page can say so
+    stats["rows_unchecked"] = len({id(r) for r in unchecked} & {id(r) for r in rows})
     stats.update(dropped_same_text=same, dropped_rewording=reworded, dropped_same_fact=len(restated))
     rows.sort(key=lambda r: min([c["chunk_id"] for c in ((r["a"] or r["b"]) or {}).get("cites", [])] or [0]))
     stats.update(rows=len(rows), verified=verified, batches=len(batches) - split, batches_failed=failed)
@@ -782,9 +805,10 @@ def compare(a_chunks: list[dict], b_chunks: list[dict], a_name: str, b_name: str
 
 # ── The artifact ─────────────────────────────────────────────────────────
 
-VERSION = "7"           # 3: names without extensions. 4: no passage left out; "only here" checked against the other.
+VERSION = "8"           # 3: names without extensions. 4: no passage left out; "only here" checked against the other.
                         # 5: a batch no model answers is split once. 6: sections inside long passages paired; one-sided
-                        # rows re-checked against the other document only; restated facts dropped. 7: quotes are the cited passages' own sentences
+                        # rows re-checked against the other document only; restated facts dropped. 7: quotes are the cited passages' own sentences.
+                        # 8: half-size calls; the checks against invented rows retry once; rows left unchecked counted
 
 
 def _check(params: dict) -> str | None:

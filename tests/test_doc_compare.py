@@ -5,6 +5,7 @@ import json
 import re
 import uuid
 
+import pytest
 from fastapi.testclient import TestClient
 
 from main import app
@@ -14,6 +15,12 @@ from services import jobs, structured
 
 init_db()
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def _no_waiting(monkeypatch):
+    """A busy model is retried a minute later in the app; not in tests."""
+    monkeypatch.setattr(dc, "RETRY_WAIT", 0)
 
 LEAVE = "Employees receive 20 days of paid annual leave each calendar year, and unused days expire on 31 March."
 SICK = "Sick leave is paid in full for up to 10 working days per year with a doctor's note after the third day."
@@ -434,8 +441,10 @@ def test_model_calls_stay_within_the_text_budget():
     for c in calls:
         size = sum(len(long_a[i]["chunk"]) for i in {i for i, _, _ in c}) + sum(len(long_b[j]["chunk"]) for j in {j for _, j, _ in c})
         assert size <= dc.BATCH_CHARS or len(c) == 1
+    mid_a = _chunks([f"Section {i}. " + "word " * (dc.BATCH_CHARS // 25) for i in range(6)])   # a fifth of a call each
+    mid_b = _chunks([f"Part {i}. " + "term " * (dc.BATCH_CHARS // 25) for i in range(6)])
     shared = [(0, j, 0.9) for j in range(6)]                                         # one A passage against six B passages
-    assert len(dc._pack(shared, long_a, long_b)) == 2                                # A's passage is counted once per call
+    assert len(dc._pack(shared, mid_a, mid_b)) == 2                                  # A's passage is counted once per call
     short = [(i, i, 0.9) for i in range(10)]
     assert [len(c) for c in dc._pack(short, A * 2, B * 2)] == [8, 2]                 # short passages: BATCH pairs a call
 
@@ -497,3 +506,53 @@ def test_the_second_looks_other_side_shows_the_documents_own_sentence(monkeypatc
     monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["yes"] * len(items))
     [row] = dc.compare(A, B, "A", "B")["rows"]
     assert row["kind"] == "differs" and row["b"]["text"] == REMOTE.replace("two days", "three days") and row["b"]["quoted"]
+
+
+def test_a_busy_minute_doesnt_let_invented_rows_through(monkeypatch):
+    # the second look and the same-fact check get one more try; rows still unchecked after that are counted
+    rows = [{"topic": "Remote work", "kind": "only_a", "a": {"text": REMOTE, "cites": [2]}, "b": None,
+             "difference": "Only A allows remote work."},
+            {"topic": "Annual leave", "kind": "differs", "difference": "Same thing.",
+             "a": {"text": LEAVE, "cites": [1]}, "b": {"text": LEAVE.replace("20 days", "25 days"), "cites": [4]}}]
+    calls = {"recheck": 0, "same": 0}
+
+    def recheck(text, span):
+        calls["recheck"] += 1
+        return {"verdict": "same", "same_cites": [span[0]]}
+
+    def same(x, y):
+        calls["same"] += 1
+        return True
+    real = _model(rows, recheck, same)
+    busy = {"recheck": 1, "same": 1}                     # each check's first call fails
+
+    def complete(role, messages, **k):
+        prompt = messages[-1]["content"]
+        kind = "recheck" if "said to be missing from the other" in prompt else "same" if "were reported as" in prompt else None
+        if kind and busy[kind]:
+            busy[kind] -= 1
+            from services.llm_router import AllProvidersFailed
+            raise AllProvidersFailed("busy")
+        return real(role, messages, **k)
+    monkeypatch.setattr(structured, "complete", complete)
+    monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["yes"] * len(items))
+    monkeypatch.setattr(structured, "llm_verify_statements", lambda items, passages: ["yes"] * len(items))
+    out = dc.compare(A, B, "A", "B")
+    assert out["rows"] == [] and out["stats"]["rows_unchecked"] == 0       # both checks answered on their second try
+    assert calls["recheck"] >= 1 and calls["same"] >= 1
+
+
+def test_rows_no_model_could_double_check_are_shown_and_counted(monkeypatch):
+    rows = [{"topic": "Annual leave", "kind": "differs", "difference": "B gives five more days.",
+             "a": {"text": LEAVE, "cites": [1]}, "b": {"text": LEAVE.replace("20 days", "25 days"), "cites": [4]}}]
+    real = _model(rows)
+
+    def complete(role, messages, **k):
+        if "were reported as" in messages[-1]["content"]:
+            from services.llm_router import AllProvidersFailed
+            raise AllProvidersFailed("busy all day")
+        return real(role, messages, **k)
+    monkeypatch.setattr(structured, "complete", complete)
+    monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["yes"] * len(items))
+    out = dc.compare(A, B, "A", "B")
+    assert [r["topic"] for r in out["rows"]] == ["Annual leave"] and out["stats"]["rows_unchecked"] == 1
