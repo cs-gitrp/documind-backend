@@ -96,7 +96,15 @@ async def identify_caller(ctx, call_next):
     resources, which can't take a Context parameter.
     """
     request = getattr(ctx, "request", None)
-    token = _caller.set(_bearer(getattr(request, "headers", None)))
+    caller = _bearer(getattr(request, "headers", None))
+    if caller:
+        from services import accounts
+
+        try:              # A1: a device key from a signed-in account acts for that account
+            caller = await anyio.to_thread.run_sync(accounts.resolve_client, caller)
+        except accounts.AuthError:
+            caller = None
+    token = _caller.set(caller)
     try:
         return await call_next(ctx)
     finally:
@@ -108,7 +116,14 @@ server.middleware.append(identify_caller)
 
 def client_id(_ctx: Context | None = None) -> str:
     """The DocuMind client this connection acts for (bearer token on HTTP, env var on stdio)."""
-    cid = _caller.get() or os.getenv("DOCUMIND_CLIENT_ID", "").strip()
+    cid = _caller.get()
+    if not cid and os.getenv("DOCUMIND_CLIENT_ID", "").strip():
+        from services import accounts
+
+        try:
+            cid = accounts.resolve_client(os.environ["DOCUMIND_CLIENT_ID"].strip())
+        except accounts.AuthError:
+            cid = None
     if not cid:
         raise NotConnected(
             "Not connected to a DocuMind library. Set DOCUMIND_CLIENT_ID (stdio) or send "

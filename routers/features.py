@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from services import features, gpu, quota
+from services import accounts, features, gpu, quota
 
 router = APIRouter(prefix="/api/features", tags=["features"])
 
@@ -10,4 +10,7 @@ router = APIRouter(prefix="/api/features", tags=["features"])
 @router.get("")
 @router.get("/")
 def get_features():
-    return {"features": features.snapshot(), "quota": quota.snapshot(), "gpu": gpu.status()}
+    flags = features.snapshot()
+    if flags.get("accounts"):
+        flags["accounts"] = accounts.enabled()        # A1 needs the secret it shares with the web app
+    return {"features": flags, "quota": quota.snapshot(), "gpu": gpu.status()}
