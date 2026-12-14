@@ -230,9 +230,10 @@
  },
  "compare_rewritten@5": {
   "runs": 1,
-  "state": "running",
-  "detail": "",
+  "state": "done",
+  "detail": "1 min",
   "at": "2026-12-14 06:56 UTC",
-  "crashes": 0
+  "crashes": 0,
+  "code": "6cd0059"
  }
 }

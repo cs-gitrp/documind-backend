@@ -40,6 +40,7 @@
      "difference": "Leave and Absence Rules provides 25 days while Time Off Guide provides 28 days, a three‑day increase.",
      "a": {
       "text": "Every full-time member of staff receives 25 days of paid holiday in each calendar year, on top of public holidays. Part-time staff receive the same amount in proportion to their hours.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -51,6 +52,7 @@
      },
      "b": {
       "text": "You get 28 paid days each year if you work full time, and bank holidays are extra. Colleagues with shorter hours get a share that matches the hours they work.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -67,6 +69,7 @@
      "difference": "Leave and Absence Rules allows up to five days, expiring 31 March; Time Off Guide allows up to ten days, must be used by end of March.",
      "a": {
       "text": "Up to five unused days may be carried into the following year; they expire on 31 March.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -78,6 +81,7 @@
      },
      "b": {
       "text": "You may move as many as ten leftover days into the next year, provided you use them by the end of March.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -94,6 +98,7 @@
      "difference": "Leave and Absence Rules requires a certificate from day 4, whereas Time Off Guide requires it from day 8.",
      "a": {
       "text": "A doctor's certificate is needed from the fourth day of absence.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -105,6 +110,7 @@
      },
      "b": {
       "text": "You only have to send us a medical note once you have been away for a full week: from the eighth day we must have one.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -121,6 +127,7 @@
      "difference": "Leave and Absence Rules gives three weeks, Time Off Guide gives four weeks.",
      "a": {
       "text": "Fathers and partners may take three weeks of paid leave within six months of the birth.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -132,6 +139,7 @@
      },
      "b": {
       "text": "The other parent gets four paid weeks, to be used in the six months after the baby arrives.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -148,6 +156,7 @@
      "difference": "Leave and Absence Rules provides three days, Time Off Guide provides five days.",
      "a": {
       "text": "Staff may take three days of paid leave after the death of a close relative.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -159,6 +168,7 @@
      },
      "b": {
       "text": "When someone close to you dies you can have five days off with pay.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -175,6 +185,7 @@
      "difference": "Leave and Absence Rules forbids working from home the day before or after a holiday, a rule not mentioned in Time Off Guide.",
      "a": {
       "text": "Working from home on the day before or after a holiday is not permitted.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -200,6 +211,7 @@
      "a": null,
      "b": {
       "text": "After ten years of service you may ask for a three-month sabbatical.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -255,7 +267,8 @@
      "kind": "differs",
      "difference": "Makers Guarantee provides 24 months, while Shop Leaflet provides three years, extending coverage by a year.",
      "a": {
-      "text": "24 months cover from receipt date (battery 12 months).",
+      "text": "Length of cover. We guarantee this laptop against faults in materials and workmanship for 24 months, counted from the date on your receipt. The battery is guaranteed for 12 months.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -266,7 +279,8 @@
       ]
      },
      "b": {
-      "text": "Three years cover from receipt date (battery 12 months).",
+      "text": "Three years from the day on your till receipt.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -282,7 +296,8 @@
      "kind": "differs",
      "difference": "Makers Guarantee allows 30 days before replacement, Shop Leaflet requires replacement after only 14 days.",
      "a": {
-      "text": "If cannot be repaired within 30 days, replacement is offered.",
+      "text": "If it cannot be repaired within 30 days, we replace it with an equal or better model.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -294,6 +309,7 @@
      },
      "b": {
       "text": "If repair not completed within 14 days, replacement is offered.",
+      "quoted": false,
       "support": "yes",
       "cites": [
        {
@@ -309,7 +325,8 @@
      "kind": "differs",
      "difference": "Makers Guarantee limits coverage to the purchase country, whereas Shop Leaflet extends it throughout the EU.",
      "a": {
-      "text": "Guarantee valid only in the country where the laptop was bought.",
+      "text": "The guarantee is valid only in the country where the laptop was bought.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -320,7 +337,8 @@
       ]
      },
      "b": {
-      "text": "Cover travels to any country in the European Union.",
+      "text": "Your cover travels with you to any country in the European Union.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -338,6 +356,7 @@
      "a": null,
      "b": {
       "text": "Students pay nothing for a yearly clean and check‑up.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -394,6 +413,7 @@
      "difference": "Harbour Pool Rules requires members to be 12 or older, while Welcome Booklet allows members from age ten.",
      "a": {
       "text": "Anyone aged 12 or over may join.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -405,6 +425,7 @@
      },
      "b": {
       "text": "You need to be at least ten years old.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -421,6 +442,7 @@
      "difference": "Harbour Pool Rules charges 32 euros per month, whereas Welcome Booklet charges 35 euros per month.",
      "a": {
       "text": "monthly subscription of 32 euros, collected by direct debit on the first of the month.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -432,6 +454,7 @@
      },
      "b": {
       "text": "After that it is 35 euros a month, taken from your bank account on the 1st.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -448,6 +471,7 @@
      "difference": "Harbour Pool Rules limits members to two guests per month, while Welcome Booklet allows up to four guest visits per month.",
      "a": {
       "text": "Each member may bring two guests a month at 6 euros a visit.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -459,6 +483,7 @@
      },
      "b": {
       "text": "up to four visits by friends every month, six euros each time.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -476,6 +501,7 @@
      "a": null,
      "b": {
       "text": "Lockers take a one-euro coin, which you get back.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -531,7 +557,8 @@
      "kind": "differs",
      "difference": "The sampling rate differs: Orchard Supply Terms samples 5 % of crates (1 in 20) while Meadow Supply Terms samples 10 % (1 in 10), affecting inspection intensity.",
      "a": {
-      "text": "One crate is sampled in twenty.",
+      "text": "We take samples from one crate in twenty.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -542,7 +569,8 @@
       ]
      },
      "b": {
-      "text": "One crate is sampled in ten.",
+      "text": "Our staff open one crate in ten to check.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -558,7 +586,8 @@
      "kind": "differs",
      "difference": "Meadow Supply Terms requires payment within 30 days, which is 15 days sooner than the 45‑day term in Orchard Supply Terms.",
      "a": {
-      "text": "Payment is made within 45 days of a correct invoice.",
+      "text": "We pay within 45 days of receiving a correct invoice.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -569,7 +598,8 @@
       ]
      },
      "b": {
-      "text": "Invoices are settled in 30 days.",
+      "text": "Invoices that are in order get settled in 30 days.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -585,7 +615,8 @@
      "kind": "differs",
      "difference": "The required insurance amount is higher in Meadow Supply Terms (5 million pounds) than in Orchard Supply Terms (1 million pounds).",
      "a": {
-      "text": "Supplier must keep insurance of at least 1 million pounds.",
+      "text": "The supplier keeps insurance of at least 1 million pounds and tells us within 24 hours of any food safety problem.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -596,7 +627,8 @@
       ]
      },
      "b": {
-      "text": "Cover must be no less than five million pounds.",
+      "text": "Hold on to your paperwork for five years, and carry cover of no less than five million pounds.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -614,6 +646,7 @@
      "a": null,
      "b": {
       "text": "Growers with organic certificates receive a premium of 8 percent.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -669,6 +702,7 @@
      "difference": "The 2023 instructions require an eight‑hour fast, while the 2026 instructions require only six hours, changing the preparation period.",
      "a": {
       "text": "Do not eat anything for eight hours before the appointment.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -680,6 +714,7 @@
      },
      "b": {
       "text": "Nothing to eat in the last six hours.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -696,6 +731,7 @@
      "difference": "The 2023 document states results within ten working days, whereas the 2026 document says five working days, indicating a faster reporting timeline in 2026.",
      "a": {
       "text": "Results are sent to your own doctor within ten working days.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -707,6 +743,7 @@
      },
      "b": {
       "text": "Your doctor will have the results in five working days.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -724,6 +761,7 @@
      "a": null,
      "b": {
       "text": "Take off all jewellery and leave it at home.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -779,6 +817,7 @@
      "difference": "City Transport Report states the lanes cost 9 million euros, while Residents Association Brief says the bill was 12 million euros, showing a discrepancy in reported cost.",
      "a": {
       "text": "The city built 14 kilometres of separated lanes between 2021 and 2025 at a cost of 9 million euros.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -790,6 +829,7 @@
      },
      "b": {
       "text": "the bill of 12 million euros was steep.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -806,6 +846,7 @@
      "difference": "City Transport Report recommends a 30 km/h limit in the old town, whereas Residents Association Brief opposes 30 km/h and prefers 40 km/h.",
      "a": {
       "text": "lowering the speed limit to 30 kilometres an hour in the old town",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -817,6 +858,7 @@
      },
      "b": {
       "text": "We do not support a limit of 30 in the old town; 40 would do.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -834,6 +876,7 @@
      "a": null,
      "b": {
       "text": "Shopkeepers on Bridge Street should be paid for trade they lost during the works.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -890,6 +933,7 @@
      "difference": "The Letter to Parents states four teachers travel, while the Teachers Plan lists five.",
      "a": {
       "text": "Four teachers travel with the 48 pupils.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -900,7 +944,8 @@
       ]
      },
      "b": {
-      "text": "Five staff members accompany the forty-eight children.",
+      "text": "Who: forty-eight children, five of us.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -917,6 +962,7 @@
      "difference": "The Letter to Parents sets the price at 180 euros, whereas the Teachers Plan sets it at 195 euros.",
      "a": {
       "text": "The trip costs 180 euros.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -928,6 +974,7 @@
      },
      "b": {
       "text": "Families pay 195 euros each.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -943,7 +990,8 @@
      "kind": "differs",
      "difference": "The Letter to Parents allows up to 30 euros of pocket money, while the Teachers Plan caps spending money at 20 euros.",
      "a": {
-      "text": "Pupils may bring up to 30 euros of pocket money.",
+      "text": "They may bring up to 30 euros of pocket money.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -955,6 +1003,7 @@
      },
      "b": {
       "text": "Spending money is capped at twenty euros per child.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -971,7 +1020,8 @@
      "difference": "Only the Teachers Plan includes a backup plan to visit the aquarium if it rains all day on Wednesday.",
      "a": null,
      "b": {
-      "text": "If it rains all day on Wednesday, the cliff walk is swapped for the aquarium.",
+      "text": "Wednesday: if it rains all day, we swap the cliff walk for the aquarium (booked, no charge to cancel).",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -986,7 +1036,7 @@
       "chunk_id": 0,
       "page": 1,
       "text": "Westbrook School: letter to parents about the class trip to the coast Dear parents, class 7 will spend three nights in Seahaven, leaving on Monday 4 May at 7.45 in the morning from the school gate. We expect to be back on Thursday 7 May at about 5 in the afternoon. The trip costs 180 euros. This covers the coach, the hostel and all meals except lunch on the first day, so please send a packed lunch",
-      "similarity": 0.166
+      "similarity": 0.223
      }
     }
    ]
@@ -1028,6 +1078,7 @@
      "difference": "The limit for uncatalogued items differs (1,500 pounds vs 2,000 pounds), affecting the maximum claim for high‑value items.",
      "a": {
       "text": "No single item is covered for more than 1,500 pounds unless it is listed in your schedule.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1039,6 +1090,7 @@
      },
      "b": {
       "text": "Anything worth over 2,000 pounds has to be named on your schedule, or that is the most you will get for it.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1054,7 +1106,8 @@
      "kind": "differs",
      "difference": "The period after which theft is excluded is 30 days in Policy Wording but 60 days in Customer Summary, changing the coverage window.",
      "a": {
-      "text": "We do not pay for theft when the home has stood empty for more than 30 days in a row.",
+      "text": "We do not pay for wear and tear, for damage by pets, or for theft when the home has stood empty for more than 30 days in a row.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1066,6 +1119,7 @@
      },
      "b": {
       "text": "burglars came while nobody had lived there for over 60 days running",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1082,6 +1136,7 @@
      "difference": "Policy Wording includes up to £50,000 legal assistance for neighbour disputes, which the Customer Summary does not mention.",
      "a": {
       "text": "We pay solicitors up to 50,000 pounds in a dispute with a neighbour.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1107,6 +1162,7 @@
      "a": null,
      "b": {
       "text": "A plumber, electrician or locksmith will come out day or night, at no charge, up to three times a year.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1164,7 +1220,8 @@
      "kind": "differs",
      "difference": "The Engineering Plan postpones spreadsheet import to version 5.1, while the Sales Announcement says it is available immediately, affecting when users can import data.",
      "a": {
-      "text": "Import from spreadsheets planned for version 5.1, not included in Lantern 5.",
+      "text": "Import from spreadsheets was planned but moves to version 5.1.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1175,7 +1232,8 @@
       ]
      },
      "b": {
-      "text": "Spreadsheet importer included from day one in Lantern 5.",
+      "text": "And bring your spreadsheets straight in with the new importer, included from day one.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1191,7 +1249,8 @@
      "kind": "differs",
      "difference": "The Engineering Plan sets a higher minimum memory (8 GB) than the Sales Announcement (4 GB), impacting hardware compatibility.",
      "a": {
-      "text": "Desktop program requires at least 8 GB of memory.",
+      "text": "The desktop program needs at least 8 GB of memory and Windows 11 or macOS 14.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1202,7 +1261,8 @@
       ]
      },
      "b": {
-      "text": "Computer needs 4 GB of memory or more.",
+      "text": "What do they need? A computer with 4 GB of memory or more, running Windows 11 or macOS 14.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1219,6 +1279,7 @@
      "difference": "Only the Engineering Plan specifies that feature work ends on 12 June.",
      "a": {
       "text": "Feature work stops on 12 June.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1242,7 +1303,8 @@
      "kind": "only_a",
      "difference": "The Engineering Plan adds a condition that the release may be delayed if over five serious faults remain a week prior, which the Sales Announcement does not mention.",
      "a": {
-      "text": "General release on 14 July unless more than five serious faults are open a week before.",
+      "text": "General release is on 14 July, unless more than five serious faults are open a week before.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1258,7 +1320,7 @@
       "chunk_id": 0,
       "page": 1,
       "text": "Meet Lantern 5! The wait ends on 14 July. Here is what your customers will love: Work anywhere: no connection, no problem. Easy on the eyes: switch the whole program to dark. Better together: put your files in folders that colleagues can open too. And bring your spreadsheets straight in with the new importer, included from day one. What do they need? A computer with 4 GB of memory or more, running",
-      "similarity": 0.288
+      "similarity": 0.28
      }
     },
     {
@@ -1266,7 +1328,8 @@
      "kind": "only_a",
      "difference": "Only the Engineering Plan provides information about the release manager and meeting schedule.",
      "a": {
-      "text": "Release manager is Ines Duarte; daily meeting at 9.15 during the last two weeks.",
+      "text": "The release manager is Ines Duarte. A daily meeting takes place at 9.15 during the last two weeks.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1282,7 +1345,7 @@
       "chunk_id": 0,
       "page": 1,
       "text": "Meet Lantern 5! The wait ends on 14 July. Here is what your customers will love: Work anywhere: no connection, no problem. Easy on the eyes: switch the whole program to dark. Better together: put your files in folders that colleagues can open too. And bring your spreadsheets straight in with the new importer, included from day one. What do they need? A computer with 4 GB of memory or more, running",
-      "similarity": 0.159
+      "similarity": 0.192
      }
     },
     {
@@ -1292,6 +1355,7 @@
      "a": null,
      "b": {
       "text": "Upgrading costs nothing for schools; everyone else pays 29 euros.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1332,11 +1396,11 @@
     "results",
     "lane cost",
     "old town speed",
-    "price",
     "teachers",
     "pocket money",
     "single item limit",
     "empty home",
+    "spreadsheet import",
     "memory",
     "no home working beside holidays",
     "legal help",
@@ -1353,7 +1417,7 @@
    ],
    "missed": [
     "abroad",
-    "spreadsheet import",
+    "price",
     "feature freeze",
     "delay condition"
    ],
@@ -1383,7 +1447,8 @@
      "kind": "differs",
      "difference": "Collected Papers provides 25 days of paid holiday while Collected Guides provides 28 days plus bank holidays.",
      "a": {
-      "text": "Full-time staff receive 25 days of paid holiday each year.",
+      "text": "Every full-time member of staff receives 25 days of paid holiday in each calendar year, on top of public holidays.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1394,7 +1459,8 @@
       ]
      },
      "b": {
-      "text": "Full-time staff receive 28 paid days each year, with bank holidays extra.",
+      "text": "Holidays You get 28 paid days each year if you work full time, and bank holidays are extra.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1411,6 +1477,7 @@
      "difference": "Collected Papers allows carrying over up to five unused holiday days whereas Collected Guides allows up to ten.",
      "a": {
       "text": "Up to five unused days may be carried into the following year.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1421,7 +1488,8 @@
       ]
      },
      "b": {
-      "text": "As many as ten leftover days may be moved into the next year.",
+      "text": "You may move as many as ten leftover days into the next year, provided you use them by the end of March.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1438,6 +1506,7 @@
      "difference": "Collected Papers requires a doctor's certificate from the fourth day of absence while Collected Guides requires one from the eighth day.",
      "a": {
       "text": "A doctor's certificate is needed from the fourth day of absence.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1449,6 +1518,7 @@
      },
      "b": {
       "text": "A medical note is required from the eighth day of absence.",
+      "quoted": false,
       "support": "yes",
       "cites": [
        {
@@ -1465,6 +1535,7 @@
      "difference": "Collected Papers grants fathers and partners three weeks of paid leave whereas Collected Guides grants four weeks.",
      "a": {
       "text": "Fathers and partners may take three weeks of paid leave within six months of the birth.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1475,7 +1546,8 @@
       ]
      },
      "b": {
-      "text": "The other parent gets four paid weeks to be used in the six months after arrival.",
+      "text": "The other parent gets four paid weeks, to be used in the six months after the baby arrives.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1493,6 +1565,7 @@
      "a": null,
      "b": {
       "text": "Students pay nothing for a yearly clean and check-up.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1516,6 +1589,7 @@
      "difference": "Collected Papers offers three days of paid leave after a close relative's death compared to five days in Collected Guides.",
      "a": {
       "text": "Staff may take three days of paid leave after the death of a close relative.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1527,6 +1601,7 @@
      },
      "b": {
       "text": "When someone close to you dies you can have five days off with pay.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1543,6 +1618,7 @@
      "difference": "Collected Papers prohibits working from home on the day before or after a holiday, a restriction not found in Collected Guides.",
      "a": {
       "text": "Working from home on the day before or after a holiday is not permitted.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1566,7 +1642,8 @@
      "kind": "differs",
      "difference": "Collected Papers offers a 24-month laptop guarantee whereas Collected Guides offers three years of cover.",
      "a": {
-      "text": "The laptop is guaranteed against faults for 24 months from the date on the receipt.",
+      "text": "We guarantee this laptop against faults in materials and workmanship for 24 months, counted from the date on your receipt.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1577,7 +1654,8 @@
       ]
      },
      "b": {
-      "text": "The cover lasts for three years from the day on the till receipt.",
+      "text": "Three years from the day on your till receipt.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1593,7 +1671,8 @@
      "kind": "differs",
      "difference": "Collected Papers allows 30 days for a repair before replacement whereas Collected Guides allows 14 days.",
      "a": {
-      "text": "If it cannot be repaired within 30 days, it is replaced with an equal or better model.",
+      "text": "If it cannot be repaired within 30 days, we replace it with an equal or better model.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1604,7 +1683,8 @@
       ]
      },
      "b": {
-      "text": "Should the store fail to mend it in 14 days, the customer gets a new one that is at least as good.",
+      "text": "Should we fail to do so in 14 days, you get a new one that is at least as good.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1622,6 +1702,7 @@
      "a": null,
      "b": {
       "text": "Growers with organic certificates receive a premium of 8 percent.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1644,7 +1725,8 @@
      "kind": "differs",
      "difference": "Collected Papers sets the minimum membership age at 12 whereas Collected Guides sets it at 10.",
      "a": {
-      "text": "Anyone aged 12 or over may join the swimming club.",
+      "text": "Joining. Anyone aged 12 or over may join.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1655,7 +1737,8 @@
       ]
      },
      "b": {
-      "text": "Members need to be at least ten years old.",
+      "text": "You need to be at least ten years old.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1671,7 +1754,8 @@
      "kind": "differs",
      "difference": "Collected Papers charges a monthly subscription of 32 euros while Collected Guides charges 35 euros.",
      "a": {
-      "text": "New members pay a monthly subscription of 32 euros.",
+      "text": "New members pay a joining fee of 40 euros and a monthly subscription of 32 euros, collected by direct debit on the first of the month.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1683,6 +1767,7 @@
      },
      "b": {
       "text": "After that it is 35 euros a month, taken from your bank account on the 1st.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1699,6 +1784,7 @@
      "difference": "Collected Papers allows members to bring two guests a month whereas Collected Guides allows up to four visits by friends.",
      "a": {
       "text": "Each member may bring two guests a month at 6 euros a visit.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1710,6 +1796,7 @@
      },
      "b": {
       "text": "Bringing friends: up to four visits by friends every month, six euros each time.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1727,6 +1814,7 @@
      "a": null,
      "b": {
       "text": "Shopkeepers on Bridge Street should be paid for trade they lost during the works.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1749,7 +1837,8 @@
      "kind": "differs",
      "difference": "Collected Papers inspects one in twenty crates while Collected Guides inspects one in ten.",
      "a": {
-      "text": "Collected Papers states that samples are taken from one crate in every twenty.",
+      "text": "We take samples from one crate in twenty.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1760,7 +1849,8 @@
       ]
      },
      "b": {
-      "text": "Collected Guides states that staff open one crate in every ten to check.",
+      "text": "Our staff open one crate in ten to check.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1776,7 +1866,8 @@
      "kind": "differs",
      "difference": "Collected Papers pays within 45 days whereas Collected Guides settles invoices in 30 days.",
      "a": {
-      "text": "Collected Papers pays within 45 days of receiving a correct invoice.",
+      "text": "We pay within 45 days of receiving a correct invoice.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1787,7 +1878,8 @@
       ]
      },
      "b": {
-      "text": "Collected Guides settles invoices that are in order in 30 days.",
+      "text": "Invoices that are in order get settled in 30 days.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1803,7 +1895,8 @@
      "kind": "differs",
      "difference": "Collected Papers fixes prices for six months while Collected Guides agrees them twice a year.",
      "a": {
-      "text": "Collected Papers states prices are fixed for six months at a time.",
+      "text": "Prices are fixed for six months at a time.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1814,7 +1907,8 @@
       ]
      },
      "b": {
-      "text": "Collected Guides states prices are agreed twice a year and hold until the next round.",
+      "text": "We agree prices twice a year and they hold until the next round.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1830,7 +1924,8 @@
      "kind": "differs",
      "difference": "Collected Papers requires 1 million pounds of insurance compared to 5 million pounds in Collected Guides.",
      "a": {
-      "text": "Collected Papers requires the supplier to keep insurance of at least 1 million pounds.",
+      "text": "The supplier keeps insurance of at least 1 million pounds and tells us within 24 hours of any food safety problem.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1841,7 +1936,8 @@
       ]
      },
      "b": {
-      "text": "Collected Guides requires cover of no less than five million pounds.",
+      "text": "Hold on to your paperwork for five years, and carry cover of no less than five million pounds.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1859,6 +1955,7 @@
      "a": null,
      "b": {
       "text": "A plumber, electrician or locksmith will come out day or night, at no charge, up to three times a year.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1881,7 +1978,8 @@
      "kind": "differs",
      "difference": "Collected Papers requires an eight-hour fast before the scan while Collected Guides specifies six hours.",
      "a": {
-      "text": "Collected Papers states not to eat anything for eight hours before the appointment.",
+      "text": "Do not eat anything for eight hours before the appointment.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1892,7 +1990,8 @@
       ]
      },
      "b": {
-      "text": "Collected Guides states nothing to eat in the last six hours.",
+      "text": "* Nothing to eat in the last six hours.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1908,7 +2007,8 @@
      "kind": "differs",
      "difference": "Collected Papers allows ten working days for scan results compared to five working days in Collected Guides.",
      "a": {
-      "text": "Collected Papers states results are sent to your own doctor within ten working days.",
+      "text": "Results are sent to your own doctor within ten working days.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1919,7 +2019,8 @@
       ]
      },
      "b": {
-      "text": "Collected Guides states your doctor will have the results in five working days.",
+      "text": "Your doctor will have the results in five working days.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1935,7 +2036,8 @@
      "kind": "differs",
      "difference": "Collected Papers puts the cost of cycle lanes at 9 million euros whereas Collected Guides states 12 million euros.",
      "a": {
-      "text": "Collected Papers states the 14 kilometres of separated lanes cost 9 million euros.",
+      "text": "The city built 14 kilometres of separated lanes between 2021 and 2025 at a cost of 9 million euros.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1946,7 +2048,8 @@
       ]
      },
      "b": {
-      "text": "Collected Guides states the bill for the fourteen kilometres of protected lanes was 12 million euros.",
+      "text": "The fourteen kilometres of protected lanes laid since 2021 surely helped, though the bill of 12 million euros was steep.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1962,7 +2065,8 @@
      "kind": "differs",
      "difference": "Collected Papers recommends a speed limit of 30 in the old town while Collected Guides prefers 40.",
      "a": {
-      "text": "Collected Papers recommends lowering the speed limit to 30 kilometres an hour in the old town.",
+      "text": "We recommend building 10 more kilometres of lanes by 2028, lowering the speed limit to 30 kilometres an hour in the old town, and adding 600 parking stands at stations.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1973,7 +2077,8 @@
       ]
      },
      "b": {
-      "text": "Collected Guides states they do not support a limit of 30 in the old town and 40 would do.",
+      "text": "We do not support a limit of 30 in the old town; 40 would do.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -1991,6 +2096,7 @@
      "a": null,
      "b": {
       "text": "After ten years of service you may ask for a three-month sabbatical.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -2014,6 +2120,7 @@
      "difference": "Collected Papers and Collected Guides differ on the number of staff accompanying the 48 children on the trip.",
      "a": {
       "text": "Four teachers travel with the 48 pupils.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -2024,7 +2131,8 @@
       ]
      },
      "b": {
-      "text": "There are forty-eight children and five staff members.",
+      "text": "Who: forty-eight children, five of us.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -2036,38 +2144,12 @@
      }
     },
     {
-     "topic": "School trip cost",
-     "kind": "differs",
-     "difference": "Collected Papers and Collected Guides differ on the total cost of the school trip per family.",
-     "a": {
-      "text": "The trip costs 180 euros.",
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "a",
-        "chunk_id": 7,
-        "page": 1
-       }
-      ]
-     },
-     "b": {
-      "text": "Families pay 195 euros each.",
-      "support": "yes",
-      "cites": [
-       {
-        "doc": "b",
-        "chunk_id": 9,
-        "page": 1
-       }
-      ]
-     }
-    },
-    {
      "topic": "Spending money cap",
      "kind": "differs",
      "difference": "Collected Papers and Collected Guides differ on the maximum amount of spending money pupils are allowed to bring.",
      "a": {
-      "text": "Pupils may bring up to 30 euros of pocket money.",
+      "text": "They may bring up to 30 euros of pocket money.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -2079,6 +2161,7 @@
      },
      "b": {
       "text": "Spending money is capped at twenty euros per child.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -2096,6 +2179,7 @@
      "a": null,
      "b": {
       "text": "Lockers take a one-euro coin, which you get back.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -2118,7 +2202,8 @@
      "kind": "differs",
      "difference": "Collected Papers and Collected Guides differ on the maximum value an unlisted item can have before it must be named on the schedule.",
      "a": {
-      "text": "Unlisted items are covered up to 1,500 pounds.",
+      "text": "No single item is covered for more than 1,500 pounds unless it is listed in your schedule.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -2130,6 +2215,7 @@
      },
      "b": {
       "text": "Unlisted items are covered up to 2,000 pounds.",
+      "quoted": false,
       "support": "yes",
       "cites": [
        {
@@ -2145,7 +2231,8 @@
      "kind": "differs",
      "difference": "Collected Papers and Collected Guides differ on the number of vacant days required before theft or burglary is excluded.",
      "a": {
-      "text": "The policy does not pay for theft when the home has stood empty for more than 30 days in a row.",
+      "text": "We do not pay for wear and tear, for damage by pets, or for theft when the home has stood empty for more than 30 days in a row.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -2156,7 +2243,8 @@
       ]
      },
      "b": {
-      "text": "The policy excludes burglary when nobody has lived there for over 60 days running.",
+      "text": "When we say no * the dog chewed it * it simply wore out * burglars came while nobody had lived there for over 60 days running",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -2174,6 +2262,7 @@
      "a": null,
      "b": {
       "text": "Take off all jewellery and leave it at home.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -2197,6 +2286,7 @@
      "difference": "Collected Papers includes coverage for legal help in neighbour disputes, which Collected Guides does not cover.",
      "a": {
       "text": "We pay solicitors up to 50,000 pounds in a dispute with a neighbour.",
+      "quoted": false,
       "support": "yes",
       "cites": [
        {
@@ -2222,6 +2312,7 @@
      "a": null,
      "b": {
       "text": "Instructions cover medical scan preparation such as fasting, avoiding cigarettes, medication rules, and removing jewellery.",
+      "quoted": false,
       "support": "yes",
       "cites": [
        {
@@ -2245,6 +2336,7 @@
      "difference": "Collected Papers and Collected Guides differ on the minimum memory requirement for the computer version.",
      "a": {
       "text": "The desktop program needs at least 8 GB of memory.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -2255,7 +2347,37 @@
       ]
      },
      "b": {
-      "text": "The computer needs 4 GB of memory or more.",
+      "text": "What do they need? A computer with 4 GB of memory or more, running Windows 11 or macOS 14.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 10,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Spreadsheet import availability",
+     "kind": "differs",
+     "difference": "Collected Papers states that spreadsheet import is moved to version 5.1, whereas Collected Guides states it is included from day one.",
+     "a": {
+      "text": "Import from spreadsheets was planned but moves to version 5.1.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 9,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "And bring your spreadsheets straight in with the new importer, included from day one.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -2272,6 +2394,7 @@
      "difference": "Collected Papers mentions the release manager and daily meetings, which Collected Guides does not cover.",
      "a": {
       "text": "The release manager is Ines Duarte. A daily meeting takes place at 9.15 during the last two weeks.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -2297,6 +2420,7 @@
      "a": null,
      "b": {
       "text": "Wednesday: if it rains all day, we swap the cliff walk for the aquarium (booked, no charge to cancel).",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
@@ -2321,6 +2445,7 @@
      "a": null,
      "b": {
       "text": "Upgrading costs nothing for schools; everyone else pays 29 euros.",
+      "quoted": true,
       "support": "yes",
       "cites": [
        {
