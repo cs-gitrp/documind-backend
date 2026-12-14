@@ -39,8 +39,18 @@ def _words(text: str) -> set[str]:
 
 
 def _raw(text: str) -> set[str]:
-    """All words, stopwords included: an edit like will -> may or adding "not" is all stopwords."""
-    return set(re.findall(r"[a-z0-9][a-z0-9.,%$]*", text.lower()))
+    """All words, stopwords included: an edit like will -> may or adding "not" is all stopwords. A sentence's own
+    full stop or comma is not part of its last word ("3.5." is 3.5)."""
+    return {w.rstrip(".,") for w in re.findall(r"[a-z0-9][a-z0-9.,%$]*", text.lower())}
+
+
+def _stem(w: str) -> str:
+    """decreases, decreasing, decreased -> decreas: a row may name the change in another form of the word."""
+    return re.sub(r"(ing|es|ed|s|e)$", "", w) if len(w) > 4 and w.isalpha() else w
+
+
+def _says(signal: set[str], said: set[str]) -> bool:
+    return bool(signal & said) or bool({_stem(w) for w in signal} & {_stem(w) for w in said})
 
 
 def make_pair(pages: dict[int, str], rng: random.Random) -> tuple[dict, dict, list[dict]]:
@@ -112,7 +122,7 @@ def covers(row: dict, seed: dict, a: list[dict], b: list[dict]) -> bool:
     hit = ((seed["old"] and any(_norm(seed["old"])[:80] in t for t in cited["a"]))
            or (seed["new"] and any(_norm(seed["new"])[:80] in t for t in cited["b"])))
     said = _raw(" ".join([(row.get("a") or {}).get("text", ""), (row.get("b") or {}).get("text", ""), row["difference"]]))
-    return bool(hit) and bool(seed["signal"] & said)
+    return bool(hit) and _says(seed["signal"], said)
 
 
 def main() -> None:
