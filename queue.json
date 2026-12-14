@@ -235,5 +235,12 @@
   "at": "2026-12-14 06:56 UTC",
   "crashes": 0,
   "code": "6cd0059"
+ },
+ "compare_model@8": {
+  "runs": 1,
+  "state": "running",
+  "detail": "",
+  "at": "2026-12-14 07:27 UTC",
+  "crashes": 0
  }
 }
