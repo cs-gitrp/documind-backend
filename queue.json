@@ -259,5 +259,12 @@
   "at": "2026-12-14 07:39 UTC",
   "crashes": 0,
   "code": "a86aaec"
+ },
+ "compare_rewritten@7": {
+  "runs": 1,
+  "state": "running",
+  "detail": "",
+  "at": "2026-12-14 07:39 UTC",
+  "crashes": 0
  }
 }
