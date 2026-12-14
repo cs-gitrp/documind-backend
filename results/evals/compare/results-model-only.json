@@ -1,7 +1,7 @@
 {
- "recall": 0.882,
+ "recall": 1.0,
  "material_seeds": 17,
- "invented_rows": 2,
+ "invented_rows": 0,
  "rows": 17,
  "wording_seeds": 4,
  "wording_reported": 0,
@@ -29,15 +29,15 @@
     "only_a_candidates": 0,
     "only_b_candidates": 0,
     "dropped_same_text": 1,
-    "dropped_rewording": 2,
-    "dropped_same_fact": 1,
+    "dropped_rewording": 3,
+    "dropped_same_fact": 0,
     "rows": 9,
     "verified": true,
     "batches": 4,
     "batches_failed": 0
    },
    "rows": 9,
-   "invented": 2
+   "invented": 0
   },
   "northwind-q3-2026.txt": {
    "passages": [
@@ -89,7 +89,9 @@
     "3.5"
    ],
    "doc": "nist-csf-2.0.pdf",
-   "found_by": []
+   "found_by": [
+    4
+   ]
   },
   {
    "kind": "duty",
@@ -139,7 +141,9 @@
     "decrease"
    ],
    "doc": "nist-csf-2.0.pdf",
-   "found_by": []
+   "found_by": [
+    5
+   ]
   },
   {
    "kind": "scope",
@@ -171,7 +175,7 @@
    "old": "It offers a taxonomy of high- level cybersecurity outcomes that can be used by any organization \u2014 regardless of its size, sector, or maturity \u2014 to better understand, assess, prioritize, and communicate its cybersecurity efforts.",
    "new": "It offers a taxonomy of high- level cybersecurity outcomes that can be used by any organization \u2014 regardless of its size, sector, or maturity \u2014 to better comprehend, assess, prioritize, and communicate its cybersecurity efforts.",
    "signal": [
-    "comprehend,"
+    "comprehend"
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": []
@@ -193,7 +197,7 @@
    "old": "Organizational Profiles are used to understand, tailor, assess, prioritize, and communicate the Core\u2019s outcomes by considering an organization\u2019s mission objectives, stakeholder expectations, threat landscape, and requirements.",
    "new": "Organizational Profiles are used to comprehend, tailor, assess, prioritize, and communicate the Core\u2019s outcomes by considering an organization\u2019s mission objectives, stakeholder expectations, threat landscape, and requirements.",
    "signal": [
-    "comprehend,"
+    "comprehend"
    ],
    "doc": "nist-csf-2.0.pdf",
    "found_by": []
@@ -377,7 +381,8 @@
    "kind": "only_a",
    "difference": "nist-csf-2.0.pdf (A) includes policy makers and influencers in its audience description while nist-csf-2.0.pdf (B) omits this point.",
    "a": {
-    "text": "nist-csf-2.0.pdf (A) notes the CSF can be useful to those making and influencing policy who set and communicate priorities.",
+    "text": "Additionally, the CSF can be useful to those making and influencing policy (e.g., associations, professional organizations, regulators) who set and communicate priorities for cybersecurity risk management.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -390,10 +395,10 @@
    "b": null,
    "closest": {
     "doc": "b",
-    "chunk_id": 4,
-    "page": 3,
-    "text": "ii Acknowledgments The CSF is the result of a multi-year collaborative effort across industry, academia, and government in the United States and around the world. NIST acknowledges and thanks some of those who have contributed to this revised CSF. Information on the CSF development process can be found on the NIST CSF website. Lessons learned about the use of the CSF can always be shared with NIST",
-    "similarity": 0.686
+    "chunk_id": 15,
+    "page": 7,
+    "text": "\u2022 Prioritize: Identify, organize, and prioritize actions for managing cybersecurity risks that align with the organization\u2019s mission, legal and regulatory requirements, and risk management and governance expectations. \u2022 Communicate: Provide a common language for communicating inside and outside the organization about cybersecurity risks, capabilities, needs, and expectations. The CSF is designed t",
+    "similarity": 0.83
    },
    "doc": "nist-csf-2.0.pdf",
    "invented": false
@@ -403,7 +408,8 @@
    "kind": "differs",
    "difference": "nist-csf-2.0.pdf (A) thanks 'all' contributors whereas nist-csf-2.0.pdf (B) thanks 'some' of those contributors.",
    "a": {
-    "text": "nist-csf-2.0.pdf (A) acknowledges and thanks all of those who have contributed to this revised CSF.",
+    "text": "NIST acknowledges and thanks all of those who have contributed to this revised CSF.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -414,7 +420,8 @@
     ]
    },
    "b": {
-    "text": "nist-csf-2.0.pdf (B) acknowledges and thanks some of those who have contributed to this revised CSF.",
+    "text": "NIST acknowledges and thanks some of those who have contributed to this revised CSF.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -432,7 +439,8 @@
    "kind": "differs",
    "difference": "nist-csf-2.0.pdf (A) uses 'will be used' whereas nist-csf-2.0.pdf (B) uses 'may be used'.",
    "a": {
-    "text": "nist-csf-2.0.pdf (A) states ideally, the CSF will be used to address cybersecurity risks alongside other risks.",
+    "text": "Ideally, the CSF will be used to address cybersecurity risks alongside other risks of the enterprise, including those that are financial, privacy, supply chain, reputational, technological, or physical in nature.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -443,7 +451,8 @@
     ]
    },
    "b": {
-    "text": "nist-csf-2.0.pdf (B) states ideally, the CSF may be used to address cybersecurity risks alongside other risks.",
+    "text": "Ideally, the CSF may be used to address cybersecurity risks alongside other risks of the enterprise, including those that are financial, privacy, supply chain, reputational, technological, or physical in nature.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -461,7 +470,8 @@
    "kind": "differs",
    "difference": "nist-csf-2.0.pdf (A) is version 2.0 while nist-csf-2.0.pdf (B) is version 3.5.",
    "a": {
-    "text": "nist-csf-2.0.pdf (A) states that this document is version 2.0 of the NIST Cybersecurity Framework.",
+    "text": "This document is version 2.0 of the NIST Cybersecurity Framework (Framework or CSF).",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -472,7 +482,8 @@
     ]
    },
    "b": {
-    "text": "nist-csf-2.0.pdf (B) states that this document is version 3.5 of the NIST Cybersecurity Framework.",
+    "text": "This document is version 3.5 of the NIST Cybersecurity Framework (Framework or CSF).",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -490,7 +501,8 @@
    "kind": "differs",
    "difference": "nist-csf-2.0.pdf (A) transitions to version 2.0, whereas nist-csf-2.0.pdf (B) transitions to version 3.5.",
    "a": {
-    "text": "Quick-Start Guides give actionable guidance on transitioning from previous CSF versions to version 2.0.",
+    "text": "Quick-Start Guides that give actionable guidance on using the CSF and its online resources, including transitioning from previous CSF versions to version 2.0",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -501,7 +513,8 @@
     ]
    },
    "b": {
-    "text": "Quick-Start Guides give actionable guidance on transitioning from previous CSF versions to version 3.5.",
+    "text": "Quick-Start Guides that give actionable guidance on using the CSF and its online resources, including transitioning from previous CSF versions to version 3.5",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -512,14 +525,15 @@
     ]
    },
    "doc": "nist-csf-2.0.pdf",
-   "invented": true
+   "invented": false
   },
   {
    "topic": "PROTECT impact on opportunities",
    "kind": "differs",
    "difference": "nist-csf-2.0.pdf (A) states PROTECT increases the likelihood and impact of opportunities, whereas nist-csf-2.0.pdf (B) states it decreases them.",
    "a": {
-    "text": "PROTECT supports increasing the likelihood and impact of taking advantage of opportunities.",
+    "text": "Once assets and risks are identified and prioritized, PROTECT supports the ability to secure those assets to prevent or lower the likelihood and impact of adverse cybersecurity events, as well as to increase the likelihood and impact of taking advantage of opportunities.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -530,7 +544,8 @@
     ]
    },
    "b": {
-    "text": "PROTECT supports decreasing the likelihood and impact of taking advantage of opportunities.",
+    "text": "Once assets and risks are identified and prioritized, PROTECT supports the ability to secure those assets to prevent or lower the likelihood and impact of adverse cybersecurity events, as well as to decrease the likelihood and impact of taking advantage of opportunities.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -541,14 +556,15 @@
     ]
    },
    "doc": "nist-csf-2.0.pdf",
-   "invented": true
+   "invented": false
   },
   {
    "topic": "Revenue increase example",
    "kind": "differs",
    "difference": "nist-csf-2.0.pdf (A) uses 'first offering', whereas nist-csf-2.0.pdf (B) uses 'last offering'.",
    "a": {
-    "text": "An example of increasing revenue is first offering excess facility space to a commercial hosting provider.",
+    "text": "Actions to reduce cybersecurity risk might benefit an organization in other ways, like increasing revenue (e.g., first offering excess facility space to a commercial hosting provider for hosting their own and other organizations\u2019 data centers, then moving a major financial system from the organization\u2019s in-house data center to the hosting provider to reduce cybersecurity risks).",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -559,7 +575,8 @@
     ]
    },
    "b": {
-    "text": "An example of increasing revenue is last offering excess facility space to a commercial hosting provider.",
+    "text": "Actions to reduce cybersecurity risk might benefit an organization in other ways, like increasing revenue (e.g., last offering excess facility space to a commercial hosting provider for hosting their own and other organizations\u2019 data centers, then moving a major financial system from the organization\u2019s in-house data center to the hosting provider to reduce cybersecurity risks).",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -579,6 +596,7 @@
    "a": null,
    "b": {
     "text": "Every supplier must report a security incident to the customer within 24 hours.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -603,7 +621,8 @@
    "kind": "differs",
    "difference": "nist-csf-2.0.pdf (A) says Community Profile examples are on the NIST CSF website, whereas nist-csf-2.0.pdf (B) says they cannot be found there.",
    "a": {
-    "text": "nist-csf-2.0.pdf (A) states that examples of Community Profiles can be found on the NIST CSF website.",
+    "text": "Examples of Community Profiles can be found on the NIST CSF website.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -614,7 +633,8 @@
     ]
    },
    "b": {
-    "text": "nist-csf-2.0.pdf (B) states that examples of Community Profiles can not be found on the NIST CSF website.",
+    "text": "Examples of Community Profiles can not be found on the NIST CSF website.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -633,6 +653,7 @@
    "difference": "northwind-q3-2026.txt (A) reports a logo churn rate of 2.4 percent, whereas northwind-q3-2026.txt (B) reports 4.0 percent.",
    "a": {
     "text": "Logo churn rose slightly to 2.4 percent.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -644,6 +665,7 @@
    },
    "b": {
     "text": "Logo churn rose slightly to 4.0 percent.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -662,6 +684,7 @@
    "difference": "northwind-q3-2026.txt (A) states Atlas version 4.0 shipped, while northwind-q3-2026.txt (B) states version 6.0 shipped.",
    "a": {
     "text": "The Atlas 4.0 release shipped on 12 August 2026.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -673,6 +696,7 @@
    },
    "b": {
     "text": "The Atlas 6.0 release shipped on 12 August 2026.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -691,6 +715,7 @@
    "difference": "northwind-q3-2026.txt (A) states revenue was up 18 percent year over year, whereas northwind-q3-2026.txt (B) states it was down 18 percent.",
    "a": {
     "text": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, up 18 percent year over year.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -702,6 +727,7 @@
    },
    "b": {
     "text": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, down 18 percent year over year.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -720,6 +746,7 @@
    "difference": "northwind-q3-2026.txt (A) reports that gross margin improved, while northwind-q3-2026.txt (B) reports that it worsened.",
    "a": {
     "text": "Gross margin improved to 72 percent from 68 percent a year earlier.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -731,6 +758,7 @@
    },
    "b": {
     "text": "Gross margin worsened to 72 percent from 68 percent a year earlier.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -748,7 +776,8 @@
    "kind": "differs",
    "difference": "northwind-q3-2026.txt (A) gives the SOC 2 due date as 15 December 2026, and northwind-q3-2026.txt (B) gives it as 15 February 2026.",
    "a": {
-    "text": "SOC 2 Type II re-certification is due by 15 December 2026.",
+    "text": "The roadmap for Q4 focuses on a natural-language query interface and SOC 2 Type II re-certification, due by 15 December 2026.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -759,7 +788,8 @@
     ]
    },
    "b": {
-    "text": "SOC 2 Type II re-certification is due by 15 February 2026.",
+    "text": "The roadmap for Q4 focuses on a natural-language query interface and SOC 2 Type II re-certification, due by 15 February 2026.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -778,6 +808,7 @@
    "difference": "northwind-q3-2026.txt (A) states headcount is planned to grow from 640 to 690 employees, whereas northwind-q3-2026.txt (B) states it is not planned to grow.",
    "a": {
     "text": "Headcount is planned to grow from 640 to 690 employees.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -789,6 +820,7 @@
    },
    "b": {
     "text": "Headcount is not planned to grow from 640 to 690 employees.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -807,6 +839,7 @@
    "difference": "northwind-q3-2026.txt (A) includes hiring delays in the data engineering team with 11 open roles as a risk, which is absent in northwind-q3-2026.txt (B).",
    "a": {
     "text": "Second, hiring delays in the data engineering team, which ended the quarter with 11 open roles.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
@@ -834,6 +867,7 @@
    "a": null,
    "b": {
     "text": "Every supplier must report a security incident to the customer within 24 hours.",
+    "quoted": true,
     "support": "yes",
     "cites": [
      {
