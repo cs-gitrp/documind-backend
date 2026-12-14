@@ -2,6 +2,7 @@
 and who may compare what."""
 
 import json
+import re
 import uuid
 
 from fastapi.testclient import TestClient
@@ -46,9 +47,24 @@ def test_same_allows_shifted_chunk_boundaries():
     assert not dc._same(A, 0, B, 0)
 
 
-def _model(rows):
+CLAIM_LINE = re.compile(r'^(\d+)\. "[^"]*" says: (.*) \| other document: "[^"]*", passages (\d+)-(\d+)\s*$', re.M)
+
+
+def _model(rows, recheck=None, same=None):
+    """A stand-in model. The comparison gets `rows`. The second look on one-sided rows asks recheck(claim text,
+    (first, last) passage number) for its verdict (None: no answer); the same-fact check asks same(text, text)."""
     def complete(role, messages, **k):
-        return json.dumps({"rows": rows}), type("C", (), {"provider": "test", "model": "m"})()
+        prompt = messages[-1]["content"]
+        if "said to be missing from the other" in prompt:
+            found = [(int(n), t, (int(lo), int(hi))) for n, t, lo, hi in CLAIM_LINE.findall(prompt)]
+            out = {"items": [{"id": n, **got} for n, t, span in found if recheck and (got := recheck(t, span))]}
+        elif "were reported as" in prompt:
+            texts = re.findall(r"<<<PASSAGE \[\d+\][^\n]*\n(.*)", prompt)
+            out = {"items": [{"id": n + 1, "same": bool(same and same(texts[2 * n], texts[2 * n + 1]))}
+                             for n in range(len(texts) // 2)]}
+        else:
+            out = {"rows": rows}
+        return json.dumps(out), type("C", (), {"provider": "test", "model": "m"})()
     return complete
 
 
@@ -83,10 +99,11 @@ def test_unsupported_sides_and_covered_absences_are_dropped(monkeypatch):
         {"topic": "Parking", "kind": "only_a", "a": {"text": PARKING, "cites": [3]}, "b": None,
          "difference": "Only A offers free parking."},
     ]
-    monkeypatch.setattr(structured, "complete", _model(rows))
+    monkeypatch.setattr(structured, "complete", _model(rows, lambda text, span: {"verdict": "same" if text == SICK else "absent"}))
     def verify(items, passages):
         return ["no" if "20 days" in text else "yes" for text, _ in items]
     monkeypatch.setattr(structured, "verify_statements", verify)
+    monkeypatch.setattr(structured, "llm_verify_statements", lambda items, passages: ["yes"] * len(items))
     out = dc.compare(A, B, "A", "B")
     topics = {r["topic"]: r for r in out["rows"]}
     assert "Annual leave" not in topics                                   # A's side was judged unsupported
@@ -97,10 +114,127 @@ def test_unsupported_sides_and_covered_absences_are_dropped(monkeypatch):
 def test_a_point_the_other_document_makes_in_its_own_words_is_not_one_sided(monkeypatch):
     rows = [{"topic": "Parking", "kind": "only_a", "a": {"text": PARKING, "cites": [3]}, "b": None, "difference": "Only A offers parking."},
             {"topic": "Remote work", "kind": "only_a", "a": {"text": "Two days of remote work.", "cites": [2]}, "b": None, "difference": "Only A."}]
-    monkeypatch.setattr(structured, "complete", _model(rows))
+    checked = []
+
+    def strict(items, passages):
+        checked.extend(items)
+        return ["yes"] * len(items)
+    monkeypatch.setattr(structured, "complete", _model(rows, lambda text, span: {"verdict": "same" if "remote" in text else "absent",
+                                                                                 "same_cites": [span[0]]}))
+    monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["yes"] * len(items))
+    monkeypatch.setattr(structured, "llm_verify_statements", strict)
+    assert [r["topic"] for r in dc.compare(A, B, "A", "B")["rows"]] == ["Parking"]
+    assert [t for t, _ in checked] == ["Two days of remote work."]          # only the "same" verdict is put to the check
+
+
+def test_a_same_verdict_without_proof_keeps_the_row(monkeypatch):
+    # the quick verdict said "same" about 50,000 against 25,000; the strict check doesn't back it, so the row stays
+    rows = [{"topic": "Remote work", "kind": "only_a", "a": {"text": "Two days of remote work.", "cites": [2]}, "b": None, "difference": "Only A."}]
+    monkeypatch.setattr(structured, "complete", _model(rows, lambda text, span: {"verdict": "same"}))
+    monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["yes"] * len(items))
+    for labels in (["no"], ["partial"], None):                          # None: the checker is unavailable
+        monkeypatch.setattr(structured, "llm_verify_statements", lambda items, passages, labels=labels: labels)
+        assert [r["topic"] for r in dc.compare(A, B, "A", "B")["rows"]] == ["Remote work"]
+
+
+def test_a_one_sided_row_the_other_document_answers_differently_becomes_a_difference(monkeypatch):
+    # "only A allows remote work" was wrong: B covers it, with three days instead of two
+    rows = [{"topic": "Remote work", "kind": "only_a", "a": {"text": "Two remote days a week.", "cites": [2]}, "b": None,
+             "difference": "Only A allows remote work."}]
+    def recheck(text, span):
+        return {"verdict": "differs", "other": {"text": "Three remote days a week.", "cites": [span[0], 99]},
+                "difference": "B allows one more day."}
+    monkeypatch.setattr(structured, "complete", _model(rows, recheck))
+    monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["yes"] * len(items))
+    [row] = dc.compare(A, B, "A", "B")["rows"]
+    assert row["kind"] == "differs" and row["difference"] == "B allows one more day."
+    assert row["a"]["text"] == "Two remote days a week." and row["a"]["cites"][0]["doc"] == "a"
+    assert row["b"]["text"] == "Three remote days a week." and [c["doc"] for c in row["b"]["cites"]] == ["b"]   # 99 isn't its passage
+
+
+def test_a_difference_the_other_document_doesnt_back_leaves_the_row_as_it_was(monkeypatch):
+    rows = [{"topic": "Parking", "kind": "only_a", "a": {"text": PARKING, "cites": [3]}, "b": None, "difference": "Only A."}]
+    unbacked = lambda text, span: {"verdict": "differs", "other": {"text": "Parking costs 5 euros.", "cites": [span[0]]},  # noqa: E731
+                                   "difference": "B charges."}
+    monkeypatch.setattr(structured, "complete", _model(rows, unbacked))
+    monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["no" if "5 euros" in t else "yes" for t, _ in items])
+    [row] = dc.compare(A, B, "A", "B")["rows"]
+    assert row["kind"] == "only_a" and row["topic"] == "Parking"
+    outside = lambda text, span: {"verdict": "differs", "other": {"text": "Parking costs 5 euros.", "cites": [span[1] + 1]},  # noqa: E731
+                                  "difference": "B charges."}
+    monkeypatch.setattr(structured, "complete", _model(rows, outside))
+    monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["yes"] * len(items))
+    assert [r["kind"] for r in dc.compare(A, B, "A", "B")["rows"]] == ["only_a"]
+
+
+def test_without_the_second_look_the_older_check_still_runs(monkeypatch):
+    rows = [{"topic": "Parking", "kind": "only_a", "a": {"text": PARKING, "cites": [3]}, "b": None, "difference": "Only A."},
+            {"topic": "Remote work", "kind": "only_a", "a": {"text": "Two days of remote work.", "cites": [2]}, "b": None, "difference": "Only A."}]
+    base = _model(rows)
+
+    def complete(role, messages, **k):
+        if "said to be missing from the other" in messages[-1]["content"]:
+            raise structured.AllProvidersFailed("busy")
+        return base(role, messages, **k)
+    monkeypatch.setattr(structured, "complete", complete)
     monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["yes"] * len(items))
     monkeypatch.setattr(structured, "llm_verify_statements", lambda items, passages: ["yes" if "remote" in t else "no" for t, _ in items])
     assert [r["topic"] for r in dc.compare(A, B, "A", "B")["rows"]] == ["Parking"]
+
+
+def test_a_difference_that_only_restates_the_same_fact_is_dropped(monkeypatch):
+    rows = [{"topic": "Notice", "kind": "differs", "a": {"text": "Call at least 48 hours before.", "cites": [1]},
+             "b": {"text": "Phone two days ahead or more.", "cites": [4]}, "difference": "48 hours against two days."},
+            {"topic": "Remote work", "kind": "differs", "a": {"text": "Two remote days.", "cites": [2]},
+             "b": {"text": "Three remote days.", "cites": [5]}, "difference": "B allows one more day."}]
+    monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["yes"] * len(items))
+    monkeypatch.setattr(structured, "complete", _model(rows, same=lambda a, b: "48 hours" in a))
+    out = dc.compare(A, B, "A", "B")
+    assert [r["topic"] for r in out["rows"]] == ["Remote work"] and out["stats"]["dropped_same_fact"] == 1
+    base = _model(rows, same=lambda a, b: True)
+
+    def busy(role, messages, **k):              # the check can't run: every row is kept
+        if "were reported as" in messages[-1]["content"]:
+            raise structured.AllProvidersFailed("busy")
+        return base(role, messages, **k)
+    monkeypatch.setattr(structured, "complete", busy)
+    assert len(dc.compare(A, B, "A", "B")["rows"]) == 2
+
+
+def test_a_passage_is_cut_into_its_sections():
+    text = ("Holidays\nYou get 28 paid days each year if you work full time, and bank holidays are extra on top of that, "
+            "always.\nNew babies\nMaternity leave lasts 26 weeks and is paid in full, and the other parent gets four weeks.\n"
+            + "One more sentence about something else entirely that goes on. " * 12)
+    got = dc._pieces(text)
+    assert got[0].startswith("Holidays You get 28") and got[1].startswith("New babies Maternity")   # headings join their text
+    assert len(got) >= 4 and all(len(p) <= dc.PIECE_MAX_CHARS + 70 for p in got)                  # a long paragraph is cut
+    assert dc._pieces("One short line.") == ["One short line."]
+
+
+def test_a_passage_holding_two_sections_is_compared_with_both_counterparts():
+    # A's second passage ends the insurance section and starts the release notes; B keeps them apart
+    insurance = "Legal help. We pay solicitors up to 50,000 pounds in a dispute with a neighbour about a boundary or noise."
+    release = "Lantern 5 release. Feature work stops on 12 June and the general release is on 14 July for all customers."
+    a = _chunks([f"Home insurance. Contents are covered up to 60,000 pounds; items over 2,000 pounds must be named.\n{insurance[:60]}",
+                 f"{insurance}\n{release}"])
+    b = _chunks(["Your home cover. Contents up to 60,000 pounds in total, for everything in the house. Name anything over "
+                 "2,000 pounds.\nNeighbour disputes: we pay lawyers up to 25,000 pounds for a fight with the people next "
+                 "door about a fence, a hedge or noise.",
+                 "Meet Lantern 5! It ships on 14 July. Feature work stops on 12 June, and customers get it the same day."])
+    va, vb = dc._embed([c["chunk"] for c in a]), dc._embed([c["chunk"] for c in b])
+    found = {(i, j) for i, j, _ in dc.pairs(a, b, va, vb)[0]}
+    assert {(1, 1), (1, 0)} <= found
+
+
+def test_the_same_point_reported_by_two_parts_is_shown_once():
+    def row(a, b, ca, cb):
+        return {"kind": "differs", "a": {"text": a, "cites": [{"chunk_id": c} for c in ca]},
+                "b": {"text": b, "cites": [{"chunk_id": c} for c in cb]}}
+    first = row("Staff get 25 days of holiday a year.", "Staff get 28 paid days a year.", [0], [5])
+    again = row("Every full-time member of staff receives 25 days of paid holiday.", "You get 28 paid days each year.", [0, 1], [5])
+    other = row("A doctor's note is needed from day 4.", "A medical note is needed from day 8.", [0], [5])
+    elsewhere = row("Staff get 25 days of holiday a year.", "Staff get 28 paid days a year.", [3], [5])     # no shared passage
+    assert dc._dedupe([first, again, other, elsewhere]) == [first, other, elsewhere]
 
 
 def test_a_passage_that_is_only_somewhat_like_the_other_document_is_still_shown():
@@ -234,7 +368,7 @@ def test_a_batch_too_big_for_the_model_is_split_in_two(monkeypatch):
     a = _chunks([f"The {t} rule says staff get {i + 2} units of {t} support each year from the office." for i, t in enumerate(topics)])
     b = _chunks([f"The {t} rule says staff get {i + 3} units of {t} support each year from the office." for i, t in enumerate(topics)])
     monkeypatch.setattr(dc, "RETRY_WAIT", 0)
-    monkeypatch.setattr(dc, "pairs", lambda a_all, b_all, va, vb: ([(i, i, 0.9) for i in range(len(a_all))], [], []))
+    monkeypatch.setattr(dc, "pairs", lambda a_all, b_all, va, vb, *a, **k: ([(i, i, 0.9) for i in range(len(a_all))], [], []))
     sizes = []
 
     def run(pa, pb, a_name, b_name, topic, hints=""):
@@ -246,3 +380,82 @@ def test_a_batch_too_big_for_the_model_is_split_in_two(monkeypatch):
     out = dc.compare(a, b, "A", "B", allow_near_copy=False)
     assert out["stats"]["batches_failed"] == 0
     assert sorted(s for s in sizes if s <= 4) == [2, 4, 4]      # 10 pairs: 8 (failed twice, split 4 + 4) and 2
+
+
+def test_a_big_comparison_says_how_much_it_left_out(monkeypatch):
+    monkeypatch.setattr(dc, "MAX_PAIRS", 1)                 # two pairs differ (leave, remote): one is compared
+    monkeypatch.setattr(dc, "TOGETHER", 0)                  # in parts, as a big file is
+    monkeypatch.setattr(dc, "MAX_PASSAGES", 4)              # five passages each: one of each is never read
+    monkeypatch.setattr(structured, "complete", _model([]))
+    monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["yes"] * len(items))
+    stats = dc.compare(A, B, "A", "B")["stats"]
+    assert stats["pairs"] == 1 and stats["pairs_left_out"] >= 1 and stats["passages_left_out"] == 2
+    monkeypatch.setattr(dc, "MAX_PAIRS", 30)
+    monkeypatch.setattr(dc, "MAX_PASSAGES", 400)
+    stats = dc.compare(A, B, "A", "B")["stats"]
+    assert stats["pairs_left_out"] == 0 and stats["passages_left_out"] == 0
+
+
+def test_a_one_sided_claim_is_never_checked_against_its_own_document(monkeypatch):
+    # with "only in A" and "only in B" in one call, A's own passage (shown for the B claim) "confirmed" the A claim
+    rows = [{"topic": "Parking", "kind": "only_a", "a": {"text": PARKING, "cites": [3]}, "b": None, "difference": "Only A."},
+            {"topic": "Gym", "kind": "only_b", "a": None, "b": {"text": GYM, "cites": [6]}, "difference": "Only B."}]
+    base, calls, checked = _model(rows, lambda text, span: {"verdict": "same"}), [], []
+
+    def complete(role, messages, **k):
+        prompt = messages[-1]["content"]
+        if "said to be missing from the other" in prompt:
+            calls.append(prompt)
+        return base(role, messages, **k)
+
+    def strict(items, passages):
+        checked.append(([t for t, _ in items], " ".join(p["chunk"] for p in passages)))
+        return ["no"] * len(items)
+    monkeypatch.setattr(structured, "complete", complete)
+    monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["yes"] * len(items))
+    monkeypatch.setattr(structured, "llm_verify_statements", strict)
+    assert sorted(r["topic"] for r in dc.compare(A, B, "A", "B")["rows"]) == ["Gym", "Parking"]
+    assert len(calls) == 2                                                          # one call per direction
+    for prompt in calls:
+        passages = "".join(re.findall(r"<<<PASSAGE \[\d+\][^\n]*\n(.*)", prompt))
+        claim = CLAIM_LINE.search(prompt).group(2)
+        assert claim not in passages                                                # never its own document's text
+    for claims, passages in checked:
+        assert not any(c in passages for c in claims)
+
+
+def test_model_calls_stay_within_the_text_budget():
+    # 14 Dec: eight pairs of 1,000-character passages passed the free tier's request size, and parts came back empty
+    long_a = _chunks([f"Section {i}. " + "word " * 300 for i in range(12)])          # about 1,500 characters each
+    long_b = _chunks([f"Part {i}. " + "term " * 300 for i in range(12)])
+    found = [(i, i, 0.9) for i in range(12)]
+    calls = dc._pack(found, long_a, long_b)
+    assert [p for c in calls for p in c] == found                                    # every pair, once, in order
+    for c in calls:
+        size = sum(len(long_a[i]["chunk"]) for i in {i for i, _, _ in c}) + sum(len(long_b[j]["chunk"]) for j in {j for _, j, _ in c})
+        assert size <= dc.BATCH_CHARS or len(c) == 1
+    shared = [(0, j, 0.9) for j in range(6)]                                         # one A passage against six B passages
+    assert len(dc._pack(shared, long_a, long_b)) == 2                                # A's passage is counted once per call
+    short = [(i, i, 0.9) for i in range(10)]
+    assert [len(c) for c in dc._pack(short, A * 2, B * 2)] == [8, 2]                 # short passages: BATCH pairs a call
+
+
+def test_a_change_of_duty_word_is_never_called_the_same_fact(monkeypatch):
+    # 14 Dec: "will be used" against "may be used" was judged the same fact by the model, and the change was lost
+    def row(topic, a, b):
+        return {"topic": topic, "kind": "differs", "difference": "d",
+                "a": {"text": a, "cites": [{"doc": "a", "chunk_id": 0, "page": 1}]}, "b": {"text": b, "cites": [{"doc": "b", "chunk_id": 0, "page": 1}]}}
+    rows = [row("Use", "Ideally, the CSF will be used alongside other risks.", "Ideally, the CSF may be used alongside other risks."),
+            row("Duty", "Staff must register their bikes.", "Staff should register their bikes."),
+            row("Late loads", "Deliveries over two hours late may be refused.", "A load over two hours late can be sent back."),
+            row("Notice", "Call at least 48 hours before.", "Phone two days ahead or more.")]
+    asked = []
+
+    def complete(role, messages, **k):
+        asked.extend(re.findall(r"<<<PASSAGE \[\d+\][^\n]*\n(.*)", messages[-1]["content"]))
+        n = len(re.findall(r"<<<PASSAGE", messages[-1]["content"])) // 2
+        return json.dumps({"items": [{"id": i + 1, "same": True} for i in range(n)]}), type("C", (), {"provider": "t", "model": "m"})()
+    monkeypatch.setattr(structured, "complete", complete)
+    gone = dc._same_fact(rows)
+    assert {r["topic"] for r in rows if id(r) in gone} == {"Late loads", "Notice"}      # the model's "same" stands only there
+    assert not any("will be used" in t or "must register" in t for t in asked)         # the duty changes aren't even asked
