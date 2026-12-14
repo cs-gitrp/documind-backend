@@ -459,3 +459,41 @@ def test_a_change_of_duty_word_is_never_called_the_same_fact(monkeypatch):
     gone = dc._same_fact(rows)
     assert {r["topic"] for r in rows if id(r) in gone} == {"Late loads", "Notice"}      # the model's "same" stands only there
     assert not any("will be used" in t or "must register" in t for t in asked)         # the duty changes aren't even asked
+
+
+def test_a_paraphrased_quote_shows_the_documents_own_sentence(monkeypatch):
+    rows = [{"topic": "Annual leave", "kind": "differs", "difference": "B gives five more days.",
+             "a": {"text": "Employees get 20 days paid annual leave every calendar year.", "cites": [1]},
+             "b": {"text": "Employees get 25 days paid annual leave every calendar year.", "cites": [4]}},
+            {"topic": "Remote work", "kind": "differs", "difference": "B allows one more day.",
+             "a": {"text": "Canteen opens at noon.", "cites": [2]},          # nothing in its passage says this
+             "b": {"text": "Staff may work remotely three days a week.", "cites": [5]}}]
+    monkeypatch.setattr(structured, "complete", _model(rows))
+    monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["yes"] * len(items))
+    topics = {r["topic"]: r for r in dc.compare(A, B, "A", "B")["rows"]}
+    leave = topics["Annual leave"]
+    assert leave["a"]["text"] == LEAVE and leave["a"]["quoted"] is True
+    assert leave["b"]["text"] == LEAVE.replace("20 days", "25 days") and leave["b"]["quoted"] is True
+    remote = topics["Remote work"]
+    assert remote["a"]["text"] == "Canteen opens at noon." and remote["a"]["quoted"] is False     # kept, and said so
+    assert remote["b"]["text"] == REMOTE.replace("two days", "three days") and remote["b"]["quoted"] is True
+
+
+def test_a_quote_from_one_item_of_a_long_list_shows_that_item():
+    chunk = {"chunk": "They include: • Guides that explain each step of the plan in detail • Quick-Start Guides that give "
+                      "actionable guidance on moving from older versions to version 2.0 • A glossary", "page": 1, "chunk_id": 0}
+    got = dc._verbatim("Quick-Start Guides give guidance on moving from older versions to version 2.0.", [chunk])
+    assert got == "Quick-Start Guides that give actionable guidance on moving from older versions to version 2.0"
+    assert dc._verbatim("Quick-Start Guides that give actionable guidance", [chunk]) == "Quick-Start Guides that give actionable guidance"
+
+
+def test_the_second_looks_other_side_shows_the_documents_own_sentence(monkeypatch):
+    rows = [{"topic": "Remote work", "kind": "only_a", "a": {"text": REMOTE, "cites": [2]}, "b": None,
+             "difference": "Only A allows remote work."}]
+    def recheck(text, span):
+        return {"verdict": "differs", "other": {"text": "Staff may work remotely three days each week.", "cites": [span[0]]},
+                "difference": "B allows one more day."}
+    monkeypatch.setattr(structured, "complete", _model(rows, recheck))
+    monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["yes"] * len(items))
+    [row] = dc.compare(A, B, "A", "B")["rows"]
+    assert row["kind"] == "differs" and row["b"]["text"] == REMOTE.replace("two days", "three days") and row["b"]["quoted"]
