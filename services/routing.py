@@ -108,6 +108,18 @@ def whole_summary(text: str) -> bool:
     return bool(_SUMMARY_ASK.search(text)) and whole_document(text)
 
 
+# "Main points of that", "summarise what you said": about the last answer, not the document
+_POINTS_BACK = re.compile(r"\b(that|those|above|previous|earlier|last answer|you (just )?(said|wrote|told|mentioned)|your (last )?(answer|reply))\b",
+                          re.I)
+
+
+def whole_summary_turn(question: str, typed: str) -> bool:
+    """A summary of the whole document, judged on the rewritten question or on what the user typed. A follow-up's rewrite
+    adds the document's name ("What are the main points of the NIST AI RMF?"), which reads as a narrower ask; the typed
+    words still say "the main points", unless they point back at the conversation."""
+    return whole_summary(question) or (whole_summary(typed) and not _POINTS_BACK.search(typed))
+
+
 def decide(query: str, turn, brief_ready: bool) -> Route:
     """`turn` is the prepared turn (services/conversation.py): follow-ups are routed on the rewritten question."""
     if turn.smalltalk:
