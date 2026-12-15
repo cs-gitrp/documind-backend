@@ -556,3 +556,14 @@ def test_rows_no_model_could_double_check_are_shown_and_counted(monkeypatch):
     monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["yes"] * len(items))
     out = dc.compare(A, B, "A", "B")
     assert [r["topic"] for r in out["rows"]] == ["Annual leave"] and out["stats"]["rows_unchecked"] == 1
+
+
+def test_a_replacement_quote_keeps_the_fact_that_differs():
+    # 15 Dec: "recordings arrive within a month" was replaced by "Will talks be recorded?", losing the month
+    chunk = {"chunk": "Will talks be recorded? Yes, and everyone who attended gets them within a month.\n\n"
+                      "Lunch and coffee are included each day.", "page": 1, "chunk_id": 0}
+    other = "Talks are recorded and sent to attendees within two weeks."
+    got = dc._verbatim("Talks are recorded, within a month.", [chunk], other)        # closest alone: the question
+    assert got is not None and "within a month" in got
+    assert dc._verbatim("Attendees receive talks within one month.", [chunk], other) is None   # nothing keeps "one month": not quoted
+    assert dc._facts("two weeks, 2 weeks, a fortnight, 30 days") == {"2", "week", "fortnight", "30", "day"}
