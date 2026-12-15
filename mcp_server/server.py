@@ -17,8 +17,8 @@ Design (see mcp_server/README.md for the full rationale):
   which works with both 2025-era clients and the 2026-07-28 stateless protocol.
   Sampling is deprecated in 2026-07-28, so nothing here depends on it.
 
-Identity: stdio uses DOCUMIND_CLIENT_ID; HTTP uses `Authorization: Bearer <client id>`
-(the client id shown under Settings → Connect an AI assistant).
+Identity: stdio uses DOCUMIND_CLIENT_ID; HTTP uses `Authorization: Bearer <client id>` (the client id shown under
+Settings → Connect an AI assistant) or an OAuth access token from DocuMind's own sign-in (services/mcp_oauth.py).
 """
 
 from __future__ import annotations
@@ -97,7 +97,12 @@ async def identify_caller(ctx, call_next):
     """
     request = getattr(ctx, "request", None)
     caller = _bearer(getattr(request, "headers", None))
-    if caller:
+    if caller and caller.startswith("dmo_"):
+        from services import mcp_oauth
+
+        # an assistant that signed in through DocuMind's OAuth (services/mcp_oauth.py): the library it was approved for
+        caller = await anyio.to_thread.run_sync(mcp_oauth.resolve, caller)
+    elif caller:
         from services import accounts
 
         try:              # A1: a device key from a signed-in account acts for that account

@@ -24,6 +24,7 @@ from routers import (
     documents,
     features,
     feedback,
+    mcp_oauth,
     pairing,
     search,
     settings,
@@ -155,13 +156,16 @@ if hasattr(signal, "SIGUSR1"):
 from services.account_middleware import AccountMiddleware  # noqa: E402
 
 app.add_middleware(AccountMiddleware)
+from services.mcp_oauth_gate import McpAuthGate  # noqa: E402
+
+app.add_middleware(McpAuthGate)          # /mcp without credentials: 401 naming the sign-in, so assistants offer it
 app.add_middleware(
     CORSMiddleware,
     allow_origins=WEB_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["Mcp-Session-Id", "Content-Disposition"],   # Content-Disposition: export file names (D3)
+    expose_headers=["Mcp-Session-Id", "Content-Disposition", "WWW-Authenticate"],   # Content-Disposition: export file names (D3)
 )
 
 app.include_router(search.router)
@@ -178,6 +182,7 @@ app.include_router(pairing.router)
 app.include_router(account.router)
 app.include_router(connectors.router)
 app.include_router(check.router)
+app.include_router(mcp_oauth.router)
 app.router.routes.extend(MCP_ROUTES)   # Streamable HTTP MCP endpoint at /mcp
 
 
