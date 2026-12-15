@@ -6,6 +6,7 @@ names an app, DocuMind searches every connected app it may read, and answers onl
   * Linear: list_issues and list_documents with the question's key words.
   * Jira: searchJiraIssuesUsingJql with `text ~ "<key words>"` on each site; Confluence with CQL where the site has it
     (Atlassian's general `search` needs their Rovo app, which most sites don't have).
+  * Google Calendar: events on the main calendar matching the key words, six months back to a year ahead.
 Each app is asked only while connected and while the read tool it needs isn't switched off; one app failing never
 stops the others. Results become passages, and the answer step is the web step's (every sentence cites a passage
 and is checked against it). App text is untrusted like any upload, and nothing here can create or change anything.
@@ -24,9 +25,10 @@ _STOP = set("""a an the of to in on for and or but is are was were be been being
 where why how can could should would will shall may might must my your our their his her its this that these those it i
 me we you they them about from with by at as into than then there here have has had not no any all some more most
 tell show give find list get please much many
-notion linear jira confluence ticket tickets issue issues page pages doc docs document documents wiki talks says""".split())
-_APPS = re.compile(r"\b(notion|linear|jira|confluence|ticket|tickets|issue|issues|wiki)\b", re.I)
-LINEAR_READ, JIRA_READ = "list_issues", "searchJiraIssuesUsingJql"
+notion linear jira confluence ticket tickets issue issues page pages doc docs document documents wiki talks says
+calendar schedule scheduled meeting meetings event events""".split())
+_APPS = re.compile(r"\b(notion|linear|jira|confluence|ticket|tickets|issue|issues|wiki|calendar|meetings?|events?|schedule[ds]?)\b", re.I)
+LINEAR_READ, JIRA_READ, CALENDAR_READ = "list_issues", "searchJiraIssuesUsingJql", "events"
 
 
 def keywords(text: str, n: int = 5) -> str:
@@ -58,7 +60,7 @@ def ready_apps(owner: str | None) -> list[str]:
     if not owner or not store.configured():
         return []
     out = ["notion"] if notion.ready(owner) else []
-    for cid, tool in (("linear", LINEAR_READ), ("atlassian", JIRA_READ)):
+    for cid, tool in (("linear", LINEAR_READ), ("atlassian", JIRA_READ), ("calendar", CALENDAR_READ)):
         link = store.get_link(owner, cid)
         if link and link.status == "connected" and store.rules(owner, cid).get(tool) != "off":
             out.append(cid)
@@ -167,6 +169,19 @@ def _atlassian(owner: str, words: str):
     return out
 
 
+def _calendar(owner: str, words: str):
+    from services import web_lookup
+    from services.connectors import calendar
+
+    found: list = []
+    for q in tries(words):
+        found = calendar.search(owner, q)
+        if found:
+            break
+    return [web_lookup.WebPage(title=e["title"], url=e["url"], site="Google Calendar", text=e["text"], provider="calendar")
+            for e in found if len(e["text"].split()) >= 4]
+
+
 def lookup(owner: str, question: str, search_text: str, doc_chunks: list[dict], *, partial: bool, extra_rules: str = "",
            doc_answer: str = "") -> dict:
     """The connected-apps step, shaped like web_lookup.lookup (status, sources, providers, text, origin)."""
@@ -177,7 +192,7 @@ def lookup(owner: str, question: str, search_text: str, doc_chunks: list[dict], 
     words = keywords(query) or query
     pages, asked = [], []
     for app, fn in (("notion", lambda: _notion(owner, query)), ("linear", lambda: _linear(owner, words)),
-                    ("atlassian", lambda: _atlassian(owner, words))):
+                    ("atlassian", lambda: _atlassian(owner, words)), ("calendar", lambda: _calendar(owner, words))):
         if app not in apps:
             continue
         try:

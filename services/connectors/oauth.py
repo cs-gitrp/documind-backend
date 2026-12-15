@@ -8,6 +8,8 @@ OAuth for remote MCP servers, done the way the MCP authorization spec describes,
   3. Authorization code with PKCE (S256) and a single-use state that remembers who started the sign-in.
   4. Token exchange and refresh, with the resource indicator (RFC 8707) naming the MCP server.
 
+Apps without self-registration (Google) use DocuMind's own OAuth client instead of steps 1 and 2: see STATIC.
+
 Only https endpoints are used (http only for localhost, in development), and every response is size-limited.
 """
 
@@ -15,6 +17,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import os
 import secrets
 import time
 from urllib.parse import urlencode, urlsplit
@@ -123,6 +126,33 @@ def register(connector: str, meta: dict, redirect_uri: str, http: httpx.Client |
     return reg
 
 
+# Apps whose sign-in uses DocuMind's own OAuth client (no dynamic registration). Keys come from the server's env.
+STATIC = {
+    "calendar": {"env": ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"),
+                 "authorization_endpoint": "https://accounts.google.com/o/oauth2/v2/auth",
+                 "token_endpoint": "https://oauth2.googleapis.com/token",
+                 # events only: add and read events, nothing about other calendars' settings or sharing
+                 "scope": "https://www.googleapis.com/auth/calendar.events",
+                 # a refresh token so the link keeps working after the hour-long access token ends
+                 "extra": {"access_type": "offline", "prompt": "consent", "include_granted_scopes": "true"}},
+}
+
+
+def static_client(connector: str) -> dict | None:
+    """DocuMind's own client for an app in STATIC, or None (not such an app, or its keys aren't set)."""
+    conf = STATIC.get(connector)
+    if not conf:
+        return None
+    cid, secret = (os.getenv(k, "").strip() for k in conf["env"])
+    if not (cid and secret):
+        return None
+    return {"client_id": cid, "client_secret": secret, "auth_method": "client_secret_post", **conf}
+
+
+def _registration(connector: str, redirect_uri: str) -> dict | None:
+    return static_client(connector) or store.client_registration(connector, redirect_uri)
+
+
 def _challenge(verifier: str) -> str:
     return base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
 
@@ -130,13 +160,20 @@ def _challenge(verifier: str) -> str:
 def start(connector: str, owner: str, mcp_url: str, redirect_uri: str, return_to: str,
           http: httpx.Client | None = None) -> str:
     """Begin a sign-in for this owner; returns the URL to send the browser to."""
-    meta = discover(mcp_url, http)
-    reg = register(connector, meta, redirect_uri, http)
+    static = static_client(connector)
+    if connector in STATIC and not static:
+        raise OAuthError("This app isn't set up on this server yet.")
+    meta = static or discover(mcp_url, http)
+    reg = static or register(connector, meta, redirect_uri, http)
     verifier, state = secrets.token_urlsafe(48), secrets.token_urlsafe(32)
     store.save_state(state, owner, connector, {"verifier": verifier, "return_to": return_to, "redirect_uri": redirect_uri,
                                                "token_endpoint": meta["token_endpoint"]})
     params = {"response_type": "code", "client_id": reg["client_id"], "redirect_uri": redirect_uri, "state": state,
-              "code_challenge": _challenge(verifier), "code_challenge_method": "S256", "resource": mcp_url}
+              "code_challenge": _challenge(verifier), "code_challenge_method": "S256"}
+    if static:
+        params.update(scope=static["scope"], **static["extra"])
+    else:
+        params["resource"] = mcp_url
     return f"{meta['authorization_endpoint']}?{urlencode(params)}"
 
 
@@ -172,12 +209,13 @@ def finish(connector: str, state: str, code: str, mcp_url: str, http: httpx.Clie
     if taken is None:
         raise OAuthError("That sign-in link has expired. Start connecting again.")
     owner, data = taken
-    reg = store.client_registration(connector, data["redirect_uri"])
+    reg = _registration(connector, data["redirect_uri"])
     if not reg:
         raise OAuthError("That sign-in link has expired. Start connecting again.")
-    tokens = _token_request(data["token_endpoint"], reg, {"grant_type": "authorization_code", "code": code,
-                                                          "redirect_uri": data["redirect_uri"], "code_verifier": data["verifier"],
-                                                          "resource": mcp_url}, http)
+    form = {"grant_type": "authorization_code", "code": code, "redirect_uri": data["redirect_uri"], "code_verifier": data["verifier"]}
+    if connector not in STATIC:
+        form["resource"] = mcp_url
+    tokens = _token_request(data["token_endpoint"], reg, form, http)
     tokens["redirect_uri"] = data["redirect_uri"]
     return owner, tokens, data["return_to"]
 
@@ -186,11 +224,13 @@ def refresh(connector: str, tokens: dict, mcp_url: str, http: httpx.Client | Non
     """New tokens from the refresh token (the old refresh token is replaced when the server rotates it)."""
     if not tokens.get("refresh_token"):
         raise OAuthError("The connection expired. Connect again.")
-    reg = store.client_registration(connector, tokens.get("redirect_uri", ""))
+    reg = _registration(connector, tokens.get("redirect_uri", ""))
     if not reg:
         raise OAuthError("The connection expired. Connect again.")
-    new = _token_request(tokens["token_endpoint"], reg, {"grant_type": "refresh_token", "refresh_token": tokens["refresh_token"],
-                                                         "resource": mcp_url}, http)
+    form = {"grant_type": "refresh_token", "refresh_token": tokens["refresh_token"]}
+    if connector not in STATIC:
+        form["resource"] = mcp_url
+    new = _token_request(tokens["token_endpoint"], reg, form, http)
     new["refresh_token"] = new.get("refresh_token") or tokens["refresh_token"]
     new["redirect_uri"] = tokens.get("redirect_uri")
     new["workspace"] = new.get("workspace") or tokens.get("workspace")
