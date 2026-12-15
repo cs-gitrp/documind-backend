@@ -11,6 +11,9 @@ GET    /api/connectors/{id}/activity
 POST   /api/connectors/notion/search        {query} -> pages
 POST   /api/connectors/notion/import        {page} -> a library document
 POST   /api/connectors/notion/pages         {title, content} -> creates the page (the request is the approval)
+POST   /api/connectors/notion/refresh/{id}  "Update from Notion": re-fetch an imported page, re-index if it changed
+GET    /api/connectors/github/repos         repositories an issue can go to
+POST   /api/connectors/{id}/tasks           {title, ...} -> a Linear issue, Jira task or GitHub issue (approval)
 GET    /api/connectors/calendar/info        the calendar's name and time zone
 POST   /api/connectors/calendar/events      {title, date, start?, minutes?} -> creates the event (the request is the approval)
 """
@@ -294,6 +297,48 @@ def notion_import(body: ImportIn, request: Request, x_client_id: str | None = He
     db.commit()
     queue.enqueue("ingest", doc_id, client_id=owner, priority=queue.PRIORITY_UPLOAD, payload={"path": path, "ext": "txt"})
     return {"id": doc_id, "filename": name, "status": "processing", "source_url": url, "origin": "notion"}
+
+
+@router.post("/notion/refresh/{doc_id}")
+def notion_refresh(doc_id: str, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    """"Update from Notion": fetch an imported page again and, when it changed, re-index the same document (its id,
+    chats and links stay). Answers cached from the old text and views made from it (brief, actions) are dropped."""
+    from services import artifacts
+    from services.answer_cache import forget
+
+    owner = _owner(x_client_id)
+    _connectable("notion")
+    _allowed(owner, "import")
+    doc = db.query(Document).filter(Document.id == doc_id, Document.client_id == owner).first()
+    if doc is None:
+        raise HTTPException(404, "Document not found")
+    if doc.origin != "notion" or not doc.source_url:
+        raise HTTPException(400, "Only pages imported from Notion can be updated from Notion.")
+    if doc.status == "processing":
+        raise HTTPException(409, "This page is still being read. Try again in a moment.")
+    page = _run(owner, "import", lambda: notion.fetch(owner, doc.source_url), lambda p: f"Checked “{p['title'][:80]}” for changes")
+    parts = notion.to_pages(page["text"])
+    data = "\f".join(parts).encode("utf-8")
+    if len(" ".join(parts).split()) < 20:
+        raise HTTPException(400, "That Notion page now has too little text to answer questions about.")
+    if len(data) > MAX_FILE_MB * 1024 * 1024:
+        raise HTTPException(413, f"That page is larger than {MAX_FILE_MB} MB.")
+    path = os.path.join(UPLOAD_DIR, f"{doc.id}.txt")
+    try:
+        with open(path, "rb") as f:
+            if f.read() == data and doc.status == "indexed":
+                return {"status": "unchanged", "id": doc.id}
+    except FileNotFoundError:
+        pass
+    with open(path, "wb") as f:
+        f.write(data)
+    artifacts.delete_for_doc(db, doc.id)
+    forget(doc.id)
+    doc.status, doc.progress, doc.file_size = "processing", None, len(data)
+    db.commit()
+    queue.enqueue("ingest", doc.id, client_id=owner, priority=queue.PRIORITY_UPLOAD, payload={"path": path, "ext": "txt"})
+    store.log(owner, "notion", "import", "ok", f"Updated “{page['title'][:80]}” from Notion")
+    return {"status": "updating", "id": doc.id}
 
 
 class PageIn(BaseModel):

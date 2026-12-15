@@ -517,3 +517,33 @@ def test_linear_and_jira_are_searched_together_and_cited(fake_as, monkeypatch):
     assert ("linear", "migration billing status") in asked and any(k == "jira" and 'text ~ "migration billing status"' in q for k, q in asked)
     client.put("/api/connectors/linear/rules", json={"tool": "list_issues", "mode": "off"}, headers={"X-Client-Id": owner})
     assert apps_search.ready_apps(owner) == ["atlassian"]                                  # a read rule switched off
+
+
+def test_update_from_notion_reindexes_only_when_the_page_changed(fake_as, notion_server, monkeypatch):
+    owner = str(uuid.uuid4())
+    h = {"X-Client-Id": owner}
+    _connect(owner, fake_as)
+    queued: list = []
+    monkeypatch.setattr("routers.connectors.queue.enqueue", lambda *a, **k: queued.append(a[1]))
+    pid = "a1b2c3d4e5f60718293a4b5c6d7e8f90"
+    doc_id = client.post("/api/connectors/notion/import", json={"page": pid}, headers=h).json()["id"]
+    db = SessionLocal()
+    try:
+        db.get(Document, doc_id).status = "indexed"
+        db.commit()
+    finally:
+        db.close()
+    r = client.post(f"/api/connectors/notion/refresh/{doc_id}", headers=h)
+    assert r.json()["status"] == "unchanged" and queued == [doc_id]                 # only the import queued
+    notion_server["pages"][pid]["text"] += " The deposit is returned within thirty days of moving out."
+    r = client.post(f"/api/connectors/notion/refresh/{doc_id}", headers=h)
+    assert r.json() == {"status": "updating", "id": doc_id} and queued == [doc_id, doc_id]
+    db = SessionLocal()
+    try:
+        assert db.get(Document, doc_id).status == "processing"
+    finally:
+        db.close()
+    assert client.post(f"/api/connectors/notion/refresh/{doc_id}", headers=h).status_code == 409      # still reading
+    assert client.post(f"/api/connectors/notion/refresh/{doc_id}", headers={"X-Client-Id": "someone-else"}).status_code in (404, 409)
+    acts = [a["summary"] for a in client.get("/api/connectors/notion/activity", headers=h).json()["activity"]]
+    assert any(a.startswith("Updated “Lease notes”") for a in acts)
