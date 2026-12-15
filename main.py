@@ -35,7 +35,8 @@ from routers import eval as eval_router
 
 logger = logging.getLogger("documind")
 
-from config import WEB_ORIGINS  # noqa: E402  (the web app's origins: CORS, MCP, connector sign-in returns)
+# the web app's origins: CORS, MCP, connector sign-in returns
+from config import WEB_ORIGINS  # noqa: E402
 
 # MCP is optional: a host can lack MCP 2.x (Hugging Face Spaces pin MCP 1.x for Gradio; app.py
 # installs 2.x at startup and sets DOCUMIND_DISABLE_MCP=1 if that fails). The rest of the API

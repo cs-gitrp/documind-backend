@@ -461,6 +461,7 @@ def test_linear_and_jira_are_searched_together_and_cited(fake_as, monkeypatch):
     from mcp import Client
     from mcp.server.mcpserver import MCPServer
     from mcp.types import ToolAnnotations
+
     from services import web_lookup
     from services.connectors import apps_search
 
