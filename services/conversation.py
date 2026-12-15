@@ -34,6 +34,10 @@ REASONING_HEADING = "My reasoning (not stated in the document)"
 _END = r"[\s!.?,:;)(\-~*^_]*(?:😊|🙂|👋|🙏|👍)?[\s!.?]*$"
 _SMALLTALK: list[tuple[str, re.Pattern]] = [
     ("greeting", re.compile(r"^\s*(hi+|hii+|hey+|hello+|helo|hola|yo|namaste|good\s+(morning|afternoon|evening|day))(\s+(there|all|everyone|documind|bot))?" + _END, re.I)),
+    # chatting rather than asking ("can you just talk to me?", seen by voice on 8 Dec): the same friendly steer
+    ("greeting", re.compile(r"^\s*(how are you( doing)?( today)?|how'?s it going|what'?s up|sup|"
+                            r"((can|could|will|would) you |please )?(just )?(talk|chat|speak) (to|with) me|"
+                            r"can we (just )?(talk|chat)|let'?s (just )?(talk|chat))" + _END, re.I)),
     ("thanks", re.compile(r"^\s*(thanks?|thank\s*you|thx|ty|tysm|thanks a lot|thank you so much|much appreciated)(\s+(so much|a lot|again))?" + _END, re.I)),
     ("bye", re.compile(r"^\s*(bye+|goodbye|good\s*bye|see\s*(you|ya)|cya|take care|good\s*night|that'?s all|that is all)(\s+(for now|then))?" + _END, re.I)),
     ("ack", re.compile(r"^\s*(ok(ay)?|k+|cool|great|nice|awesome|perfect|got it|understood|alright|sure|fine|wow|good|makes sense)" + _END, re.I)),
