@@ -83,7 +83,7 @@ def fake_notion(pages: dict, created: list):
     @srv.tool(name="notion-search")
     def search(query: str) -> str:
         hits = [{"id": pid, "title": p["title"], "url": f"https://www.notion.so/{pid}"} for pid, p in pages.items()
-                if any(w in (p["title"] + p["text"]).lower() for w in query.lower().split())]
+                if not query.strip() or any(w in (p["title"] + p["text"]).lower() for w in query.lower().split())]
         return json.dumps({"results": hits})
 
     @srv.tool(name="notion-fetch")
@@ -301,3 +301,41 @@ def test_sign_in_claims_the_connection_and_deleting_the_account_removes_it(fake_
     assert store.get_link(device, "notion") is None and store.get_link(key, "notion") is not None
     client.delete("/api/account", headers={"Authorization": f"Bearer {accounts.mint_token(sub)}"})
     assert store.get_link(key, "notion") is None and store.activity(key, "notion") == []
+
+
+# ── Knowing its connections ──
+
+def test_status_questions_get_a_direct_answer_from_the_real_connection(fake_as, notion_server):
+    from services.connectors import assistant
+
+    assert assistant.is_status_question("is my notion connected?")
+    assert assistant.is_status_question("Which Notion pages can you see?")
+    assert not assistant.is_status_question("what does my notion page say about rent?")     # content: normal path
+    assert not assistant.is_status_question("what is the notice period?")
+    owner = str(uuid.uuid4())
+    assert "isn't connected yet" in assistant.status_reply(owner, "is my notion connected?")
+    _connect(owner, fake_as)
+    reply = assistant.status_reply(owner, "is my notion connected?")
+    assert reply.startswith("Yes, your Notion") and "Chandan's workspace" in reply and "- Lease notes" in reply
+
+
+def test_the_page_list_and_the_chat_switch(fake_as, notion_server, monkeypatch):
+    from routers import chat
+
+    owner = str(uuid.uuid4())
+    _connect(owner, fake_as)
+    listed = client.get("/api/connectors/notion/pages", headers={"X-Client-Id": owner}).json()["pages"]
+    assert {p["title"] for p in listed} == {"Lease notes", "Poisoned"}
+
+    class Req:
+        web, notion = True, False
+
+    class Turn:
+        level, language, search = "standard", "en", "q"
+
+    monkeypatch.setattr(chat.web_lookup, "gap", lambda q, f, c: (q, False))
+    monkeypatch.setattr(notion, "lookup", lambda *a, **k: pytest.fail("Notion is switched off for this chat"))
+    monkeypatch.setattr(chat.web_lookup, "enabled", lambda: False)
+    gen = chat._web_part(Req(), Turn(), "q", "The document doesn't say.", None, [], owner=owner)
+    with pytest.raises(StopIteration):
+        next(gen)

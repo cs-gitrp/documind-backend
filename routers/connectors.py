@@ -192,6 +192,21 @@ def _run(owner: str, tool_id: str, fn, summary):
     return out
 
 
+@router.get("/notion/pages")
+def notion_pages(x_client_id: str | None = Header(None)):
+    """The pages DocuMind can see in this person's Notion (the list at the top of the Notion panel)."""
+    owner = _owner(x_client_id)
+    _connectable("notion")
+    _allowed(owner, "search")
+    try:
+        found = notion.pages(owner, limit=25)
+    except mcp_client.NotConnected as e:
+        raise HTTPException(409, str(e)) from e
+    except mcp_client.ConnectorError as e:
+        raise HTTPException(502, str(e)) from e
+    return {"pages": found}
+
+
 class SearchIn(BaseModel):
     query: str = Field(max_length=300)
 
