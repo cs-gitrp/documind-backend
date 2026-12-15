@@ -133,4 +133,6 @@ def test_approval_needs_a_registered_callback_pkce_and_a_library():
     deny = client.post("/api/mcp-oauth/deny", json={"client_id": app_id, "redirect_uri": CALLBACK, "state": "z"}).json()["redirect"]
     assert parse_qs(urlsplit(deny).query) == {"error": ["access_denied"], "state": ["z"]}
     info = client.get("/api/mcp-oauth/app", params={"client_id": app_id, "redirect_uri": CALLBACK}).json()
-    assert info == {"name": "Claude", "callback_host": "claude.ai"}
+    assert info == {"name": "Claude", "callback_host": "claude.ai", "known": True}
+    fake = client.post("/oauth/register", json={"client_name": "Claude", "redirect_uris": ["https://evil.example/cb"]}).json()["client_id"]
+    assert client.get("/api/mcp-oauth/app", params={"client_id": fake, "redirect_uri": "https://evil.example/cb"}).json()["known"] is False

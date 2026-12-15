@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import base64
 import re
+from urllib.parse import quote
 
 import httpx
 
@@ -126,7 +127,9 @@ def docs(owner: str, words: str, limit: int = 2) -> list[dict]:
         path = hit.get("path")
         if not (repo and path):
             continue
-        f = _request(owner, "GET", f"/repos/{repo}/contents/{path}")
+        if not _REPO.match(repo) or ".." in path.split("/"):
+            continue
+        f = _request(owner, "GET", f"/repos/{repo}/contents/{quote(path, safe='/')}")
         if not isinstance(f, dict) or f.get("encoding") != "base64":
             continue
         try:

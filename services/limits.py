@@ -33,6 +33,7 @@ DEFAULTS = {
     "answer": (40, 120),     # chat (RAG or agent), MCP ask / verify_answer
     "upload": (10, 30),
     "voice": (60, 200),      # spoken questions transcribed (T1/T2); each also counts as an answer
+    "register": (20, 20),    # assistants registering with DocuMind's sign-in (per IP; there's no client yet)
 }
 
 
@@ -42,8 +43,9 @@ BURST = {
     "upload": (5, 15),
     "voice": (10, 30),
     "pair": (5, 5),          # pairing-code claims (D4): guessing is impractical at this rate
+    "register": (5, 5),
 }
-_WHAT = {"answer": "questions", "upload": "uploads", "voice": "voice questions", "pair": "pairing attempts"}
+_WHAT = {"answer": "questions", "upload": "uploads", "voice": "voice questions", "pair": "pairing attempts", "register": "assistant registrations"}
 
 
 class TokenBucket:
