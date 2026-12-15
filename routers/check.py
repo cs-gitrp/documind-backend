@@ -13,10 +13,12 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from models.database import Document, get_db
+from services import features
 from services.demo import visible_to
 from services.limits import check_and_count
 
 router = APIRouter(prefix="/api/check", tags=["check"])
+features.register("check", default=True)       # the extension shows Fact-check only where the server says it can
 VERDICT = {"yes": "supported", "partial": "partial", "no": "unsupported", "n/a": "not covered"}
 
 
