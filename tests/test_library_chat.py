@@ -101,3 +101,54 @@ def test_an_empty_library_says_so_plainly(library):
 def test_single_document_chats_still_require_their_document():
     r = client.post("/api/chat/", json={"query": "hi", "document_id": "missing"}, headers={"X-Client-Id": "x"})
     assert r.status_code == 404
+
+
+# ── A new chat with no document chosen goes to the step the question needs ──
+
+@pytest.fixture()
+def elsewhere(monkeypatch):
+    """Records the apps/web step and answers it, so a test can see whether the documents were skipped."""
+    calls: list = []
+
+    def web_part(req, turn, question, final, cov, doc_chunks, owner=None):
+        calls.append({"final": final, "chunks": doc_chunks})
+        text = "\n\n**From your connected apps** · not from your document\n\nThe budget review is on Tuesday [E1]."
+        yield text
+        return text, {"status": "answered", "origin": "apps", "sources": []}
+
+    monkeypatch.setattr(chat, "_web_part", web_part)
+    return calls
+
+
+def test_a_weak_library_match_skips_the_document_answer(library, elsewhere, monkeypatch):
+    monkeypatch.setattr("services.retrieval._rerank", lambda q, cands, top_k: [{**c, "rerank_score": 0.05} for c in cands][:top_k])
+    answer, _, sources = _ask(library["owner"], {"query": "When is the budget review?"})
+    assert library["prompts"] == []                                    # no model call to say "not in your documents"
+    assert chat.LIBRARY_EMPTY not in answer and "budget review is on Tuesday" in answer and sources == []
+    assert elsewhere[0]["chunks"] == []
+
+
+def test_a_question_for_an_app_goes_straight_to_the_apps(library, elsewhere, monkeypatch):
+    from services.connectors import apps_search
+
+    monkeypatch.setattr(apps_search, "ready_apps", lambda owner: ["calendar"])
+    answer, _, _ = _ask(library["owner"], {"query": "When is my budget meeting on the calendar?"})
+    assert library["searched"] == [] and library["prompts"] == []      # the documents weren't even searched
+    assert "budget review is on Tuesday" in answer and chat.LIBRARY_EMPTY not in answer
+
+
+def test_chosen_documents_are_always_answered_from(library, elsewhere, monkeypatch):
+    from services.connectors import apps_search
+
+    monkeypatch.setattr(apps_search, "ready_apps", lambda owner: ["calendar"])
+    monkeypatch.setattr("services.retrieval._rerank", lambda q, cands, top_k: [{**c, "rerank_score": 0.05} for c in cands][:top_k])
+    _ask(library["owner"], {"query": "When is the meeting?", "document_ids": [library["ids"]["lease"]]})
+    assert library["searched"] == ["lease"] and len(library["prompts"]) == 1
+
+
+def test_small_talk_in_a_new_chat_points_to_documents_and_apps(library, monkeypatch):
+    from services.connectors import apps_search
+
+    monkeypatch.setattr(apps_search, "ready_apps", lambda owner: ["notion", "calendar"])
+    answer, _, _ = _ask(library["owner"], {"query": "hi"})
+    assert "Notion, Google Calendar" in answer and "Recent documents" in answer and library["searched"] == []
