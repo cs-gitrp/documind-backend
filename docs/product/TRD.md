@@ -87,7 +87,7 @@ Spike run on 3 Dec 2026 on a private test Space (`cs-hug/documind-gpu-spike`), s
 | Whose quota? | Calls with the owner's token counted against the owner's account. Anonymous callers: measured 5 Dec 2026 (below). |
 | Anonymous visitors (measured 5 Dec 2026, temporary public Space `cs-hug/documind-gpu-probe`, deleted after) | Hugging Face's proxy attaches the caller's `x-ip-token` to **every** request reaching the Space, Gradio endpoint or plain FastAPI route alike, and ZeroGPU charges that caller. An anonymous IP was refused after **3 calls (~32 s)** with `ZeroGPUQuotaExceeded`: "You have exceeded your ZeroGPU runs limit. Authenticate with a Hugging Face token for more quota". The FastAPI route then failed the same way for that IP, while the owner's calls kept working. |
 | GPU work with no request | A `@spaces.GPU` call from a background thread (after the request returned, or at startup) carries no `x-ip-token`: **615 s ran without refusal and the owner's quota was untouched** afterwards. This looks like a metering gap, not an allowance. |
-| Startup gotcha | Space variable **`GRADIO_SSR_MODE=false` is required** when we run our own uvicorn; otherwise Gradio's SSR server takes port 7860 and the app crash-loops. Production already sets it. |
+| Startup gotcha | Gradio's SSR server must not take port 7860 from our own uvicorn, or the app crash-loops. The Space sets `GRADIO_SSR_MODE=false`, and since ZeroGPU can turn SSR on regardless, `app.py` also gives the Node renderer its own port (`node_port=PORT + 1`). Not `ssr_mode=False`: ZeroGPU then stops a Space with no `@spaces.GPU` function. |
 
 **Design consequences**
 

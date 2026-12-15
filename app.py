@@ -101,7 +101,10 @@ reranked), a LangGraph agent that checks its own claims, an MCP server, and a pu
 
 # FastAPI's JSON root would shadow the Gradio page at "/"; keep everything else.
 api.router.routes = [r for r in api.router.routes if getattr(r, "path", None) != "/"]
-app = gr.mount_gradio_app(api, demo, path="/")
+# ZeroGPU may turn Gradio's server-side rendering on whatever GRADIO_SSR_MODE says. Its Node renderer then took port
+# 7860 before uvicorn could bind it, and every request failed (502). Give it the next port instead. Not ssr_mode=False:
+# ZeroGPU then stops the Space for having no @spaces.GPU function (seen on CardioSense, 14 Dec).
+app = gr.mount_gradio_app(api, demo, path="/", node_port=PORT + 1)
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=PORT, proxy_headers=True, forwarded_allow_ips="*", timeout_keep_alive=30)
