@@ -26,8 +26,8 @@ where why how can could should would will shall may might must my your our their
 me we you they them about from with by at as into than then there here have has had not no any all some more most
 tell show give find list get please much many
 notion linear jira confluence ticket tickets issue issues page pages doc docs document documents wiki talks says
-calendar schedule scheduled meeting meetings event events""".split())
-_APPS = re.compile(r"\b(notion|linear|jira|confluence|ticket|tickets|issue|issues|wiki|calendar|meetings?|events?|schedule[ds]?)\b", re.I)
+calendar calender schedule scheduled meeting meetings event events""".split())
+_APPS = re.compile(r"\b(notion|linear|jira|confluence|ticket|tickets|issue|issues|wiki|calend[ae]rs?|meetings?|events?|schedule[ds]?)\b", re.I)
 LINEAR_READ, JIRA_READ, CALENDAR_READ = "list_issues", "searchJiraIssuesUsingJql", "events"
 
 

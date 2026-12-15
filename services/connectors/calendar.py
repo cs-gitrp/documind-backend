@@ -50,17 +50,19 @@ def _request(owner: str, method: str, path: str, **kw) -> dict:
 
 
 def label_for(access_token: str) -> str | None:
-    """The account's name for the connection card (the primary calendar's id is the Google account's email)."""
+    """The account's name for the connection card: the main calendar's name, which is the Google account's email.
+    (The events list carries it; the calendar resource itself needs more than the events scope.)"""
     try:
         with httpx.Client(timeout=TIMEOUT) as http:
-            r = http.get(f"{API}/calendars/primary", headers={"Authorization": f"Bearer {access_token}"})
-        return r.json().get("id") if r.status_code == 200 else None
+            r = http.get(f"{API}/calendars/primary/events", params={"maxResults": 1},
+                         headers={"Authorization": f"Bearer {access_token}"})
+        return r.json().get("summary") if r.status_code == 200 else None
     except (httpx.HTTPError, ValueError):
         return None
 
 
 def info(owner: str) -> dict:
-    d = _request(owner, "GET", "/calendars/primary")
+    d = _request(owner, "GET", "/calendars/primary/events", params={"maxResults": 1})
     return {"calendar": d.get("summary") or d.get("id") or "Your calendar", "timezone": d.get("timeZone") or "UTC"}
 
 
