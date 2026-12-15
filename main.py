@@ -19,6 +19,7 @@ from routers import (
     account,
     artifacts,
     chat,
+    check,
     connectors,
     documents,
     features,
@@ -176,6 +177,7 @@ app.include_router(voice.router)
 app.include_router(pairing.router)
 app.include_router(account.router)
 app.include_router(connectors.router)
+app.include_router(check.router)
 app.router.routes.extend(MCP_ROUTES)   # Streamable HTTP MCP endpoint at /mcp
 
 

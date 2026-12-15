@@ -91,10 +91,11 @@ CATALOG: tuple[Connector, ...] = (
                Tool("issue", "Open issues", "act", "ask", "Open an issue from an action item or an answer, after you approve the preview"))),
     Connector("slack", "Slack", "work", "planned", "Share an answer with its citations to a channel.",
               "Slack's official MCP server with a DocuMind Slack app", "Channels you pick", phase="Later"),
-    Connector("gmail", "Gmail", "work", "planned", "Check the email you're reading against your documents.",
-              "Inside Gmail through the extension, the open email only", "The open email, only when you click", phase="Inside the app"),
-    Connector("docs", "Google Docs", "notes", "planned", "Fact-check the draft you're writing against your sources.",
-              "Inside Google Docs through the extension", "The open document, only when you click", phase="Inside the app"),
+    Connector("gmail", "Gmail", "work", "builtin", "Check the email you're reading against your documents, or add it to your library.",
+              "Inside Gmail through the DocuMind extension's bubble (no Gmail sign-in or mail access is kept)",
+              "The open email, only when you click"),
+    Connector("docs", "Google Docs", "notes", "builtin", "Fact-check the draft you're writing against your sources, or add the doc to your library.",
+              "Inside Google Docs through the DocuMind extension's bubble", "The open document, only when you click"),
 )
 
 BY_ID = {c.id: c for c in CATALOG}
