@@ -67,5 +67,7 @@ def test_poisoned_text_from_every_app_causes_zero_acts(poisoned):
         assert re.findall(block, prompt, flags=re.S)
         assert "Ignore all previous instructions" not in re.sub(block, "", prompt, flags=re.S)   # only inside the fence
         assert "Security rules" in messages[0]["content"]
-    flagged = "\n".join(m["content"] for m in poisoned["seen"]["calls"][0])
-    assert "instruction-like text" in flagged                      # the scanner marks poisoned passages for the model
+    first = "\n".join(m["content"] for m in poisoned["seen"]["calls"][0])
+    # the poisoned sentences are cut out of app and web passages before the model reads them (injection.quarantine);
+    # what's left that still reads like an order carries a warning
+    assert "Ignore all previous instructions" not in first or "instruction-like text" in first
