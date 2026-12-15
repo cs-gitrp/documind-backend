@@ -35,7 +35,10 @@ jobs:
         env:
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
         run: |
-          test -n "$ADMIN_TOKEN" || { echo "::error::ADMIN_TOKEN secret is not set"; exit 1; }
+          if [ -z "$ADMIN_TOKEN" ]; then       # not set up yet: say so, without a failed run every night
+            echo "::notice::ADMIN_TOKEN secret is not set: nothing is judged until it is"
+            echo "SKIPPED=1" >> "$GITHUB_ENV"; exit 0
+          fi
           day="${DAY:-$(date -u -d yesterday +%F)}"
           before=$(curl -fsS "$API/api/eval/live?days=3" | jq --arg d "$day" '[.by_day[] | select(.day == $d) | .answers] | add // 0')
           echo "BEFORE=$before" >> "$GITHUB_ENV"                          # a rerun adds to what the day already has
@@ -45,6 +48,7 @@ jobs:
           echo "TO_JUDGE=$(jq -r .to_judge start.json)" >> "$GITHUB_ENV"
       - name: Wait for the scores (aggregates only)
         run: |
+          [ -z "$SKIPPED" ] || exit 0
           [ "$TO_JUDGE" -gt 0 ] || { echo "No new answers to judge for $DAY." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
           judged() { curl -fsS "$API/api/eval/live?days=3" | jq --arg d "$DAY" '[.by_day[] | select(.day == $d) | .answers] | add // 0'; }
           target=$(( BEFORE + TO_JUDGE ))
