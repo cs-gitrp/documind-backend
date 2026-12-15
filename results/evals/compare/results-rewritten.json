@@ -2474,11 +2474,1699 @@
      }
     }
    ]
+  },
+  "gym": {
+   "set": "held",
+   "points": 6,
+   "found": [
+    "weekday closing",
+    "student price",
+    "booking window",
+    "guests",
+    "lockers",
+    "personal trainers"
+   ],
+   "missed": [],
+   "rows": 6,
+   "invented": [],
+   "stats": {
+    "passages_a": 1,
+    "passages_b": 1,
+    "passages_left_out": 0,
+    "shared_sentences": 0.0,
+    "mode": "topics",
+    "pairs_left_out": 0,
+    "pairs": 1,
+    "only_a_candidates": 0,
+    "only_b_candidates": 0,
+    "rows_unchecked": 0,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "dropped_same_fact": 0,
+    "rows": 6,
+    "verified": true,
+    "batches": 1,
+    "batches_failed": 0
+   },
+   "row_list": [
+    {
+     "topic": "Student membership fee",
+     "kind": "differs",
+     "difference": "The student price is 29 pounds in the Ridgeway Gym Terms but 25 pounds in the Members Welcome Pack, affecting how much students are charged.",
+     "a": {
+      "text": "Students with a valid card pay 29 pounds.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Show us a student card and you'll pay 25 pounds.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Weekday closing time",
+     "kind": "differs",
+     "difference": "Weekday closing time is 10 p.m. in the Terms but 11 p.m. in the Welcome Pack, changing the latest hour members can use the facility.",
+     "a": {
+      "text": "The gym is open from 6 a.m. to 10 p.m. on weekdays and from 8 a.m. to 8 p.m. at weekends.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Gym closes at 11 p.m. on weekdays.",
+      "quoted": false,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Class booking window",
+     "kind": "differs",
+     "difference": "The advance booking period is seven days in the Terms versus fourteen days in the Welcome Pack, affecting how far ahead members can schedule classes.",
+     "a": {
+      "text": "Members may book classes up to seven days ahead.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Booking classes: open the app and book as far as fourteen days in advance.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Number of guests allowed",
+     "kind": "differs",
+     "difference": "Guest allowance is one per month in the Terms but two per month in the Welcome Pack, altering how many friends a member can host.",
+     "a": {
+      "text": "Guests. Each member may bring one guest a month free of charge.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "You can bring two guests a month at no charge, as long as they are 18 or older.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Lockers",
+     "kind": "only_a",
+     "difference": "The Terms mention locker use rules, which are absent from the Welcome Pack.",
+     "a": {
+      "text": "Lockers are for use during a visit only; anything left overnight is removed.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": null,
+     "closest": {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Welcome to Ridgeway! When can I come? Weekdays we open the doors at six in the morning and lock up at eleven at night. On Saturdays and Sundays it's 8 till 8. We take one day off a year: 25 December. What does it cost? 39 pounds every month, collected by direct debit at the start of the month. Show us a student card and you'll pay 25 pounds. Joining is free. Booking classes: open the app and book ",
+      "similarity": 0.155
+     }
+    },
+    {
+     "topic": "Personal trainer pricing",
+     "kind": "only_b",
+     "difference": "The Welcome Pack includes a price for personal trainer sessions, which the Terms do not mention.",
+     "a": null,
+     "b": {
+      "text": "Personal trainers are available from 30 pounds a session.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Ridgeway Fitness: Terms of Membership Fees. Standard membership costs 39 pounds a month, paid by direct debit on the first working day of each month. Students with a valid card pay 29 pounds. There is no joining fee. Opening hours. The gym is open from 6 a.m. to 10 p.m. on weekdays and from 8 a.m. to 8 p.m. at weekends. It is closed on Christmas Day. Classes. Members may book classes up to seven d",
+      "similarity": 0.461
+     }
+    }
+   ]
+  },
+  "library": {
+   "set": "held",
+   "points": 5,
+   "found": [
+    "item limit",
+    "dvd loan",
+    "renewals",
+    "reservation fee",
+    "e-books"
+   ],
+   "missed": [],
+   "rows": 5,
+   "invented": [],
+   "stats": {
+    "passages_a": 1,
+    "passages_b": 1,
+    "passages_left_out": 0,
+    "shared_sentences": 0.0,
+    "mode": "topics",
+    "pairs_left_out": 0,
+    "pairs": 1,
+    "only_a_candidates": 0,
+    "only_b_candidates": 0,
+    "rows_unchecked": 0,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "dropped_same_fact": 0,
+    "rows": 5,
+    "verified": true,
+    "batches": 1,
+    "batches_failed": 0
+   },
+   "row_list": [
+    {
+     "topic": "Maximum items allowed",
+     "kind": "differs",
+     "difference": "The total number of items allowed differs: 12 in Library Lending Policy versus 15 in Borrowing Made Easy.",
+     "a": {
+      "text": "Adults may borrow up to 12 items at a time.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Up to 15 things at once, and up to 4 of them can be DVDs.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "DVD loan period",
+     "kind": "differs",
+     "difference": "The loan period for DVDs is one week in Library Lending Policy but two weeks in Borrowing Made Easy.",
+     "a": {
+      "text": "Books are lent for three weeks and DVDs for one week.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Keep books for three weeks and DVDs for two weeks.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Renewal count",
+     "kind": "differs",
+     "difference": "Library Lending Policy allows two renewals, while Borrowing Made Easy permits three renewals.",
+     "a": {
+      "text": "A loan may be renewed twice.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "You can renew three times.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Reservation fee",
+     "kind": "only_a",
+     "difference": "Only Library Lending Policy mentions a 50‑pence reservation fee; Borrowing Made Easy does not address reservations.",
+     "a": {
+      "text": "Reserving an item costs 50 pence.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": null,
+     "closest": {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Borrowing made easy at Westbrook Library Can I join? Yes, if you live, work or study in Westbrook. Under-12s need a grown-up to sign their form. How much can I take home? Up to 15 things at once, and up to 4 of them can be DVDs. For how long? Keep books for three weeks and DVDs for two weeks. You can renew three times online or on the phone, unless someone else is waiting for the item. What if I'm",
+      "similarity": 0.174
+     }
+    },
+    {
+     "topic": "Digital borrowing",
+     "kind": "only_b",
+     "difference": "Borrowing Made Easy includes borrowing e‑books and audiobooks via the app, a feature not mentioned in Library Lending Policy.",
+     "a": null,
+     "b": {
+      "text": "E‑books and audiobooks can be borrowed from home through the library app.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Westbrook Public Library: Lending Policy Who may borrow. Anyone who lives, works or studies in Westbrook may join. Children under 12 need a parent's signature. How many items. Adults may borrow up to 12 items at a time, of which no more than 4 may be DVDs. Loan periods. Books are lent for three weeks and DVDs for one week. A loan may be renewed twice, online or by phone, unless another reader has ",
+      "similarity": 0.294
+     }
+    }
+   ]
+  },
+  "rental": {
+   "set": "held",
+   "points": 4,
+   "found": [
+    "minimum age",
+    "mileage",
+    "breakdown line",
+    "extra drivers"
+   ],
+   "missed": [],
+   "rows": 4,
+   "invented": [],
+   "stats": {
+    "passages_a": 1,
+    "passages_b": 1,
+    "passages_left_out": 0,
+    "shared_sentences": 0.0,
+    "mode": "topics",
+    "pairs_left_out": 0,
+    "pairs": 1,
+    "only_a_candidates": 0,
+    "only_b_candidates": 0,
+    "rows_unchecked": 0,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "dropped_same_fact": 1,
+    "rows": 4,
+    "verified": true,
+    "batches": 1,
+    "batches_failed": 0
+   },
+   "row_list": [
+    {
+     "topic": "Driver age requirement",
+     "kind": "differs",
+     "difference": "Hire Agreement requires drivers to be at least 23, while Rental Quick Guide requires 25 or older, affecting eligibility.",
+     "a": {
+      "text": "Driver must be at least 23 years old and have held a full licence for two years.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "You need to be 25 or older and to have had your full licence for at least two years.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Mileage allowance",
+     "kind": "differs",
+     "difference": "Hire Agreement limits mileage to 200 miles per day with extra charges, whereas Rental Quick Guide offers unlimited miles, changing cost structure.",
+     "a": {
+      "text": "Hires include 200 miles per day; each extra mile costs 25 pence.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "You can drive unlimited miles.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Extra driver fee",
+     "kind": "only_b",
+     "difference": "Rental Quick Guide mentions a fee for extra drivers, which Hire Agreement does not address.",
+     "a": null,
+     "b": {
+      "text": "Extra drivers can be added for 8 pounds a day.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Brightway Car Hire: Rental Agreement (extract) Driver. The driver must be at least 23 years old and have held a full licence for two years. Deposit. A deposit of 300 pounds is held on a credit card and released within ten days of return. Fuel. The car is supplied with a full tank and must be returned full; otherwise refuelling is charged at 2.50 pounds per litre. Mileage. Hires include 200 miles p",
+      "similarity": 0.448
+     }
+    },
+    {
+     "topic": "Breakdown assistance",
+     "kind": "only_a",
+     "difference": "Hire Agreement provides a 24‑hour breakdown line, while Rental Quick Guide does not mention breakdown assistance.",
+     "a": {
+      "text": "Call the 24‑hour line on the key fob.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": null,
+     "closest": {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Brightway Rental: the quick guide Before you drive: you need to be 25 or older and to have had your full licence for at least two years. Deposit: we hold 300 pounds on your credit card and let it go within ten days of you bringing the car back. Fuel: you get the car full and bring it back full. If you don't, we fill it up for you at 2.50 pounds a litre. Miles: you can drive unlimited miles. Runnin",
+      "similarity": 0.139
+     }
+    }
+   ]
+  },
+  "lease": {
+   "set": "held",
+   "points": 5,
+   "found": [
+    "deposit",
+    "notice",
+    "pets",
+    "decoration",
+    "bins"
+   ],
+   "missed": [],
+   "rows": 5,
+   "invented": [],
+   "stats": {
+    "passages_a": 1,
+    "passages_b": 1,
+    "passages_left_out": 0,
+    "shared_sentences": 0.0,
+    "mode": "topics",
+    "pairs_left_out": 0,
+    "pairs": 1,
+    "only_a_candidates": 0,
+    "only_b_candidates": 0,
+    "rows_unchecked": 0,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "dropped_same_fact": 0,
+    "rows": 5,
+    "verified": true,
+    "batches": 1,
+    "batches_failed": 0
+   },
+   "row_list": [
+    {
+     "topic": "Deposit",
+     "kind": "differs",
+     "difference": "Deposit differs: A requires five weeks' rent, B requires six weeks' rent.",
+     "a": {
+      "text": "Deposit. The tenant pays a deposit of five weeks' rent, held in a government-approved scheme.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Your deposit: six weeks' rent, protected in a government scheme.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Notice",
+     "kind": "differs",
+     "difference": "Notice period differs: A requires two months' notice, B requires one month.",
+     "a": {
+      "text": "Notice. The tenant may end the tenancy after the first 12 months by giving two months' notice.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Moving out: after the first year, tell us one month before you go.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Pets",
+     "kind": "differs",
+     "difference": "Pet policy differs: A allows no pets without consent, B allows small caged animals without consent.",
+     "a": {
+      "text": "Pets. No pets may be kept without the landlord's written consent.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Pets: small caged animals are fine; anything else needs our written permission.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Decoration",
+     "kind": "only_a",
+     "difference": "Only Tenancy Agreement covers decoration restrictions.",
+     "a": {
+      "text": "Tenant may not paint or put up shelves without written consent.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": null,
+     "closest": {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Elm Court: a handbook for tenants Paying rent: 950 pounds a month, by standing order, on the 1st. Your deposit: six weeks' rent, protected in a government scheme. How long? Your first term is 12 months, then the tenancy rolls on month by month. Moving out: after the first year, tell us one month before you go. Pets: small caged animals are fine; anything else needs our written permission. Repairs:",
+      "similarity": 0.294
+     }
+    },
+    {
+     "topic": "Bins",
+     "kind": "only_b",
+     "difference": "Only Tenant Handbook mentions bin collection schedule.",
+     "a": null,
+     "b": {
+      "text": "Bins are collected on Tuesdays.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Elm Court Flats: Tenancy Agreement (main terms) Rent. The rent is 950 pounds a month, due on the first day of each month by standing order. Deposit. The tenant pays a deposit of five weeks' rent, held in a government-approved scheme. Length. The tenancy runs for 12 months. After that it continues month to month. Notice. The tenant may end the tenancy after the first 12 months by giving two months'",
+      "similarity": 0.053
+     }
+    }
+   ]
+  },
+  "conference": {
+   "set": "held",
+   "points": 4,
+   "found": [
+    "student price",
+    "workshops",
+    "lunch"
+   ],
+   "missed": [
+    "recordings"
+   ],
+   "rows": 4,
+   "invented": [
+    {
+     "topic": "Recording delivery",
+     "kind": "differs",
+     "difference": "Conference Registration Terms promises recordings within two weeks, whereas Attendee FAQ promises within a month, affecting how soon attendees receive recordings.",
+     "a": "Talks are recorded and sent to attendees within two weeks.",
+     "b": "Will talks be recorded?"
+    }
+   ],
+   "stats": {
+    "passages_a": 1,
+    "passages_b": 1,
+    "passages_left_out": 0,
+    "shared_sentences": 0.0,
+    "mode": "topics",
+    "pairs_left_out": 0,
+    "pairs": 1,
+    "only_a_candidates": 0,
+    "only_b_candidates": 0,
+    "rows_unchecked": 0,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "dropped_same_fact": 0,
+    "rows": 4,
+    "verified": true,
+    "batches": 1,
+    "batches_failed": 0
+   },
+   "row_list": [
+    {
+     "topic": "Student ticket price",
+     "kind": "differs",
+     "difference": "Conference Registration Terms states students pay 150 pounds, whereas Attendee FAQ states 175 pounds, changing the cost for student attendees.",
+     "a": {
+      "text": "Students pay 150 pounds.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Student tickets are 175 pounds.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Workshop limit",
+     "kind": "differs",
+     "difference": "Conference Registration Terms allows two workshops per attendee, while Attendee FAQ allows three, altering workshop participation.",
+     "a": {
+      "text": "Each attendee may join two workshops.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Workshops: pick up to three, with room for 30 people in each.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Recording delivery",
+     "kind": "differs",
+     "difference": "Conference Registration Terms promises recordings within two weeks, whereas Attendee FAQ promises within a month, affecting how soon attendees receive recordings.",
+     "a": {
+      "text": "Talks are recorded and sent to attendees within two weeks.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Will talks be recorded?",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Lunch and coffee",
+     "kind": "only_b",
+     "difference": "Attendee FAQ includes daily lunch and coffee, a benefit not mentioned in Conference Registration Terms.",
+     "a": null,
+     "b": {
+      "text": "Lunch and coffee are included each day.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "DataWorks 2027: Registration Terms Dates and place. The conference runs from 9 to 11 March 2027 at the Riverside Centre, Leeds. Prices. An early-bird ticket costs 450 pounds until 31 December 2026; after that the price is 550 pounds. Students pay 150 pounds. Cancellation. Tickets cancelled before 1 February 2027 are refunded minus a 50 pound fee. No refunds after that date, but a ticket may be pas",
+      "similarity": 0.19
+     }
+    }
+   ]
+  },
+  "itpolicy": {
+   "set": "held",
+   "points": 4,
+   "found": [
+    "password length",
+    "screen lock",
+    "training",
+    "guest wi-fi"
+   ],
+   "missed": [],
+   "rows": 4,
+   "invented": [],
+   "stats": {
+    "passages_a": 1,
+    "passages_b": 1,
+    "passages_left_out": 0,
+    "shared_sentences": 0.0,
+    "mode": "topics",
+    "pairs_left_out": 0,
+    "pairs": 1,
+    "only_a_candidates": 0,
+    "only_b_candidates": 0,
+    "rows_unchecked": 0,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "dropped_same_fact": 0,
+    "rows": 4,
+    "verified": true,
+    "batches": 1,
+    "batches_failed": 0
+   },
+   "row_list": [
+    {
+     "topic": "Password length",
+     "kind": "differs",
+     "difference": "The IT Security Policy requires a minimum of 12 characters, while Staff IT Tips recommends 14 or more, affecting password strength requirements.",
+     "a": {
+      "text": "Passwords must be at least 12 characters long.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Passwords: make them 14 characters or longer.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Screen lock timeout",
+     "kind": "differs",
+     "difference": "The policy locks screens after 5 minutes, whereas the tips advise a 10‑minute timeout, changing the period of inactivity before lock.",
+     "a": {
+      "text": "Screens lock automatically after 5 minutes without use.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Screen locks itself after 10 minutes.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Security training requirement",
+     "kind": "only_a",
+     "difference": "The IT Security Policy mandates annual security training for all staff, a requirement not mentioned in Staff IT Tips.",
+     "a": {
+      "text": "All staff complete security training every year.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": null,
+     "closest": {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "IT tips for Halden staff Passwords: make them 14 characters or longer. You'll be asked for a new one every 90 days. Email and the client database also ask for a code from your phone. Your devices: use your company laptop for work. Email on your own phone is fine once you've installed our app. Walking away? Your screen locks itself after 10 minutes. Files: never put client files on a USB stick. Sav",
+      "similarity": 0.303
+     }
+    },
+    {
+     "topic": "Visitor Wi‑Fi",
+     "kind": "only_b",
+     "difference": "Staff IT Tips specifies that visitors must use the guest Wi‑Fi network, a point absent from the IT Security Policy.",
+     "a": null,
+     "b": {
+      "text": "Wi‑Fi for visitors is on the guest network only.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Halden Partners: IT Security Policy Passwords. Passwords must be at least 12 characters long and are changed every 90 days. Two-factor sign-in is required for email and the client database. Devices. Work may be done only on company laptops. Personal phones may be used for email if the company app is installed. Locking. Screens lock automatically after 5 minutes without use. Data. Client files may ",
+      "similarity": 0.197
+     }
+    }
+   ]
+  },
+  "long_held": {
+   "set": "long_held",
+   "points": 28,
+   "found": [
+    "weekday closing",
+    "student price",
+    "booking window",
+    "guests",
+    "item limit",
+    "dvd loan",
+    "renewals",
+    "minimum age",
+    "mileage",
+    "deposit",
+    "notice",
+    "pets",
+    "student price",
+    "workshops",
+    "recordings",
+    "password length",
+    "screen lock",
+    "reservation fee",
+    "personal trainers",
+    "e-books",
+    "extra drivers",
+    "bins",
+    "lunch",
+    "guest wi-fi"
+   ],
+   "missed": [
+    "lockers",
+    "breakdown line",
+    "decoration",
+    "training"
+   ],
+   "rows": 23,
+   "invented": [],
+   "stats": {
+    "passages_a": 5,
+    "passages_b": 5,
+    "passages_left_out": 0,
+    "shared_sentences": 0.0,
+    "mode": "topics",
+    "pairs_left_out": 0,
+    "pairs": 11,
+    "only_a_candidates": 0,
+    "only_b_candidates": 0,
+    "rows_unchecked": 0,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "dropped_same_fact": 0,
+    "rows": 23,
+    "verified": true,
+    "batches": 1,
+    "batches_failed": 0
+   },
+   "row_list": [
+    {
+     "topic": "Student gym membership fee",
+     "kind": "differs",
+     "difference": "Collected Papers states student membership costs 29 pounds, while Collected Guides states it costs 25 pounds.",
+     "a": {
+      "text": "Students with a valid card pay 29 pounds.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Show us a student card and you'll pay 25 pounds.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 2,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Gym operating hours",
+     "kind": "differs",
+     "difference": "Collected Papers closes at 10 p.m. on weekdays, whereas Collected Guides closes at eleven at night.",
+     "a": {
+      "text": "The gym is open from 6 a.m. to 10 p.m. on weekdays and from 8 a.m. to 8 p.m. at weekends.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Weekdays we open the doors at six in the morning and lock up at eleven at night. On Saturdays and Sundays it's 8 till 8.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 2,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Class booking advance limit",
+     "kind": "differs",
+     "difference": "Collected Papers allows booking classes up to seven days ahead, while Collected Guides allows fourteen days.",
+     "a": {
+      "text": "Members may book classes up to seven days ahead through the app.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Booking classes: open the app and book as far as fourteen days in advance.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 2,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Monthly guest allowance",
+     "kind": "differs",
+     "difference": "Collected Papers permits one free guest a month, whereas Collected Guides permits two.",
+     "a": {
+      "text": "Each member may bring one guest a month free of charge.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "You can bring two guests a month at no charge.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 2,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Library e-books and audiobooks",
+     "kind": "only_b",
+     "difference": "Collected Guides covers borrowing e-books and audiobooks from home through the app, which is omitted in Collected Papers.",
+     "a": null,
+     "b": {
+      "text": "Our e-books and audiobooks can be borrowed from home through the library app.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 1,
+      "page": 1,
+      "text": "Westbrook Public Library: Lending Policy Who may borrow. Anyone who lives, works or studies in Westbrook may join. Children under 12 need a parent's signature. How many items. Adults may borrow up to 12 items at a time, of which no more than 4 may be DVDs. Loan periods. Books are lent for three weeks and DVDs for one week. A loan may be renewed twice, online or by phone, unless another reader has ",
+      "similarity": 0.249
+     }
+    },
+    {
+     "topic": "Maximum library items to borrow",
+     "kind": "differs",
+     "difference": "Collected Papers limits adults to 12 items at a time, while Collected Guides allows up to 15.",
+     "a": {
+      "text": "Adults may borrow up to 12 items at a time, of which no more than 4 may be DVDs.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Up to 15 things at once, and up to 4 of them can be DVDs.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "DVD loan period",
+     "kind": "differs",
+     "difference": "Collected Papers sets the DVD loan period to one week, whereas Collected Guides sets it to two weeks.",
+     "a": {
+      "text": "Books are lent for three weeks and DVDs for one week.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Keep books for three weeks and DVDs for two weeks.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Maximum library renewals",
+     "kind": "differs",
+     "difference": "Collected Papers allows loans to be renewed twice, while Collected Guides allows three renewals.",
+     "a": {
+      "text": "A loan may be renewed twice, online or by phone.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "You can renew three times online or on the phone.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Car rental minimum driver age",
+     "kind": "differs",
+     "difference": "Collected Papers requires the driver to be at least 23, while Collected Guides requires the driver to be 25 or older.",
+     "a": {
+      "text": "The driver must be at least 23 years old and have held a full licence for two years.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Before you drive: you need to be 25 or older and to have had your full licence for at least two years.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 3,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Rubbish bin collection day",
+     "kind": "only_b",
+     "difference": "Collected Guides states that bins are collected on Tuesdays, a fact not mentioned in Collected Papers.",
+     "a": null,
+     "b": {
+      "text": "Bins are collected on Tuesdays.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 3,
+      "page": 1,
+      "text": "Pets. No pets may be kept without the landlord's written consent. Repairs. The landlord repairs the structure, heating and hot water. Urgent repairs are attended within 24 hours. Decoration. The tenant may not paint or put up shelves without written consent. DataWorks 2027: Registration Terms Dates and place. The conference runs from 9 to 11 March 2027 at the Riverside Centre, Leeds. Prices. An ea",
+      "similarity": 0.214
+     }
+    },
+    {
+     "topic": "Visitor Wi-Fi access",
+     "kind": "only_b",
+     "difference": "Collected Guides mentions visitor Wi-Fi is on the guest network only, a detail absent from Collected Papers.",
+     "a": null,
+     "b": {
+      "text": "Wi-Fi for visitors is on the guest network only.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 4,
+      "page": 1,
+      "text": "Recordings. Talks are recorded and sent to attendees within two weeks. Halden Partners: IT Security Policy Passwords. Passwords must be at least 12 characters long and are changed every 90 days. Two-factor sign-in is required for email and the client database. Devices. Work may be done only on company laptops. Personal phones may be used for email if the company app is installed. Locking. Screens ",
+      "similarity": 0.184
+     }
+    },
+    {
+     "topic": "Tenancy deposit amount",
+     "kind": "differs",
+     "difference": "Collected Papers specifies a deposit of five weeks' rent, whereas Collected Guides specifies six weeks' rent.",
+     "a": {
+      "text": "The tenant pays a deposit of five weeks' rent, held in a government-approved scheme.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 2,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Your deposit: six weeks' rent, protected in a government scheme.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Tenancy notice period to move out",
+     "kind": "differs",
+     "difference": "Collected Papers requires two months' notice after the first year, while Collected Guides requires one month's notice.",
+     "a": {
+      "text": "The tenant may end the tenancy after the first 12 months by giving two months' notice.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 2,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Moving out: after the first year, tell us one month before you go.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Tenancy rules on pets",
+     "kind": "differs",
+     "difference": "Collected Papers bans all pets without written consent, whereas Collected Guides allows small caged animals without permission.",
+     "a": {
+      "text": "No pets may be kept without the landlord's written consent.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 2,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Pets: small caged animals are fine; anything else needs our written permission.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Car rental mileage terms",
+     "kind": "differs",
+     "difference": "Collected Papers includes 200 miles per day with extra miles costing 25 pence, whereas Collected Guides allows unlimited miles.",
+     "a": {
+      "text": "Hires include 200 miles per day; each extra mile costs 25 pence.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 2,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Miles: you can drive unlimited miles.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 3,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Personal trainers",
+     "kind": "only_b",
+     "difference": "Collected Guides mentions personal trainers are available from 30 pounds a session, which Collected Papers does not mention.",
+     "a": null,
+     "b": {
+      "text": "Personal trainers are available from 30 pounds a session.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 2,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Ridgeway Fitness: Terms of Membership Fees. Standard membership costs 39 pounds a month, paid by direct debit on the first working day of each month. Students with a valid card pay 29 pounds. There is no joining fee. Opening hours. The gym is open from 6 a.m. to 10 p.m. on weekdays and from 8 a.m. to 8 p.m. at weekends. It is closed on Christmas Day. Classes. Members may book classes up to seven d",
+      "similarity": 0.472
+     }
+    },
+    {
+     "topic": "Student ticket price for conference",
+     "kind": "differs",
+     "difference": "Collected Papers prices student tickets at 150 pounds, while Collected Guides prices them at 175 pounds.",
+     "a": {
+      "text": "Students pay 150 pounds.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 3,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Student tickets are 175 pounds.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 3,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Workshop limit per attendee",
+     "kind": "differs",
+     "difference": "Collected Papers limits each attendee to two workshops, whereas Collected Guides allows picking up to three.",
+     "a": {
+      "text": "Each attendee may join two workshops.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 3,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Workshops: pick up to three, with room for 30 people in each.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 4,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Car rental extra drivers",
+     "kind": "only_b",
+     "difference": "Collected Guides mentions adding extra drivers for 8 pounds a day, which Collected Papers does not include.",
+     "a": null,
+     "b": {
+      "text": "Extra drivers can be added for 8 pounds a day.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 3,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 1,
+      "page": 1,
+      "text": "Westbrook Public Library: Lending Policy Who may borrow. Anyone who lives, works or studies in Westbrook may join. Children under 12 need a parent's signature. How many items. Adults may borrow up to 12 items at a time, of which no more than 4 may be DVDs. Loan periods. Books are lent for three weeks and DVDs for one week. A loan may be renewed twice, online or by phone, unless another reader has ",
+      "similarity": 0.41
+     }
+    },
+    {
+     "topic": "Conference recording delivery timeframe",
+     "kind": "differs",
+     "difference": "Collected Papers states recordings are sent within two weeks, while Collected Guides states they are sent within a month.",
+     "a": {
+      "text": "Talks are recorded and sent to attendees within two weeks.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 4,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Yes, and everyone who attended gets them within a month.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 4,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "IT password length requirement",
+     "kind": "differs",
+     "difference": "Collected Papers requires passwords to be at least 12 characters long, whereas Collected Guides requires 14 characters or longer.",
+     "a": {
+      "text": "Passwords must be at least 12 characters long and are changed every 90 days.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 4,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Passwords: make them 14 characters or longer. You'll be asked for a new one every 90 days.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "IT screen locking idle time",
+     "kind": "differs",
+     "difference": "Collected Papers locks screens after 5 minutes of no use, while Collected Guides locks them after 10 minutes.",
+     "a": {
+      "text": "Screens lock automatically after 5 minutes without use.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 4,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Walking away? Your screen locks itself after 10 minutes.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Conference lunch and coffee",
+     "kind": "only_b",
+     "difference": "Collected Guides notes that lunch and coffee are included each day, which Collected Papers omits.",
+     "a": null,
+     "b": {
+      "text": "Lunch and coffee are included each day.",
+      "quoted": true,
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 4,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Ridgeway Fitness: Terms of Membership Fees. Standard membership costs 39 pounds a month, paid by direct debit on the first working day of each month. Students with a valid card pay 29 pounds. There is no joining fee. Opening hours. The gym is open from 6 a.m. to 10 p.m. on weekdays and from 8 a.m. to 8 p.m. at weekends. It is closed on Christmas Day. Classes. Members may book classes up to seven d",
+      "similarity": 0.205
+     }
+    }
+   ]
   }
  },
  "models": [
   "gemini:gemini-3.5-flash-lite",
-  "groq:openai/gpt-oss-120b"
+  "groq:openai/gpt-oss-120b",
+  "groq:openai/gpt-oss-20b"
  ],
  "tune": {
   "points": 25,
@@ -2499,6 +4187,20 @@
   "found": 35,
   "recall": 0.897,
   "rows": 37,
+  "invented": 0
+ },
+ "held": {
+  "points": 28,
+  "found": 27,
+  "recall": 0.964,
+  "rows": 28,
+  "invented": 1
+ },
+ "long_held": {
+  "points": 28,
+  "found": 24,
+  "recall": 0.857,
+  "rows": 23,
   "invented": 0
  }
 }
