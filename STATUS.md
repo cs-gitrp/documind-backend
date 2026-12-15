@@ -10,7 +10,7 @@
 | diagrams | done | 2 | 2026-12-11 22:07 UTC | 62 min |
 | compare | done | 1 | 2026-12-11 22:07 UTC | 0 min |
 | compare_model | done | 1 | 2026-12-14 07:39 UTC | 0 min |
-| compare_rewritten | done | 1 | 2026-12-14 07:40 UTC | 0 min |
+| compare_rewritten | running | 1 | 2026-12-15 05:08 UTC |  |
 | notebook | done | 1 | 2026-12-11 23:04 UTC | 54 min |
 | maps | done | 6 | 2026-12-12 22:44 UTC | 19 min |
 | study | done | 1 | 2026-12-13 01:47 UTC | 183 min |
