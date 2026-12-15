@@ -278,9 +278,10 @@
  },
  "compare_model@10": {
   "runs": 1,
-  "state": "running",
-  "detail": "",
+  "state": "done",
+  "detail": "0 min",
   "at": "2026-12-15 05:44 UTC",
-  "crashes": 0
+  "crashes": 0,
+  "code": "3c11b27"
  }
 }

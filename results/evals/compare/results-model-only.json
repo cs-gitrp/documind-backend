@@ -383,8 +383,8 @@
    "kind": "only_a",
    "difference": "nist-csf-2.0.pdf (A) includes policy makers and influencers in its audience description while nist-csf-2.0.pdf (B) omits this point.",
    "a": {
-    "text": "Additionally, the CSF can be useful to those making and influencing policy (e.g., associations, professional organizations, regulators) who set and communicate priorities for cybersecurity risk management.",
-    "quoted": true,
+    "text": "nist-csf-2.0.pdf (A) notes the CSF can be useful to those making and influencing policy who set and communicate priorities.",
+    "quoted": false,
     "support": "yes",
     "cites": [
      {
@@ -397,10 +397,10 @@
    "b": null,
    "closest": {
     "doc": "b",
-    "chunk_id": 15,
-    "page": 7,
-    "text": "\u2022 Prioritize: Identify, organize, and prioritize actions for managing cybersecurity risks that align with the organization\u2019s mission, legal and regulatory requirements, and risk management and governance expectations. \u2022 Communicate: Provide a common language for communicating inside and outside the organization about cybersecurity risks, capabilities, needs, and expectations. The CSF is designed t",
-    "similarity": 0.83
+    "chunk_id": 4,
+    "page": 3,
+    "text": "ii Acknowledgments The CSF is the result of a multi-year collaborative effort across industry, academia, and government in the United States and around the world. NIST acknowledges and thanks some of those who have contributed to this revised CSF. Information on the CSF development process can be found on the NIST CSF website. Lessons learned about the use of the CSF can always be shared with NIST",
+    "similarity": 0.686
    },
    "doc": "nist-csf-2.0.pdf",
    "invented": false
