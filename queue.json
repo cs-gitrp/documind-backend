@@ -275,5 +275,12 @@
   "at": "2026-12-15 05:13 UTC",
   "crashes": 0,
   "code": "61b9202"
+ },
+ "compare_model@10": {
+  "runs": 1,
+  "state": "running",
+  "detail": "",
+  "at": "2026-12-15 05:44 UTC",
+  "crashes": 0
  }
 }
