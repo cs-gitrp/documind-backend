@@ -3169,21 +3169,12 @@
    "found": [
     "student price",
     "workshops",
+    "recordings",
     "lunch"
    ],
-   "missed": [
-    "recordings"
-   ],
+   "missed": [],
    "rows": 4,
-   "invented": [
-    {
-     "topic": "Recording delivery",
-     "kind": "differs",
-     "difference": "Conference Registration Terms promises recordings within two weeks, whereas Attendee FAQ promises within a month, affecting how soon attendees receive recordings.",
-     "a": "Talks are recorded and sent to attendees within two weeks.",
-     "b": "Will talks be recorded?"
-    }
-   ],
+   "invented": [],
    "stats": {
     "passages_a": 1,
     "passages_b": 1,
@@ -3279,7 +3270,7 @@
       ]
      },
      "b": {
-      "text": "Will talks be recorded?",
+      "text": "Will talks be recorded? Yes, and everyone who attended gets them within a month.",
       "quoted": true,
       "support": "yes",
       "cites": [
@@ -4191,10 +4182,10 @@
  },
  "held": {
   "points": 28,
-  "found": 27,
-  "recall": 0.964,
+  "found": 28,
+  "recall": 1.0,
   "rows": 28,
-  "invented": 1
+  "invented": 0
  },
  "long_held": {
   "points": 28,
