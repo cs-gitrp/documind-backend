@@ -131,6 +131,22 @@ class Feedback(Base):
 
     __table_args__ = (UniqueConstraint("message_id", "client_id", name="uq_feedback_message_client"),)
 
+class LiveScore(Base):
+    """R4: the judge's scores for one real answer, sampled nightly (services/live_eval.py). Numbers only: no
+    question, answer or passage text is stored, so aggregates can be published."""
+    __tablename__ = "live_scores"
+    message_id = Column(String, primary_key=True)
+    day = Column(String, nullable=False, index=True)       # UTC date the answer was given, YYYY-MM-DD
+    mode = Column(String)                                  # rag | agent | brief ...
+    claims = Column(Integer)
+    groundedness = Column(Float)                           # claims supported by the answer's passages (partial = 0.5)
+    citation_accuracy = Column(Float)                      # cited claims whose cited passage supports them
+    citation_coverage = Column(Float)                      # claims carrying a citation
+    abstained = Column(Integer)                            # 1 = the answer said the document doesn't contain it
+    judge = Column(String)                                 # provider:model that judged it
+    created_at = Column(DateTime, default=get_utc_now)
+
+
 class UsageCounter(Base):
     """Per-day usage for the demo's fair-use limits (services/limits.py). key = 'chat:client:<id>' etc."""
     __tablename__ = "usage_counters"

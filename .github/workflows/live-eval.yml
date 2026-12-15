@@ -1,0 +1,58 @@
+# R4 live evaluation: every night, judge a sample of yesterday's real answers for groundedness.
+# This job only triggers the run (POST /api/eval/live/run with ADMIN_TOKEN) and then reads the public aggregates;
+# sampling and judging happen on the server, so no question, answer or passage text reaches this runner or its log.
+# Free: public-repository Actions minutes aren't billed; the judge uses about 20 calls of free LLM quota a night.
+name: Live evaluation
+on:
+  schedule:
+    - cron: "30 2 * * *"            # 02:30 UTC, after the day's answers are in
+  workflow_dispatch:
+    inputs:
+      day:
+        description: Day to judge (YYYY-MM-DD, UTC); empty = yesterday
+        required: false
+      sample:
+        description: Answers to judge
+        default: "20"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-eval
+  cancel-in-progress: false
+
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      API: https://cs-hug-documind.hf.space
+      DAY: ${{ inputs.day }}
+      SAMPLE: ${{ inputs.sample || '20' }}
+    steps:
+      - name: Start the run on the server
+        env:
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: |
+          test -n "$ADMIN_TOKEN" || { echo "::error::ADMIN_TOKEN secret is not set"; exit 1; }
+          day="${DAY:-$(date -u -d yesterday +%F)}"
+          before=$(curl -fsS "$API/api/eval/live?days=3" | jq --arg d "$day" '[.by_day[] | select(.day == $d) | .answers] | add // 0')
+          echo "BEFORE=$before" >> "$GITHUB_ENV"                          # a rerun adds to what the day already has
+          curl -fsS -X POST "$API/api/eval/live/run?sample=$SAMPLE${DAY:+&day=$DAY}" \
+               -H "Authorization: Bearer $ADMIN_TOKEN" --max-time 60 | tee start.json
+          echo "DAY=$(jq -r .day start.json)" >> "$GITHUB_ENV"              # the server resolves "yesterday"
+          echo "TO_JUDGE=$(jq -r .to_judge start.json)" >> "$GITHUB_ENV"
+      - name: Wait for the scores (aggregates only)
+        run: |
+          [ "$TO_JUDGE" -gt 0 ] || { echo "No new answers to judge for $DAY." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          judged() { curl -fsS "$API/api/eval/live?days=3" | jq --arg d "$DAY" '[.by_day[] | select(.day == $d) | .answers] | add // 0'; }
+          target=$(( BEFORE + TO_JUDGE ))
+          for i in $(seq 1 50); do
+            sleep 30
+            n=$(judged)
+            echo "answers judged for $DAY: $n of $target"
+            [ "$n" -ge "$target" ] && break
+          done
+          curl -fsS "$API/api/eval/live?days=3" | jq --arg d "$DAY" '.by_day[] | select(.day == $d)' \
+            | tee -a "$GITHUB_STEP_SUMMARY"

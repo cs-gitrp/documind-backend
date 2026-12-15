@@ -29,6 +29,7 @@ from services import features
 
 router = APIRouter(prefix="/api/eval", tags=["eval"])
 features.register("models_page", default=True)          # M5: the web app shows the Models page only when on
+features.register("live_eval", default=True)            # R4: the Quality page shows the live trend only when on
 
 GOLDEN_DIR  = "evals/golden"
 RESULTS_DIR = "evals/results"
@@ -244,3 +245,32 @@ def get_benchmark():
                 data = {doc: {k: v for k, v in r.items() if k != "brief"} for doc, r in data.items()}
             results.setdefault("features", {})[key] = data
     return results
+
+
+# ── R4 live evaluation: a nightly sample of real answers, judged on the server; aggregates only ──
+
+@router.post("/live/run", dependencies=[Depends(require_admin)], status_code=202)
+def run_live_eval(background: BackgroundTasks, day: str | None = None, sample: int | None = None):
+    """Judge a sample of one day's answers (default yesterday, UTC) in the background. Operator only: the nightly
+    GitHub Action calls this with ADMIN_TOKEN; it never receives any answer or passage text."""
+    import datetime
+
+    from services import live_eval
+
+    try:
+        when = datetime.date.fromisoformat(day) if day else None
+    except ValueError as e:
+        raise HTTPException(422, "day must be YYYY-MM-DD") from e
+    when = when or live_eval.yesterday()
+    n = max(1, min(sample or live_eval.SAMPLE, 100))
+    to_judge = live_eval.planned(when, n)
+    background.add_task(live_eval.run, when, n)
+    return {"started": True, "day": when.isoformat(), "sample": n, "to_judge": to_judge}
+
+
+@router.get("/live")
+def live_eval_summary(days: int = 30):
+    """R4: groundedness of real answers, per day: counts and averages only, never content."""
+    from services import live_eval
+
+    return live_eval.summary(max(1, min(days, 365)))

@@ -379,6 +379,15 @@ hides what the backend can't serve. Lets each feature ship dark, then go live.
 - Nightly GitHub Action: pulls a sample of yesterday's traces from Langfuse (answer + passages), judges
   groundedness with the pinned judge model, writes scores back to Langfuse and an aggregate JSON to the API
   (`/api/eval/live`). Publishes aggregates only.
+- **As built (8 Dec 2026), changed for privacy:** the nightly Action (`.github/workflows/live-eval.yml`) only
+  triggers the run (`POST /api/eval/live/run`, ADMIN_TOKEN) and then reads the public aggregates. Sampling and
+  judging happen on the server from the answers in its database (`services/live_eval.py`), so no question, answer
+  or passage text reaches the GitHub runner or its logs. Up to LIVE_EVAL_SAMPLE (20) of the previous UTC day's
+  RAG/agent answers, with the full passages they were given; the benchmark's judge prompt without a reference
+  answer; a "yes"/"partial" claim must quote its passage (claim_check.verify_claims, as in production). Stored:
+  numbers only (`live_scores`: groundedness, citation accuracy and coverage, abstained, judge model). Scores also
+  go to each answer's Langfuse trace (`live_groundedness`, `live_citation_accuracy`). `GET /api/eval/live?days=`
+  serves daily aggregates; the Quality section on Benchmarks shows the trend (feature `live_eval`).
 
 ### C1 Suggested follow-ups
 
