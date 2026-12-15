@@ -263,10 +263,12 @@ def test_the_chat_step_prefers_notion_then_falls_back_to_the_web(monkeypatch):
     class Turn:
         level, language, search = "standard", "en", "q"
 
+    from services.connectors import apps_search
+
     monkeypatch.setattr(chat.web_lookup, "gap", lambda q, f, c: (q, False))
-    monkeypatch.setattr(notion, "ready", lambda owner: True)
-    monkeypatch.setattr(notion, "lookup", lambda *a, **k: {"status": "answered", "text": "From Notion [W1].", "sources": [],
-                                                           "providers": ["notion"], "origin": "notion"})
+    monkeypatch.setattr(apps_search, "ready_apps", lambda owner: ["notion"])
+    monkeypatch.setattr(apps_search, "lookup", lambda *a, **k: {"status": "answered", "text": "From Notion [W1].", "sources": [],
+                                                                "providers": ["notion"], "origin": "notion"})
     monkeypatch.setattr(chat.web_lookup, "lookup", lambda *a, **k: pytest.fail("the web must not be searched"))
     gen = chat._web_part(Req(), Turn(), "q", "The document doesn't say.", None, [], owner="o")
     out = []
@@ -276,7 +278,7 @@ def test_the_chat_step_prefers_notion_then_falls_back_to_the_web(monkeypatch):
     except StopIteration as stop:
         text, payload = stop.value
     assert chat.NOTION_LABEL in text and payload["origin"] == "notion"
-    monkeypatch.setattr(notion, "lookup", lambda *a, **k: {"status": "nothing_found", "sources": [], "origin": "notion"})
+    monkeypatch.setattr(apps_search, "lookup", lambda *a, **k: {"status": "nothing_found", "sources": [], "origin": "notion"})
     monkeypatch.setattr(chat.web_lookup, "enabled", lambda: True)
     monkeypatch.setattr(chat.web_lookup, "lookup", lambda *a, **k: {"status": "answered", "text": "From the web [W1].",
                                                                     "sources": [], "providers": ["tavily"]})
@@ -334,7 +336,9 @@ def test_the_page_list_and_the_chat_switch(fake_as, notion_server, monkeypatch):
         level, language, search = "standard", "en", "q"
 
     monkeypatch.setattr(chat.web_lookup, "gap", lambda q, f, c: (q, False))
-    monkeypatch.setattr(notion, "lookup", lambda *a, **k: pytest.fail("Notion is switched off for this chat"))
+    from services.connectors import apps_search
+
+    monkeypatch.setattr(apps_search, "lookup", lambda *a, **k: pytest.fail("Connected apps are switched off for this chat"))
     monkeypatch.setattr(chat.web_lookup, "enabled", lambda: False)
     gen = chat._web_part(Req(), Turn(), "q", "The document doesn't say.", None, [], owner=owner)
     with pytest.raises(StopIteration):
@@ -442,3 +446,74 @@ def test_action_items_become_linear_issues_and_jira_tasks(fake_as, monkeypatch):
     client.put("/api/connectors/linear/rules", json={"tool": "save_issue", "mode": "off"}, headers=h)
     assert client.post("/api/connectors/linear/tasks", json={"title": "x", "team": "t1"}, headers=h).status_code == 403
     assert len(made) == 2
+
+
+# ── Connected apps as sources in chats (Linear, Jira) ──
+
+def test_keywords_and_app_mentions():
+    from services.connectors import apps_search
+
+    assert apps_search.keywords("What is the status of the billing migration ticket?") == "migration billing status"
+    assert apps_search.mentions_app("any jira issues about refunds?") and not apps_search.mentions_app("what is the rent?")
+
+
+def test_linear_and_jira_are_searched_together_and_cited(fake_as, monkeypatch):
+    from mcp import Client
+    from mcp.server.mcpserver import MCPServer
+    from mcp.types import ToolAnnotations
+    from services import web_lookup
+    from services.connectors import apps_search
+
+    srv = MCPServer("fake-work-read")
+    ro = ToolAnnotations(readOnlyHint=True)
+    asked = []
+
+    @srv.tool(name="list_issues", annotations=ro)
+    def list_issues(query: str = "", limit: int = 5) -> str:
+        asked.append(("linear", query))
+        return json.dumps({"issues": [{"id": "COR-9", "title": "Billing migration", "status": "In Progress",
+                                       "description": "Move billing to the new provider before March; owner Priya.",
+                                       "url": "https://linear.app/x/issue/COR-9"}]})
+
+    @srv.tool(name="list_documents", annotations=ro)
+    def list_documents(query: str = "", limit: int = 3) -> str:
+        return json.dumps({"documents": []})
+
+    @srv.tool(name="getAccessibleAtlassianResources", annotations=ro)
+    def sites() -> str:
+        return json.dumps([{"id": "c1", "name": "acme", "url": "https://acme.atlassian.net", "scopes": ["write:jira-work"]}])
+
+    @srv.tool(name="searchJiraIssuesUsingJql", annotations=ro)
+    def jql(cloudId: str, jql: str, maxResults: int = 5, fields: list | None = None, responseContentFormat: str = "markdown") -> str:
+        asked.append(("jira", jql))
+        return json.dumps({"issues": [{"key": "OPS-4", "fields": {"summary": "Billing migration rollback plan",
+                                                                    "description": "Rollback steps if the billing migration fails.",
+                                                                    "status": {"name": "To Do"}}}]})
+
+    @srv.tool(name="searchConfluenceUsingCql", annotations=ro)
+    def cql(cloudId: str, cql: str, limit: int = 3) -> str:
+        raise ValueError("this site has no Confluence")
+
+    @asynccontextmanager
+    async def session(url, token):
+        async with Client(srv) as c:
+            yield c
+
+    monkeypatch.setattr(mcp_client, "_session", session)
+    mcp_client._schemas.clear()
+    owner = str(uuid.uuid4())
+    for cid in ("linear", "atlassian"):
+        r = client.post(f"/api/connectors/{cid}/connect", json={"return_to": WEB}, headers={"X-Client-Id": owner})
+        state = parse_qs(urlsplit(r.json()["url"]).query)["state"][0]
+        client.get(f"/api/connectors/{cid}/callback", params={"code": "c", "state": state}, follow_redirects=False)
+    assert apps_search.ready_apps(owner) == ["linear", "atlassian"]
+    monkeypatch.setattr(web_lookup, "passages", lambda q, pages, k=5: [
+        {"chunk": p.text, "title": p.title, "url": p.url, "site": p.site, "provider": p.provider} for p in pages])
+    monkeypatch.setattr(web_lookup, "answer", lambda q, web, doc, **kw: {"status": "answered", "text": "In progress [W1].", "used": [1]})
+    res = apps_search.lookup(owner, "What is the status of the billing migration?", "", [], partial=False)
+    assert res["status"] == "answered" and res["origin"] == "apps" and res["providers"] == ["jira", "linear"]
+    by = {s["provider"]: s for s in res["sources"]}
+    assert by["linear"]["url"] == "https://linear.app/x/issue/COR-9" and by["jira"]["url"] == "https://acme.atlassian.net/browse/OPS-4"
+    assert ("linear", "migration billing status") in asked and any(k == "jira" and 'text ~ "migration billing status"' in q for k, q in asked)
+    client.put("/api/connectors/linear/rules", json={"tool": "list_issues", "mode": "off"}, headers={"X-Client-Id": owner})
+    assert apps_search.ready_apps(owner) == ["atlassian"]                                  # a read rule switched off
