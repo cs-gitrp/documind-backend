@@ -75,7 +75,7 @@ JOBS = [
     Job("diagrams", "evals.visuals.run", ("diagrams",), "evals/visuals/results.json", 3),
     Job("compare", "evals.compare.run", ("--write",), "evals/compare/results.json", 3),
     Job("compare_model", "evals.compare.run", ("--write", "--model-only"), "evals/compare/results-model-only.json", 9),
-    Job("compare_rewritten", "evals.compare.rewritten", ("--write",), "evals/compare/results-rewritten.json", 7),
+    Job("compare_rewritten", "evals.compare.rewritten", ("--write",), "evals/compare/results-rewritten.json", 8),
     Job("notebook", "evals.notebook.run", ("--write",), "evals/notebook/results.json", 3),
     Job("maps", "evals.see.run", ("maps",), "evals/see/results.json", 3),
     Job("study", "evals.see.run", ("study",), "evals/see/results.json", 3),

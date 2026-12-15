@@ -5,7 +5,7 @@ said in other words? The edited copies in run.py are the easy case: their wordin
   found      real differences (and points only one side covers) with a row that states both values       target >= 80%
   invented   rows about anything else: the same fact in other words, or nothing at all                   target 0
 
-    python -m evals.compare.rewritten [--set tune|test|long] [--write]
+    python -m evals.compare.rewritten [--set tune|test|long|held|long_held] [--write]
 """
 
 from __future__ import annotations
@@ -53,7 +53,7 @@ def score(pair: dict, rows: list[dict]) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--set", choices=("tune", "test", "long"), default=None)
+    ap.add_argument("--set", choices=("tune", "test", "long", "held", "long_held"), default=None)
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args()
     sys.path.insert(0, str(ROOT))
@@ -61,11 +61,11 @@ def main() -> None:
 
     load_dotenv(ROOT / ".env")
     load_dotenv(ROOT.parent / "documind-backend" / ".env")
-    from evals.compare.rewritten_pairs import PAIRS, long_pair
+    from evals.compare.rewritten_pairs import HELD, PAIRS, long_pair
     from services import doc_compare
 
     result: dict = {"pairs": {}, "models": []}
-    for pair in (p for p in [*PAIRS, long_pair(PAIRS)] if args.set in (None, p["set"])):
+    for pair in (p for p in [*PAIRS, long_pair(PAIRS), *HELD, long_pair(HELD, "long_held")] if args.set in (None, p["set"])):
         out = doc_compare.compare(chunks(pair["a"]), chunks(pair["b"]), pair["a_name"], pair["b_name"])
         s = {"set": pair["set"], **score(pair, out["rows"]), "stats": out["stats"], "row_list": out["rows"]}
         result["pairs"][pair["id"]] = s
@@ -74,7 +74,7 @@ def main() -> None:
               f"| missed {s['missed']}", flush=True)
         for r in s["invented"]:
             print("   INVENTED", r["kind"], "|", r["topic"], "|", r["difference"][:200], flush=True)
-    for name in ("tune", "test", "long"):
+    for name in ("tune", "test", "long", "held", "long_held"):
         ps = [p for p in result["pairs"].values() if p["set"] == name]
         if ps:
             n, k = sum(p["points"] for p in ps), sum(len(p["found"]) for p in ps)

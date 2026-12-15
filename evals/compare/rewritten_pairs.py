@@ -289,9 +289,218 @@ Want to try it early? Two hundred customers get a preview on 19 June. Upgrading 
 ]
 
 
-def long_pair(pairs: list[dict]) -> dict:
+def long_pair(pairs: list[dict], name: str = "long") -> dict:
     """All of them as two long documents whose parts come in a different order: what a big file goes through."""
     b = pairs[1::2] + pairs[0::2]
-    return {"id": "long", "set": "long", "a_name": "Collected Papers", "b_name": "Collected Guides",
+    return {"id": name, "set": name, "a_name": "Collected Papers", "b_name": "Collected Guides",
             "a": "\n\n".join(p["a"] for p in pairs), "b": "\n\n".join(p["b"] for p in b),
             **{k: [x for p in pairs for x in p[k]] for k in ("differs", "only_a", "only_b")}}
+
+
+# The held-out set, written 15 Dec 2026 before any run on it: other subjects, the same kinds of traps (a fact said two
+# ways, "within an hour" against "59 minutes late"). Scores only: never tune compare with these in view. Joined into
+# one long pair (long_held), it is the fair measure for big files, since the long pair above was tuned on.
+HELD = [
+    {"id": "gym", "set": "held", "a_name": "Ridgeway Gym Terms", "b_name": "Members Welcome Pack",
+     "a": """Ridgeway Fitness: Terms of Membership
+
+Fees. Standard membership costs 39 pounds a month, paid by direct debit on the first working day of each month. Students with a valid card pay 29 pounds. There is no joining fee.
+
+Opening hours. The gym is open from 6 a.m. to 10 p.m. on weekdays and from 8 a.m. to 8 p.m. at weekends. It is closed on Christmas Day.
+
+Classes. Members may book classes up to seven days ahead through the app. A member who misses a booked class without cancelling at least two hours before is barred from booking for 48 hours.
+
+Guests. Each member may bring one guest a month free of charge. Guests must be 18 or over.
+
+Freezing and leaving. Membership can be frozen for up to three months a year for illness or travel. To leave, give one month's notice in writing.
+
+Lockers. Lockers are for use during a visit only; anything left overnight is removed.""",
+     "b": """Welcome to Ridgeway!
+
+When can I come? Weekdays we open the doors at six in the morning and lock up at eleven at night. On Saturdays and Sundays it's 8 till 8. We take one day off a year: 25 December.
+
+What does it cost? 39 pounds every month, collected by direct debit at the start of the month. Show us a student card and you'll pay 25 pounds. Joining is free.
+
+Booking classes: open the app and book as far as fourteen days in advance. If you can't make it, cancel at least two hours beforehand, otherwise you won't be able to book anything for the next two days.
+
+Bringing a friend? You can bring two guests a month at no charge, as long as they are 18 or older.
+
+Need a break? Pause your membership for up to three months each year if you are ill or away. Want to stop altogether? Let us know in writing one month ahead.
+
+Personal trainers are available from 30 pounds a session.""",
+     "differs": [("weekday closing", r"clos|lock|hour|open", r"10 ?p\.?m|ten", r"eleven|11"),
+                 ("student price", r"student", r"29", r"25"),
+                 ("booking window", r"book|advance|ahead", r"seven|\b7\b", r"fourteen|\b14\b"),
+                 ("guests", r"guest|friend", r"one guest|\bone\b|\b1\b", r"two|\b2\b")],
+     "only_a": [("lockers", r"locker")],
+     "only_b": [("personal trainers", r"trainer|personal")]},
+
+    {"id": "library", "set": "held", "a_name": "Library Lending Policy", "b_name": "Borrowing Made Easy",
+     "a": """Westbrook Public Library: Lending Policy
+
+Who may borrow. Anyone who lives, works or studies in Westbrook may join. Children under 12 need a parent's signature.
+
+How many items. Adults may borrow up to 12 items at a time, of which no more than 4 may be DVDs.
+
+Loan periods. Books are lent for three weeks and DVDs for one week. A loan may be renewed twice, online or by phone, unless another reader has reserved the item.
+
+Late returns. Adult books incur a fine of 20 pence per day, up to a maximum of 5 pounds per item. Children's books are never fined.
+
+Lost or damaged items. The borrower pays the replacement cost plus a 3 pound handling charge.
+
+Reservations. Reserving an item costs 50 pence.""",
+     "b": """Borrowing made easy at Westbrook Library
+
+Can I join? Yes, if you live, work or study in Westbrook. Under-12s need a grown-up to sign their form.
+
+How much can I take home? Up to 15 things at once, and up to 4 of them can be DVDs.
+
+For how long? Keep books for three weeks and DVDs for two weeks. You can renew three times online or on the phone, unless someone else is waiting for the item.
+
+What if I'm late? It's 20p a day for adult books, and we never charge more than 5 pounds for one item. Children's books are free of fines.
+
+Lost something? You pay what it costs us to replace it, plus a handling charge of 3 pounds.
+
+Our e-books and audiobooks can be borrowed from home through the library app.""",
+     "differs": [("item limit", r"item|things|how many|at a time|at once|borrow up", r"12|twelve", r"15|fifteen"),
+                 ("dvd loan", r"dvd", r"one week|1 week|seven days", r"two weeks|2 weeks|fourteen"),
+                 ("renewals", r"renew", r"twice|two", r"three")],
+     "only_a": [("reservation fee", r"reserv|50 ?p")],
+     "only_b": [("e-books", r"e-?book|audio")]},
+
+    {"id": "rental", "set": "held", "a_name": "Hire Agreement", "b_name": "Rental Quick Guide",
+     "a": """Brightway Car Hire: Rental Agreement (extract)
+
+Driver. The driver must be at least 23 years old and have held a full licence for two years.
+
+Deposit. A deposit of 300 pounds is held on a credit card and released within ten days of return.
+
+Fuel. The car is supplied with a full tank and must be returned full; otherwise refuelling is charged at 2.50 pounds per litre.
+
+Mileage. Hires include 200 miles per day; each extra mile costs 25 pence.
+
+Late return. A car returned more than 59 minutes late is charged an extra day.
+
+Cover. Collision damage cover is included, with an excess of 1,000 pounds.
+
+Breakdown. Call the 24-hour line on the key fob.""",
+     "b": """Brightway Rental: the quick guide
+
+Before you drive: you need to be 25 or older and to have had your full licence for at least two years.
+
+Deposit: we hold 300 pounds on your credit card and let it go within ten days of you bringing the car back.
+
+Fuel: you get the car full and bring it back full. If you don't, we fill it up for you at 2.50 pounds a litre.
+
+Miles: you can drive unlimited miles.
+
+Running late? Bring it back within an hour of the agreed time or we charge another full day.
+
+Damage: collision cover comes with the car; you pay the first 1,000 pounds of any claim.
+
+Extra drivers can be added for 8 pounds a day.""",
+     "differs": [("minimum age", r"age|old|years old|driver", r"23", r"25"),
+                 ("mileage", r"mile", r"200|25 ?p|limit", r"unlimited")],
+     "only_a": [("breakdown line", r"breakdown|24-hour|key fob")],
+     "only_b": [("extra drivers", r"extra driver|additional driver|8 pounds")]},
+
+    {"id": "lease", "set": "held", "a_name": "Tenancy Agreement", "b_name": "Tenant Handbook",
+     "a": """Elm Court Flats: Tenancy Agreement (main terms)
+
+Rent. The rent is 950 pounds a month, due on the first day of each month by standing order.
+
+Deposit. The tenant pays a deposit of five weeks' rent, held in a government-approved scheme.
+
+Length. The tenancy runs for 12 months. After that it continues month to month.
+
+Notice. The tenant may end the tenancy after the first 12 months by giving two months' notice.
+
+Pets. No pets may be kept without the landlord's written consent.
+
+Repairs. The landlord repairs the structure, heating and hot water. Urgent repairs are attended within 24 hours.
+
+Decoration. The tenant may not paint or put up shelves without written consent.""",
+     "b": """Elm Court: a handbook for tenants
+
+Paying rent: 950 pounds a month, by standing order, on the 1st.
+
+Your deposit: six weeks' rent, protected in a government scheme.
+
+How long? Your first term is 12 months, then the tenancy rolls on month by month.
+
+Moving out: after the first year, tell us one month before you go.
+
+Pets: small caged animals are fine; anything else needs our written permission.
+
+Repairs: we look after the building, the heating and the hot water, and we come out to urgent problems within 24 hours.
+
+Bins are collected on Tuesdays.""",
+     "differs": [("deposit", r"deposit", r"five|\b5\b", r"six|\b6\b"),
+                 ("notice", r"notice|moving out|end the tenancy|leav", r"two months|2 months", r"one month|1 month"),
+                 ("pets", r"pet|animal", r"no pets|consent|without", r"caged|small")],
+     "only_a": [("decoration", r"decorat|paint|shel")],
+     "only_b": [("bins", r"bin|rubbish|collect")]},
+
+    {"id": "conference", "set": "held", "a_name": "Conference Registration Terms", "b_name": "Attendee FAQ",
+     "a": """DataWorks 2027: Registration Terms
+
+Dates and place. The conference runs from 9 to 11 March 2027 at the Riverside Centre, Leeds.
+
+Prices. An early-bird ticket costs 450 pounds until 31 December 2026; after that the price is 550 pounds. Students pay 150 pounds.
+
+Cancellation. Tickets cancelled before 1 February 2027 are refunded minus a 50 pound fee. No refunds after that date, but a ticket may be passed to a colleague.
+
+Workshops. Each attendee may join two workshops. Places are limited to 30 per workshop.
+
+Recordings. Talks are recorded and sent to attendees within two weeks.""",
+     "b": """DataWorks 2027: your questions answered
+
+When and where? 9 to 11 March 2027, Riverside Centre in Leeds.
+
+How much? Book by 31 December 2026 and it's 450 pounds; from January it's 550. Student tickets are 175 pounds.
+
+Can I cancel? Up to 1 February 2027 we refund you, keeping 50 pounds. After that we can't refund, but you can give your ticket to a colleague.
+
+Workshops: pick up to three, with room for 30 people in each.
+
+Will talks be recorded? Yes, and everyone who attended gets them within a month.
+
+Lunch and coffee are included each day.""",
+     "differs": [("student price", r"student", r"150", r"175"),
+                 ("workshops", r"workshop", r"two|\b2\b", r"three|\b3\b"),
+                 ("recordings", r"record", r"two weeks|2 weeks|fortnight", r"month")],
+     "only_a": [],
+     "only_b": [("lunch", r"lunch|coffee|food|catering")]},
+
+    {"id": "itpolicy", "set": "held", "a_name": "IT Security Policy", "b_name": "Staff IT Tips",
+     "a": """Halden Partners: IT Security Policy
+
+Passwords. Passwords must be at least 12 characters long and are changed every 90 days. Two-factor sign-in is required for email and the client database.
+
+Devices. Work may be done only on company laptops. Personal phones may be used for email if the company app is installed.
+
+Locking. Screens lock automatically after 5 minutes without use.
+
+Data. Client files may not be copied to USB drives. Files are kept on the shared drive, which is backed up every night.
+
+Incidents. Suspected security incidents must be reported to the IT desk within one hour.
+
+Training. All staff complete security training every year.""",
+     "b": """IT tips for Halden staff
+
+Passwords: make them 14 characters or longer. You'll be asked for a new one every 90 days. Email and the client database also ask for a code from your phone.
+
+Your devices: use your company laptop for work. Email on your own phone is fine once you've installed our app.
+
+Walking away? Your screen locks itself after 10 minutes.
+
+Files: never put client files on a USB stick. Save to the shared drive; we back it up every night.
+
+Something looks wrong? Tell the IT desk within an hour.
+
+Wi-Fi for visitors is on the guest network only.""",
+     "differs": [("password length", r"password|character", r"12|twelve", r"14|fourteen"),
+                 ("screen lock", r"lock|screen", r"\b5\b|five", r"10|ten")],
+     "only_a": [("training", r"training")],
+     "only_b": [("guest wi-fi", r"wi-?fi|guest network|visitor")]},
+]

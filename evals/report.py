@@ -70,7 +70,11 @@ def measures(job: str, d: dict) -> list[tuple[str, int, int]]:
                 (f"{name}: rows that are real differences", sum(not r["invented"] for r in d["row_list"]), len(d["row_list"]))]
     if job == "compare_rewritten":
         out = []
-        for key, name in (("test", "Compare (different documents)"), ("long", "Compare (different documents, long)")):
+        for key, name in (("test", "Compare (different documents)"), ("long", "Compare (different documents, long)"),
+                          ("held", "Compare (different documents, held out)"),
+                          ("long_held", "Compare (different documents, long, held out)")):
+            if key not in d:
+                continue
             x = d[key]
             out += [(f"{name}: differences found", x["found"], x["points"]),
                     (f"{name}: rows that are real differences", x["rows"] - x["invented"], x["rows"])]
