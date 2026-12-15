@@ -24,7 +24,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from sqlalchemy import Column, DateTime, Index, String, Text, UniqueConstraint
 
-from models.database import Base, SessionLocal, engine
+from models.database import Base, SessionLocal
 
 
 def now() -> dt.datetime:
@@ -90,8 +90,7 @@ class ConnectorState(Base):
     created_at = Column(DateTime, default=now)
 
 
-Base.metadata.create_all(bind=engine, tables=[ConnectorLink.__table__, ConnectorRule.__table__, ConnectorActivity.__table__,
-                                              ConnectorClient.__table__, ConnectorState.__table__])
+# Tables are made at startup (models.database.TABLE_MODULES), never on import: the database may not exist yet.
 
 OWNED = (ConnectorLink, ConnectorRule, ConnectorActivity, ConnectorState)
 

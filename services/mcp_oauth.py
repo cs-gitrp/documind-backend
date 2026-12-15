@@ -25,7 +25,7 @@ from urllib.parse import urlencode, urlsplit
 
 from sqlalchemy import Column, DateTime, Index, String, Text
 
-from models.database import Base, SessionLocal, engine
+from models.database import Base, SessionLocal
 
 ACCESS_PREFIX, REFRESH_PREFIX = "dmo_", "dmr_"
 CODE_TTL = dt.timedelta(minutes=10)
@@ -74,7 +74,7 @@ class McpGrant(Base):
     __table_args__ = (Index("ix_mcp_grants_owner", "client_id", "kind"),)
 
 
-Base.metadata.create_all(bind=engine, tables=[McpApp.__table__, McpGrant.__table__])
+# Tables are made at startup (models.database.TABLE_MODULES), never on import: the database may not exist yet.
 OWNED = (McpGrant,)
 
 
