@@ -339,3 +339,41 @@ def test_the_page_list_and_the_chat_switch(fake_as, notion_server, monkeypatch):
     gen = chat._web_part(Req(), Turn(), "q", "The document doesn't say.", None, [], owner=owner)
     with pytest.raises(StopIteration):
         next(gen)
+
+
+# ── Apps whose tools are discovered (Linear, Jira and Confluence) ──
+
+def test_discovered_tools_get_rules_from_the_apps_own_labels(fake_as, monkeypatch):
+    from mcp import Client
+    from mcp.server.mcpserver import MCPServer
+    from mcp.types import ToolAnnotations
+
+    srv = MCPServer("fake-linear")
+
+    @srv.tool(name="list_issues", annotations=ToolAnnotations(readOnlyHint=True), description="Find issues")
+    def list_issues(query: str) -> str:
+        return "[]"
+
+    @srv.tool(name="create_issue", description="Create an issue")
+    def create_issue(title: str) -> str:
+        return "{}"
+
+    @asynccontextmanager
+    async def session(url, token):
+        async with Client(srv) as c:
+            yield c
+
+    monkeypatch.setattr(mcp_client, "_session", session)
+    mcp_client._schemas.clear()
+    owner = str(uuid.uuid4())
+    h = {"X-Client-Id": owner}
+    r = client.post("/api/connectors/linear/connect", json={"return_to": WEB}, headers=h)
+    state = parse_qs(urlsplit(r.json()["url"]).query)["state"][0]
+    client.get("/api/connectors/linear/callback", params={"code": "c", "state": state}, follow_redirects=False)
+    tools = {t["id"]: t for t in client.get("/api/connectors/linear/tools", headers=h).json()["tools"]}
+    assert tools["list_issues"]["kind"] == "read" and tools["list_issues"]["mode"] == "on"
+    assert tools["create_issue"]["kind"] == "act" and tools["create_issue"]["mode"] == "ask"
+    assert client.put("/api/connectors/linear/rules", json={"tool": "create_issue", "mode": "on"}, headers=h).status_code == 400
+    assert client.put("/api/connectors/linear/rules", json={"tool": "create_issue", "mode": "off"}, headers=h).status_code == 200
+    assert {t["id"]: t["mode"] for t in client.get("/api/connectors/linear/tools", headers=h).json()["tools"]}["create_issue"] == "off"
+    assert client.put("/api/connectors/linear/rules", json={"tool": "nope", "mode": "off"}, headers=h).status_code == 404

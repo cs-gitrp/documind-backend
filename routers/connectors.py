@@ -153,9 +153,35 @@ class RuleIn(BaseModel):
     mode: str
 
 
+@router.get("/{cid}/tools")
+def list_tools(cid: str, x_client_id: str | None = Header(None)):
+    """What DocuMind can do in a connected app, each tool with this owner's rule (discovered live for most apps)."""
+    owner = _owner(x_client_id)
+    c = _connectable(cid)
+    if not c.discover:
+        rules = connectors.rules(owner, cid)
+        return {"tools": [{**connectors.describe(c)["tools"][i], "mode": rules[t.id]} for i, t in enumerate(c.tools)]}
+    try:
+        return {"tools": connectors.discovered(owner, cid)}
+    except mcp_client.NotConnected as e:
+        raise HTTPException(409, str(e)) from e
+    except mcp_client.ConnectorError as e:
+        raise HTTPException(502, str(e)) from e
+
+
 @router.put("/{cid}/rules")
 def set_rule(cid: str, body: RuleIn, x_client_id: str | None = Header(None)):
     owner = _owner(x_client_id)
+    c = BY_ID.get(cid)
+    if c is not None and c.discover:
+        known = {t["id"]: t for t in connectors.discovered(owner, cid)} if store.get_link(owner, cid) else {}
+        t = known.get(body.tool)
+        if t is None:
+            raise HTTPException(404, "No such tool.")
+        if body.mode not in t["modes"]:
+            raise HTTPException(400, "Tools that change something can be Ask first or Off.")
+        store.set_rule(owner, cid, body.tool, body.mode)
+        return {"rules": connectors.rules(owner, cid)}
     t = connectors.tool(cid, body.tool)
     if t is None:
         raise HTTPException(404, "No such tool.")

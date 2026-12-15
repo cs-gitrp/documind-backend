@@ -42,6 +42,7 @@ class Connector:
     mcp_url: str | None = None
     open_in: str | None = None          # builtin: where in the web app it lives
     phase: str | None = None            # planned: which roadmap step
+    discover: bool = False              # connect: its tools are listed from the app itself once connected
 
 
 NOTION_URL = "https://mcp.notion.com/mcp"
@@ -70,10 +71,13 @@ CATALOG: tuple[Connector, ...] = (
               "DocuMind's MCP server, with a key you create here", "Your library, read-only"),
     Connector("calendar", "Google Calendar", "work", "planned", "Turn deadlines DocuMind finds into calendar events.",
               "Google Calendar API, events scope", "Your calendars, to add events", phase="Act in work apps"),
-    Connector("linear", "Linear", "work", "planned", "Turn action items into issues, and answer from issues.",
-              "Linear's official MCP server; registers itself", "Workspaces you approve", phase="Act in work apps"),
-    Connector("atlassian", "Jira and Confluence", "work", "planned", "Answer from Confluence and create Jira tasks.",
-              "Atlassian's official MCP server", "Sites you approve", phase="Act in work apps"),
+    Connector("linear", "Linear", "work", "connect", "Find issues and projects, and turn action items into issues after you approve.",
+              "Linear's official MCP server. DocuMind registers itself while you sign in, so there's no key to create.",
+              "The workspaces you can open in Linear", mcp_url="https://mcp.linear.app/mcp", discover=True),
+    Connector("atlassian", "Jira and Confluence", "work", "connect",
+              "Search Jira and Confluence, and create Jira tasks from action items after you approve.",
+              "Atlassian's official MCP server. DocuMind registers itself while you sign in, so there's no key to create.",
+              "The Atlassian sites you approve while signing in", mcp_url="https://mcp.atlassian.com/v1/mcp", discover=True),
     Connector("github", "GitHub", "code", "planned", "Read docs, issues and pull requests; open an issue from a finding.",
               "GitHub's official MCP server with DocuMind's GitHub app", "Repositories you allow", phase="Act in work apps"),
     Connector("slack", "Slack", "work", "planned", "Share an answer with its citations to a channel.",
@@ -93,12 +97,35 @@ def tool(connector: str, tool_id: str) -> Tool | None:
     return next((t for t in c.tools if t.id == tool_id), None) if c else None
 
 
+def tool_kind(info: dict) -> str:
+    """A discovered tool's kind from the app's own label: read-only tools read, everything else acts."""
+    return "read" if info.get("read_only") else "act"
+
+
+def discovered(owner: str, connector: str, fresh: bool = False) -> list[dict]:
+    """A discover connector's tools, live from the app, each with this owner's rule."""
+    from services.connectors import mcp_client, store
+
+    c = BY_ID[connector]
+    found = mcp_client.tools(owner, connector, c.mcp_url, fresh=fresh)
+    stored = store.rules(owner, connector)
+    out = []
+    for name, info in sorted(found.items(), key=lambda kv: (tool_kind(kv[1]) != "read", kv[0])):
+        kind = tool_kind(info)
+        mode = stored.get(name) if stored.get(name) in MODES[kind] else ("on" if kind == "read" else "ask")
+        out.append({"id": name, "label": info.get("title") or name, "detail": info.get("description", ""), "kind": kind,
+                    "default": "on" if kind == "read" else "ask", "modes": list(MODES[kind]), "mode": mode})
+    return out
+
+
 def rules(owner: str | None, connector: str) -> dict[str, str]:
     """Each tool's rule for this owner: the stored choice if valid, else the default."""
     from services.connectors import store
 
     c = BY_ID[connector]
     stored = store.rules(owner, connector) if owner else {}
+    if c.discover:
+        return dict(stored)
     return {t.id: stored[t.id] if stored.get(t.id) in MODES[t.kind] else t.default for t in c.tools}
 
 
