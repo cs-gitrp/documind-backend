@@ -50,7 +50,7 @@ CATALOG: tuple[Connector, ...] = (
     Connector("notion", "Notion", "notes", "connect",
               "Answer from the pages you share, import them, and save answers as new pages.",
               "Notion's official MCP server. DocuMind registers itself while you sign in, so there's no key to create.",
-              "Only the pages you pick while connecting",
+              "The pages you can open in Notion, through your own sign-in",
               (Tool("search", "Search your pages", "read", "on", "Find pages by title and content"),
                Tool("read", "Read pages to answer", "read", "on", "When your document doesn't cover a question, look in Notion and cite the page"),
                Tool("import", "Import a page", "import", "on", "Copy a page into your library, kept and searchable"),

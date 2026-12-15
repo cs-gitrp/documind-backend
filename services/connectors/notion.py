@@ -89,6 +89,11 @@ def _page(data, text: str, ref: str) -> dict:
         body = data.get("text") or data.get("content") or data.get("markdown") or ""
         url = data.get("url")
         if isinstance(body, str) and body.strip():
+            if "<content>" in body:              # the hosted server wraps the page: keep only its content
+                inner = _page(None, body, ref)
+                body = inner["text"]
+                title = title or inner["title"]
+                url = url or inner["url"]
             return {"title": str(title or "Untitled")[:200], "url": url if isinstance(url, str) else None, "text": body}
     url = None
     m = re.search(r'<page[^>]*\burl="([^"]+)"', text or "")
