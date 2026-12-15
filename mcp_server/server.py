@@ -17,8 +17,8 @@ Design (see mcp_server/README.md for the full rationale):
   which works with both 2025-era clients and the 2026-07-28 stateless protocol.
   Sampling is deprecated in 2026-07-28, so nothing here depends on it.
 
-Identity: stdio uses DOCUMIND_CLIENT_ID; HTTP uses `Authorization: Bearer <client id>`
-(the client id shown under Settings → Connect an AI assistant).
+Identity: stdio uses DOCUMIND_CLIENT_ID; HTTP uses `Authorization: Bearer <client id>` (the client id shown under
+Settings → Connect an AI assistant) or an OAuth access token from DocuMind's own sign-in (services/mcp_oauth.py).
 """
 
 from __future__ import annotations
@@ -97,7 +97,12 @@ async def identify_caller(ctx, call_next):
     """
     request = getattr(ctx, "request", None)
     caller = _bearer(getattr(request, "headers", None))
-    if caller:
+    if caller and caller.startswith("dmo_"):
+        from services import mcp_oauth
+
+        # an assistant that signed in through DocuMind's OAuth (services/mcp_oauth.py): the library it was approved for
+        caller = await anyio.to_thread.run_sync(mcp_oauth.resolve, caller)
+    elif caller:
         from services import accounts
 
         try:              # A1: a device key from a signed-in account acts for that account
@@ -350,6 +355,21 @@ def _resolve_choice(cid: str, document_id: str | None, choice) -> str | None:
 
 # ── Tools ────────────────────────────────────────────────────────────────
 
+# MCP Apps (io.modelcontextprotocol/ui): hosts that support it (Claude, ChatGPT, VS Code) show search results, answers and
+# fact-checks as a card with the cited passages; others just use the structured result. One card serves all three.
+CARD_URI = "ui://documind/card.html"
+CARD_META = {"ui": {"resourceUri": CARD_URI}}
+
+
+@server.resource(CARD_URI, title="DocuMind card", mime_type="text/html;profile=mcp-app", meta={"ui": {"prefersBorder": True}})
+def card() -> str:
+    """The card's page; its only setting is where "Open in DocuMind" links go."""
+    from routers.mcp_oauth import web_base
+
+    html = (Path(__file__).parent / "card.html").read_text(encoding="utf-8")
+    return html.replace("__DOCUMIND_WEB__", web_base())
+
+
 @server.tool(title="List documents", annotations=READ_ONLY)
 async def list_documents(ctx: Context) -> Library:
     """List the documents in the connected DocuMind library, with indexing status, pages and passages."""
@@ -365,7 +385,7 @@ async def list_documents(ctx: Context) -> Library:
     ])
 
 
-@server.tool(title="Search documents", annotations=READ_ONLY)
+@server.tool(title="Search documents", annotations=READ_ONLY, meta=CARD_META)
 async def search_documents(
     query: Annotated[str, Field(description="What to look for, in natural language or keywords", min_length=2)],
     ctx: Context,
@@ -437,7 +457,7 @@ def _describe_step(e: dict) -> str:
     return "Checked claims"
 
 
-@server.tool(title="Ask a question", annotations=READ_ONLY)
+@server.tool(title="Ask a question", annotations=READ_ONLY, meta=CARD_META)
 async def ask(
     question: Annotated[str, Field(min_length=3)],
     ctx: Context,
@@ -507,7 +527,7 @@ async def ask(
     )
 
 
-@server.tool(title="Fact-check an answer against the documents", annotations=READ_ONLY)
+@server.tool(title="Fact-check an answer against the documents", annotations=READ_ONLY, meta=CARD_META)
 async def verify_answer(
     answer: Annotated[str, Field(min_length=10, description="The answer to check (from any model, including you)")],
     ctx: Context,

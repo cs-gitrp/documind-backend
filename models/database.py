@@ -97,6 +97,7 @@ class ChatSession(Base):
     updated_at = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc))
     message_count = Column(Integer, default=0)
     client_id = Column(String, nullable=True, default=None)
+    sources = Column(Text)        # chats across documents: JSON list of document ids, or "all" (document_id is then empty)
 
 class Message(Base):
     __tablename__ = "messages"
@@ -236,7 +237,8 @@ def create_tables(tables=None) -> None:
 # Modules with tables of their own. Their tables are made here, at startup after the saved data is restored, never when
 # a module is imported: a table made at import time opened the database before the restore replaced it (an outage on
 # 11 Dec 2026), or before its folder existed (12 Dec).
-TABLE_MODULES = ("services.accounts", "services.answer_cache", "services.pairing", "services.queue", "services.web_lookup")
+TABLE_MODULES = ("services.accounts", "services.answer_cache", "services.connectors.store", "services.mcp_oauth",
+                 "services.pairing", "services.queue", "services.web_lookup")
 
 
 def init_db():

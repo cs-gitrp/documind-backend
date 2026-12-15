@@ -1,0 +1,172 @@
+"""Chats across documents (the new chat screen): retrieval pools documents, citations name them, scope is kept."""
+
+import json
+import uuid
+
+import pytest
+from fastapi.testclient import TestClient
+
+from main import app
+from models.database import ChatSession, Document, SessionLocal, init_db
+from routers import chat
+
+init_db()
+client = TestClient(app)
+
+TEXT = {
+    "lease": ["The tenant must give sixty days notice before the lease ends.", "Rent is due on the first of each month."],
+    "policy": ["Refunds are issued within fourteen days.", "Notice periods for staff are thirty days."],
+}
+
+
+@pytest.fixture()
+def library(monkeypatch):
+    owner = str(uuid.uuid4())
+    db = SessionLocal()
+    ids = {}
+    for name in TEXT:
+        d = Document(id=str(uuid.uuid4()), filename=f"{name}.pdf", file_type="pdf", status="indexed", client_id=owner)
+        db.add(d)
+        ids[name] = d.id
+    db.commit()
+    db.close()
+    by_id = {v: k for k, v in ids.items()}
+    searched: list = []
+
+    def retrieve(doc_id, query, top_k=5, use_reranker=True, **kw):
+        searched.append(by_id[doc_id])
+        return [{"chunk": t, "page": i + 1, "chunk_id": i, "rrf_score": 0.5 - i * 0.1} for i, t in enumerate(TEXT[by_id[doc_id]])]
+
+    def rerank(query, cands, top_k):
+        for c in cands:
+            c["rerank_score"] = 0.9 if "sixty days" in c["chunk"] else 0.2
+        return sorted(cands, key=lambda c: -c["rerank_score"])[:top_k]
+
+    seen_prompts: list = []
+
+    def stream(messages, temperature):
+        seen_prompts.append(json.dumps(messages))
+        yield "The tenant must give sixty days notice [1]."
+
+    monkeypatch.setattr("services.retrieval.retrieve_hybrid", retrieve)
+    monkeypatch.setattr("services.retrieval._rerank", rerank)
+    monkeypatch.setattr(chat, "stream_response", stream)
+    monkeypatch.setattr(chat.web_lookup, "gap", lambda *a, **k: None)
+    return {"owner": owner, "ids": ids, "searched": searched, "prompts": seen_prompts}
+
+
+def _ask(owner, body):
+    r = client.post("/api/chat/", json=body, headers={"X-Client-Id": owner})
+    assert r.status_code == 200, r.text
+    text = r.text
+    session_id, sources = text.split("__SESSION_ID__")[1].split("__SOURCES__")
+    return text.split("\n⟦trace")[0], session_id, json.loads(sources)
+
+
+def test_a_new_chat_answers_from_the_whole_library_and_names_each_document(library):
+    answer, session_id, sources = _ask(library["owner"], {"query": "How much notice must the tenant give?", "mode": "rag"})
+    assert "sixty days" in answer
+    assert sorted(set(library["searched"])) == ["lease", "policy"]                    # every document searched
+    assert sources[0]["filename"] == "lease.pdf" and sources[0]["doc_id"] == library["ids"]["lease"]
+    assert sources[0]["chunk_id"] == 0 and {s["filename"] for s in sources} == {"lease.pdf", "policy.pdf"}
+    assert "lease.pdf, page 1" in library["prompts"][0]                               # passages name their document
+    listed = {s["id"]: s for s in client.get("/api/chat/sessions", headers={"X-Client-Id": library["owner"]}).json()}
+    assert listed[session_id]["document_id"] is None and listed[session_id]["sources"] == "all"
+
+
+def test_a_chat_can_be_limited_to_chosen_documents_and_remembers_them(library):
+    _, session_id, sources = _ask(library["owner"], {"query": "What about refunds?", "document_ids": [library["ids"]["policy"]]})
+    assert set(library["searched"]) == {"policy"} and {s["filename"] for s in sources} == {"policy.pdf"}
+    library["searched"].clear()
+    _ask(library["owner"], {"query": "And notice periods?", "session_id": session_id})                # follow-up
+    assert set(library["searched"]) == {"policy"}
+    db = SessionLocal()
+    try:
+        assert json.loads(db.get(ChatSession, session_id).sources) == [library["ids"]["policy"]]
+    finally:
+        db.close()
+
+
+def test_other_peoples_documents_are_never_searched(library):
+    stranger = str(uuid.uuid4())
+    answer, _, sources = _ask(stranger, {"query": "How much notice?", "document_ids": [library["ids"]["lease"]]})
+    assert sources == [] and library["searched"] == [] and chat.LIBRARY_EMPTY in answer
+
+
+def test_an_empty_library_says_so_plainly(library):
+    answer, _, sources = _ask(str(uuid.uuid4()), {"query": "How much notice must the tenant give?"})
+    assert answer.strip() == chat.LIBRARY_EMPTY and sources == []
+
+
+def test_single_document_chats_still_require_their_document():
+    r = client.post("/api/chat/", json={"query": "hi", "document_id": "missing"}, headers={"X-Client-Id": "x"})
+    assert r.status_code == 404
+
+
+# ── A new chat with no document chosen goes to the step the question needs ──
+
+@pytest.fixture()
+def elsewhere(monkeypatch):
+    """Records the apps/web step and answers it, so a test can see whether the documents were skipped."""
+    calls: list = []
+
+    def web_part(req, turn, question, final, cov, doc_chunks, owner=None, alone=False):
+        calls.append({"final": final, "chunks": doc_chunks})
+        text = "\n\n**From your connected apps** · not from your document\n\nThe budget review is on Tuesday [E1]."
+        yield text
+        return text, {"status": "answered", "origin": "apps", "sources": []}
+
+    monkeypatch.setattr(chat, "_web_part", web_part)
+    return calls
+
+
+def test_a_weak_library_match_skips_the_document_answer(library, elsewhere, monkeypatch):
+    monkeypatch.setattr("services.retrieval._rerank", lambda q, cands, top_k: [{**c, "rerank_score": 0.05} for c in cands][:top_k])
+    answer, _, sources = _ask(library["owner"], {"query": "When is the budget review?"})
+    assert library["prompts"] == []                                    # no model call to say "not in your documents"
+    assert chat.LIBRARY_EMPTY not in answer and "budget review is on Tuesday" in answer and sources == []
+    assert elsewhere[0]["chunks"] == []
+
+
+def test_a_question_for_an_app_goes_straight_to_the_apps(library, elsewhere, monkeypatch):
+    from services.connectors import apps_search
+
+    monkeypatch.setattr(apps_search, "ready_apps", lambda owner: ["calendar"])
+    answer, _, _ = _ask(library["owner"], {"query": "When is my budget meeting on the calendar?"})
+    assert library["searched"] == [] and library["prompts"] == []      # the documents weren't even searched
+    assert "budget review is on Tuesday" in answer and chat.LIBRARY_EMPTY not in answer
+
+
+def test_chosen_documents_are_always_answered_from(library, elsewhere, monkeypatch):
+    from services.connectors import apps_search
+
+    monkeypatch.setattr(apps_search, "ready_apps", lambda owner: ["calendar"])
+    monkeypatch.setattr("services.retrieval._rerank", lambda q, cands, top_k: [{**c, "rerank_score": 0.05} for c in cands][:top_k])
+    _ask(library["owner"], {"query": "When is the meeting?", "document_ids": [library["ids"]["lease"]]})
+    assert library["searched"] == ["lease"] and len(library["prompts"]) == 1
+
+
+def test_small_talk_in_a_new_chat_points_to_documents_and_apps(library, monkeypatch):
+    from services.connectors import apps_search
+
+    monkeypatch.setattr(apps_search, "ready_apps", lambda owner: ["notion", "calendar"])
+    answer, _, _ = _ask(library["owner"], {"query": "hi"})
+    assert "Notion, Google Calendar" in answer and "Recent documents" in answer and library["searched"] == []
+
+
+def test_filler_words_before_small_talk_are_still_small_talk(library):
+    from services.conversation import smalltalk_kind
+
+    assert smalltalk_kind("okay thanks") == "thanks" and smalltalk_kind("alright, see you") == "bye"
+    assert smalltalk_kind("okay what is the rent") is None
+    answer, _, _ = _ask(library["owner"], {"query": "okay thanks"})
+    assert answer.startswith("You're welcome") and library["searched"] == []
+
+
+def test_a_web_miss_with_nothing_above_it_does_not_say_also(library, monkeypatch):
+    monkeypatch.setattr("services.retrieval._rerank", lambda q, cands, top_k: [{**c, "rerank_score": 0.05} for c in cands][:top_k])
+    monkeypatch.setattr(chat.web_lookup, "gap", lambda *a, **k: ("q", False))
+    monkeypatch.setattr(chat.web_lookup, "enabled", lambda: True)
+    monkeypatch.setattr(chat.web_lookup, "lookup", lambda *a, **k: {"status": "nothing_found", "sources": [], "providers": [], "text": ""})
+    answer, _, _ = _ask(library["owner"], {"query": "What is the airspeed of a swallow?"})
+    assert chat.WEB_NOTHING_ALONE in answer and "also searched" not in answer

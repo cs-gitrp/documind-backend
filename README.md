@@ -309,8 +309,13 @@ anonymous, not a full account system.
 
 ### Connect
 
-Find your client id in the web app under **Settings → Connect an AI assistant**, which also shows these
-snippets with your values filled in.
+**Claude.ai, ChatGPT and other apps that sign in:** add a custom connector with the server URL
+`https://<backend>/mcp`. The app opens DocuMind's consent page; after **Allow** it gets a read-only token for that
+library (1 day, refreshed automatically, revocable under **Settings → Connect an AI assistant**). Search results,
+answers and fact-checks show as a card with their passages where the app supports MCP Apps.
+
+**With a key:** find your client id in the web app under **Settings → Connect an AI assistant**, which also shows
+these snippets with your values filled in.
 
 **Claude Code** (remote, over HTTP):
 

@@ -65,7 +65,8 @@ UNAVAILABLE = "[The language model is unavailable right now. Please try again.]"
 
 class ChatRequest(BaseModel):
     query:       str
-    document_id: str
+    document_id: str | None = None # one document; leave it out for a chat across documents (the new chat screen)
+    document_ids: list[str] | None = None  # that chat's chosen documents; none chosen = the whole library
     session_id:  str | None = None
     mode:        str = "rag"       # "rag" | "agent" | "auto" (C2: DocuMind picks, see services/routing.py)
     # HyDE is off by default: the retrieval benchmark (evals/benchmark) showed no gain once
@@ -76,6 +77,7 @@ class ChatRequest(BaseModel):
     language:    str | None = None # T4: from speech-to-text ('hi', 'en'); typed questions are detected
     level:       str = "standard"  # U2 reading level: simple | standard | expert
     web:         bool = True       # C4: look up what the document doesn't cover (the Settings switch turns it off)
+    notion:      bool = True       # connectors: this chat may look in the person's Notion (the composer's switch)
 
 
 @router.post("/")
@@ -101,6 +103,8 @@ def chat(
 
 
 def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Session):
+    if not req.document_id:
+        return _library_chat(req, request, x_client_id, db)
     # The document must be the caller's own or a shared demo document.
     doc = db.query(Document).filter(Document.id == req.document_id, visible_to(x_client_id)).first()
     if not doc:
@@ -188,6 +192,18 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
             yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
 
         return StreamingResponse(tracing.iterate_with_trace(trace, smalltalk_generate()), media_type="text/plain")
+    # Connectors: "is my Notion connected?" is answered from the real connection, not searched for.
+    from services.connectors import assistant as connector_assistant
+
+    status = connector_assistant.status_reply(x_client_id, req.query)
+    if status:
+        def status_generate():
+            yield pre + status
+            mid = _save_assistant_message(session_id, status, [], mode="connectors", trace_id=trace.trace_id, route=route_json)
+            yield f"\n⟦trace {_dumps({**trace.finish(output=status), 'message_id': mid})}⟧\n"
+            yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
+
+        return StreamingResponse(tracing.iterate_with_trace(trace, status_generate()), media_type="text/plain")
     question = turn.question     # what the answer step sees
     search = turn.search         # what retrieval uses (opinion phrasing removed)
     # A chat that opened with "hi" is titled by its first real question instead.
@@ -275,7 +291,7 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
             cov = _coverage(req.query, final, agent_sources)
             if cov:
                 yield f"\n⟦coverage {cov}⟧\n"
-            added, web_payload = yield from _web_part(req, turn, question, final, cov, _doc_passages(agent_sources))
+            added, web_payload = yield from _web_part(req, turn, question, final, cov, _doc_passages(agent_sources), owner=x_client_id)
             mid = _save_assistant_message(session_id, final + added, agent_sources, mode="agent", trace_id=trace.trace_id,
                                           route=route_json, coverage_json=cov, web_json=_dumps(web_payload) if web_payload else None)
             yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
@@ -415,7 +431,7 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
         cov = _coverage(req.query, final, sources) if final != UNAVAILABLE else None
         if cov:
             yield f"\n⟦coverage {cov}⟧\n"
-        added, web_payload = yield from _web_part(req, turn, question, final, cov, chunks)
+        added, web_payload = yield from _web_part(req, turn, question, final, cov, chunks, owner=x_client_id)
         mid = _save_assistant_message(session_id, final + added, sources, mode="rag", trace_id=trace.trace_id, route=route_json,
                                       coverage_json=cov, web_json=_dumps(web_payload) if web_payload else None)
         # Only clean answers are remembered: not a failure, not one the output guard had to change, and not one
@@ -491,7 +507,10 @@ def _coverage(question: str, answer: str, sources: list[dict]) -> str | None:
 
 
 WEB_LABEL = "**From the web** · not from your document"
+NOTION_LABEL = "**From your Notion** · not from your document"     # connectors: the Notion pilot
+APPS_LABEL = "**From your connected apps** · not from your document"  # connectors: Notion, Linear, Jira, Confluence
 WEB_NOTHING = "I also searched the web but found nothing reliable about this."
+WEB_NOTHING_ALONE = "I looked in your documents and on the web but found nothing reliable about this."
 WEB_DOWN = "I tried to look this up on the web, but web search isn't available right now."
 
 
@@ -509,23 +528,50 @@ def _doc_passages(srcs: list[dict]) -> list[dict]:
     return out
 
 
-def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks: list[dict]):
+def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks: list[dict], owner: str | None = None,
+              alone: bool = False):
     """
     C4: after the document's answer, look up what it doesn't cover. Yields stream pieces (a "searching" marker,
     the result marker, the labelled text); returns (text appended to the answer, ⟦web⟧ payload) or ("", None).
+
+    Connectors: when this owner's Notion is connected (and its read tools are Allowed), Notion is asked first, when
+    the document has a gap or the question mentions Notion; the web is searched only if Notion didn't answer. The
+    same ⟦web⟧ marker carries it, with origin "notion".
     """
-    if not (req.web and final and final != UNAVAILABLE and web_lookup.enabled()):
+    if not (final and final != UNAVAILABLE):
         return "", None
     found = web_lookup.gap(question, final, cov)
-    if not found:
-        return "", None
-    _, partial = found
-    yield f"\n⟦web {_dumps({'status': 'searching'})}⟧\n"
     rules = [LEVEL_RULES[turn.level]] if turn.level in LEVEL_RULES else []
     if turn.language != "en":
         from services.language import rule as language_rule
 
         rules.append(language_rule(turn.language))
+    from services.connectors import apps_search
+
+    apps = apps_search.ready_apps(owner) if getattr(req, "notion", True) else []
+    if apps and (found or apps_search.mentions_app(question)):
+        origin = "notion" if apps == ["notion"] else "apps"
+        yield f"\n⟦web {_dumps({'status': 'searching', 'origin': origin})}⟧\n"
+        try:
+            res = apps_search.lookup(owner, question, turn.search, doc_chunks, partial=found[1] if found else True,
+                                     extra_rules="\n".join(rules), doc_answer=final)
+        except Exception:  # noqa: BLE001  (connected apps are extra; never break an answer for them)
+            logger.exception("connected apps lookup failed")
+            res = {"status": "unavailable"}
+        if res.get("status") == "answered":
+            payload = {k: v for k, v in res.items() if k != "text"}
+            label = NOTION_LABEL if res.get("origin") == "notion" else APPS_LABEL
+            text = f"\n\n{label}\n\n{res['text']}"
+            yield f"\n⟦web {_dumps(payload)}⟧\n"
+            yield text
+            return text, payload
+        if not (found and req.web and web_lookup.enabled()):
+            yield f"\n⟦web {_dumps({'status': 'nothing_found', 'origin': origin, 'sources': []})}⟧\n"
+            return "", None
+    if not (req.web and web_lookup.enabled() and found):
+        return "", None
+    _, partial = found
+    yield f"\n⟦web {_dumps({'status': 'searching'})}⟧\n"
     try:
         # Only the question leaves the server: the standalone search text (follow-ups resolved, Hindi translated).
         # A partial answer goes to the model (not to the search provider) so it explains only what's missing.
@@ -534,7 +580,8 @@ def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks:
     except Exception:  # noqa: BLE001  (the web is extra; never break an answer for it)
         logger.exception("web lookup failed")
         res = {"status": "unavailable", "sources": [], "providers": [], "text": ""}
-    body = res["text"] if res["status"] == "answered" else WEB_NOTHING if res["status"] == "nothing_found" else WEB_DOWN
+    nothing = WEB_NOTHING_ALONE if alone else WEB_NOTHING          # alone: no answer above it to say "also" after
+    body = res["text"] if res["status"] == "answered" else nothing if res["status"] == "nothing_found" else WEB_DOWN
     payload = {k: v for k, v in res.items() if k != "text"}
     text = f"\n\n{WEB_LABEL}\n\n{body}"
     yield f"\n⟦web {_dumps(payload)}⟧\n"
@@ -599,8 +646,12 @@ def message_followups(message_id: str, x_client_id: str | None = Header(None), d
                 .filter(Message.session_id == msg.session_id, Message.role == "user", Message.created_at <= msg.created_at)
                 .order_by(Message.created_at.desc()).limit(1).scalar()) or ""
     passages = [{"chunk": s.get("text", ""), "page": s.get("page")} for s in json.loads(msg.sources or "[]") if s.get("text")]
+    # A chat across documents has no single document: suggest from the one its answer leaned on most.
+    doc_id = session.document_id or next((s.get("doc_id") for s in json.loads(msg.sources or "[]") if s.get("doc_id")), None)
+    if not doc_id:
+        return {"message_id": msg.id, "kind": "next", "questions": []}
     db.commit()            # don't hold a pooled connection through the LLM call (see the answer stream above)
-    result = followups.suggest(question, msg.content, passages, session.document_id)
+    result = followups.suggest(question, msg.content, passages, doc_id)
     msg.followups = json.dumps(result)
     db.commit()
     return {"message_id": msg.id, **result}
@@ -619,6 +670,7 @@ def get_sessions(x_client_id: str | None = Header(None), db: Session = Depends(g
     return [
         {
             "id": s.id, "title": s.title, "document_id": s.document_id,
+            "sources": (s.sources if s.sources == "all" else json.loads(s.sources)) if s.sources else None,
             "created_at": utc_iso(s.created_at),
             "updated_at": utc_iso(s.updated_at),
             "message_count": s.message_count,
@@ -671,3 +723,133 @@ def delete_session(
     db.query(ChatSession).filter(ChatSession.id == session_id).delete()
     db.commit()
     return {"success": True}
+
+
+# ─────────────────────────────────────────────
+#  CHATS ACROSS DOCUMENTS (the new chat screen)
+# ─────────────────────────────────────────────
+
+LIBRARY_EMPTY = "I cannot find this information in your documents."
+LIBRARY_NOWHERE = "I cannot find this information in your documents or your connected apps."
+MAX_LIBRARY_DOCS = 30
+
+
+def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Session):
+    """
+    A chat with no single document: it answers from the documents chosen for it, or from the whole library, and
+    then (like any chat) from Notion or the web when they don't cover the question. Retrieval pools every document
+    and reranks once (services/library_search.py); each citation names its document.
+    """
+    from services import library_search
+    from services.connectors import assistant as connector_assistant
+
+    check_and_count("answer", owner, request.client.host if request.client else None)
+    settings = rag_settings.effective(db, owner)                     # this visitor's own settings
+    top_k, temperature = settings["top_k"], settings["temperature"]
+    response_mode = "concise" if req.voice else settings["response_mode"]
+
+    history: list[dict] = []
+    if req.session_id:
+        session_row = _get_owned_session(db, req.session_id, owner)
+        session_id = session_row.id
+        history = _recent_history(db, session_id)
+        chosen = req.document_ids
+        if chosen is None and session_row.sources and session_row.sources != "all":
+            chosen = json.loads(session_row.sources)
+        if req.document_ids is not None:
+            session_row.sources = _dumps(req.document_ids) if req.document_ids else "all"
+            db.commit()
+    else:
+        session_id = str(uuid.uuid4())
+        chosen = req.document_ids
+        db.add(ChatSession(id=session_id, title=req.query[:60], document_id=None, client_id=owner,
+                           sources=_dumps(chosen) if chosen else "all"))
+        db.commit()
+
+    trace = tracing.RequestTrace("chat.library", user_id=tracing.anonymous_user(owner), session_id=session_id,
+                                 input={"query": req.query, "documents": len(chosen) if chosen else "all"})
+    tracing.bind(trace)
+    db.add(Message(id=str(uuid.uuid4()), session_id=session_id, role="user", content=req.query))
+    db.commit()
+
+    turn = prepare_turn(req.query, history, req.language)
+    turn.spoken = req.voice
+    turn.level = req.level if req.level in ("simple", "standard", "expert") else "standard"
+
+    def respond(text: str, mode: str):
+        def gen():
+            yield text
+            mid = _save_assistant_message(session_id, text, [], mode=mode, trace_id=trace.trace_id)
+            yield f"\n⟦trace {_dumps({**trace.finish(output=text), 'message_id': mid})}⟧\n"
+            yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
+        return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
+
+    from services.connectors import apps_search
+    from services.conversation import library_smalltalk_reply
+    from services.followups import MIN_RERANK
+
+    apps = apps_search.ready_apps(owner) if req.notion else []
+    if turn.smalltalk:
+        names = [connector_assistant.NAMES[a][0] for a in apps if a in connector_assistant.NAMES]
+        return respond(library_smalltalk_reply(turn.smalltalk, names, turn.language), "smalltalk")
+    status = connector_assistant.status_reply(owner, req.query)
+    if status:
+        return respond(status, "connectors")
+
+    question, search = turn.question, turn.search
+    # A chat with no document chosen: a question aimed at a connected app goes straight to the apps (no document
+    # search, no "not in your documents" line first); otherwise the library is searched, and when nothing in it is
+    # relevant enough the document answer (and its model call) is skipped for the apps and then the web.
+    open_chat = not chosen
+    to_apps = open_chat and bool(apps) and apps_search.mentions_app(question)
+    chunks: list[dict] = []
+    if not to_apps:
+        q = db.query(Document).filter(visible_to(owner), Document.status == "indexed")
+        q = q.filter(Document.id.in_(chosen)) if chosen else q.filter(Document.client_id == owner)
+        docs = q.order_by(Document.upload_date.desc()).limit(MAX_LIBRARY_DOCS).all()
+        chunks = library_search.search(docs, search, top_k=top_k) if docs else []
+        if open_chat and chunks and max(float(c.get("rerank_score", 0)) for c in chunks) < MIN_RERANK:
+            chunks = []                                       # nothing relevant: don't spend a model call saying so
+    sources = [
+        {"chunk_id": c["chunk_id"], "page": c["page"], "doc_id": c["doc_id"], "filename": c["doc_name"],
+         "score": round(c.get("rerank_score", c.get("rrf_score", 0)), 4), "rrf_score": round(c.get("rrf_score", 0), 4),
+         "rerank_score": round(c.get("rerank_score", 0), 4), "text": c["chunk"][:300], **passage_flags(c["chunk"])}
+        for c in chunks
+    ]
+
+    def generate():
+        if chunks:
+            messages, fence = build_messages(question, chunks, response_mode, turn=turn)
+            guarded = GuardedStream(stream_response(messages, temperature), chunks, fence)
+            try:
+                yield from guarded
+                final = guarded.report["text"]
+            except AllProvidersFailed as e:
+                logger.error("answer failed: %s", e)
+                final = UNAVAILABLE
+                yield f"\n{UNAVAILABLE}"
+            if guarded.report and guarded.needs_notice:
+                yield f"\n⟦guard {_dumps(guarded.notice())}⟧\n"
+        elif open_chat:
+            # nothing relevant in the library (or the question is for an app): straight to the apps, then the web,
+            # with no "not in your documents" line first; that line shows only if they find nothing either
+            added, web_payload = yield from _web_part(req, turn, question, LIBRARY_EMPTY, None, [], owner=owner, alone=True)
+            final = "" if added else (LIBRARY_NOWHERE if apps else LIBRARY_EMPTY)
+            if not added:
+                yield final
+            mid = _save_assistant_message(session_id, (final + added).lstrip(), [], mode="library", trace_id=trace.trace_id,
+                                          web_json=_dumps(web_payload) if web_payload else None)
+            yield f"\n⟦trace {_dumps({**trace.finish(output=final or added), 'message_id': mid})}⟧\n"
+            yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
+            return
+        else:
+            final = LIBRARY_EMPTY
+            yield final
+        added, web_payload = yield from _web_part(req, turn, question, final, None, chunks, owner=owner)
+        mid = _save_assistant_message(session_id, final + added, sources, mode="library", trace_id=trace.trace_id,
+                                      web_json=_dumps(web_payload) if web_payload else None)
+        yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
+        yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
+
+    return StreamingResponse(tracing.iterate_with_trace(trace, generate()), media_type="text/plain")
+

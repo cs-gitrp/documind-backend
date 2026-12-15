@@ -19,9 +19,12 @@ from routers import (
     account,
     artifacts,
     chat,
+    check,
+    connectors,
     documents,
     features,
     feedback,
+    mcp_oauth,
     pairing,
     search,
     settings,
@@ -32,14 +35,8 @@ from routers import eval as eval_router
 
 logger = logging.getLogger("documind")
 
-WEB_ORIGINS = [
-    "http://localhost:3000",
-    "https://documind-ai-ashy-ten.vercel.app",
-    "https://documind-ai-csdata294-3679s-projects.vercel.app",
-    "https://documind-79yy75tae-csdata294-3679s-projects.vercel.app",
-    # Extra frontends without a code change, e.g. CORS_ORIGINS=https://my-preview.vercel.app
-    *[o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()],
-]
+# the web app's origins: CORS, MCP, connector sign-in returns
+from config import WEB_ORIGINS  # noqa: E402
 
 # MCP is optional: a host can lack MCP 2.x (Hugging Face Spaces pin MCP 1.x for Gradio; app.py
 # installs 2.x at startup and sets DOCUMIND_DISABLE_MCP=1 if that fails). The rest of the API
@@ -160,13 +157,16 @@ if hasattr(signal, "SIGUSR1"):
 from services.account_middleware import AccountMiddleware  # noqa: E402
 
 app.add_middleware(AccountMiddleware)
+from services.mcp_oauth_gate import McpAuthGate  # noqa: E402
+
+app.add_middleware(McpAuthGate)          # /mcp without credentials: 401 naming the sign-in, so assistants offer it
 app.add_middleware(
     CORSMiddleware,
     allow_origins=WEB_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["Mcp-Session-Id", "Content-Disposition"],   # Content-Disposition: export file names (D3)
+    expose_headers=["Mcp-Session-Id", "Content-Disposition", "WWW-Authenticate"],   # Content-Disposition: export file names (D3)
 )
 
 app.include_router(search.router)
@@ -181,6 +181,9 @@ app.include_router(share.router)
 app.include_router(voice.router)
 app.include_router(pairing.router)
 app.include_router(account.router)
+app.include_router(connectors.router)
+app.include_router(check.router)
+app.include_router(mcp_oauth.router)
 app.router.routes.extend(MCP_ROUTES)   # Streamable HTTP MCP endpoint at /mcp
 
 

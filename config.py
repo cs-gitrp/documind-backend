@@ -16,3 +16,13 @@ DEFAULT_CHUNK_OVERLAP = 128
 DEFAULT_TOP_K = 5
 DEFAULT_TEMPERATURE = 0.7
 DEFAULT_RESPONSE_MODE = "detailed"
+
+# The web app's origins: CORS, the MCP endpoint, and where connector sign-ins may return to.
+WEB_ORIGINS = [
+    "http://localhost:3000",
+    "https://documind-ai-ashy-ten.vercel.app",
+    "https://documind-ai-csdata294-3679s-projects.vercel.app",
+    "https://documind-79yy75tae-csdata294-3679s-projects.vercel.app",
+    # Extra frontends without a code change, e.g. CORS_ORIGINS=https://my-preview.vercel.app
+    *[o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()],
+]

@@ -34,6 +34,10 @@ REASONING_HEADING = "My reasoning (not stated in the document)"
 _END = r"[\s!.?,:;)(\-~*^_]*(?:😊|🙂|👋|🙏|👍)?[\s!.?]*$"
 _SMALLTALK: list[tuple[str, re.Pattern]] = [
     ("greeting", re.compile(r"^\s*(hi+|hii+|hey+|hello+|helo|hola|yo|namaste|good\s+(morning|afternoon|evening|day))(\s+(there|all|everyone|documind|bot))?" + _END, re.I)),
+    # chatting rather than asking ("can you just talk to me?", seen by voice on 8 Dec): the same friendly steer
+    ("greeting", re.compile(r"^\s*(how are you( doing)?( today)?|how'?s it going|what'?s up|sup|"
+                            r"((can|could|will|would) you |please )?(just )?(talk|chat|speak) (to|with) me|"
+                            r"can we (just )?(talk|chat)|let'?s (just )?(talk|chat))" + _END, re.I)),
     ("thanks", re.compile(r"^\s*(thanks?|thank\s*you|thx|ty|tysm|thanks a lot|thank you so much|much appreciated)(\s+(so much|a lot|again))?" + _END, re.I)),
     ("bye", re.compile(r"^\s*(bye+|goodbye|good\s*bye|see\s*(you|ya)|cya|take care|good\s*night|that'?s all|that is all)(\s+(for now|then))?" + _END, re.I)),
     ("ack", re.compile(r"^\s*(ok(ay)?|k+|cool|great|nice|awesome|perfect|got it|understood|alright|sure|fine|wow|good|makes sense)" + _END, re.I)),
@@ -58,7 +62,14 @@ def smalltalk_kind(query: str) -> str | None:
     for kind, pattern in (*_SMALLTALK, *_SMALLTALK_HI):
         if pattern.match(q):
             return kind
+    # a filler word before it ("okay thanks", "oh great, thank you", "cool bye"): judge what follows
+    rest = _LEAD.sub("", q, count=1)
+    if rest != q and rest:
+        return smalltalk_kind(rest)
     return None
+
+
+_LEAD = re.compile(r"^\s*(ok(ay)?|oh|ah|alright|great|cool|nice|perfect|awesome|got it|sure|fine|good|accha|achha|theek hai)[\s,!.]+", re.I)
 
 
 def _title(filename: str) -> str:
@@ -99,6 +110,24 @@ def smalltalk_reply(kind: str, filename: str, lang: str = "en") -> str:
                 "so you can check every answer. Try a summary, a specific fact, or a comparison. "
                 "For multi-part questions, switch to Agent mode: it splits the question, searches for each "
                 "part and checks every claim against the text.",
+    }[kind]
+
+
+def library_smalltalk_reply(kind: str, apps: list[str], lang: str = "en") -> str:
+    """Small talk in a chat with no document chosen: no search runs; the reply says what DocuMind can answer from
+    and how to point the chat at a document. (Other languages keep the general reply.)"""
+    if lang != "en":
+        return smalltalk_reply(kind, "your documents", lang)
+    where = "your documents" + (f" and your connected apps ({', '.join(apps)})" if apps else "")
+    pick = ("To focus on one document, pick it under **Recent documents** or **From library**; to add one, "
+            "use **Upload**, **Link** or **Drive**.")
+    return {
+        "greeting": f"Hi! Ask me anything and I'll answer from {where}, citing where each part comes from. {pick}",
+        "thanks": f"You're welcome! Anything else you'd like to find in {where}?",
+        "bye": "Goodbye! This conversation is saved in History, so you can pick it up later.",
+        "ack": f"Glad that helps. Ask another question about {where}, or {pick[0].lower()}{pick[1:]}",
+        "help": f"I answer from {where} and cite the exact passages, so you can check every answer. When they don't "
+                f"cover a question, I can look it up on the web and label that part clearly. {pick}",
     }[kind]
 
 
