@@ -135,6 +135,12 @@ STATIC = {
                  "scope": "https://www.googleapis.com/auth/calendar.events",
                  # a refresh token so the link keeps working after the hour-long access token ends
                  "extra": {"access_type": "offline", "prompt": "consent", "include_granted_scopes": "true"}},
+    "github": {"env": ("GITHUB_ID", "GITHUB_SECRET"),        # the same GitHub OAuth app as sign-in (several redirect URIs)
+               "authorization_endpoint": "https://github.com/login/oauth/authorize",
+               "token_endpoint": "https://github.com/login/oauth/access_token",
+               # repo: issues, pull requests and docs in private repositories too (GitHub has no read-only issues scope)
+               "scope": "repo",
+               "extra": {"allow_signup": "false"}},
 }
 
 

@@ -137,6 +137,10 @@ def callback(cid: str, request: Request, code: str = "", state: str = "", error:
         from services.connectors import calendar
 
         tokens["workspace"] = calendar.label_for(tokens["access_token"])
+    if c.id == "github" and not tokens.get("workspace"):
+        from services.connectors import github
+
+        tokens["workspace"] = github.login_for(tokens["access_token"])
     store.save_link(owner, c.id, tokens, tokens.get("workspace"))
     store.log(owner, c.id, "connect", "ok", f"Connected {c.name}" + (f" ({tokens['workspace']})" if tokens.get("workspace") else ""))
     return _back(back, connector=c.id, connected="1")
@@ -331,6 +335,15 @@ def linear_teams(x_client_id: str | None = Header(None)):
     return {"teams": _app_call(owner, "linear", lambda: tasks.linear_teams(owner))}
 
 
+@router.get("/github/repos")
+def github_repos(x_client_id: str | None = Header(None)):
+    from services.connectors import github
+
+    owner = _owner(x_client_id)
+    _connectable("github")
+    return {"repos": _app_call(owner, "github", lambda: github.repos(owner))}
+
+
 @router.get("/atlassian/sites")
 def jira_sites(x_client_id: str | None = Header(None)):
     from services.connectors import tasks
@@ -355,6 +368,7 @@ class TaskIn(BaseModel):
     due: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     team: str | None = Field(default=None, max_length=100)        # Linear
     site: str | None = Field(default=None, max_length=200)        # Jira cloud id
+    repo: str | None = Field(default=None, max_length=150)        # GitHub owner/name
     project: str | None = Field(default=None, max_length=50)      # Jira project key
 
 
@@ -364,13 +378,21 @@ def create_task(cid: str, body: TaskIn, x_client_id: str | None = Header(None)):
     from services.connectors import tasks
 
     owner = _owner(x_client_id)
-    if cid not in ("linear", "atlassian"):
-        raise HTTPException(404, "Tasks can go to Linear or Jira.")
+    if cid not in ("linear", "atlassian", "github"):
+        raise HTTPException(404, "Tasks can go to Linear, Jira or GitHub.")
     c = _connectable(cid)
-    tool = tasks.LINEAR_CREATE if cid == "linear" else tasks.JIRA_CREATE
-    if store.rules(owner, cid).get(tool) == "off":
+    tool = {"linear": tasks.LINEAR_CREATE, "atlassian": tasks.JIRA_CREATE, "github": "issue"}[cid]
+    # GitHub's tools are DocuMind's own (with defaults); Linear's and Jira's are discovered (stored rules only)
+    off = connectors.mode(owner, cid, tool) == "off" if cid == "github" else store.rules(owner, cid).get(tool) == "off"
+    if off:
         raise HTTPException(403, f"Creating in {c.name} is switched off in Connectors → {c.name}.")
-    if cid == "linear":
+    if cid == "github":
+        from services.connectors import github
+
+        if not body.repo:
+            raise HTTPException(400, "Choose a GitHub repository.")
+        make = lambda: github.create_issue(owner, body.repo, body.title, body.description)  # noqa: E731
+    elif cid == "linear":
         if not body.team:
             raise HTTPException(400, "Choose a Linear team.")
         make = lambda: tasks.linear_create(owner, body.title, body.description, body.team, body.due)  # noqa: E731
