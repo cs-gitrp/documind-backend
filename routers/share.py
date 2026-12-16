@@ -6,6 +6,8 @@ POST   /api/share                       {session_id} -> the conversation's link 
 GET    /api/share?session_id=…          the existing link, or null
 DELETE /api/share/{share_id}            revoke (the link 404s immediately)
 GET    /api/share/{share_id}            public, read-only: no client id needed, the id is the secret
+GET    /api/share/{share_id}/artifacts/{artifact_id}        a generated page or picture IN that conversation
+POST   /api/share/{share_id}/artifacts/{artifact_id}/view   its signed, sandboxed page link (Visuals 2)
 """
 
 from __future__ import annotations
@@ -85,3 +87,36 @@ def view_share(share_id: str, db: Session = Depends(get_db)):
     if session is None:
         raise HTTPException(404, "This link was turned off or never existed")
     return export.conversation(db, session)
+
+
+def _shared_artifact(db: Session, share_id: str, artifact_id: str):
+    from models.database import DocArtifact
+
+    row = db.query(ShareLink).filter(ShareLink.id == share_id).first()
+    # only what the shared conversation itself shows: a share link is no key to the rest of the library
+    if row is None or artifact_id not in export.shared_artifact_ids(db, row.session_id):
+        raise HTTPException(404, "Not found")
+    art = db.query(DocArtifact).filter(DocArtifact.id == artifact_id, DocArtifact.kind.in_(("page", "illustration"))).first()
+    if art is None:
+        raise HTTPException(404, "Not found")
+    return art
+
+
+@router.get("/api/share/{share_id}/artifacts/{artifact_id}")
+def shared_artifact(share_id: str, artifact_id: str, db: Session = Depends(get_db)):
+    from services import artifacts
+
+    out = artifacts.to_dict(_shared_artifact(db, share_id, artifact_id))
+    if out.get("payload") and "html" in out["payload"]:
+        out["payload"] = {k: v for k, v in out["payload"].items() if k != "html"}    # the page itself comes by link
+    return out
+
+
+@router.post("/api/share/{share_id}/artifacts/{artifact_id}/view")
+def shared_page_view(share_id: str, artifact_id: str, db: Session = Depends(get_db)):
+    from services import page_maker
+
+    art = _shared_artifact(db, share_id, artifact_id)
+    if art.kind != "page" or art.status != "ready":
+        raise HTTPException(409, "This page isn't ready.")
+    return {"path": f"/api/pages/{artifact_id}?t={page_maker.view_token(artifact_id)}", "expires_in": page_maker.VIEW_TTL}

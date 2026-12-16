@@ -138,3 +138,41 @@ def test_a_page_is_served_sandboxed_only_with_a_fresh_signed_link(monkeypatch):
     assert c.get(f"/api/pages/{aid}?t=1.forged").status_code == 403
     expired = pages.view_token(aid, now=0)
     assert c.get(f"/api/pages/{aid}?t={expired}").status_code == 403
+
+
+def test_a_shared_conversation_shows_its_visuals_and_opens_only_its_own_pages():
+    from fastapi.testclient import TestClient
+
+    from main import app
+    from models.database import ChatSession, DocArtifact, Message, ShareLink
+
+    db = SessionLocal()
+    d = Document(id=str(uuid.uuid4()), filename="s.pdf", file_type="pdf", status="indexed", client_id="pages-share")
+    mine = DocArtifact(doc_id=d.id, kind="page", params_hash="s1", status="ready", client_id="pages-share",
+                       payload=json.dumps({"title": "T", "html": "<!DOCTYPE html><html><body><h1>T</h1></body></html>", "stats": {}}))
+    other = DocArtifact(doc_id=d.id, kind="page", params_hash="s2", status="ready", client_id="pages-share",
+                        payload=json.dumps({"title": "Other", "html": "<html></html>"}))
+    s = ChatSession(id=str(uuid.uuid4()), title="t", document_id=d.id, client_id="pages-share")
+    db.add_all([d, mine, other, s])
+    db.commit()
+    diagram = {"kind": "diagram", "title": "D", "layout": "tree", "groups": [], "links": [], "verified": True, "dropped": 0}
+    db.add_all([Message(id=str(uuid.uuid4()), session_id=s.id, role="assistant", content="Making it.",
+                        visual=json.dumps({"kind": "page", "artifact_id": mine.id, "style": "explainer", "topic": "x", "title": "Explainer"})),
+                Message(id=str(uuid.uuid4()), session_id=s.id, role="assistant", content="**D**", visual=json.dumps(diagram))])
+    share = ShareLink(id="share-" + uuid.uuid4().hex[:8], session_id=s.id, client_id="pages-share")
+    db.add(share)
+    db.commit()
+    sid, mine_id, other_id, share_id = s.id, mine.id, other.id, share.id
+    db.close()
+    c = TestClient(app)
+    conv = c.get(f"/api/share/{share_id}").json()
+    kinds = [m.get("visual", {}).get("kind") for m in conv["messages"]]
+    assert kinds == ["page", "diagram"]
+    art = c.get(f"/api/share/{share_id}/artifacts/{mine_id}").json()
+    assert art["status"] == "ready" and "html" not in art["payload"] and art["payload"]["title"] == "T"
+    path = c.post(f"/api/share/{share_id}/artifacts/{mine_id}/view").json()["path"]
+    assert "<h1>T</h1>" in c.get(path).text
+    assert c.get(f"/api/share/{share_id}/artifacts/{other_id}").status_code == 404       # not in this conversation
+    assert c.post(f"/api/share/{share_id}/artifacts/{other_id}/view").status_code == 404
+    assert c.get(f"/api/share/nope/artifacts/{mine_id}").status_code == 404
+    assert sid
