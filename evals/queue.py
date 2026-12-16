@@ -188,6 +188,7 @@ class State:
             (self.dir / "STATUS.md").write_text(self.status(), encoding="utf-8")
             try:
                 (self.dir / "REPORT.md").write_text(report.markdown(self.dir), encoding="utf-8")
+                (self.dir / "REPORT.json").write_text(report.as_json(self.dir), encoding="utf-8")   # the Benchmarks page reads this
             except Exception as e:  # noqa: BLE001  the progress matters more than its table
                 print(f"::warning::no report: {type(e).__name__}: {e}", flush=True)
             if (self.dir / ".git").exists():

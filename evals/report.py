@@ -92,27 +92,62 @@ def measures(job: str, d: dict) -> list[tuple[str, int, int]]:
     return []
 
 
-def markdown(state_dir: Path) -> str:
+_VARIANT = re.compile(r"^(?P<feature>[^(:]+?)\s*(?:\((?P<variant>[^)]*)\))?$")
+
+
+def rows(state_dir: Path) -> list[dict]:
+    """Every published measure of every finished eval, as data: the Benchmarks page and REPORT.md both come from this.
+    A row is {feature, variant, measure, k, n, lo, hi, models, date, code, job}, or for a count with no fixed total
+    (findings nobody planted) {feature, variant, measure, count, of, unit, ...} without k, n, lo and hi."""
     from evals.queue import JOBS
 
     jobs = json.loads((state_dir / "queue.json").read_text(encoding="utf-8"))
-    lines = ["# Eval report", "", "| Measured | Result | 95% interval | Models that wrote the output | Date | Code |", "|---|---|---|---|---|---|"]
+    out: list[dict] = []
     for job in JOBS:
         row = jobs.get(job.mark, {})
         path = state_dir / "results" / job.writes
         if row.get("state") != "done" or not path.exists():
             continue
         d = json.loads(path.read_text(encoding="utf-8"))
-        models = ", ".join(sorted({re.sub(r"^.*[:/]", "", m) for m in d.get("models", []) if m})) or "see the result file"
-        held = " (unseen documents)" if job.name.endswith("heldout") else ""
+        meta = {"models": sorted({re.sub(r"^.*[:/]", "", m) for m in d.get("models", []) if m}),
+                "date": row.get("at", "")[:10], "code": row.get("code", ""), "job": job.name}
+        held = "unseen documents" if job.name.endswith("heldout") else None
+
+        def split(name: str) -> tuple[str, str | None, str]:
+            head, _, measure = name.partition(": ")
+            m = _VARIANT.match(head.strip())
+            variants = [v for v in ((m["variant"] if m else None), held) if v]
+            return (m["feature"].strip() if m else head), ", ".join(variants) or None, measure
+
         if job.name.startswith("consistency"):
             # Not "x% of findings were right": that share depends on how many contradictions we planted.
-            lines.append(f"| Contradiction finder: findings we did not plant (false alarms, or real ones in the source){held} | "
-                         f"{d['unseeded_findings']} in {d['documents']} documents | | see the result file | {row.get('at', '')[:10]} | {row.get('code', '')} |")
+            feature, variant, _ = split("Contradiction finder: x")
+            out.append({"feature": feature, "variant": variant, "measure": "findings we did not plant (false alarms, or real ones in the source)",
+                        "count": d["unseeded_findings"], "of": d["documents"], "unit": "documents", **meta})
         for what, k, n in measures(job.name, d):
             if n:
+                feature, variant, measure = split(what)
                 lo, hi = wilson(k, n)
-                lines.append(f"| {what}{held} | {k} of {n} ({k / n:.0%}) | {lo:.0%} to {hi:.0%} | {models} | {row.get('at', '')[:10]} | {row.get('code', '')} |")
+                out.append({"feature": feature, "variant": variant, "measure": measure, "k": k, "n": n,
+                            "lo": round(lo, 4), "hi": round(hi, 4), **meta})
+    return out
+
+
+def as_json(state_dir: Path) -> str:
+    return json.dumps({"judge": "gpt-oss-120b", "rows": rows(state_dir)}, indent=1, ensure_ascii=False) + "\n"
+
+
+def markdown(state_dir: Path) -> str:
+    lines = ["# Eval report", "", "| Measured | Result | 95% interval | Models that wrote the output | Date | Code |", "|---|---|---|---|---|---|"]
+    for r in rows(state_dir):
+        name = r["feature"] + (f" ({r['variant']})" if r["variant"] and r["variant"] != "unseen documents" else "")
+        held = " (unseen documents)" if r["variant"] and "unseen documents" in r["variant"] else ""
+        models = ", ".join(r["models"]) or "see the result file"
+        if "count" in r:
+            lines.append(f"| {name}: {r['measure']}{held} | {r['count']} in {r['of']} {r['unit']} | | see the result file | {r['date']} | {r['code']} |")
+        else:
+            lines.append(f"| {name}: {r['measure']}{held} | {r['k']} of {r['n']} ({r['k'] / r['n']:.0%}) | {r['lo']:.0%} to {r['hi']:.0%} | "
+                         f"{models} | {r['date']} | {r['code']} |")
     lines += ["", "Statements are judged by gpt-oss-120b (\"yes\" or \"partial\" counts as backed). Not listed: evals still to run."]
     return "\n".join(lines) + "\n"
 
@@ -120,4 +155,6 @@ def markdown(state_dir: Path) -> str:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--state", type=Path, required=True)
-    print(markdown(ap.parse_args().state))
+    ap.add_argument("--json", action="store_true", help="the rows as JSON (REPORT.json) instead of the Markdown table")
+    a = ap.parse_args()
+    print(as_json(a.state) if a.json else markdown(a.state), end="")

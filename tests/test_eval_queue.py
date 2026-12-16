@@ -137,3 +137,27 @@ def _report(folder, state):
 
     (folder / "queue.json").write_text(json.dumps(state.jobs), encoding="utf-8")
     return report.markdown(folder)
+
+
+def test_the_report_rows_name_each_feature_and_its_variant_for_the_benchmarks_page(tmp_path):
+    import json
+
+    from evals import report
+
+    state = Q.State(tmp_path)
+    for name, data in (("compare_rewritten", {"long_held": {"points": 28, "found": 24, "rows": 23, "invented": 0}, "models": ["gemini:x"]}),
+                       ("consistency_heldout", {"documents": 6, "unseeded_findings": 3, "statements": {"planted": 56, "found": 39}})):
+        job = next(j for j in Q.JOBS if j.name == name)
+        out = tmp_path / "results" / job.writes
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(data), encoding="utf-8")
+        state.jobs[job.mark] = {"state": "done", "at": "2026-12-15 05:45 UTC", "code": "3c11b27"}
+    (tmp_path / "queue.json").write_text(json.dumps(state.jobs), encoding="utf-8")
+    rows = json.loads(report.as_json(tmp_path))["rows"]
+    found = next(r for r in rows if r["measure"] == "differences found")
+    assert (found["feature"], found["variant"], found["k"], found["n"]) == ("Compare", "different documents, long, held out", 24, 28)
+    assert 0.68 < found["lo"] < found["hi"] < 0.95 and found["date"] == "2026-12-15" and found["models"] == ["x"]
+    unplanted = next(r for r in rows if "count" in r)
+    assert (unplanted["feature"], unplanted["variant"], unplanted["count"], unplanted["of"]) == ("Contradiction finder", "unseen documents", 3, 6)
+    planted = next(r for r in rows if r["measure"] == "planted contradicting statements found")
+    assert planted["variant"] == "unseen documents" and "k" in planted
