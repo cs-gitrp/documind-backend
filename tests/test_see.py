@@ -369,3 +369,54 @@ def test_a_diagram_with_too_little_left_falls_back_to_text(monkeypatch):
     scene = visual.Scene(title="x", layout="layers", groups=[visual.Group(id="g1", title="A", boxes=[visual.Box(id="b1", title="One", cites=[1])])])
     monkeypatch.setattr(structured, "generate", _gen(scene))
     assert visual.build("diagram of it", P) is None
+
+
+def test_a_follow_up_edits_the_diagram_above(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    import routers.chat as chat
+    from main import app
+    from services import brief, intent
+
+    extra = {"chunk": "Paid claims are archived for seven years.", "page": 3, "chunk_id": 2}
+    monkeypatch.setenv("FEATURE_ANSWER_CACHE", "0")
+    monkeypatch.setattr(intent, "classify", lambda text: intent.Intent("visual", 0.9, "model", 1.0))
+    found = list(P)                                   # what search returns: the first question finds P only
+    monkeypatch.setattr(chat, "retrieve_hybrid", lambda *a, **k: [{**p, "rerank_score": 0.9, "rrf_score": 0.02} for p in found])
+    monkeypatch.setattr(brief, "load_chunks", lambda doc_id, *a, **k: [*P, extra])
+    scene = visual.Scene(title="Claims", layout="layers", groups=[
+        visual.Group(id="g1", title="Customer", boxes=[visual.Box(id="b1", title="Claim form", cites=[1]), visual.Box(id="b2", title="Deadline", cites=[1])]),
+        visual.Group(id="g2", title="Insurer", boxes=[visual.Box(id="b3", title="Review", cites=[1])])])
+    monkeypatch.setattr(structured, "generate", _gen(scene))
+    db = SessionLocal()
+    d = Document(id=str(uuid.uuid4()), filename="p.txt", file_type="txt", status="indexed", client_id="see-edit")
+    db.add(d)
+    db.commit()
+    doc_id = d.id
+    db.close()
+    c = TestClient(app)
+    h = {"X-Client-Id": "see-edit"}
+    body = c.post("/api/chat/", json={"query": "draw the architecture", "document_id": doc_id, "mode": "auto"}, headers=h).text
+    sid = body.split("__SESSION_ID__", 1)[1].split("__SOURCES__", 1)[0]
+    first = json.loads(body.split("__SOURCES__", 1)[1])
+
+    # a layout change: the same checked diagram, no model call
+    monkeypatch.setattr(structured, "generate", lambda *a, **k: pytest.fail("no model call for a layout change"))
+    body = c.post("/api/chat/", json={"query": "make it a tree", "document_id": doc_id, "session_id": sid, "mode": "auto"}, headers=h).text
+    v = json.loads(body.split("⟦visual ", 1)[1].split("⟧", 1)[0])
+    assert v["layout"] == "tree" and v["revised"] and [g["id"] for g in v["groups"]] == ["g1", "g2"]
+    assert "Editing the diagram above" in body
+
+    # a content edit: the old passages first (same numbers), the new one after; the model sees the current diagram
+    seen = {}
+
+    def revise(schema, task, passages, **k):
+        seen.update(task=task, passages=passages)
+        return structured.Result(data=scene.model_copy(update={"layout": "tree"}), verified=True)
+
+    monkeypatch.setattr(structured, "generate", revise)
+    found[:] = [extra, *P]                            # the edit's search also finds the archive passage
+    body = c.post("/api/chat/", json={"query": "add the archive step", "document_id": doc_id, "session_id": sid, "mode": "auto"}, headers=h).text
+    assert [p["chunk_id"] for p in seen["passages"]][: len(first)] == [s["chunk_id"] for s in first]
+    assert seen["passages"][-1]["chunk_id"] == 2 and '"id": "b3"' in seen["task"] and "add the archive step" in seen["task"]
+    assert json.loads(body.split("⟦visual ", 1)[1].split("⟧", 1)[0])["revised"] is True
