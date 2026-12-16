@@ -415,6 +415,23 @@ hides what the backend can't serve. Lets each feature ship dark, then go live.
 | M3 retrieval | `all-MiniLM-L6-v2` (current, Apache) | synthetic question–passage pairs from public docs outside the benchmark corpus; hard negatives from BM25 | MultipleNegativesRanking loss | ONNX, CPU (drop-in) | recall@5, MRR on validation; benchmark once at the end |
 | M4 entities | `urchade/gliner_multi-v2.1` (Apache) zero-shot; fine-tune only if precision is low | labelled sample from our docs | optional | ONNX/CPU | precision/recall on labelled sample |
 
+**M3 as built (8 Dec 2026):** 888 (question, passage, BM25 hard negative) triples from 12 training-corpus documents,
+two questions per passage by vetted LLMs (one specific, one in everyday words avoiding the passage's terms);
+MultipleNegativesRankingLoss, 3 epochs on a Kaggle T4 (23 s); ONNX export identical to PyTorch (max cosine drift 1e-7).
+Validation: 146 questions on 3 held-out documents, searched over all 1,364 of their chunks.
+
+| M3 measured | Base all-MiniLM-L6-v2 | M3 |
+|---|---|---|
+| Dense recall@5 / MRR@10, held-out docs | 53.4% / 0.403 | **64.4% / 0.477** |
+| App search (dense + BM25 + rerank) recall@5, held-out docs | 72.6% | 74.0% (diff +1.4 pts, 95% CI [0.0, +3.4]) |
+| Benchmark once, production config Hit@1 / Hit@5 / MRR@5 | 0.88 / 0.98 / 0.92 | 0.88 / 0.98 / 0.92 |
+| Benchmark once, dense only Hit@1 / Hit@5 | 0.46 / 0.83 | 0.65 / 0.88 |
+
+Decision: **base model stays the default.** The reranker recovers what M3 adds to dense search, so production search is
+unchanged, and switching embedders means re-indexing every stored document. M3 is available with `EMBED_MODEL`
+(Hub `cs-hug/documind-retrieval` once published) for dense-only use; `evals/benchmark` takes `BENCH_INDEX_DIR` and
+stamps indexes with the embedder.
+
 Pipeline: notebooks in `training/` (data generation, training, ONNX export, eval), experiments tracked with
 the existing MLflow tracker, models pushed to the Hub under `cs-hug/` with model cards (data, metrics vs
 baseline, limits, licence). The backend downloads pinned revisions at startup (same as today's models).

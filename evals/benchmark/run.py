@@ -23,7 +23,7 @@ from pathlib import Path
 
 BENCH = Path(__file__).resolve().parent
 ROOT = BENCH.parents[1]
-INDEX_DIR = BENCH / ".index"
+INDEX_DIR = Path(os.getenv("BENCH_INDEX_DIR") or BENCH / ".index")     # another folder per embedder (M3)
 CACHE_DIR = BENCH / ".cache"
 # Must be set before anything imports config / services.
 os.environ["INDEX_DIR"] = str(INDEX_DIR)
@@ -77,7 +77,11 @@ def build_indexes(force: bool = False) -> None:
 
     INDEX_DIR.mkdir(parents=True, exist_ok=True)
     stamp = INDEX_DIR / "params.json"
+    from services.embeddings import REPO, model_id
+
     want = {"chunk_size": CHUNK_SIZE, "chunk_overlap": CHUNK_OVERLAP}
+    if model_id() != REPO:                  # indexes from one embedder are useless to another
+        want["embed_model"] = model_id()
     fresh = stamp.exists() and json.loads(stamp.read_text()) == want
     for path in sorted(CORPUS_DIR.iterdir()):
         if path.suffix.lower() not in DOC_TYPES:

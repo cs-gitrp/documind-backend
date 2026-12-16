@@ -1,0 +1,113 @@
+{
+  "base_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "data": {
+    "train_pairs": 888,
+    "train_docs": 12,
+    "val_questions": 146,
+    "val_docs": [
+      "p970.pdf",
+      "NIST.SP.800-61r3.pdf",
+      "pg1661.txt"
+    ],
+    "val_chunks": 1364,
+    "teachers": "gpt-oss-120b, gemini-3.5-flash-lite, gpt-oss-20b (vetted, see training/common.py)"
+  },
+  "training": {
+    "loss": "MultipleNegativesRankingLoss + one BM25 hard negative",
+    "epochs": 3,
+    "batch": 64,
+    "lr": 2e-05,
+    "hardware": "Kaggle T4",
+    "train_seconds": 23.3,
+    "final_loss": 1.379
+  },
+  "dense_heldout": {
+    "base": {
+      "recall@5": 0.5342,
+      "mrr@10": 0.4028
+    },
+    "m3": {
+      "recall@5": 0.6438,
+      "mrr@10": 0.4773
+    }
+  },
+  "app_pipeline_heldout": {
+    "recall@5": {
+      "base": 0.726,
+      "m3": 0.7397,
+      "diff": 0.0137,
+      "ci95": [
+        0.0,
+        0.0342
+      ]
+    },
+    "mrr@5": {
+      "base": 0.6006,
+      "m3": 0.6063,
+      "diff": 0.0057,
+      "ci95": [
+        -0.008,
+        0.024
+      ]
+    },
+    "per_doc": {
+      "NIST.SP.800-61r3.pdf": {
+        "base": 0.837,
+        "m3": 0.857,
+        "questions": 49
+      },
+      "p970.pdf": {
+        "base": 0.68,
+        "m3": 0.7,
+        "questions": 50
+      },
+      "pg1661.txt": {
+        "base": 0.66,
+        "m3": 0.66,
+        "questions": 47
+      }
+    }
+  },
+  "benchmark_once": {
+    "note": "evals/benchmark, run once at the end (no LLM configs)",
+    "base": {
+      "dense": {
+        "hit@1": 0.46,
+        "hit@5": 0.83,
+        "mrr@5": 0.62
+      },
+      "hybrid": {
+        "hit@1": 0.6,
+        "hit@5": 0.9,
+        "mrr@5": 0.71
+      },
+      "hybrid_rerank": {
+        "hit@1": 0.88,
+        "hit@5": 0.98,
+        "mrr@5": 0.92
+      }
+    },
+    "m3": {
+      "dense": {
+        "hit@1": 0.65,
+        "hit@5": 0.88,
+        "mrr@5": 0.75
+      },
+      "hybrid": {
+        "hit@1": 0.71,
+        "hit@5": 0.9,
+        "mrr@5": 0.79
+      },
+      "hybrid_rerank": {
+        "hit@1": 0.88,
+        "hit@5": 0.98,
+        "mrr@5": 0.92
+      }
+    }
+  },
+  "onnx": {
+    "max_cosine_drift_vs_pytorch": 1.19e-07,
+    "size_mb": 91.0
+  },
+  "decision": "Not the default. The app's production search (dense + BM25 + rerank) is unchanged on the benchmark (Hit@1 0.88 both) and +1.4 points recall@5 on held-out documents with a 95% interval that includes zero, while switching embedders means re-indexing every stored document. Available with EMBED_MODEL for dense-only use."
+}
