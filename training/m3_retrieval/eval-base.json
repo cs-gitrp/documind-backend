@@ -1,0 +1,738 @@
+{
+ "model": "sentence-transformers/all-MiniLM-L6-v2",
+ "questions": 146,
+ "recall@5": 0.726,
+ "mrr@5": 0.6006,
+ "rows": [
+  {
+   "query": "Does a student reduce qualified tuition by the amount of an emergency financial aid grant for the American opportunity tax credit?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "Do I have to subtract emergency college grant money from my tuition costs when claiming school tax credits?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "When is the earliest the IRS can issue refunds for returns claiming the EITC?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What is the absolute soonest the government will send out money for tax forms that include the working family credit?",
+   "doc": "p970.pdf",
+   "rank": null
+  },
+  {
+   "query": "Can I deduct all my travel expenses if my trip is mainly personal?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What can I write off on my taxes if I take a vacation that includes a work seminar?",
+   "doc": "p970.pdf",
+   "rank": 4
+  },
+  {
+   "query": "What is the maximum yearly contribution allowed for the account, excluding rollovers?",
+   "doc": "p970.pdf",
+   "rank": null
+  },
+  {
+   "query": "How much money am I allowed to put into this education savings plan each year?",
+   "doc": "p970.pdf",
+   "rank": null
+  },
+  {
+   "query": "What is the standard mileage deduction rate for driving to work-related education in 2025?",
+   "doc": "p970.pdf",
+   "rank": 3
+  },
+  {
+   "query": "How much per mile can I write off for driving to classes next year?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What percentage of the American opportunity credit may be refundable?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "How much of that school tax break can I get back as cash if I don't owe taxes?",
+   "doc": "p970.pdf",
+   "rank": null
+  },
+  {
+   "query": "What proportion of taxpayers choose to receive their refunds using direct deposit?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "How many people out of ten get their money sent straight to their bank?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "Can I deduct travel expenses for improving my French language skills on sabbatical?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "Can I write off a trip I took to Europe just to practice speaking a foreign language?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What degree and coursework do beginning secondary school teachers need under state law?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What credentials and college classes do new high school instructors need to get hired?",
+   "doc": "p970.pdf",
+   "rank": null
+  },
+  {
+   "query": "What is the maximum duration of a work absence to be considered temporary for educational purposes?",
+   "doc": "p970.pdf",
+   "rank": 2
+  },
+  {
+   "query": "How long can someone take off from their job to study before it stops counting as a short break?",
+   "doc": "p970.pdf",
+   "rank": 4
+  },
+  {
+   "query": "Where does an employer report reimbursements paid under a nonaccountable plan?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "If my boss pays me back for schooling that helps me switch careers, do I have to pay taxes on that money?",
+   "doc": "p970.pdf",
+   "rank": null
+  },
+  {
+   "query": "What are the three conditions required for a scholarship applied to nonqualified expenses?",
+   "doc": "p970.pdf",
+   "rank": null
+  },
+  {
+   "query": "Can I use my financial aid award to pay for general living costs instead of tuition?",
+   "doc": "p970.pdf",
+   "rank": null
+  },
+  {
+   "query": "How long can you be banned from claiming the American opportunity credit for improper conduct?",
+   "doc": "p970.pdf",
+   "rank": 2
+  },
+  {
+   "query": "What happens if you file your taxes without getting the proper identification number on time?",
+   "doc": "p970.pdf",
+   "rank": null
+  },
+  {
+   "query": "What is the maximum tuition expense amount allowed for educational therapies for students with disabilities?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What is the most money allowed to pay for special learning help for disabled kids?",
+   "doc": "p970.pdf",
+   "rank": 5
+  },
+  {
+   "query": "How do you calculate adjusted qualified education expenses for a student in 2025?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What should I do if a school gives me money back after I already filed my taxes?",
+   "doc": "p970.pdf",
+   "rank": null
+  },
+  {
+   "query": "What is the total contribution limit for all Coverdell ESAs for a single beneficiary in 2025?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What is the maximum amount people can put into a child's education savings accounts in a year?",
+   "doc": "p970.pdf",
+   "rank": null
+  },
+  {
+   "query": "What tax form must I attach next year if my credit was previously denied?",
+   "doc": "p970.pdf",
+   "rank": 3
+  },
+  {
+   "query": "What paperwork do I need to file next if the government rejected my tuition tax break last year?",
+   "doc": "p970.pdf",
+   "rank": null
+  },
+  {
+   "query": "Can I claim a tax credit without receiving a Form 1098-T?",
+   "doc": "p970.pdf",
+   "rank": 2
+  },
+  {
+   "query": "How do I get a tax break for school if the college never sent me my paperwork?",
+   "doc": "p970.pdf",
+   "rank": null
+  },
+  {
+   "query": "Can I deduct higher education expenses on my income tax return and also claim an American opportunity credit?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "Can I use the same college costs to get both a tax write-off and a tuition discount?",
+   "doc": "p970.pdf",
+   "rank": 2
+  },
+  {
+   "query": "What must qualified education expenses be reduced by when calculating AQEE?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What needs to be subtracted from school cost totals to figure out this specific tax deduction?",
+   "doc": "p970.pdf",
+   "rank": null
+  },
+  {
+   "query": "How do I apply for an online payment agreement to pay taxes in monthly installments?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What can I do if I am unable to pay what I owe right now?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "Which years are covered by the American Rescue Plan Act of 2021 regarding student loan forgiveness modifications?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What years does the recent COVID relief law cover for getting rid of college debt without paying taxes?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What tax consequences occur when changing a qualified tuition program's designated beneficiary to a family member?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "Will I owe extra taxes if I take money out of my retirement account before age fifty-nine and a half to pay for school?",
+   "doc": "p970.pdf",
+   "rank": null
+  },
+  {
+   "query": "What defines a half-time student regarding their academic workload for a course of study?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "How much schooling does someone need to be considered taking a moderate course load?",
+   "doc": "p970.pdf",
+   "rank": null
+  },
+  {
+   "query": "Where must self-employed individuals report the cost of their qualifying work-related education?",
+   "doc": "p970.pdf",
+   "rank": 1
+  },
+  {
+   "query": "How do independent workers claim the cost of job-related training on their taxes?",
+   "doc": "p970.pdf",
+   "rank": 4
+  },
+  {
+   "query": "What year was NIST SP 800-61 Revision 2 originally published?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "When was the older edition of this security guide released?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 4
+  },
+  {
+   "query": "What is the purpose of maintaining network data flow representations according to ID.AM-04?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "How does keeping track of digital traffic help catch dangerous online activity?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": null
+  },
+  {
+   "query": "How can a company get help with security incidents besides using its own staff?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "Which human resources practices should include cybersecurity risk management?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What HR steps help manage cyber risk during hiring and employee changes?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What has ITL not undertaken in order to identify applicable patents?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "Did the organization do a patent search to find out if any rules applied?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What is the priority level for the CSF element RS.CO-03 regarding information sharing?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "How important is it to pass along security alerts and details to chosen groups inside and outside the company?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": null
+  },
+  {
+   "query": "What rule specifies following established procedures for incident coordination regarding reporting?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "How should workers share updates about unexpected company problems with outside groups?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 4
+  },
+  {
+   "query": "What publication year and document identifier are mentioned at the beginning of the text?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": null
+  },
+  {
+   "query": "What is the main goal of this security guidance document for companies?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": null
+  },
+  {
+   "query": "What framework does this publication use to organize its recommendations and considerations?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 2
+  },
+  {
+   "query": "What tool do companies use to organize their security advice and tips?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 2
+  },
+  {
+   "query": "Which publication provides more information regarding log management?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "Where can I find additional guidance about handling computer system records?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": null
+  },
+  {
+   "query": "What role do legal experts play in an organization's incident response and recovery efforts?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "How can attorneys help when a company has to deal with a major tech breach?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "Which specific NIST publication controls can be associated with CSF 2.0 outcomes to help achieve them?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What specific tool can someone use to connect security framework goals with helpful government rule controls?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 2
+  },
+  {
+   "query": "What are the four types of risk responses mentioned in the text?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What are the four different ways an enterprise can handle potential dangers?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 2
+  },
+  {
+   "query": "What prefix is used for recommendation items in the additional considerations column?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What letter marks a helpful suggestion that a group might want to try out?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 5
+  },
+  {
+   "query": "According to FISMA2014, what is the definition of a cybersecurity incident?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What counts as a digital emergency that threatens computer data or system safety?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What is the purpose of checking deployed cyber deception technology during an incident?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "Why would someone look at trap systems hackers might interact with after a breach?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": null
+  },
+  {
+   "query": "Which NIST publication provides guidelines on consuming, using, and storing Cyber Threat Intelligence?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 2
+  },
+  {
+   "query": "Which security standard document explains how to handle and store external danger intelligence reports?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 3
+  },
+  {
+   "query": "What decisions might an organization's leadership team make during high-impact response actions?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "Who handles the daily tasks of checking security breaches and limiting the damage?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What needs to be verified for backups and restoration assets before using them?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "How do you make sure your saved backup files are safe to use again after an attack?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 2
+  },
+  {
+   "query": "What are some examples of possible risk evaluation factors mentioned in the NIST guidelines?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What kinds of things should be looked at when figuring out how dangerous a technical problem is?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": null
+  },
+  {
+   "query": "What is priority recommendation R3 for incident recovery communication regarding suppliers?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "How should businesses handle sharing progress updates with vendors during a major digital outage?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 3
+  },
+  {
+   "query": "What is the priority level for the RS.MI Incident Mitigation CSF element?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "How should a team handle stopping a digital threat from spreading further?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": null
+  },
+  {
+   "query": "What priority recommendation is given for the NIST CSF element GV.SC-05?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What level of importance is assigned to putting security rules into vendor contracts?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What priority level is assigned to PR.AA-01 regarding identities and credentials?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What urgency rating does this cybersecurity guideline give to managing user login credentials?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 2
+  },
+  {
+   "query": "What are the benefits of effectively implementing incident response processes?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "How does quick reaction to digital attacks help protect a company and its clients?",
+   "doc": "NIST.SP.800-61r3.pdf",
+   "rank": 1
+  },
+  {
+   "query": "What physical condition does the lodger at the opium den have?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "Why would a physical disability not prevent someone from overpowering another person?",
+   "doc": "pg1661.txt",
+   "rank": null
+  },
+  {
+   "query": "Who advised the visitor to consult Sherlock Holmes about their troubles?",
+   "doc": "pg1661.txt",
+   "rank": 2
+  },
+  {
+   "query": "Who recommended that the person seek help from the detective regarding their problems?",
+   "doc": "pg1661.txt",
+   "rank": null
+  },
+  {
+   "query": "Who did the uncle leave his estate and all its advantages to?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "Who was given the man's property along with its good and bad points?",
+   "doc": "pg1661.txt",
+   "rank": null
+  },
+  {
+   "query": "Where was the wedding ceremony performed?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "In what building did the marriage service take place?",
+   "doc": "pg1661.txt",
+   "rank": 3
+  },
+  {
+   "query": "What were all the different hair colors mentioned by the narrator waiting outside?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "What are the various shades of hair colors observed in the crowd?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "At what time does Lord Robert St. Simon state he will call upon Holmes?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "When is the visitor supposed to arrive at the apartment?",
+   "doc": "pg1661.txt",
+   "rank": null
+  },
+  {
+   "query": "What was the true purpose of the advertisement and the copying of the Encyclop\u00e6dia?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "Why did the clever criminal trick the simple shopkeeper into leaving his store daily?",
+   "doc": "pg1661.txt",
+   "rank": null
+  },
+  {
+   "query": "How far is the office from the house according to the speaker?",
+   "doc": "pg1661.txt",
+   "rank": null
+  },
+  {
+   "query": "What is the distance between the residence and the workplace mentioned?",
+   "doc": "pg1661.txt",
+   "rank": null
+  },
+  {
+   "query": "Where was the quiet wedding supposed to take place according to the bride?",
+   "doc": "pg1661.txt",
+   "rank": 3
+  },
+  {
+   "query": "What specific London church was the venue for the secret ceremony?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "What specific detail did the speaker learn about Sir George from his valet?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "What physical injury did the wealthy gentleman suffer the night before?",
+   "doc": "pg1661.txt",
+   "rank": null
+  },
+  {
+   "query": "What object did the speaker suspect served as a bridge through the hole?",
+   "doc": "pg1661.txt",
+   "rank": 2
+  },
+  {
+   "query": "What item did the investigator believe acted as a pathway for something crossing into the sleeping area?",
+   "doc": "pg1661.txt",
+   "rank": null
+  },
+  {
+   "query": "What royal family gave the speaker a ring for a delicate matter?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "Which country's monarchs presented the jewel worn on his hand for a private service?",
+   "doc": "pg1661.txt",
+   "rank": 3
+  },
+  {
+   "query": "What are the initials scrawled upon one side of the black hat?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "What two letters were written inside the worn headwear mentioned in the text?",
+   "doc": "pg1661.txt",
+   "rank": null
+  },
+  {
+   "query": "Which market vendor did Jem's sister sell the remaining geese to?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "Where did the poultry merchant work who bought the remaining farm animals?",
+   "doc": "pg1661.txt",
+   "rank": 5
+  },
+  {
+   "query": "What is the date of the copy of The Morning Chronicle mentioned?",
+   "doc": "pg1661.txt",
+   "rank": null
+  },
+  {
+   "query": "What month and year does the old newspaper date from?",
+   "doc": "pg1661.txt",
+   "rank": null
+  },
+  {
+   "query": "How did the man manage to get up onto the roof?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "What tool did the intruder use to reach the upper window?",
+   "doc": "pg1661.txt",
+   "rank": null
+  },
+  {
+   "query": "How many years was the narrator apprenticed to Venner & Matheson?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "For how long did the young man work as an apprentice to the engineering firm?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "What human body part was discovered upon a window-sill of the second floor?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "What severed body part did the rescue workers find on the upper ledge?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "How wide is the narrow belt of sodden grass on the Hatherley side of the pool?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "What is the width of the wet strip of land beside the body of water?",
+   "doc": "pg1661.txt",
+   "rank": 2
+  },
+  {
+   "query": "What makeshift method did the injured man use to stop the bleeding from his hand?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "How did the hurt individual improvise a bandage to stop the bleeding?",
+   "doc": "pg1661.txt",
+   "rank": 2
+  },
+  {
+   "query": "Who is being told to sit back down in the text?",
+   "doc": "pg1661.txt",
+   "rank": null
+  },
+  {
+   "query": "How many times has Sherlock Holmes been beaten according to the text?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "On how many occasions has the famous detective experienced defeat in his career?",
+   "doc": "pg1661.txt",
+   "rank": null
+  },
+  {
+   "query": "What object serves as the ceiling of the small chamber in the hydraulic press?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "How does the top part of a heavy metal crushing machine move downward?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "Where was the missing wife seen walking in company with Flora Millar?",
+   "doc": "pg1661.txt",
+   "rank": 1
+  },
+  {
+   "query": "Where did the missing person go with the female suspect after leaving the house?",
+   "doc": "pg1661.txt",
+   "rank": null
+  }
+ ]
+}

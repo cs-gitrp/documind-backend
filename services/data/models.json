@@ -68,15 +68,24 @@
   "name": "Search embeddings",
   "role": "Retrieval tuned on non-benchmark documents; ships only if the benchmark improves",
   "base": "sentence-transformers/all-MiniLM-L6-v2",
-  "method": "contrastive fine-tuning with hard negatives",
-  "status": "planned",
+  "method": "contrastive fine-tuning with BM25 hard negatives (Kaggle T4), ONNX",
+  "status": "trained",
   "languages": [
    "en"
   ],
   "license": "Apache-2.0",
-  "headline": null,
-  "facts": [],
-  "size_mb": null,
+  "headline": {
+   "metric": "dense recall@5 on 146 questions from 3 held-out documents",
+   "model": 0.6438,
+   "baseline": 0.5342,
+   "baseline_name": "all-MiniLM-L6-v2"
+  },
+  "facts": [
+   "In the full search (with BM25 and the reranker): 73% -> 74% recall@5, not a clear gain",
+   "Benchmark, run once: production search unchanged (Hit@1 0.88 both), so not the default",
+   "888 training questions written by vetted LLMs, 23 s on a Kaggle T4"
+  ],
+  "size_mb": 91,
   "hub": null
  },
  {

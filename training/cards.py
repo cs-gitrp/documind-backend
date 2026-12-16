@@ -139,6 +139,38 @@ def entities_card() -> tuple[Path, list[str]]:
     return out, ["model.onnx", "tokenizer.json", "gliner_config.json"]
 
 
+def retrieval_card() -> tuple[Path, list[str]]:
+    out = HERE / "m3_retrieval" / "model"
+    r = _json(HERE / "m3_retrieval" / "results.json")
+    d, p, b = r.get("dense_heldout", {}), r.get("app_pipeline_heldout", {}).get("recall@5", {}), r.get("benchmark_once", {})
+    write_card(
+        out, license="apache-2.0", languages="[en]", base="sentence-transformers/all-MiniLM-L6-v2", pipeline_tag="sentence-similarity",
+        title="DocuMind search embeddings (M3): all-MiniLM-L6-v2 tuned on document questions",
+        summary="all-MiniLM-L6-v2 fine-tuned on questions people ask about public documents (policy, tax, finance, law, "
+                "engineering, fiction), with an ONNX export that drops into DocuMind's embedder. Not DocuMind's default: see Results.",
+        folder="m3_retrieval",
+        data=f"{r.get('data', {}).get('train_pairs', '?')} (question, passage, hard negative) triples from 12 public-domain documents "
+             "outside DocuMind's benchmark: two questions per passage written by vetted LLMs (one specific, one in everyday words "
+             "that avoids the passage's terms), and the BM25 top hit from the same document that isn't the passage as the negative. "
+             f"Validation: {r.get('data', {}).get('val_questions', '?')} questions on 3 whole held-out documents, searched over all "
+             f"{r.get('data', {}).get('val_chunks', '?')} of their chunks.",
+        results=f"Dense search on the held-out documents: recall@5 **{d.get('m3', {}).get('recall@5', 0):.1%}** vs "
+                f"{d.get('base', {}).get('recall@5', 0):.1%} for the base model (MRR@10 {d.get('m3', {}).get('mrr@10', 0):.3f} vs "
+                f"{d.get('base', {}).get('mrr@10', 0):.3f}). In DocuMind's full search (dense + BM25 + cross-encoder rerank) the gain "
+                f"shrinks to {p.get('base', 0):.1%} -> {p.get('m3', 0):.1%} recall@5 (95% CI of the difference {p.get('ci95')}), and on "
+                f"the benchmark, run once at the end, production search is unchanged (Hit@1 "
+                f"{b.get('m3', {}).get('hybrid_rerank', {}).get('hit@1', '?')} both; dense-only Hit@1 "
+                f"{b.get('base', {}).get('dense', {}).get('hit@1', '?')} -> {b.get('m3', {}).get('dense', {}).get('hit@1', '?')}). "
+                "So DocuMind keeps the base model by default: the reranker already recovers what this model adds, and switching "
+                "embedders means re-indexing every document.",
+        usage="`onnx/model.onnx` + `tokenizer.json`: mean pooling over real tokens, then L2 normalise "
+              f"(`services/embeddings.py`, set `EMBED_MODEL` to this repo; [{REPO}]({REPO})).",
+        limits="English only; trained on long-form public documents; 256-token inputs like the base model.",
+        license_note="Apache-2.0, like the base model.",
+    )
+    return out, ["onnx/model.onnx", "tokenizer.json", "config.json"]
+
+
 SUMMARY = HERE.parent / "services" / "data" / "models.json"
 
 
@@ -165,6 +197,7 @@ def summary(published: dict[str, str] | None = None) -> list[dict]:
         if (HERE / "m1_intent" / "data" / "train.jsonl").exists() else None
     r2 = _json(HERE / "m2_verifier" / "results.json")
     a2, h2 = r2.get("test", {}), r2.get("human", {})
+    r3 = _json(HERE / "m3_retrieval" / "results.json") or None
     r4 = _json(HERE / "m4_entities" / "heldout.json").get("result", {})
     p4 = _json(HERE / "m4_entities" / "parity.json").get("model-fp32.onnx", {})
     return [
@@ -192,8 +225,16 @@ def summary(published: dict[str, str] | None = None) -> list[dict]:
                    f"{r2.get('model_ms_per_claim', {}).get('p50', 0):.0f} ms per claim on CPU" if r2 else None],
          "size_mb": _mb(HERE / "m2_verifier" / "model" / "model.onnx"), "hub": hub("M2", "documind-verifier")},
         {"id": "M3", "name": "Search embeddings", "role": "Retrieval tuned on non-benchmark documents; ships only if the benchmark improves",
-         "base": "sentence-transformers/all-MiniLM-L6-v2", "method": "contrastive fine-tuning with hard negatives",
-         "status": "planned", "languages": ["en"], "license": "Apache-2.0", "headline": None, "facts": [], "size_mb": None, "hub": None},
+         "base": "sentence-transformers/all-MiniLM-L6-v2", "method": "contrastive fine-tuning with BM25 hard negatives (Kaggle T4), ONNX",
+         "status": "trained" if r3 else "planned", "languages": ["en"], "license": "Apache-2.0",
+         "headline": {"metric": f"dense recall@5 on {r3['data']['val_questions']} questions from 3 held-out documents",
+                      "model": r3["dense_heldout"]["m3"]["recall@5"], "baseline": r3["dense_heldout"]["base"]["recall@5"],
+                      "baseline_name": "all-MiniLM-L6-v2"} if r3 else None,
+         "facts": [f"In the full search (with BM25 and the reranker): {r3['app_pipeline_heldout']['recall@5']['base']:.0%} -> "
+                   f"{r3['app_pipeline_heldout']['recall@5']['m3']:.0%} recall@5, not a clear gain" if r3 else None,
+                   "Benchmark, run once: production search unchanged (Hit@1 0.88 both), so not the default" if r3 else None,
+                   f"{r3['data']['train_pairs']} training questions written by vetted LLMs, 23 s on a Kaggle T4" if r3 else None],
+         "size_mb": _mb(HERE / "m3_retrieval" / "model" / "onnx" / "model.onnx"), "hub": hub("M3", "documind-retrieval")},
         {"id": "M4", "name": "Entity extractor", "role": "Names, organisations, standards and amounts as hints for the concept map",
          "base": "urchade/gliner_multi-v2.1", "method": "zero-shot, ONNX export without PyTorch + a named-entity filter",
          "status": "in_use", "languages": ["en", "hi"], "license": "Apache-2.0",
@@ -219,7 +260,7 @@ def main() -> None:
     args = ap.parse_args()
     published = {}
     for mid, name, make in (("M1", "documind-intent", intent_card), ("M2", "documind-verifier", verifier_card),
-                            ("M4", "documind-entities", entities_card)):
+                            ("M3", "documind-retrieval", retrieval_card), ("M4", "documind-entities", entities_card)):
         out, files = make()
         rev = publish(out, name, files, dry_run=not args.publish, private=False)
         print(rev)
