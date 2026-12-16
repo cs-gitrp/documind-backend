@@ -617,7 +617,7 @@ like the rest.
 | Training compute | Kaggle notebooks | Scripts in `training/` that run on a free 6-core CPU (Kaggle/Colab GPU optional; the Kaggle CLI is set up for GPU-heavy models later) | M1 (e5-small, SetFit) trains in ~15 min and M2 (DeBERTa-xsmall) in ~20 min on CPU; the bottleneck is LLM quota for labels, not compute |
 | Training data | LLM-generated from non-benchmark docs | Public-domain corpus (`training/corpus.py`): NIST privacy and incident response, IRS 501/970, Federal Reserve, US Constitution, NASA handbook and studies, Medicare, FEMA, FAR, two Gutenberg novels. The benchmark files are asserted absent | M1's first test showed questions about everyday documents (leases, novels, studies) taken for small talk when the corpus was all policy and tax |
 | Teachers | LLM | Only vetted models (`gpt-oss-120b`, Gemini Flash-Lite; `gpt-oss-20b` last, the live app needs it) via `pin_models`; a run waits out per-minute limits and stops on daily limits, a token cap or repeated unusable replies, resuming from cache the next day | No weaker fallback model ever writes training data; the live app keeps its quota |
-| M1 runtime | ONNX | e5-small body as ONNX with **only the embedding table int8** + a logistic-regression head as JSON (`services/intent.py`); rules fallback when the model isn't available | Full dynamic int8 lost 2.5 macro-F1 points (0.805 -> 0.780); embedding-only is lossless (0.809), 182 MB instead of 471 MB, 5 ms per message |
+| M1 runtime | ONNX | e5-small body as ONNX with **only the embedding table int8** + a logistic-regression head as JSON (`services/intent.py`); rules fallback when the model isn't available | Full dynamic int8 lost 2.5 macro-F1 points (0.805 -> 0.780); embedding-only is lossless (0.809 then; 0.845 after the full-data retrain below), 182 MB instead of 471 MB, 5.6 ms per message |
 | Small talk from the model | M1 class `smalltalk` | The canned reply only when the exact small-talk patterns agree | The model alone sent 33 of 240 answerable test messages ("why?", "Who is the landlord?") to small talk; with the guard, 0 |
 | C2 summary route | brief | The brief's verified summary when it is ready **and** the whole document is asked about; a part ("summarise section 3") gets a detailed answer | A brief can't summarise a section |
 | C2 visual route | S4 | Until S4: a structured text answer; with S4 (Phase 4): the drawn visual. Layout words are removed from the search ("put the risks in a table" searches "the risks") | Measured: the right passage reranked 0.015 with the layout words, 0.89 without |
@@ -629,9 +629,9 @@ like the rest.
 
 | Measured | Result | Target |
 |---|---|---|
-| M1 macro-F1, hand-written test set (296 messages, EN/HI/Hinglish) | **0.809** vs rules 0.659 (+0.15, 95% CI +0.09 to +0.22); Hindi 0.88 vs 0.52, Hinglish 0.69 vs 0.57 (60% of the planned data; retrain pending) | beats rules |
-| M1 latency / size | 5.5 ms median on CPU, 182 MB | < 20 ms |
-| M1 benchmark routing | 5 of 54 questions routed to the agent instead of a fast answer (2 are genuinely two questions); none away from answering | 0 misroutes (strict count reported as is) |
+| M1 macro-F1, hand-written test set (296 messages, EN/HI/Hinglish) | **0.845** vs rules 0.659 (+0.19, 95% CI +0.13 to +0.25); Hindi 0.84 vs 0.52, Hinglish 0.78 vs 0.57, after the retrain on the full data (the first run, on 60% of it, scored 0.809) | beats rules |
+| M1 latency / size | 5.6 ms median on CPU, 182 MB | < 20 ms |
+| M1 benchmark routing | 4 of 54 questions routed to the agent instead of a fast answer after the retrain (5 before); none away from answering | 0 misroutes (strict count reported as is) |
 | Answerable messages that got no answer (canned small talk) | 0 / 240 with the guard (33 without) | 0 |
 | M4 precision (held-out, hand-judged) | **68%** after the filter (raw 34%), 44/46 correct entities kept | reported |
 | M2 teacher vs human (72 hand-labelled pairs so far) | the LLM verifier agrees with a human on 89% (it labels "core right + invented detail" as no, and made 2 outright errors) | context for M2's agreement |
@@ -651,7 +651,7 @@ like the rest.
 | U2 glossary | hover in the evidence | The brief's verified glossary underlines terms in evidence passages; hover shows the definition and its page | |
 | U3 study | quiz + flashcards | The claim checked for a question is question + correct answer + explanation; unverified material isn't shown | A quiz must never teach what the document doesn't say |
 
-Pending on free-tier quota (run after the daily reset): `evals/see` (map support by an independent judge, study answers supported, reading-level grade and groundedness), M1 retrain on the full data, M2 training and evaluation.
+Run since on the eval queue: `evals/see` (concept maps: 90 of 94 statements backed, 96%, 12 Dec; study mode: 22 of 23 quiz answers and 34 of 34 flashcards backed, 13 Dec). M1 was retrained on the full data and M2 trained and evaluated (§7 results below).
 
 ### Phase 5: do and trust (built 5 Dec 2026)
 
@@ -667,11 +667,11 @@ Pending on free-tier quota (run after the daily reset): `evals/see` (map support
 |---|---|---|
 | R2 calibration (93 answers, leave-one-out) | Brier 0.0523 vs baseline 0.0462: **not better, so hidden** | beats always-average |
 | C3 false hits (304 near-misses: 35 written + 269 one-change mutations of benchmark and written questions) | **0** (95% upper bound 0.98%); embedding-only would give 188; paraphrases reused 10/15. The rules were tuned on the first run's misses, then 15 fresh mutation types were added and scored once | < 1% |
-| R3 with the LLM confirmation (10 Dec; old and new code on the same model, Gemini Flash-Lite) | Precision on the 4 tuning documents **100%** (was 56%), on 6 held-out documents **87%** (was 76%). The old code's 14 unplanted findings on the tuning documents include 10 from worked examples in one IRS guide; the new code has 0. One filter (contents lines) was added after seeing the held-out results. Planted statement contradictions found: 3 of 8 (was 6) and 9 of 24 (was 13). That recall isn't a fair measure: plants are odd edits ("February 4055") placed in unrelated paragraphs, which the judge, now reading the context, recognises as foreign | precision >= 80% |
+| R3 with the LLM confirmation (10 Dec; old and new code on the same model, Gemini Flash-Lite) | Precision on the 4 tuning documents **100%** (was 56%), on 6 held-out documents **95%**, 57 of 60 findings (was 76%; the eval queue's 11 Dec run, ccbca70). The old code's 14 unplanted findings on the tuning documents include 10 from worked examples in one IRS guide; the new code has 0. One filter (contents lines) was added after seeing the held-out results. Planted statement contradictions found, with more plants since (11 Dec): 25 of 36 (69%), and 39 of 56 (70%) on the held-out documents. That recall isn't a fair measure: plants are odd edits ("February 4055") placed in unrelated paragraphs, which the judge, now reading the context, recognises as foreign | precision >= 80% |
 | R3 seeded check (4 whole corpus documents, 5 planted problems each) | deterministic findings: precision 1.0, recall 12/12, no unseeded finding; statement candidates include 7 of 8 planted pairs (the LLM confirmation is scored with `--confirm`) | precision >= 80% |
-| D2 templates | fixtures + gold in `evals/templates` (4 fictional documents, 20 covered sections with 49 facts, 11 sections the document lacks); run after the quota reset | no section filled from unrelated text |
+| D2 templates | fixtures + gold in `evals/templates` (4 fictional documents, 20 covered sections with 49 facts, 11 sections the document lacks). Eval queue, 11 Dec: 47 of 49 facts found (96%), 78 of 79 items backed (99%), 11 of 11 empty sections left empty | no section filled from unrelated text |
 
-Pending on free-tier quota: `evals/templates`, `evals/actions` (precision of items and dates), `evals/consistency --confirm`, `evals/see`, M1 retrain, M2 training.
+Run since on the eval queue (11 Dec): templates (above); actions, 18 of 20 expected items found (90%), dates right 10 of 11, 29 of 29 items backed; `consistency --confirm` (R3 above); `see` (above). M1 retrained and M2 trained (§7).
 
 ### Phase 6: GPU features (in progress, 5 Dec 2026)
 
@@ -707,7 +707,7 @@ Pending on free-tier quota: `evals/templates`, `evals/actions` (precision of ite
 |---|---|
 | Kaggle T4 (bf16) timings | page model load 14 s, 20-32 s a page (70 s for a dense tax page); chart model load 46 s, 43-73 s a chart summary. ZeroGPU's card is several times faster: to be measured on the Space before the flag goes on for everyone |
 | Retrieval, 23 table/chart questions (`evals/tables`) | value in a top-5 chunk: born digital 92% with or without the page models; **scans 67% -> 83% with them**; right page in the top 5 unchanged (96-100%) |
-| Answers with and without the page models | pending: the answer eval waits on the pinned judge's free quota |
+| Answers with and without the page models (23 questions, eval queue) | Digital PDFs 65% → **89%** correct with the page models (+24 points, 95% CI +9 to +41); scans 65% → 78% (+13, CI −11 to +35: within noise) |
 
 ### C4 Learn beyond the document (built 5 Dec 2026, after the ZeroGPU measurement)
 

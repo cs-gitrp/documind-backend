@@ -93,7 +93,7 @@ flags 12 of 24 test attacks with **zero false positives** on 274 clean chunks.
 
 - The benchmark is small. Multi-hop results rest on 6 questions; a larger, held-out set would make the agent's
   headline result harder to dismiss.
-- Answer quality depends on one LLM judge. Its agreement with human labels hasn't been measured yet.
+- Answer quality depends on one LLM judge. On 72 hand-labelled claims the LLM verifier agrees with people 88.9% of the time (90.3% with the trained M2 first): good, not perfect.
 - No accounts: isolation is per browser by design, to keep the demo one click. Abuse is limited by per-visitor
   and per-network daily caps instead.
 
