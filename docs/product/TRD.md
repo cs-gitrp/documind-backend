@@ -889,7 +889,8 @@ Found while building: a reasoning model on OpenRouter returned no text on long J
 |---|---|
 | Diagrams, 8 Dec (`evals/visuals diagrams`, 3 benchmark documents × 4 layouts + 1 edit) | 7/15 drawn; an independent judge (the `judge` role) found **38/38** sampled boxes and links supported by their passages. Every miss came from fallback models after the free quota ran out (empty replies, since fixed) |
 | Diagrams, 9 Dec (partial: Groq's daily cap ran out mid-run) | 3 more drawn; **16/17** judged items supported |
-| Pages | The eval hasn't run yet (free quota). Live on a real document: 12 of 15 facts kept on the first page, 19 of 19 on its revision. The three dropped were fair: counts the document doesn't state |
+| Diagrams, 11 Dec (full run on the eval queue, the shipped code; the Benchmarks tile) | 8/14 drawn; **43/43** judged boxes and links supported (95% CI 92-100%). The six not drawn had boxes their passages didn't support and were dropped rather than drawn |
+| Pages, 11 Dec (`evals/visuals pages`, eval queue) | 6/6 made; **40/43** judged facts supported (93%, 95% CI 81-98%); lockdown 6/6. Earlier, live on a real document: 12 of 15 facts kept on the first page, 19 of 19 on its revision |
 | Lockdown | Tests: no external URL survives the cleaner; the served page carries `sandbox allow-scripts allow-modals`, `default-src 'none'`, `connect-src 'none'`; forged and expired links are refused; share links open only their own pages |
 | Backend | 778 tests pass (`test_see.py`, `test_pages.py`, `test_illustrate.py`, `test_library_chat.py`, `test_llm_router.py`) |
-| Still to measure | `python -m evals.visuals.run pages` and a full `diagrams` run with fresh quota; images on the Space (`FEATURE_PAGE_IMAGES=1`) |
+| Still to measure | Images on the Space (`FEATURE_PAGE_IMAGES=1`) |
