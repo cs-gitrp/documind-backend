@@ -3,13 +3,14 @@
  "gold_items": 20,
  "recall": 0.9,
  "date_checks": 11,
- "date_accuracy": 1.0,
+ "date_accuracy": 0.9091,
  "dates_not_in_gold": 1,
  "models": [
+  "gemini:gemini-3.5-flash-lite",
   "groq:openai/gpt-oss-20b"
  ],
  "judge_labels": {
-  "yes": 33
+  "yes": 29
  },
  "precision": 1.0,
  "rows": [
@@ -20,7 +21,7 @@
     "15 January 2027"
    ],
    "found": true,
-   "item": "Submit renewal application no later than 15 January 2027",
+   "item": "Submit renewal application",
    "due": "15 January 2027",
    "date": "2027-01-15",
    "date_status": "exact",
@@ -33,7 +34,7 @@
     "31 January 2027"
    ],
    "found": true,
-   "item": "Pay renewal fee of $180 by 31 January 2027",
+   "item": "Pay renewal fee of $180",
    "due": "31 January 2027",
    "date": "2027-01-31",
    "date_status": "exact",
@@ -60,7 +61,7 @@
     "certificate"
    ],
    "found": true,
-   "item": "Display inspection certificate at the premises",
+   "item": "Display inspection certificate at premises",
    "due": "",
    "date": null,
    "date_status": "none"
@@ -72,10 +73,10 @@
     "2,150"
    ],
    "found": true,
-   "item": "Tenant shall pay monthly rent of $2,150",
-   "due": "",
+   "item": "The Tenant shall pay monthly rent of $2,150.",
+   "due": "on the first day of each month",
    "date": null,
-   "date_status": "none"
+   "date_status": "relative"
   },
   {
    "doc": "lease.txt",
@@ -84,8 +85,8 @@
     "3,225"
    ],
    "found": true,
-   "item": "Tenant shall pay a security deposit of $3,225 on signing",
-   "due": "",
+   "item": "The Tenant shall pay a security deposit of $3,225.",
+   "due": "On signing",
    "date": null,
    "date_status": "none"
   },
@@ -97,7 +98,7 @@
     "21 days"
    ],
    "found": true,
-   "item": "Landlord shall return the security deposit within 21 days after the Tenant moves out",
+   "item": "The Landlord shall return the deposit, less any lawful deductions for damage beyond normal wear and tear.",
    "due": "within 21 days after the Tenant moves out",
    "date": null,
    "date_status": "relative",
@@ -110,7 +111,7 @@
     "7 days"
    ],
    "found": true,
-   "item": "Landlord shall begin repairs within 7 days of a written request",
+   "item": "The Landlord shall begin repairs.",
    "due": "within 7 days of a written request",
    "date": null,
    "date_status": "relative",
@@ -123,11 +124,11 @@
     "24 hours"
    ],
    "found": true,
-   "item": "Tenant shall report any water leak to the Landlord within 24 hours",
-   "due": "within 24 hours",
+   "item": "The Tenant shall keep the apartment clean, replace light bulbs and smoke-alarm batteries, and report any water leak to the Landlord within 24 hours.",
+   "due": "",
    "date": null,
-   "date_status": "relative",
-   "date_ok": true
+   "date_status": "none",
+   "date_ok": false
   },
   {
    "doc": "lease.txt",
@@ -136,7 +137,7 @@
     "60 days"
    ],
    "found": true,
-   "item": "give written notice of non-renewal at least 60 days before the end of the current term",
+   "item": "Either party must give written notice of non-renewal if they do not want the lease to renew automatically.",
    "due": "at least 60 days before the end of the current term",
    "date": null,
    "date_status": "relative",
@@ -149,59 +150,34 @@
     "100,000"
    ],
    "found": true,
-   "item": "Tenant shall carry renters' insurance with at least $100,000 of liability coverage",
+   "item": "The Tenant shall carry renters' insurance with at least $100,000 of liability coverage.",
    "due": "",
    "date": null,
    "date_status": "none"
   },
   {
    "doc": "lease.txt",
-   "extra": "Tenant: Rent is due on the first day of each month (the first day of each month)",
+   "extra": "The Tenant: The Tenant shall report any water leak to the Landlord. (within 24 hours)",
    "date": null
   },
   {
    "doc": "lease.txt",
-   "extra": "Tenant: Tenant shall pay a late fee of $75 if rent is paid after the fifth day ()",
+   "extra": "The Tenant: The Tenant shall not sublet the apartment or any part of it without the Landlord's written consent. ()",
    "date": null
   },
   {
    "doc": "lease.txt",
-   "extra": "Landlord: Landlord shall keep the heating, plumbing and electrical systems in good working order ()",
+   "extra": "The Tenant: On termination the Tenant shall return all keys and leave the apartment in the condition it was received, apart from normal wear and tear. ()",
    "date": null
   },
   {
    "doc": "lease.txt",
-   "extra": "Tenant: Tenant shall keep the apartment clean, replace light bulbs and smoke-alarm batteries ()",
+   "extra": "The Tenant: The Tenant shall indemnify the Landlord against claims arising from the Tenant's negligence or that of the Tenant's guests. ()",
    "date": null
   },
   {
    "doc": "lease.txt",
-   "extra": "Tenant: Tenant shall not sublet the apartment or any part of it without the Landlord's written consent ()",
-   "date": null
-  },
-  {
-   "doc": "lease.txt",
-   "extra": "Tenant: Tenant shall pay a non-refundable pet fee of $300 ()",
-   "date": null
-  },
-  {
-   "doc": "lease.txt",
-   "extra": "Tenant: Tenant may end this lease early by giving 60 days' written notice and paying an early-termination fee equal to one month's rent ()",
-   "date": null
-  },
-  {
-   "doc": "lease.txt",
-   "extra": "Landlord: Landlord may end this lease if rent is more than 30 days late, after giving 14 days' written notice to pay or leave (14 days' written notice to pay or leave)",
-   "date": null
-  },
-  {
-   "doc": "lease.txt",
-   "extra": "Tenant: On termination the Tenant shall return all keys and leave the apartment in the condition it was received, apart from normal wear and tear ()",
-   "date": null
-  },
-  {
-   "doc": "lease.txt",
-   "extra": "Tenant: Tenant shall indemnify the Landlord against claims arising from the Tenant's negligence or that of the Tenant's guests ()",
+   "extra": "either party: Any dispute shall first go to mediation before either party files a lawsuit. ()",
    "date": null
   },
   {
@@ -211,7 +187,7 @@
     "27 November"
    ],
    "found": true,
-   "item": "Sofia will deliver final designs by 27 November",
+   "item": "deliver final designs",
    "due": "27 November",
    "date": null,
    "date_status": "no_year",
@@ -224,7 +200,7 @@
     "4 December"
    ],
    "found": true,
-   "item": "Arjun will add a self-service password reset by 4 December",
+   "item": "add self‑service password reset",
    "due": "4 December",
    "date": null,
    "date_status": "no_year",
@@ -237,7 +213,7 @@
     "18 November"
    ],
    "found": true,
-   "item": "Tom will publish a help‑centre article on password resets by 18 November",
+   "item": "publish help‑centre article on password resets",
    "due": "18 November",
    "date": null,
    "date_status": "no_year",
@@ -250,14 +226,14 @@
     "marketing"
    ],
    "found": true,
-   "item": "Dana will ask marketing for the conversion data by the next sync",
+   "item": "ask marketing for conversion data",
    "due": "19 November 2026",
    "date": "2026-11-19",
    "date_status": "exact"
   },
   {
    "doc": "meeting.txt",
-   "extra": ": ship release 3.2 on 20 November (20 November)",
+   "extra": ": ship release 3.2 (20 November)",
    "date": null
   },
   {
@@ -308,6 +284,11 @@
   },
   {
    "doc": "policy.txt",
+   "extra": "Employees: Employees must complete 90-day probation period before working remote ()",
+   "date": null
+  },
+  {
+   "doc": "policy.txt",
    "extra": "Employees: Employees must be reachable by chat and phone between 10:00 and 15:00 in their local time zone ()",
    "date": null
   },
@@ -323,7 +304,7 @@
   },
   {
    "doc": "policy.txt",
-   "extra": "Managers: Managers may require on-site attendance with at least five working days' notice (at least five working days' notice)",
+   "extra": "Managers: Managers must give at least five working days' notice when requiring on-site attendance for onboarding, quarterly planning and client visits ()",
    "date": null
   }
  ]
