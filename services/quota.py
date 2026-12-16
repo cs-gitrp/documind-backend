@@ -31,6 +31,7 @@ DEFAULT_BUDGETS: dict[str, int] = {
     "tokens:openrouter": 200_000,
     "audio_seconds": 25_000,       # Groq Whisper: 28,800 audio-seconds/day
     "gpu_seconds": 240,            # ZeroGPU: ~300 s/day measured on the free account (TRD §3)
+    "images": 40,                  # Visuals 2 illustrations a day (QUOTA_IMAGES overrides)
 }
 BACKGROUND_SHARE = float(os.getenv("QUOTA_BACKGROUND_SHARE", "0.6"))
 
