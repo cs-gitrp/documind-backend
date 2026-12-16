@@ -36,6 +36,8 @@ from services import (  # some modules register their feature flags at startup
     coverage,
     features,
     followups,
+    illustrate,
+    page_maker,
     rag_settings,
     routing,
     tracing,
@@ -177,6 +179,30 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
         if route.intent in ("summary", "visual") and not req.voice:
             response_mode = "detailed"
         trace.annotate({"route": route.route, "intent": route.intent, "intent_source": route.source})
+    # Visuals 2: "add the deployment layer" / "make it a tree" right after a diagram revises that diagram.
+    editing = _last_diagram(db, session_id) if history and not turn.smalltalk and visual.is_edit(req.query) else None
+    if editing:
+        turn.visual = True
+        if route:
+            route.route, route.intent, route.reason = "rag", "visual", "Editing the diagram above"
+        elif req.mode != "rag":
+            req.mode = "rag"
+    # Visuals 2 pages: "make me an explainer of this" (or a change to the page just made) becomes a page job.
+    page_params = None
+    if not editing and not turn.smalltalk and features.enabled("pages"):
+        last_page = _last_page(db, session_id) if history else None
+        if last_page and page_maker.is_edit(req.query):
+            page_params = {"style": last_page["style"], "topic": last_page["topic"], "base": last_page["artifact_id"],
+                           "change": req.query[:500]}
+        elif page_maker.wants_page(req.query):
+            page_params = {"style": page_maker.style_for(req.query), "topic": req.query[:500], "language": turn.language}
+        if page_params and route:
+            route.route, route.intent = "rag", "visual"
+            route.reason = "Generated page: written from the document, every fact checked against it"
+    # Visuals 2 images: "draw an image of …" is an AI illustration, labelled as such (never a source of facts).
+    image_ask = not editing and not page_params and not turn.smalltalk and illustrate.wants_image(req.query)
+    if image_ask and route:
+        route.route, route.intent, route.reason = "rag", "visual", "AI illustration: a picture, not facts from the document"
     mode = route.route if route else req.mode
     pre = route.marker() if route else ""
     route_json = route.to_json() if route else None
@@ -240,6 +266,15 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
                 yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(brief_sources)}"
 
             return StreamingResponse(tracing.iterate_with_trace(trace, brief_generate()), media_type="text/plain")
+
+    if page_params or image_ask:
+        return _artifact_reply(db, doc, page_params, image_ask, req.query, x_client_id, session_id, trace, pre, route_json,
+                               ip=request.client.host if request.client else None)
+
+    # Visuals 2: "make it a tree" changes only the layout: the same checked diagram, no model call.
+    new_layout = visual.relayout(req.query) if editing else None
+    if new_layout:
+        return _relayout_reply(editing, new_layout, session_id, trace, pre, route_json, mode="rag")
 
     # ─────────────────────────────────────────
     #  AGENT MODE
@@ -329,6 +364,10 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
 
             return StreamingResponse(tracing.iterate_with_trace(trace, cached_generate()), media_type="text/plain")
 
+    if turn.visual:
+        # a diagram or table covers several parts of the document: five passages drew thin diagrams (8 Dec 2026)
+        top_k = max(top_k, VISUAL_TOP_K)
+
     # Query rewriting — use HyDE embedding for retrieval, original for prompt
     rewritten = rewrite_and_expand(
         search,
@@ -354,7 +393,10 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
         except FileNotFoundError:
             raise HTTPException(404, "Document index not found. Please re-upload.")
 
-    if not turn.visual and routing.whole_summary_turn(turn.question, turn.original):
+    if editing:
+        # the diagram's own passages first, in their old order (its citation numbers stay valid), then new ones
+        chunks = _edit_passages(req.document_id, editing["sources"], chunks)
+    elif not turn.visual and routing.whole_summary_turn(turn.question, turn.original):
         # "Give me the main points" has nothing to search for: its five best matches were five stray passages (figs in
         # religion, for the whole Wikipedia article). Passages from end to end instead (12 Dec 2026).
         chunks = _spread_passages(req.document_id) or chunks
@@ -385,7 +427,7 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
             from services.language import rule as language_rule
 
             rule = language_rule(turn.language)
-        v = visual.build(question, chunks, rule)
+        v = visual.build(req.query if editing else question, chunks, rule, previous=editing["visual"] if editing else None)
         if v is None:
             return None
         report = guard_output(v["markdown"], chunks)
@@ -475,6 +517,121 @@ def _get_owned_session(db: Session, session_id: str, client_id: str | None) -> C
     if session is None or client_id is None or session.client_id != client_id:
         raise HTTPException(404, "Session not found")
     return session
+
+
+def _artifact_reply(db: Session, doc: Document, page_params: dict | None, image_ask: bool, query: str, owner: str | None,
+                    session_id: str, trace, pre: str = "", route_json: str | None = None, ip: str | None = None) -> StreamingResponse:
+    """Visuals 2: start a generated page (or its next version) or a picture as a background job, and answer with
+    its card; the web app follows the job and opens the result."""
+    from services import artifacts
+
+    try:
+        try:
+            check_and_count("create", owner, ip)       # a page is a long model call: each visitor gets a fair share
+        except HTTPException as e:
+            raise artifacts.ArtifactError(429, str(e.detail)) from e
+        if image_ask:
+            if not illustrate.available():
+                raise artifacts.ArtifactError(503, "AI illustrations aren't switched on on this server yet. Diagrams and "
+                                                   "generated pages work: try “draw a diagram of …” or “make an explainer of …”.")
+            row = artifacts.request(db, doc, "illustration", {"prompt": query[:300]}, client_id=owner)
+            card = {"kind": "image", "artifact_id": row.id, "title": "AI illustration", "prompt": query[:300]}
+            text = f"Drawing it. The picture is an {illustrate.LABEL.lower()}: it's decoration, not a source of facts."
+        else:
+            label = page_maker.LABEL[page_params["style"]].lower()
+            row = artifacts.request(db, doc, "page", page_params, client_id=owner)
+            card = {"kind": "page", "artifact_id": row.id, "style": page_params["style"], "topic": page_params["topic"],
+                    "title": page_maker.LABEL[page_params["style"]], "base": page_params.get("base"), "change": page_params.get("change")}
+            text = (f"Changing the {label}: the new version opens beside the chat when it's ready, and the earlier one is kept."
+                    if page_params.get("base") else
+                    f"Making your {label} from {doc.filename}. It opens beside the chat when it's ready (usually under a "
+                    "minute); every fact in it is checked against the document and links to its passage.")
+    except artifacts.ArtifactError as e:
+        card, text = None, str(e)
+
+    def gen():
+        yield pre + (f"\n⟦visual {_dumps(card)}⟧\n" if card else "")
+        yield text
+        mid = _save_assistant_message(session_id, text, [], mode="page", trace_id=trace.trace_id, route=route_json,
+                                      visual=_dumps(card) if card else None)
+        yield f"\n⟦trace {_dumps({**trace.finish(output=text), 'message_id': mid})}⟧\n"
+        yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
+
+    return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
+
+
+def _relayout_reply(editing: dict, layout: str, session_id: str, trace, pre: str = "", route_json: str | None = None,
+                    mode: str = "rag") -> StreamingResponse:
+    """Visuals 2: the same checked diagram in another layout: no model call."""
+    v = visual.revise_layout(editing["visual"], layout)
+    sources = editing["sources"]
+    payload = {k: v[k] for k in v if k != "markdown"}
+
+    def gen():
+        yield pre + f"\n⟦visual {_dumps(payload)}⟧\n"
+        yield v["markdown"]
+        mid = _save_assistant_message(session_id, v["markdown"], sources, mode=mode, trace_id=trace.trace_id,
+                                      route=route_json, visual=_dumps(payload))
+        yield f"\n⟦trace {_dumps({**trace.finish(output=v['markdown']), 'message_id': mid})}⟧\n"
+        yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
+
+    return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
+
+
+def _last_page(db: Session, session_id: str) -> dict | None:
+    """The generated page in this chat's latest answer ({"artifact_id", "style", "topic"}), if it finished."""
+    from models.database import DocArtifact
+
+    row = (db.query(Message).filter(Message.session_id == session_id, Message.role == "assistant")
+           .order_by(Message.created_at.desc()).first())
+    try:
+        v = json.loads(row.visual) if row and row.visual else None
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(v, dict) or v.get("kind") != "page":
+        return None
+    art = db.get(DocArtifact, v.get("artifact_id") or "")
+    return v if art is not None and art.status == "ready" else None
+
+
+def _last_diagram(db: Session, session_id: str) -> dict | None:
+    """The diagram in this chat's latest answer, with the passages it cites ({"visual", "sources"}), or None."""
+    row = (db.query(Message).filter(Message.session_id == session_id, Message.role == "assistant")
+           .order_by(Message.created_at.desc()).first())
+    if not row or not row.visual:
+        return None
+    try:
+        v = json.loads(row.visual)
+        sources = json.loads(row.sources or "[]")
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(v, dict) or v.get("kind") != "diagram" or not isinstance(sources, list):
+        return None
+    v["markdown"] = visual.markdown(v)
+    return {"visual": v, "sources": sources}
+
+
+_EDIT_PASSAGES = 10
+VISUAL_TOP_K = 8
+
+
+def _edit_passages(doc_id: str, previous: list[dict], fresh: list[dict]) -> list[dict]:
+    """Passages for revising a diagram: the ones it cited (same order, so [n] still means the same passage), then
+    newly retrieved ones for what's being added, up to 10."""
+    from services.brief import load_chunks
+
+    try:
+        by_id = {c["chunk_id"]: c for c in load_chunks(doc_id)}
+    except (FileNotFoundError, KeyError, ValueError):
+        return fresh
+    old = []
+    for s in previous:
+        c = by_id.get(int(s.get("chunk_id", -1))) if str(s.get("chunk_id", "")).lstrip("-").isdigit() else None
+        if c is None:
+            return fresh          # a passage is gone (document re-indexed): start from fresh passages
+        old.append({**c, "rerank_score": s.get("rerank_score", 0), "rrf_score": s.get("rrf_score", 0)})
+    seen = {c["chunk_id"] for c in old}
+    return old + [c for c in fresh if c["chunk_id"] not in seen][: max(0, _EDIT_PASSAGES - len(old))]
 
 
 def _recent_history(db: Session, session_id: str) -> list[dict]:
@@ -796,6 +953,49 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
     if status:
         return respond(status, "connectors")
 
+    def library_docs() -> list[Document]:
+        q = db.query(Document).filter(visible_to(owner), Document.status == "indexed")
+        q = q.filter(Document.id.in_(chosen)) if chosen else q.filter(Document.client_id == owner)
+        return q.order_by(Document.upload_date.desc()).limit(MAX_LIBRARY_DOCS).all()
+
+    # Visuals 2 across the library: a diagram draws on every document (each citation names its document); a page or
+    # picture is made from the one document that best matches what it's about, and the reply says which.
+    editing = _last_diagram(db, session_id) if history and visual.is_edit(req.query) else None
+    new_layout = visual.relayout(req.query) if editing else None
+    if new_layout:
+        return _relayout_reply(editing, new_layout, session_id, trace, mode="library")
+    page_params = None
+    if not editing and features.enabled("pages"):
+        last_page = _last_page(db, session_id) if history else None
+        if last_page and page_maker.is_edit(req.query):
+            page_params = {"style": last_page["style"], "topic": last_page["topic"], "base": last_page["artifact_id"],
+                           "change": req.query[:500]}
+        elif page_maker.wants_page(req.query):
+            page_params = {"style": page_maker.style_for(req.query), "topic": req.query[:500], "language": turn.language}
+    image_ask = not editing and not page_params and illustrate.wants_image(req.query)
+    if page_params or image_ask:
+        from models.database import DocArtifact
+        from services import library_search
+
+        docs = library_docs()
+        if not docs:
+            return respond("Add a document to your library first: pages and pictures are made from a document.", "library")
+        if page_params and page_params.get("base"):
+            base = db.get(DocArtifact, page_params["base"])
+            doc = next((d for d in docs if base and d.id == base.doc_id), None) or \
+                db.query(Document).filter(Document.id == (base.doc_id if base else ""), visible_to(owner)).first()
+        else:
+            best = library_search.search(docs, routing.search_text_for_visual(turn.search), top_k=3)
+            doc = next((d for d in docs if best and d.id == best[0]["doc_id"]), docs[0])
+        if doc is None:
+            return respond("The page to change isn't available any more. Ask for a new one.", "library")
+        return _artifact_reply(db, doc, page_params, image_ask, req.query, owner, session_id, trace,
+                               ip=request.client.host if request.client else None)
+    if editing or routing.decide(req.query, turn, False).intent == "visual":
+        turn.visual = True
+        turn.search = routing.search_text_for_visual(turn.search)
+        top_k = max(top_k, VISUAL_TOP_K)
+
     question, search = turn.question, turn.search
     # A chat with no document chosen: a question aimed at a connected app goes straight to the apps (no document
     # search, no "not in your documents" line first); otherwise the library is searched, and when nothing in it is
@@ -804,9 +1004,7 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
     to_apps = open_chat and bool(apps) and apps_search.mentions_app(question)
     chunks: list[dict] = []
     if not to_apps:
-        q = db.query(Document).filter(visible_to(owner), Document.status == "indexed")
-        q = q.filter(Document.id.in_(chosen)) if chosen else q.filter(Document.client_id == owner)
-        docs = q.order_by(Document.upload_date.desc()).limit(MAX_LIBRARY_DOCS).all()
+        docs = library_docs()
         chunks = library_search.search(docs, search, top_k=top_k) if docs else []
         if open_chat and chunks and max(float(c.get("rerank_score", 0)) for c in chunks) < MIN_RERANK:
             chunks = []                                       # nothing relevant: don't spend a model call saying so
@@ -818,6 +1016,22 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
     ]
 
     def generate():
+        if chunks and turn.visual and features.enabled("visual_answers"):
+            from services.injection import guard_output
+
+            # a diagram (or table, chart …) from the pooled passages; an edit re-cites from this search's passages
+            v = visual.build(req.query if editing else question, chunks, previous=editing["visual"] if editing else None,
+                             recite=bool(editing))
+            report = guard_output(v["markdown"], chunks) if v else None
+            if v and not report.get("leaked"):
+                payload = {k: v[k] for k in v if k != "markdown"}
+                yield f"\n⟦visual {_dumps(payload)}⟧\n"
+                yield report["text"]
+                mid = _save_assistant_message(session_id, report["text"], sources, mode="library", trace_id=trace.trace_id,
+                                              visual=_dumps(payload))
+                yield f"\n⟦trace {_dumps({**trace.finish(output=report['text']), 'message_id': mid})}⟧\n"
+                yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
+                return
         if chunks:
             messages, fence = build_messages(question, chunks, response_mode, turn=turn)
             guarded = GuardedStream(stream_response(messages, temperature), chunks, fence)

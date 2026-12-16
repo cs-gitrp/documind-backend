@@ -21,7 +21,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from sqlalchemy.orm import Session
 
 from models.database import DocArtifact, Document, SessionLocal, get_db
-from services import (  # noqa: F401  (actions, audio_overview, brief, concept_map, consistency, entities, study, templates: artifact kinds)
+from services import (  # noqa: F401  (actions, audio_overview, brief, concept_map, consistency, entities, page_maker, study, templates: artifact kinds)
     actions,
     artifacts,
     audio_overview,
@@ -31,6 +31,7 @@ from services import (  # noqa: F401  (actions, audio_overview, brief, concept_m
     entities,
     features,
     jobs,
+    page_maker,
     study,
     templates,
 )
@@ -55,9 +56,13 @@ def _artifact(db: Session, artifact_id: str, client_id: str | None) -> DocArtifa
 
 
 @router.post("/api/documents/{doc_id}/artifacts/{kind}")
-def create_artifact(doc_id: str, kind: str, params: dict | None = Body(None), force: bool = False,
+def create_artifact(doc_id: str, kind: str, request: Request, params: dict | None = Body(None), force: bool = False,
                     x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
     doc = _doc(db, doc_id, x_client_id)
+    if kind in ("page", "illustration"):                # Visuals 2: the same fair share as from the chat
+        from services.limits import check_and_count
+
+        check_and_count("create", x_client_id, request.client.host if request.client else None)
     try:
         row = artifacts.request(db, doc, kind, params or {}, client_id=x_client_id, force=force)
     except artifacts.ArtifactError as e:
@@ -143,3 +148,28 @@ async def artifact_events(artifact_id: str, x_client_id: str | None = Header(Non
 
     return StreamingResponse(stream(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+# ── Visuals 2 generated pages: a signed link the web app's sandboxed frame can open ──
+
+@router.post("/api/artifacts/{artifact_id}/view")
+def page_view_link(artifact_id: str, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    row = _artifact(db, artifact_id, x_client_id)
+    if row.kind != "page" or row.status != "ready":
+        raise HTTPException(409, "This page isn't ready yet.")
+    return {"path": f"/api/pages/{artifact_id}?t={page_maker.view_token(artifact_id)}", "expires_in": page_maker.VIEW_TTL}
+
+
+@router.get("/api/pages/{artifact_id}")
+def page_view(artifact_id: str, t: str = "", db: Session = Depends(get_db)):
+    from fastapi.responses import HTMLResponse
+
+    from config import WEB_ORIGINS
+
+    if not page_maker.token_ok(artifact_id, t):
+        raise HTTPException(403, "This page link has expired. Open the page again from the chat.")
+    row = db.query(DocArtifact).filter(DocArtifact.id == artifact_id, DocArtifact.kind == "page").first()
+    if not row or row.status != "ready" or not row.payload:
+        raise HTTPException(404, "Page not found")
+    html = json.loads(row.payload)["html"]
+    return HTMLResponse(html, headers=page_maker.response_headers(list(dict.fromkeys(WEB_ORIGINS))))

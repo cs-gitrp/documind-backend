@@ -120,3 +120,20 @@ def test_a_busy_model_is_never_waited_for_while_another_can_answer(env):
     with pytest.raises(router.AllProvidersFailed):
         router.complete("answer", [{"role": "user", "content": "hi"}])
     assert len(asked) > 1 and asked[-1] == 4 and set(asked[:-1]) == {0}
+
+
+def test_an_empty_reply_moves_on_to_the_next_model(env):
+    # a reasoning model that spends its budget thinking returns no text: that's not an answer
+    env.setenv("GROQ_API_KEY", "g")
+    env.setenv("GEMINI_API_KEY", "m")
+    log = []
+
+    class Empty(FakeClient):
+        def create(self, model, messages, stream, **kw):
+            self.log.append((self.name, model, kw))
+            return NS(choices=[NS(message=NS(content=""))])
+
+    clients = {"groq": Empty("groq", log), "gemini": FakeClient("gemini", log)}
+    env.setattr(router, "_client", lambda provider, retries: clients[provider])
+    text, served = router.complete("rewrite", [{"role": "user", "content": "q"}], max_tokens=10)
+    assert text == "hi from gemini" and served.provider == "gemini" and log[0][0] == "groq"

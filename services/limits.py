@@ -34,6 +34,7 @@ DEFAULTS = {
     "upload": (10, 30),
     "voice": (60, 200),      # spoken questions transcribed (T1/T2); each also counts as an answer
     "register": (20, 20),    # assistants registering with DocuMind's sign-in (per IP; there's no client yet)
+    "create": (10, 30),      # Visuals 2 generated pages and pictures (each is a long model call)
 }
 
 
@@ -44,8 +45,9 @@ BURST = {
     "voice": (10, 30),
     "pair": (5, 5),          # pairing-code claims (D4): guessing is impractical at this rate
     "register": (5, 5),
+    "create": (3, 6),
 }
-_WHAT = {"answer": "questions", "upload": "uploads", "voice": "voice questions", "pair": "pairing attempts", "register": "assistant registrations"}
+_WHAT = {"create": "generated pages and pictures", "answer": "questions", "upload": "uploads", "voice": "voice questions", "pair": "pairing attempts", "register": "assistant registrations"}
 
 
 class TokenBucket:
