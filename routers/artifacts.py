@@ -56,9 +56,13 @@ def _artifact(db: Session, artifact_id: str, client_id: str | None) -> DocArtifa
 
 
 @router.post("/api/documents/{doc_id}/artifacts/{kind}")
-def create_artifact(doc_id: str, kind: str, params: dict | None = Body(None), force: bool = False,
+def create_artifact(doc_id: str, kind: str, request: Request, params: dict | None = Body(None), force: bool = False,
                     x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
     doc = _doc(db, doc_id, x_client_id)
+    if kind in ("page", "illustration"):                # Visuals 2: the same fair share as from the chat
+        from services.limits import check_and_count
+
+        check_and_count("create", x_client_id, request.client.host if request.client else None)
     try:
         row = artifacts.request(db, doc, kind, params or {}, client_id=x_client_id, force=force)
     except artifacts.ArtifactError as e:

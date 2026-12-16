@@ -176,3 +176,27 @@ def test_a_shared_conversation_shows_its_visuals_and_opens_only_its_own_pages():
     assert c.post(f"/api/share/{share_id}/artifacts/{other_id}/view").status_code == 404
     assert c.get(f"/api/share/nope/artifacts/{mine_id}").status_code == 404
     assert sid
+
+
+def test_pages_have_a_fair_daily_share_per_visitor(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from main import app
+    from services import artifacts, limits
+
+    monkeypatch.setenv("LIMITS_ENABLED", "1")
+    monkeypatch.setitem(limits.DEFAULTS, "create", (2, 100))
+    monkeypatch.setitem(limits.BURST, "create", (100, 100))
+    monkeypatch.setattr(artifacts, "request", lambda db, doc, kind, params, client_id=None, force=False:
+                        type("Row", (), {"id": "a-" + uuid.uuid4().hex[:6], "status": "queued"})())
+    db = SessionLocal()
+    d = Document(id=str(uuid.uuid4()), filename="f.pdf", file_type="pdf", status="indexed", client_id="pages-fair-" + uuid.uuid4().hex[:6])
+    db.add(d)
+    db.commit()
+    doc_id, owner = d.id, d.client_id
+    db.close()
+    c = TestClient(app)
+    asks = [c.post("/api/chat/", json={"query": f"make me an explainer of part {i}", "document_id": doc_id, "mode": "auto"},
+                   headers={"X-Client-Id": owner}).text for i in range(3)]
+    assert "⟦visual" in asks[0] and "⟦visual" in asks[1]
+    assert "⟦visual" not in asks[2] and "Daily demo limit reached (2 generated pages and pictures per day)" in asks[2]
