@@ -29,6 +29,7 @@ PyMuPDF==1.27.2.3
 rapidocr==3.10.0           # U1 scanned pages: ONNX OCR on CPU, models bundled (pulls opencv-python-headless)
 trafilatura==2.4.0         # D5 import from a link: main text of a web page (Apache-2.0)
 python-docx==1.2.0
+lxml==6.2.0                # Visuals 2 pages: parse, lock down and check generated HTML (also needed by python-docx)
 langchain-text-splitters==1.1.2
 PyYAML==6.0.3             # D2 templates (services/data/templates/*.yaml)
 kokoro-onnx==0.6.1          # S6 audio overview: Kokoro-82M speech on the CPU (MIT; its phonemizer is GPL-3, server-side only)

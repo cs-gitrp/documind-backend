@@ -35,7 +35,7 @@ import openai
 
 logger = logging.getLogger(__name__)
 
-ROLES = ("answer", "rewrite", "agent", "judge", "plan", "verify")
+ROLES = ("answer", "rewrite", "agent", "judge", "plan", "verify", "create")
 
 
 @dataclass(frozen=True)
@@ -64,6 +64,8 @@ PROVIDERS: dict[str, Provider] = {
             "judge": [_GPT_OSS_LARGE, _GPT_OSS_SMALL],
             "plan": [_GPT_OSS_SMALL],
             "verify": [_GPT_OSS_SMALL, _GPT_OSS_LARGE],
+            # Visuals 2 generated pages: long, designed HTML; the large model writes markedly better pages
+            "create": [_GPT_OSS_LARGE, _GPT_OSS_SMALL],
         },
         # gpt-oss spends hidden reasoning tokens out of max_tokens; keep short tasks lean.
         extra={
@@ -73,6 +75,7 @@ PROVIDERS: dict[str, Provider] = {
             "judge": {"reasoning_effort": "medium"},
             "plan": {"reasoning_effort": "low"},
             "verify": {"reasoning_effort": "low"},
+            "create": {"reasoning_effort": "low"},
         },
     ),
     "gemini": Provider(
