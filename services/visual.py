@@ -1,6 +1,8 @@
 """
 S4 Visual answers (PRD S4, TRD §6 S4): "sketch the process" -> a flowchart, "timeline of" -> a timeline,
-"compare A and B" / "put it in a table" -> a table.
+"compare A and B" / "put it in a table" -> a table. Visuals 2: "draw the architecture", "as a tree", "mind map" ->
+a diagram (a scene: groups of components and the links between them, laid out as layers, columns, a tree or a
+mind map and drawn by the web app); each component and link cites and is checked like any other item.
 
 One validated schema per type, generated from the retrieved passages through services/structured.py, so
 every step, event and row cites its passages, uncited items are dropped and the rest is checked against
@@ -23,7 +25,7 @@ from services.structured import Cited
 logger = logging.getLogger(__name__)
 features.register("visual_answers", default=True)
 
-VisualKind = Literal["flow", "timeline", "table", "chart"]
+VisualKind = Literal["flow", "timeline", "table", "chart", "diagram"]
 
 
 class Step(Cited):
@@ -88,7 +90,51 @@ class Chart(BaseModel):
     points: list[Point] = Field(description="2-12 values of the SAME measure and unit, one per category or period")
 
 
-SCHEMAS: dict[str, type[BaseModel]] = {"flow": Flow, "timeline": Timeline, "table": Table, "chart": Chart}
+class Box(Cited):
+    """Visuals 2: one component in a diagram."""
+
+    id: str = Field(description="short unique id, e.g. b1")
+    title: str = Field(description="the component's name, at most 5 words")
+    detail: str = Field(default="", description="what it is or does, at most 10 words, from the passages")
+
+    def claim(self) -> str:
+        return f"{self.title}: {self.detail}" if self.detail.strip() else self.title
+
+
+class Group(BaseModel):
+    id: str = Field(description="short unique id, e.g. g1")
+    title: str = Field(description="the layer, part or category these boxes belong to, at most 6 words")
+    boxes: list[Box] = Field(description="1-8 components in this group")
+
+
+class Link(Cited):
+    source: str = Field(alias="from", description="id of a box or group")
+    target: str = Field(alias="to", description="id of a box or group")
+    label: str = Field(default="", description="what flows or the relation, at most 3 words, e.g. 'REST / SSE'")
+    says: str = Field(description="one sentence, from the passages, stating this connection")
+
+    model_config = {"populate_by_name": True}
+
+    def claim(self) -> str:
+        return self.says
+
+
+SceneLayout = Literal["layers", "columns", "tree", "mindmap"]
+
+
+class Scene(BaseModel):
+    """Visuals 2: a diagram of how something is made up: groups of components and the links between them."""
+
+    title: str
+    layout: SceneLayout = Field(description="layers: stacked tiers that feed each other (an architecture, a pipeline "
+                                            "of stages); columns: parts side by side (a comparison, parallel tracks); "
+                                            "tree: a hierarchy (categories and their members); mindmap: ideas around "
+                                            "one central topic")
+    groups: list[Group] = Field(description="2-6 groups, in order (top to bottom for layers)")
+    links: list[Link] = Field(default_factory=list, description="0-12 connections the passages state, between boxes or groups")
+
+
+SCHEMAS: dict[str, type[BaseModel]] = {"flow": Flow, "timeline": Timeline, "table": Table, "chart": Chart, "diagram": Scene}
 TASKS = {
     "flow": "Draw the process the user asks about as a flowchart: the steps in order, as the passages describe "
             "them, and arrows between them (with a short condition where the passages give one).",
@@ -99,6 +145,14 @@ TASKS = {
     "chart": "Chart what the user asks about: one measure, with one value per category or period that the passages "
              "state. Copy every number exactly as written. Leave out anything without a stated number; never "
              "estimate or compute values.",
+    "diagram": "Draw what the user asks about as a diagram of its parts, as complete as the passages allow: group "
+               "the components the passages name into 3-6 groups (layers, stages, categories or sides), with 2-6 "
+               "components each. Give each component a short title and a few concrete words on what it is or does, "
+               "taken from the passages (not vague words like 'process' or 'checks'). Then add the connections the "
+               "passages state: what one part sends, triggers or feeds into another; for layers, connect each layer "
+               "to the next wherever the passages say how they relate. Only include components and connections the "
+               "passages support; leave the rest out. Pick the layout that fits: layers for tiers or a pipeline, "
+               "columns for a side-by-side comparison, tree for a hierarchy, mindmap for ideas around one topic.",
 }
 
 _CHART_WORDS = re.compile(r"\b(chart|graph|plot|bar chart|line chart|visuali[sz]e the (numbers|figures|data)|trend of|"
@@ -110,12 +164,35 @@ _TIME_WORDS = re.compile(r"\b(timeline|chronolog\w*|history|dates?|when|mileston
                          r"समयरेखा)\b", re.I)
 
 
+_DIAGRAM_WORDS = re.compile(r"\b(diagrams?|architecture|structure[ds]?|hierarch\w*|tree|mind ?maps?|org(anisation|anization)? chart|"
+                            r"components?|layers?|tiers?|building blocks|how (is|are) .{1,40} (organi[sz]ed|structured|made up|set up)|"
+                            r"break ?down|map (it )?out|overview diagram|visual(ly)?|draw|sketch|illustrate|आरेख|डायग्राम)\b", re.I)
+_STRICT_FLOW = re.compile(r"\b(flow ?chart|process|steps|procedure|workflow|lifecycle)\b", re.I)
+_TABLE_WORDS = re.compile(r"\b(table|tabular|columns? and rows|spreadsheet)\b", re.I)
+_LAYOUT_WORDS: list[tuple[SceneLayout, re.Pattern]] = [
+    ("mindmap", re.compile(r"\bmind ?maps?\b", re.I)),
+    ("tree", re.compile(r"\b(tree|hierarch\w*|org(anisation|anization)? chart|taxonomy)\b", re.I)),
+    ("columns", re.compile(r"\b(compare|comparison|vs\.?|versus|side by side)\b", re.I)),
+    ("layers", re.compile(r"\b(architecture|layers?|tiers?|stack)\b", re.I)),
+]
+
+
+def layout_for(question: str) -> SceneLayout | None:
+    """The layout the user named ("as a tree", "mind map"), which wins over the model's pick; None if unnamed."""
+    return next((name for name, p in _LAYOUT_WORDS if p.search(question)), None)
+
+
 def kind_for(question: str) -> VisualKind:
-    """Which visual fits the request: a chart, a timeline, a flowchart, or (comparisons, lists, anything else) a table."""
+    """Which visual fits the request: a chart, a timeline, a diagram, a flowchart, or (comparisons, lists, anything else) a table."""
     if _CHART_WORDS.search(question) and not re.search(r"\b(flow ?chart|org chart)\b", question, re.I):
         return "chart"
-    if _TIME_WORDS.search(question):
+    if _TIME_WORDS.search(question) and not _DIAGRAM_WORDS.search(question):
         return "timeline"
+    if _TABLE_WORDS.search(question):
+        return "table"
+    if _DIAGRAM_WORDS.search(question) and not (_STRICT_FLOW.search(question) and not re.search(
+            r"\b(diagram|architecture|structure|tree|mind ?map|layers?)\b", question, re.I)):
+        return "diagram"
     if _FLOW_WORDS.search(question) and not re.search(r"\b(table|compare|comparison|vs|versus)\b", question, re.I):
         return "flow"
     return "table"
@@ -185,14 +262,19 @@ def build(question: str, passages: list[dict], language_rule: str = "") -> dict 
     kind = kind_for(question)
     task = f"{TASKS[kind]}\n\nThe user asked: {question}" + (f"\n{language_rule}" if language_rule else "")
     try:
-        r = structured.generate(SCHEMAS[kind], task, passages, role="answer", max_tokens=3000)
+        r = structured.generate(SCHEMAS[kind], task, passages, role="answer", max_tokens=4000 if kind == "diagram" else 3000)
     except structured.StructuredError as e:
         logger.warning("visual answer failed, answering in text: %s", e)
         return None
     data = r.data
     out: dict = {"kind": kind, "title": data.title.strip(), "verified": r.verified,
                  "dropped": r.dropped_uncited + r.dropped_unsupported}
-    if kind == "flow":
+    if kind == "diagram":
+        scene = scene_out(data, layout_for(question))
+        if scene is None:
+            return None
+        out.update(scene)
+    elif kind == "flow":
         steps = [s for s in data.steps if s.text.strip()]
         ids = {s.id for s in steps}
         arrows = [a for a in data.arrows if a.source in ids and a.target in ids and a.source != a.target]
@@ -235,6 +317,31 @@ def build(question: str, passages: list[dict], language_rule: str = "") -> dict 
     return out
 
 
+def scene_out(data: Scene, asked: SceneLayout | None) -> dict | None:
+    """The checked scene as sent to the web app: empty groups gone, ids unique, links only between kept items."""
+    groups, seen = [], set()
+    for g in data.groups:
+        boxes = []
+        for b in g.boxes:
+            if not b.title.strip() or b.id in seen:
+                continue
+            seen.add(b.id)
+            boxes.append({"id": b.id, "title": b.title.strip(), "detail": b.detail.strip(), "cites": b.cites, "support": b.support})
+        if boxes and g.id not in seen:
+            seen.add(g.id)
+            groups.append({"id": g.id, "title": g.title.strip(), "boxes": boxes})
+    if sum(len(g["boxes"]) for g in groups) < 3:
+        return None
+    links, pairs = [], set()
+    for li in data.links:
+        pair = (li.source, li.target)
+        if li.source in seen and li.target in seen and li.source != li.target and pair not in pairs:
+            pairs.add(pair)
+            links.append({"from": li.source, "to": li.target, "label": li.label.strip()[:30], "says": li.says.strip(),
+                          "cites": li.cites, "support": li.support})
+    return {"layout": asked or data.layout, "groups": groups, "links": links}
+
+
 def _marks(cites: list[int]) -> str:
     return "".join(f"[{c}]" for c in cites)
 
@@ -242,7 +349,17 @@ def _marks(cites: list[int]) -> str:
 def markdown(v: dict) -> str:
     """The same answer as text with [n] citations (history, sharing, printing, Markdown export)."""
     lines = [f"**{v['title']}**", ""]
-    if v["kind"] == "flow":
+    if v["kind"] == "diagram":
+        names = {b["id"]: b["title"] for g in v["groups"] for b in g["boxes"]} | {g["id"]: g["title"] for g in v["groups"]}
+        for g in v["groups"]:
+            lines.append(f"- **{g['title']}**")
+            lines += [f"  - {b['title']}" + (f": {b['detail']}" if b["detail"] else "") + f" {_marks(b['cites'])}".rstrip()
+                      for b in g["boxes"]]
+        if v["links"]:
+            lines += ["", "Connections:"]
+            lines += [f"- {names[li['from']]} → {names[li['to']]}" + (f" ({li['label']})" if li["label"] else "")
+                      + f": {li['says']} {_marks(li['cites'])}".rstrip() for li in v["links"]]
+    elif v["kind"] == "flow":
         for i, s in enumerate(v["steps"], 1):
             lines.append(f"{i}. {s['text']} {_marks(s['cites'])}".rstrip())
         branches = [a for a in v["arrows"] if a.get("label")]
