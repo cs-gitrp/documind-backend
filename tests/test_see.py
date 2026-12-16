@@ -420,3 +420,15 @@ def test_a_follow_up_edits_the_diagram_above(monkeypatch):
     assert [p["chunk_id"] for p in seen["passages"]][: len(first)] == [s["chunk_id"] for s in first]
     assert seen["passages"][-1]["chunk_id"] == 2 and '"id": "b3"' in seen["task"] and "add the archive step" in seen["task"]
     assert json.loads(body.split("⟦visual ", 1)[1].split("⟧", 1)[0])["revised"] is True
+
+
+def test_a_diagram_from_a_less_careful_model_is_still_drawn(monkeypatch):
+    # fallback models sometimes leave out ids and link sentences: boxes get ids, unverified links aren't drawn
+    scene = visual.Scene.model_validate({"title": "Claims", "groups": [
+        {"title": "Customer", "boxes": [{"title": "Claim form", "cites": [1]}, {"title": "Deadline", "cites": [1]}]},
+        {"title": "Insurer", "boxes": [{"title": "Review", "cites": [1]}]}],
+        "links": [{"from": "x", "to": "y", "label": "sends", "cites": [1]}]})
+    monkeypatch.setattr(structured, "generate", _gen(scene))
+    v = visual.build("draw the claims architecture", P)
+    assert v["layout"] == "layers" and sum(len(g["boxes"]) for g in v["groups"]) == 3 and v["links"] == []
+    assert len({b["id"] for g in v["groups"] for b in g["boxes"]}) == 3

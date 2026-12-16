@@ -94,7 +94,7 @@ class Chart(BaseModel):
 class Box(Cited):
     """Visuals 2: one component in a diagram."""
 
-    id: str = Field(description="short unique id, e.g. b1")
+    id: str = Field(default="", description="short unique id, e.g. b1")
     title: str = Field(description="the component's name, at most 5 words")
     detail: str = Field(default="", description="what it is or does, at most 10 words, from the passages")
 
@@ -103,7 +103,7 @@ class Box(Cited):
 
 
 class Group(BaseModel):
-    id: str = Field(description="short unique id, e.g. g1")
+    id: str = Field(default="", description="short unique id, e.g. g1")
     title: str = Field(description="the layer, part or category these boxes belong to, at most 6 words")
     boxes: list[Box] = Field(description="1-8 components in this group")
 
@@ -112,7 +112,7 @@ class Link(Cited):
     source: str = Field(alias="from", description="id of a box or group")
     target: str = Field(alias="to", description="id of a box or group")
     label: str = Field(default="", description="what flows or the relation, at most 3 words, e.g. 'REST / SSE'")
-    says: str = Field(description="one sentence, from the passages, stating this connection")
+    says: str = Field(default="", description="one sentence, from the passages, stating this connection")
 
     model_config = {"populate_by_name": True}
 
@@ -127,7 +127,7 @@ class Scene(BaseModel):
     """Visuals 2: a diagram of how something is made up: groups of components and the links between them."""
 
     title: str
-    layout: SceneLayout = Field(description="layers: stacked tiers that feed each other (an architecture, a pipeline "
+    layout: SceneLayout = Field(default="layers", description="layers: stacked tiers that feed each other (an architecture, a pipeline "
                                             "of stages); columns: parts side by side (a comparison, parallel tracks); "
                                             "tree: a hierarchy (categories and their members); mindmap: ideas around "
                                             "one central topic")
@@ -376,22 +376,25 @@ def build(question: str, passages: list[dict], language_rule: str = "", previous
 def scene_out(data: Scene, asked: SceneLayout | None) -> dict | None:
     """The checked scene as sent to the web app: empty groups gone, ids unique, links only between kept items."""
     groups, seen = [], set()
-    for g in data.groups:
+    for gi, g in enumerate(data.groups):
         boxes = []
-        for b in g.boxes:
-            if not b.title.strip() or b.id in seen:
+        for bi, b in enumerate(g.boxes):
+            bid = b.id.strip() or f"auto-b{gi}-{bi}"          # a model that leaves out ids still gets its boxes drawn
+            if not b.title.strip() or bid in seen:          # a repeated id is ambiguous: links can't say which one
                 continue
-            seen.add(b.id)
-            boxes.append({"id": b.id, "title": b.title.strip(), "detail": b.detail.strip(), "cites": b.cites, "support": b.support})
-        if boxes and g.id not in seen:
-            seen.add(g.id)
-            groups.append({"id": g.id, "title": g.title.strip(), "boxes": boxes})
+            seen.add(bid)
+            boxes.append({"id": bid, "title": b.title.strip(), "detail": b.detail.strip(), "cites": b.cites, "support": b.support})
+        gid = g.id.strip() or f"auto-g{gi}"
+        if boxes and gid not in seen:
+            seen.add(gid)
+            groups.append({"id": gid, "title": g.title.strip(), "boxes": boxes})
     if sum(len(g["boxes"]) for g in groups) < 3:
         return None
     links, pairs = [], set()
     for li in data.links:
         pair = (li.source, li.target)
-        if li.source in seen and li.target in seen and li.source != li.target and pair not in pairs:
+        # a link needs the sentence it was checked against: without one it was never verified, so it isn't drawn
+        if li.says.strip() and li.source in seen and li.target in seen and li.source != li.target and pair not in pairs:
             pairs.add(pair)
             links.append({"from": li.source, "to": li.target, "label": li.label.strip()[:30], "says": li.says.strip(),
                           "cites": li.cites, "support": li.support})
