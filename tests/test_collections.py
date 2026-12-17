@@ -43,7 +43,7 @@ def test_a_collection_holds_the_owners_documents_and_lists_them():
     assert c["name"] == "Q3 board pack" and c["description"] == "for the board" and c["documents"] == 2
     assert [d["filename"] for d in c["document_list"]] == ["a.txt", "b.txt"] and c["created_at"].endswith("Z")
     listed = client.get("/api/collections", headers=_h(me)).json()
-    assert [(x["id"], x["documents"]) for x in listed] == [(c["id"], 2)]
+    assert [(x["id"], x["documents"], x["document_ids"]) for x in listed] == [(c["id"], 2, [a, b])]
     renamed = client.patch(f"/api/collections/{c['id']}", json={"name": "  Board  pack "}, headers=_h(me)).json()
     assert renamed["name"] == "Board pack"
 

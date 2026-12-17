@@ -16,7 +16,6 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from models.database import Collection, CollectionDocument, get_db, utc_iso
@@ -71,9 +70,14 @@ def list_collections(x_client_id: str | None = Header(None), db: Session = Depen
     if not x_client_id:
         return []
     rows = db.query(Collection).filter(Collection.client_id == x_client_id).order_by(Collection.updated_at.desc()).all()
-    counts = dict(db.query(CollectionDocument.collection_id, func.count())
-                  .filter(CollectionDocument.collection_id.in_([r.id for r in rows])).group_by(CollectionDocument.collection_id)) if rows else {}
-    return [_brief(r, counts.get(r.id, 0)) for r in rows]
+    ids: dict[str, list[str]] = {}
+    if rows:
+        links = (db.query(CollectionDocument.collection_id, CollectionDocument.document_id)
+                 .filter(CollectionDocument.collection_id.in_([r.id for r in rows])).order_by(CollectionDocument.added_at))
+        for cid, did in links:
+            ids.setdefault(cid, []).append(did)
+    # document_ids lets the list draw each collection's file stack from the library it already has
+    return [{**_brief(r, len(ids.get(r.id, []))), "document_ids": ids.get(r.id, [])} for r in rows]
 
 
 @router.post("")
