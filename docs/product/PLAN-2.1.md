@@ -51,8 +51,8 @@ so jobs, caching, progress and the queue work unchanged.
   - **Different documents:** passages are paired by embedding similarity, then compared by the model through `structured.generate`. Each side cites only its own document, rows whose text both documents share word for word are dropped, and pure rewording goes to the review.
 - Eval (`evals/compare/run.py`, seeded copies of the NIST CSF and Northwind):
   - near-copy path: recall 17/17 = 100%, 0 invented, 0 rewordings reported;
-  - model-only path forced onto the same pairs (`--model-only`): recall 58.8%, 1 invented. That's below the bar, so near-copies never take it.
-- For genuinely different documents there's no seeded ground truth: every side is citation-checked and verified, and one-sided rows show the closest passage checked.
+  - model-only path forced onto the same pairs (`--model-only`): recall 58.8%, 1 invented at first, so near-copies never take it; 17/17 and 0 invented after the 15 Dec fixes.
+- Genuinely different documents now have an answer key too (`evals/compare/rewritten.py`, 15 Dec): 14/14 found; long files 35 of 39 (90%); held out 28/28; long and held out 24 of 28 (86%); 0 invented. Every side is citation-checked and verified, and one-sided rows show the closest passage checked.
 
 ### C. Version compare
 
@@ -86,7 +86,7 @@ so jobs, caching, progress and the queue work unchanged.
 - Pins belong to a collection's notebook or the general one, and are owner-only. They're claimed with the account, removed when the account is deleted, and pruned after a quiet week like chats. A deleted collection's pins move to the general notebook.
 - The report (`POST /api/pins/report`) goes through `structured.generate`. Uncited and unsupported sentences are dropped. The reader's notes steer the report and are never cited.
 - Eval (`evals/notebook/run.py`, 3 seeded notebooks from the benchmark corpus):
-  - 28 of 28 sentences cite pins; a separate strict check finds all 28 supported (27 fully, 1 partly);
+  - 30 of 30 sentences cite pins and are backed by them (eval queue, 11 Dec; an earlier run had 28 of 28, 27 fully and 1 partly);
   - in one notebook the in-pipeline verifier failed, so its sentences were kept unverified;
   - the deliberately off-topic pin got its own short section.
 
