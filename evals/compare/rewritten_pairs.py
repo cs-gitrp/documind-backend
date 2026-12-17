@@ -65,7 +65,7 @@ When can we not help? If it was dropped, got wet or was hit by lightning. If som
 Going to live overseas? Your cover travels with you to any country in the European Union.
 
 One more thing: we cannot get lost files back, so make backups. Students pay nothing for a yearly clean and check-up.""",
-     "differs": [("length of cover", r"length|cover|guarantee|warranty|period|duration", r"24|two years", r"three years|\b36\b|3 years"),
+     "differs": [("length of cover", r"length|cover|guarantee|warranty|period|duration", r"24|two[- ]years?", r"three[- ]years?|\b36\b|3[- ]years?"),
                  ("repair time", r"repair|replace|mend", r"30", r"14"),
                  ("abroad", r"abroad|overseas|country|countries|territor|geograph|valid", r"country", r"European|EU\b")],
      "only_a": [], "only_b": [("student check-up", r"student|check-up|clean")]},
