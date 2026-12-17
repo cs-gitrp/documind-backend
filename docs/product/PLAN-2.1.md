@@ -81,6 +81,15 @@ so jobs, caching, progress and the queue work unchanged.
 | D2 Pin buttons on answers and passages; notebook view | Both themes |
 | D3 "Write a report from my pins": a cited report built only from the pinned text (structured.py, every sentence cited to a pin), Markdown/PDF export like D3 | Every sentence cites a pin; eval on 3 seeded notebooks |
 
+**Status (9 Dec): D1-D3 done.**
+- Pins (`/api/pins`) copy the text: an answer keeps its question and cited passages, a passage keeps its document and page.
+- Pins belong to a collection's notebook or the general one, and are owner-only. They're claimed with the account, removed when the account is deleted, and pruned after a quiet week like chats. A deleted collection's pins move to the general notebook.
+- The report (`POST /api/pins/report`) goes through `structured.generate`. Uncited and unsupported sentences are dropped. The reader's notes steer the report and are never cited.
+- Eval (`evals/notebook/run.py`, 3 seeded notebooks from the benchmark corpus):
+  - 28 of 28 sentences cite pins; a separate strict check finds all 28 supported (27 fully, 1 partly);
+  - in one notebook the in-pipeline verifier failed, so its sentences were kept unverified;
+  - the deliberately off-topic pin got its own short section.
+
 ### E. Cross-document map
 
 | Step | Done when |
