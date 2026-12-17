@@ -227,3 +227,22 @@ def test_a_reworded_sentence_is_dropped_even_beside_a_real_change(monkeypatch):
     kept, same, reworded = dc._grounded(rows, a, b, a_text, b_text)
     assert reworded == 1 and same == 0
     assert [r["a"]["text"] for r in kept] == [rows[1]["a"]["text"]]
+
+
+def test_a_batch_too_big_for_the_model_is_split_in_two(monkeypatch):
+    topics = ["holiday", "pension", "laptop", "parking", "canteen", "training", "uniform", "travel", "bonus", "mentor"]
+    a = _chunks([f"The {t} rule says staff get {i + 2} units of {t} support each year from the office." for i, t in enumerate(topics)])
+    b = _chunks([f"The {t} rule says staff get {i + 3} units of {t} support each year from the office." for i, t in enumerate(topics)])
+    monkeypatch.setattr(dc, "RETRY_WAIT", 0)
+    monkeypatch.setattr(dc, "pairs", lambda a_all, b_all, va, vb: ([(i, i, 0.9) for i in range(len(a_all))], [], []))
+    sizes = []
+
+    def run(pa, pb, a_name, b_name, topic, hints=""):
+        sizes.append(len(pa))
+        if len(pa) > 4:                        # an answer this long runs out of the model's output budget
+            raise dc.StructuredError("the model did not return valid Comparison data")
+        return [], ["m"], True
+    monkeypatch.setattr(dc, "_run", run)
+    out = dc.compare(a, b, "A", "B", allow_near_copy=False)
+    assert out["stats"]["batches_failed"] == 0
+    assert sorted(s for s in sizes if s <= 4) == [2, 4, 4]      # 10 pairs: 8 (failed twice, split 4 + 4) and 2
