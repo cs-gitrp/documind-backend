@@ -97,6 +97,16 @@ so jobs, caching, progress and the queue work unchanged.
 | E1 `map` for a collection: per-document concept maps merged (entity names normalised across documents), edges keep their document citations, cross-document links highlighted | 100% cited nodes; merges spot-checked |
 | E2 Map view for a collection (reuses the S3 React Flow view, nodes coloured by document) | Both themes |
 
+**Status (10 Dec): E1-E2 done.**
+- The collection map (`GET/POST /api/collections/{id}/map`) merges the documents' own cached maps, so it costs no new model calls once each document is mapped. POST starts the missing maps, at most 12 documents.
+- Concepts merge across documents by normalised name, acronym, or embedding similarity of at least 0.9 (never when the numbers differ).
+- Citations keep their documents. A concept or link found in two or more documents is marked shared.
+- Spot-check on CSF + AI RMF + Northwind (`evals/collection_map/spotcheck.md`): 57 concepts and 55 links, all cited. Of the 3 shared concepts, 2 are the same thing; GOVERN joins two same-named functions, shown with both descriptions.
+- Web view `/collections/{id}/map`:
+  - nodes coloured by document (the 3 largest get colours, the rest grey), with shared concepts in ink plus a count badge;
+  - a "What connects them" filter, which phones start in;
+  - a detail panel with each document's description and its cited pages.
+
 ### F. Ship
 
 Red team (evals/redteam/surfaces.py) extended to compare, version compare and notebook reports; TRD notes with the
