@@ -153,3 +153,26 @@ def remove_document(collection_id: str, doc_id: str, x_client_id: str | None = H
     row.updated_at = C.get_utc_now()
     db.commit()
     return _full(db, row, x_client_id)
+
+
+@router.get("/{collection_id}/map")
+def get_map(collection_id: str, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    """2.1 E: the collection's concept map from its documents' maps (none are started)."""
+    return _map(collection_id, x_client_id, db, start=False)
+
+
+@router.post("/{collection_id}/map")
+def make_map(collection_id: str, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    """Start the documents' maps that are missing (or failed), then return what is ready."""
+    return _map(collection_id, x_client_id, db, start=True)
+
+
+def _map(collection_id: str, owner: str | None, db: Session, start: bool) -> dict:
+    from services import collection_map
+
+    _on()
+    if not features.enabled("concept_map"):
+        raise HTTPException(404, "Not found")
+    _get(db, collection_id, owner)
+    return collection_map.collect(db, collection_id, owner, start)
+
