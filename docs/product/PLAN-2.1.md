@@ -44,6 +44,16 @@ so jobs, caching, progress and the queue work unchanged.
 | B2 Compare UI: pick two documents (or two in a collection), table with citations opening the source viewer | Both themes |
 | B3 Eval: seeded pairs (a policy and an edited copy with known differences) | Recall of seeded differences ≥ 80%, no invented difference |
 
+**Status (9 Dec): B1-B3 done.**
+- The `compare` artifact is stored on document A, with `{"with": B, "topic"?}`. B must be A's owner's own document or a shared sample.
+- Two paths:
+  - **Near-copies**, where at least 60% of sentences are shared word for word: sentence by sentence, reusing version compare's review.
+  - **Different documents:** passages are paired by embedding similarity, then compared by the model through `structured.generate`. Each side cites only its own document, rows whose text both documents share word for word are dropped, and pure rewording goes to the review.
+- Eval (`evals/compare/run.py`, seeded copies of the NIST CSF and Northwind):
+  - near-copy path: recall 17/17 = 100%, 0 invented, 0 rewordings reported;
+  - model-only path forced onto the same pairs (`--model-only`): recall 58.8%, 1 invented. That's below the bar, so near-copies never take it.
+- For genuinely different documents there's no seeded ground truth: every side is citation-checked and verified, and one-sided rows show the closest passage checked.
+
 ### C. Version compare
 
 | Step | Done when |
