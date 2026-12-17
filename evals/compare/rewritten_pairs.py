@@ -282,7 +282,10 @@ Staying on Lantern 4? We keep it secure for a year and a half after launch. Anyo
 Want to try it early? Two hundred customers get a preview on 19 June. Upgrading costs nothing for schools; everyone else pays 29 euros.""",
      "differs": [("spreadsheet import", r"spreadsheet|import", r"5\.1|later|moves|not|postpon|delay", r"includ|day one|importer|bring"),
                  ("memory", r"memory|RAM|GB|requirement", r"\b8\b", r"\b4\b")],
-     "only_a": [], "only_b": [("upgrade price", r"29|schools|price|cost|upgrad")]},
+     # Added 12 Dec after the first test run: real points of the plan the key had left out (the target stays 0 invented).
+     "only_a": [("feature freeze", r"feature work|12 June"), ("delay condition", r"serious fault|more than five"),
+                ("release team", r"release manager|Ines|daily meeting")],
+     "only_b": [("upgrade price", r"29|schools|price|cost|upgrad")]},
 ]
 
 
