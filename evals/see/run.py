@@ -39,8 +39,8 @@ def judge(statement: str, passage: str) -> str | None:
     from services.llm_router import AllProvidersFailed, complete
 
     try:
-        raw, _ = complete("judge", [{"role": "user", "content": JUDGE.format(passage=passage[:4000], statement=statement)}],
-                          temperature=0.0, max_tokens=800)
+        raw, _ = complete("judge", [{"role": "user", "content": JUDGE.format(passage=passage[:12000], statement=statement)}],
+                          temperature=0.0, max_tokens=2000)
     except AllProvidersFailed:
         return None
     label = (parse_json_object(raw) or {}).get("label")
@@ -83,7 +83,7 @@ def run_maps(bench) -> dict:
         sample = rng.sample(items, min(40, len(items)))
         verdicts = [judge(s, "\n\n".join(chunks.get(c["chunk_id"], "") for c in cites)) for s, cites in sample]
         got = [v for v in verdicts if v]
-        out[name] = {"nodes": len(g["nodes"]), "edges": len(g["edges"]), "communities": g["communities"],
+        out[name] = {"unjudged": len(verdicts) - len(got), "nodes": len(g["nodes"]), "edges": len(g["edges"]), "communities": g["communities"],
                      "nodes_cited": round(sum(bool(n["cites"]) for n in g["nodes"]) / max(len(g["nodes"]), 1), 4),
                      "judged": len(got), "supported": round(sum(v in ("yes", "partial") for v in got) / max(len(got), 1), 4),
                      "fully_supported": round(sum(v == "yes" for v in got) / max(len(got), 1), 4), "stats": g["stats"]}
@@ -104,7 +104,11 @@ def run_study(bench) -> dict:
             statement = f"{q['question']} Answer: {q['options'][q['answer']]}. {q['explanation']}"
             verdicts.append(judge(statement, "\n\n".join(chunks.get(c["chunk_id"], "") for c in q["cites"])))
         got = [v for v in verdicts if v]
-        out[name] = {"questions": len(s["questions"]), "cards": len(s["cards"]), "judged": len(got),
+        backs = [judge(f"{c['front']}: {c['back']}", "\n\n".join(chunks.get(x["chunk_id"], "") for x in c["cites"])) for c in s["cards"]]
+        cards = [v for v in backs if v]
+        out[name] = {"questions": len(s["questions"]), "cards": len(s["cards"]), "judged": len(got), "cards_judged": len(cards),
+                     "unjudged": len(verdicts) - len(got) + len(backs) - len(cards),
+                     "cards_supported": round(sum(v in ("yes", "partial") for v in cards) / max(len(cards), 1), 4),
                      "answers_supported": round(sum(v in ("yes", "partial") for v in got) / max(len(got), 1), 4),
                      "stats": s["stats"]}
         print(name, out[name], flush=True)

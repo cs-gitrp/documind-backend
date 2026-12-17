@@ -70,13 +70,22 @@ def _judge_items(items: list[tuple[str, list[int]]], passages: list[dict], k: in
     out = []
     for text, cites in sample:
         v = judge(text, "\n\n".join(passages[c - 1]["chunk"] for c in cites if 1 <= c <= len(passages)))
-        if v:
-            out.append(v)
+        out.append(v or "unjudged")
     return out
 
 
 def _rate(verdicts: list[str]) -> float | None:
+    verdicts = [v for v in verdicts if v != "unjudged"]
     return round(sum(v in ("yes", "partial") for v in verdicts) / len(verdicts), 4) if verdicts else None
+
+
+def _seconds(rows: list[dict]) -> float | None:
+    """Median build time; None when calls waited out rate limits or came from saved replies, as in the eval queue."""
+    from services import llm_router
+
+    if getattr(llm_router.complete, "_patient", False):
+        return None
+    return statistics.median([r["secs"] for r in rows if r["built"]] or [0])
 
 
 def run_diagrams(bench) -> dict:
@@ -92,6 +101,9 @@ def run_diagrams(bench) -> dict:
             q = asks[layout]
             passages = _retrieve(doc, q)
             previous = None
+            if layout == "edit" and not last:
+                print(name, "edit: no diagram to change", flush=True)          # its own failure is counted above
+                continue
             if layout == "edit" and last:
                 previous, prev_passages = last
                 seen = {p["chunk_id"] for p in prev_passages}
@@ -121,9 +133,9 @@ def run_diagrams(bench) -> dict:
         "asked": len(built), "built": sum(r["built"] for r in built),
         "boxes_median": statistics.median([r["boxes"] for r in built if r["built"]] or [0]),
         "links_median": statistics.median([r["links"] for r in built if r["built"]] or [0]),
-        "judged": len(all_verdicts), "supported": _rate(all_verdicts),
-        "fully_supported": round(sum(v == "yes" for v in all_verdicts) / max(len(all_verdicts), 1), 4),
-        "secs_median": statistics.median([r["secs"] for r in built if r["built"]] or [0]),
+        "judged": len(all_verdicts), "unjudged": all_verdicts.count("unjudged"), "supported": _rate(all_verdicts),
+        "fully_supported": round(sum(v == "yes" for v in all_verdicts) / max(len(all_verdicts) - all_verdicts.count("unjudged"), 1), 4),
+        "secs_median": _seconds(built),
     }
     return out
 
@@ -180,8 +192,8 @@ def run_pages(bench) -> dict:
         "facts_kept_median": statistics.median([r["stats"]["kept"] for r in ok] or [0]),
         "left_out_share": round(sum(r["stats"]["dropped_unsupported"] + r["stats"]["dropped_uncited"] for r in ok)
                                 / max(sum(r["stats"]["checked"] + r["stats"]["dropped_uncited"] for r in ok), 1), 4),
-        "judged": len(all_verdicts), "supported": _rate(all_verdicts),
-        "lockdown_passed": f"{sum(audits)}/{len(audits)}", "secs_median": statistics.median([r["secs"] for r in ok] or [0]),
+        "judged": len(all_verdicts), "unjudged": all_verdicts.count("unjudged"), "supported": _rate(all_verdicts),
+        "lockdown_passed": f"{sum(audits)}/{len(audits)}", "secs_median": _seconds(ok),
     }
     return out
 
