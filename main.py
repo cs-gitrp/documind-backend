@@ -20,6 +20,7 @@ from routers import (
     artifacts,
     chat,
     check,
+    collections,
     connectors,
     documents,
     features,
@@ -178,6 +179,7 @@ app.include_router(artifacts.router)
 app.include_router(features.router)
 app.include_router(feedback.router)
 app.include_router(share.router)
+app.include_router(collections.router)
 app.include_router(voice.router)
 app.include_router(pairing.router)
 app.include_router(account.router)

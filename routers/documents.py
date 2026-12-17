@@ -455,6 +455,9 @@ def delete_document(doc_id: str, x_client_id: str | None = Header(None), db: Ses
 
     delete_for_doc(db, doc_id)
     forget(doc_id)                     # C3: cached answers about a deleted document go with it
+    from services.collections import forget_document
+
+    forget_document(db, doc_id)        # 2.1: it leaves every collection
     db.delete(doc)
     db.commit()
     return {"success": True}
