@@ -1,0 +1,850 @@
+{
+ "pairs": {
+  "leave": {
+   "set": "tune",
+   "points": 7,
+   "found": [
+    "holiday days",
+    "carry over",
+    "medical note",
+    "partner leave",
+    "bereavement",
+    "no home working beside holidays",
+    "sabbatical"
+   ],
+   "missed": [],
+   "rows": 7,
+   "invented": [],
+   "stats": {
+    "passages_a": 2,
+    "passages_b": 2,
+    "shared_sentences": 0.0,
+    "mode": "topics",
+    "pairs": 2,
+    "only_a_candidates": 0,
+    "only_b_candidates": 0,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "rows": 7,
+    "verified": true,
+    "batches": 1
+   },
+   "row_list": [
+    {
+     "topic": "Full-time annual holiday entitlement",
+     "kind": "differs",
+     "difference": "Leave and Absence Rules provides 25 days while Time Off Guide provides 28 days of paid holiday for full-time staff, which changes the total time off.",
+     "a": {
+      "text": "Every full-time member of staff receives 25 days of paid holiday in each calendar year, on top of public holidays.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "You get 28 paid days each year if you work full time, and bank holidays are extra.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Carrying over unused holiday days",
+     "kind": "differs",
+     "difference": "Leave and Absence Rules allows carrying over up to five days, whereas Time Off Guide permits up to ten days.",
+     "a": {
+      "text": "Up to five unused days may be carried into the following year; they expire on 31 March.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "You may move as many as ten leftover days into the next year, provided you use them by the end of March.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Doctor's certificate for sickness absence",
+     "kind": "differs",
+     "difference": "Leave and Absence Rules requires a certificate from the fourth day, while Time Off Guide requires it from the eighth day.",
+     "a": {
+      "text": "A doctor's certificate is needed from the fourth day of absence.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "You only have to send us a medical note once you have been away for a full week: from the eighth day we must have one.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Paid leave for fathers and partners",
+     "kind": "differs",
+     "difference": "Leave and Absence Rules grants three weeks of paid leave for fathers and partners, whereas Time Off Guide grants four weeks.",
+     "a": {
+      "text": "Fathers and partners may take three weeks of paid leave within six months of the birth.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "The other parent gets four paid weeks, to be used in the six months after the baby arrives.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Paid leave after death of relative",
+     "kind": "differs",
+     "difference": "Leave and Absence Rules allows three days of paid leave for bereavement, while Time Off Guide allows five days.",
+     "a": {
+      "text": "Staff may take three days of paid leave after the death of a close relative.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "When someone close to you dies you can have five days off with pay.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Working from home around holidays",
+     "kind": "only_a",
+     "difference": "Leave and Absence Rules explicitly forbids working from home before or after a holiday, whereas Time Off Guide does not mention this rule.",
+     "a": {
+      "text": "Working from home on the day before or after a holiday is not permitted.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     },
+     "b": null,
+     "closest": {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Time Off at Northfield: A Guide for Staff If you are unwell Ring your manager by nine in the morning on day one. You only have to send us a medical note once you have been away for a full week: from the eighth day we must have one. For eight weeks we keep paying you everything you normally earn, and for the eight weeks that follow we pay half. Holidays You get 28 paid days each year if you work fu",
+      "similarity": 0.331
+     }
+    },
+    {
+     "topic": "Sabbatical leave after long service",
+     "kind": "only_b",
+     "difference": "Time Off Guide permits employees to ask for a three-month sabbatical after ten years of service, which is not covered in Leave and Absence Rules.",
+     "a": null,
+     "b": {
+      "text": "After ten years of service you may ask for a three-month sabbatical.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 1,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Northfield Council: Leave and Absence Rules Annual holiday. Every full-time member of staff receives 25 days of paid holiday in each calendar year, on top of public holidays. Part-time staff receive the same amount in proportion to their hours. Holiday is requested through the online system at least two weeks before it begins, and the line manager answers within three working days. Up to five unus",
+      "similarity": 0.381
+     }
+    }
+   ]
+  },
+  "warranty": {
+   "set": "tune",
+   "points": 4,
+   "found": [
+    "length of cover",
+    "repair time",
+    "abroad",
+    "student check-up"
+   ],
+   "missed": [],
+   "rows": 4,
+   "invented": [],
+   "stats": {
+    "passages_a": 1,
+    "passages_b": 1,
+    "shared_sentences": 0.0,
+    "mode": "topics",
+    "pairs": 1,
+    "only_a_candidates": 0,
+    "only_b_candidates": 0,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "rows": 4,
+    "verified": true,
+    "batches": 1
+   },
+   "row_list": [
+    {
+     "topic": "Length of cover",
+     "kind": "differs",
+     "difference": "The Makers Guarantee offers 24 months of cover while the Shop Leaflet offers three years, which changes the total duration of protection.",
+     "a": {
+      "text": "The Makers Guarantee covers the laptop for 24 months from the receipt date, with the battery covered for 12 months.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "The Shop Leaflet covers the laptop for three years from the till receipt date, with the battery covered for one year.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Repair and replacement timeframes",
+     "kind": "differs",
+     "difference": "The Makers Guarantee allows 30 days for repair before replacement, whereas the Shop Leaflet allows only 14 days, affecting how quickly you receive a new machine if repairs stall.",
+     "a": {
+      "text": "In the Makers Guarantee, if a fault cannot be repaired within 30 days, the laptop is replaced.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "In the Shop Leaflet, if they fail to mend the laptop in 14 days, you get a new one.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Moving abroad and geographic validity",
+     "kind": "differs",
+     "difference": "The Makers Guarantee restricts coverage to the purchase country, while the Shop Leaflet extends it across the European Union.",
+     "a": {
+      "text": "The Makers Guarantee is valid only in the country where the laptop was bought.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "The Shop Leaflet states cover travels with you to any country in the European Union.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Yearly clean and check-up for students",
+     "kind": "only_b",
+     "difference": "The Shop Leaflet includes a free yearly clean and check-up for students, which is not mentioned in the Makers Guarantee.",
+     "a": null,
+     "b": {
+      "text": "Students pay nothing for a yearly clean and check-up.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Tessaro Laptops: Manufacturer's Guarantee 1. Length of cover. We guarantee this laptop against faults in materials and workmanship for 24 months, counted from the date on your receipt. The battery is guaranteed for 12 months. 2. What we do. If a covered fault appears we repair the machine free of charge. If it cannot be repaired within 30 days, we replace it with an equal or better model. Replaced",
+      "similarity": 0.12
+     }
+    }
+   ]
+  },
+  "pool": {
+   "set": "test",
+   "points": 4,
+   "found": [
+    "monthly price",
+    "minimum age",
+    "guests"
+   ],
+   "missed": [
+    "locker coin"
+   ],
+   "rows": 4,
+   "invented": [
+    {
+     "topic": "Leaving and cancellation policy",
+     "kind": "only_a",
+     "difference": "Harbour Pool Rules details cancellation terms, non-refundable joining fees, and suspension rules, which are not mentioned in Welcome Booklet.",
+     "a": "Membership may be ended with one month's notice by e-mail. The joining fee is not returned. A member who breaks these rules may be suspended for up to three months by the committee.",
+     "b": null
+    }
+   ],
+   "stats": {
+    "passages_a": 1,
+    "passages_b": 2,
+    "shared_sentences": 0.0,
+    "mode": "topics",
+    "pairs": 1,
+    "only_a_candidates": 0,
+    "only_b_candidates": 1,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "rows": 4,
+    "verified": true,
+    "batches": 2
+   },
+   "row_list": [
+    {
+     "topic": "Minimum age for membership",
+     "kind": "differs",
+     "difference": "Harbour Pool Rules sets the minimum age at 12, whereas Welcome Booklet sets it at 10.",
+     "a": {
+      "text": "Anyone aged 12 or over may join.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "You need to be at least ten years old.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Monthly subscription fee",
+     "kind": "differs",
+     "difference": "Harbour Pool Rules charges 32 euros per month, whereas Welcome Booklet charges 35 euros.",
+     "a": {
+      "text": "A monthly subscription of 32 euros.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "After that it is 35 euros a month.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Guest visit allowance",
+     "kind": "differs",
+     "difference": "Harbour Pool Rules allows two guests a month, whereas Welcome Booklet allows up to four.",
+     "a": {
+      "text": "Each member may bring two guests a month.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Up to four visits by friends every month.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Leaving and cancellation policy",
+     "kind": "only_a",
+     "difference": "Harbour Pool Rules details cancellation terms, non-refundable joining fees, and suspension rules, which are not mentioned in Welcome Booklet.",
+     "a": {
+      "text": "Membership may be ended with one month's notice by e-mail. The joining fee is not returned. A member who breaks these rules may be suspended for up to three months by the committee.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": null,
+     "closest": {
+      "doc": "b",
+      "chunk_id": 1,
+      "page": 1,
+      "text": "Want to stop? Send us an e-mail a month ahead. We cannot give the sign-up charge back. If the rules are ignored the committee can keep you out for as long as three months. Lockers take a one-euro coin, which you get back.",
+      "similarity": 0.459
+     }
+    }
+   ]
+  },
+  "supply": {
+   "set": "test",
+   "points": 4,
+   "found": [
+    "insurance",
+    "sampling",
+    "payment time"
+   ],
+   "missed": [
+    "organic premium"
+   ],
+   "rows": 4,
+   "invented": [
+    {
+     "topic": "Ending the arrangement",
+     "kind": "only_a",
+     "difference": "Orchard Supply Terms specifies terms for ending the arrangement and handling disputes, which Meadow Supply Terms does not cover.",
+     "a": "Either side may end the arrangement with three months' written notice and disputes go first to mediation in Leeds.",
+     "b": null
+    }
+   ],
+   "stats": {
+    "passages_a": 1,
+    "passages_b": 2,
+    "shared_sentences": 0.0,
+    "mode": "topics",
+    "pairs": 1,
+    "only_a_candidates": 0,
+    "only_b_candidates": 0,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "rows": 4,
+    "verified": true,
+    "batches": 1
+   },
+   "row_list": [
+    {
+     "topic": "Sample rate",
+     "kind": "differs",
+     "difference": "Orchard Supply Terms samples one in twenty crates while Meadow Supply Terms checks one in ten, changing the inspection frequency.",
+     "a": {
+      "text": "Orchard Supply Terms takes samples from one crate in twenty.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Meadow Supply Terms staff open one crate in ten to check.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Payment terms",
+     "kind": "differs",
+     "difference": "Orchard Supply Terms has a 45-day payment window compared to 30 days in Meadow Supply Terms.",
+     "a": {
+      "text": "Orchard Supply Terms pays within 45 days.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Meadow Supply Terms settles invoices in 30 days.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Insurance coverage",
+     "kind": "differs",
+     "difference": "Orchard Supply Terms requires 1 million pounds in insurance while Meadow Supply Terms requires 5 million pounds.",
+     "a": {
+      "text": "Orchard Supply Terms requires insurance of at least 1 million pounds.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Meadow Supply Terms requires cover of no less than five million pounds.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Ending the arrangement",
+     "kind": "only_a",
+     "difference": "Orchard Supply Terms specifies terms for ending the arrangement and handling disputes, which Meadow Supply Terms does not cover.",
+     "a": {
+      "text": "Either side may end the arrangement with three months' written notice and disputes go first to mediation in Leeds.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": null,
+     "closest": {
+      "doc": "b",
+      "chunk_id": 1,
+      "page": 1,
+      "text": "Going separate ways. Put it in writing three months ahead; that applies to both of us. If we fall out, we sit down with a mediator in Leeds before anything else. Please ask before you mention us in your adverts. Growers with organic certificates receive a premium of 8 percent.",
+      "similarity": 0.451
+     }
+    }
+   ]
+  },
+  "clinic": {
+   "set": "test",
+   "points": 3,
+   "found": [
+    "fasting",
+    "results",
+    "jewellery"
+   ],
+   "missed": [],
+   "rows": 3,
+   "invented": [],
+   "stats": {
+    "passages_a": 1,
+    "passages_b": 1,
+    "shared_sentences": 0.0,
+    "mode": "topics",
+    "pairs": 1,
+    "only_a_candidates": 0,
+    "only_b_candidates": 0,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "rows": 3,
+    "verified": true,
+    "batches": 1
+   },
+   "row_list": [
+    {
+     "topic": "Fasting Duration",
+     "kind": "differs",
+     "difference": "Patient Instructions 2023 requires an eight-hour fast while Patient Instructions 2026 requires six hours, changing the pre-scan preparation timing.",
+     "a": {
+      "text": "Patient Instructions 2023 states not to eat anything for eight hours before the appointment.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Patient Instructions 2026 states nothing to eat in the last six hours.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Results Timeframe",
+     "kind": "differs",
+     "difference": "Patient Instructions 2023 allows ten working days for results compared to five working days in Patient Instructions 2026, halving the waiting time.",
+     "a": {
+      "text": "Patient Instructions 2023 states results are sent to your own doctor within ten working days.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "Patient Instructions 2026 states your doctor will have the results in five working days.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Jewellery Policy",
+     "kind": "only_b",
+     "difference": "Patient Instructions 2026 adds a new requirement to remove and leave jewellery at home, which Patient Instructions 2023 does not mention.",
+     "a": null,
+     "b": {
+      "text": "Patient Instructions 2026 states to take off all jewellery and leave it at home.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "closest": {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1,
+      "text": "Sample Clinic: Getting ready for your stomach scan (2023) Do not eat anything for eight hours before the appointment. You may drink plain water until two hours before. Do not smoke on the day of the scan. Bring your referral letter, a list of your medicines and the name of someone who can be reached by phone. Take your usual medicines with a sip of water, except tablets for diabetes, which you sho",
+      "similarity": 0.226
+     }
+    }
+   ]
+  },
+  "survey": {
+   "set": "test",
+   "points": 3,
+   "found": [
+    "lane cost"
+   ],
+   "missed": [
+    "old town speed",
+    "compensate shopkeepers"
+   ],
+   "rows": 2,
+   "invented": [
+    {
+     "topic": "Future Plans and Surveys",
+     "kind": "only_a",
+     "difference": "Only the City Transport Report details future recommendations for lanes, speed limits, parking stands, and the next survey date.",
+     "a": "The report recommends building 10 more kilometres of lanes by 2028, lowering the speed limit to 30 kilometres an hour in the old town, adding 600 parking stands at stations, and scheduling the next survey for 2027.",
+     "b": null
+    }
+   ],
+   "stats": {
+    "passages_a": 1,
+    "passages_b": 2,
+    "shared_sentences": 0.0,
+    "mode": "topics",
+    "pairs": 1,
+    "only_a_candidates": 0,
+    "only_b_candidates": 0,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "rows": 2,
+    "verified": true,
+    "batches": 1
+   },
+   "row_list": [
+    {
+     "topic": "Cost of Separated Lanes",
+     "kind": "differs",
+     "difference": "The City Transport Report states the lanes cost 9 million euros, whereas the Residents Association Brief claims the bill was 12 million euros.",
+     "a": {
+      "text": "The city built 14 kilometres of separated lanes between 2021 and 2025 at a cost of 9 million euros.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": {
+      "text": "The fourteen kilometres of protected lanes laid since 2021 had a bill of 12 million euros.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "b",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     }
+    },
+    {
+     "topic": "Future Plans and Surveys",
+     "kind": "only_a",
+     "difference": "Only the City Transport Report details future recommendations for lanes, speed limits, parking stands, and the next survey date.",
+     "a": {
+      "text": "The report recommends building 10 more kilometres of lanes by 2028, lowering the speed limit to 30 kilometres an hour in the old town, adding 600 parking stands at stations, and scheduling the next survey for 2027.",
+      "support": "yes",
+      "cites": [
+       {
+        "doc": "a",
+        "chunk_id": 0,
+        "page": 1
+       }
+      ]
+     },
+     "b": null,
+     "closest": {
+      "doc": "b",
+      "chunk_id": 1,
+      "page": 1,
+      "text": "What should happen now? We back the plan for ten extra kilometres of lanes by 2028 and for six hundred stands at the stations. We do not support a limit of 30 in the old town; 40 would do. Shopkeepers on Bridge Street should be paid for trade they lost during the works. The office will ask us all again in 2027.",
+      "similarity": 0.652
+     }
+    }
+   ]
+  }
+ },
+ "models": [
+  "gemini:gemini-3.5-flash-lite"
+ ],
+ "tune": {
+  "points": 11,
+  "found": 11,
+  "recall": 1.0,
+  "rows": 11,
+  "invented": 0
+ },
+ "test": {
+  "points": 14,
+  "found": 10,
+  "recall": 0.714,
+  "rows": 13,
+  "invented": 3
+ }
+}

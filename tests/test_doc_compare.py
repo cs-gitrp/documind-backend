@@ -53,15 +53,15 @@ def _model(rows):
 
 
 def test_rows_are_kept_only_with_their_own_documents_citations(monkeypatch):
-    # passages in one call: A = [leave, remote] (1-2), B = [leave', remote'] (3-4); then the one-sided batch
+    # short documents go in one call: A = [leave, remote, parking] (1-3), B = [leave', remote', gym] (4-6)
     rows = [
         {"topic": "Annual leave", "kind": "differs", "a": {"text": "20 days of paid leave.", "cites": [1]},
-         "b": {"text": "25 days of paid leave.", "cites": [3]}, "difference": "B gives five more days."},
-        {"topic": "Remote work", "kind": "differs", "a": {"text": "Two remote days.", "cites": [3]},       # A cites B's passage
-         "b": {"text": "Three remote days.", "cites": [4]}, "difference": "B allows one more day."},
+         "b": {"text": "25 days of paid leave.", "cites": [4]}, "difference": "B gives five more days."},
+        {"topic": "Remote work", "kind": "differs", "a": {"text": "Two remote days.", "cites": [4]},       # A cites B's passage
+         "b": {"text": "Three remote days.", "cites": [5]}, "difference": "B allows one more day."},
         {"topic": "Invented", "kind": "differs", "a": {"text": "Something.", "cites": []},                  # no cites
-         "b": {"text": "Else.", "cites": [4]}, "difference": "Made up."},
-        {"topic": "Wrong kind", "kind": "only_a", "a": None, "b": {"text": "25 days.", "cites": [3]}, "difference": "x"},
+         "b": {"text": "Else.", "cites": [5]}, "difference": "Made up."},
+        {"topic": "Wrong kind", "kind": "only_a", "a": None, "b": {"text": "25 days.", "cites": [4]}, "difference": "x"},
     ]
     monkeypatch.setattr(structured, "complete", _model(rows))
     monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["yes"] * len(items))
@@ -77,10 +77,10 @@ def test_rows_are_kept_only_with_their_own_documents_citations(monkeypatch):
 def test_unsupported_sides_and_covered_absences_are_dropped(monkeypatch):
     rows = [
         {"topic": "Annual leave", "kind": "differs", "a": {"text": "20 days.", "cites": [1]},
-         "b": {"text": "25 days.", "cites": [3]}, "difference": "More leave."},
+         "b": {"text": "25 days.", "cites": [4]}, "difference": "More leave."},
         {"topic": "Sick leave", "kind": "only_a", "a": {"text": SICK, "cites": [1]}, "b": None,      # B has this text too
          "difference": "Only A pays sick leave."},
-        {"topic": "Parking", "kind": "only_a", "a": {"text": PARKING, "cites": [2]}, "b": None,
+        {"topic": "Parking", "kind": "only_a", "a": {"text": PARKING, "cites": [3]}, "b": None,
          "difference": "Only A offers free parking."},
     ]
     monkeypatch.setattr(structured, "complete", _model(rows))
@@ -92,6 +92,36 @@ def test_unsupported_sides_and_covered_absences_are_dropped(monkeypatch):
     assert "Annual leave" not in topics                                   # A's side was judged unsupported
     assert "Sick leave" not in topics                                     # B does say it: not a difference
     assert topics["Parking"]["closest"]["doc"] == "b" and topics["Parking"]["closest"]["similarity"] < dc.SAME_AS
+
+
+def test_a_point_the_other_document_makes_in_its_own_words_is_not_one_sided(monkeypatch):
+    rows = [{"topic": "Parking", "kind": "only_a", "a": {"text": PARKING, "cites": [3]}, "b": None, "difference": "Only A offers parking."},
+            {"topic": "Remote work", "kind": "only_a", "a": {"text": "Two days of remote work.", "cites": [2]}, "b": None, "difference": "Only A."}]
+    monkeypatch.setattr(structured, "complete", _model(rows))
+    monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["yes"] * len(items))
+    monkeypatch.setattr(structured, "llm_verify_statements", lambda items, passages: ["yes" if "remote" in t else "no" for t, _ in items])
+    assert [r["topic"] for r in dc.compare(A, B, "A", "B")["rows"]] == ["Parking"]
+
+
+def test_a_passage_that_is_only_somewhat_like_the_other_document_is_still_shown():
+    import numpy as np
+
+    # 0.49 is neither a match (0.55) nor alone (0.42): it used to be left out without a word
+    va, vb = np.array([[1.0, 0.0]], dtype=np.float32), np.array([[0.8, 0.6], [0.49, 0.8717]], dtype=np.float32)
+    found, alone_a, alone_b = dc.pairs(A[:1], B[2:4], va, vb)
+    assert {j for _, j, _ in found} | set(alone_b) == {0, 1}
+
+
+def test_a_failed_comparison_is_never_reported_as_no_differences(monkeypatch):
+    import pytest
+
+    monkeypatch.setattr(dc, "RETRY_WAIT", 0)
+
+    def busy(*a, **k):
+        raise dc.StructuredError("the model did not return valid Comparison data")
+    monkeypatch.setattr(dc, "generate", busy)
+    with pytest.raises(jobs.UserFacingError, match="busy"):
+        dc.compare(A, B, "A", "B")
 
 
 def test_a_topic_compares_the_closest_passages(monkeypatch):
@@ -122,7 +152,7 @@ def test_only_your_own_documents_or_samples_can_be_compared(monkeypatch):
     monkeypatch.setattr(brief, "load_chunks", lambda doc_id, index_dir=None: A if doc_id == mine else B)
     monkeypatch.setattr(structured, "complete", _model([
         {"topic": "Annual leave", "kind": "differs", "a": {"text": "20 days.", "cites": [1]},
-         "b": {"text": "25 days.", "cites": [3]}, "difference": "B gives more."}]))
+         "b": {"text": "25 days.", "cites": [4]}, "difference": "B gives more."}]))
     monkeypatch.setattr(structured, "verify_statements", lambda items, passages: ["yes"] * len(items))
     me, them = str(uuid.uuid4()), str(uuid.uuid4())
     mine, mine2, theirs = _doc(me, "2025.txt"), _doc(me, "2026.txt"), _doc(them, "secret.txt")

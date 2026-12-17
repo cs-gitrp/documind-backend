@@ -20,6 +20,7 @@ from __future__ import annotations
 import logging
 import os
 import re
+import time
 from typing import Literal
 
 import numpy as np
@@ -34,7 +35,10 @@ logger = logging.getLogger(__name__)
 MAX_PASSAGES = 400        # per document considered for pairing (evenly spread beyond this)
 PAIR_MIN = 0.55           # cosine similarity for "these passages are about the same thing"
 ALONE_MAX = 0.42          # below this a passage has no counterpart (a candidate one-sided row)
+RETRY_WAIT = 65           # seconds: free models' per-minute limits clear within a minute
+CLOSEST = 3               # passages of the other document a one-sided claim is checked against
 SAME_AS = 0.86            # a one-sided claim this close to a passage on the other side is covered there
+TOGETHER = 14             # two documents with this few passages between them are compared whole, in one call
 MAX_PAIRS = 30            # pairs sent to the model (most similar first, then in reading order)
 MAX_ALONE = 4             # one-sided candidates per document
 BATCH = 8                 # pairs per model call
@@ -115,6 +119,12 @@ def pairs(a: list[dict], b: list[dict], va: np.ndarray, vb: np.ndarray) -> tuple
         if (int(ia), jb) not in seen and sim[int(ia), jb] >= PAIR_MIN and not _same(a, int(ia), b, jb):
             seen.add((int(ia), jb))
             out.append((int(ia), jb, float(sim[int(ia), jb])))
+    # Somewhat alike (between ALONE_MAX and PAIR_MIN) is neither a match nor alone: compare it with its closest passage.
+    # Left out, the model never saw it and reported "only A covers this" about what it says.
+    in_a, in_b = {i for i, _ in seen}, {j for _, j in seen}
+    weak = [(i, int(best_b[i])) for i in range(len(a)) if i not in in_a and sim[i].max() >= ALONE_MAX]
+    weak += [(int(best_a[j]), j) for j in range(len(b)) if j not in in_b and sim[:, j].max() >= ALONE_MAX]
+    out += [(i, j, float(sim[i, j])) for i, j in dict.fromkeys(weak) if not _same(a, i, b, j)]
     alone_a = [i for i in range(len(a)) if sim[i].max() < ALONE_MAX][:MAX_ALONE]
     alone_b = [j for j in range(len(b)) if sim[:, j].max() < ALONE_MAX][:MAX_ALONE]
     out.sort(key=lambda p: -p[2])
@@ -196,7 +206,8 @@ def _run(a: list[dict], b: list[dict], a_name: str, b_name: str, topic: str | No
 
 def _absent(rows: list[dict], a: list[dict], b: list[dict], va: np.ndarray, vb: np.ndarray) -> list[dict]:
     """Check one-sided rows against the whole other document (see the module docstring)."""
-    out = []
+    out: list[dict] = []
+    near: list[tuple[dict, list[dict]]] = []
     one = [r for r in rows if r["kind"] != "differs"]
     claims = _embed([(r["a"] or r["b"])["text"] for r in one])
     for r, v in zip(one, claims):
@@ -211,7 +222,28 @@ def _absent(rows: list[dict], a: list[dict], b: list[dict], va: np.ndarray, vb: 
             continue
         r["closest"] = {**_cite(other[j], doc), "text": " ".join(other[j]["chunk"].split())[:400], "similarity": round(float(s[j]), 3)}
         out.append(r)
-    return [r for r in rows if r["kind"] == "differs"] + out
+        near.append((r, [other[int(k)] for k in np.argsort(-s)[:CLOSEST]]))
+    covered = _covered(near)
+    return [r for r in rows if r["kind"] == "differs"] + [r for r in out if id(r) not in covered]
+
+
+def _covered(near: list[tuple[dict, list[dict]]]) -> set[int]:
+    """The one-sided rows (by id) whose point the other document makes too, in its own words: the verifier finds the
+    row's text supported by that document's closest passages."""
+    if not near:
+        return set()
+    from services.structured import llm_verify_statements
+
+    passages, items = [], []
+    for r, chunks in near:
+        start = len(passages)
+        passages += [{"chunk": c["chunk"], "page": c["page"]} for c in chunks]
+        items.append(((r["a"] or r["b"])["text"], list(range(start + 1, len(passages) + 1))))
+    labels = llm_verify_statements(items, passages) or []
+    gone = {id(r) for (r, _), label in zip(near, labels, strict=False) if label == "yes"}
+    if gone:
+        logger.info("compare: dropped %d one-sided row(s) the other document supports", len(gone))
+    return gone
 
 
 def _grounded(rows: list[dict], a: list[dict], b: list[dict], a_text: str, b_text: str) -> tuple[list[dict], int, int]:
@@ -344,40 +376,57 @@ def compare(a_chunks: list[dict], b_chunks: list[dict], a_name: str, b_name: str
     else:
         found, alone_a, alone_b = pairs(a_all, b_all, va, vb)
         stats.update(pairs=len(found), only_a_candidates=len(alone_a), only_b_candidates=len(alone_b))
+        if len(a_all) + len(b_all) <= TOGETHER and (found or alone_a or alone_b):
+            # (a passage both documents share word for word is in none of these: nothing to compare)
+            whole_a, whole_b = {i for i, _, _ in found} | set(alone_a), {j for _, j, _ in found} | set(alone_b)
+            batches.append(([a_all[i] for i in sorted(whole_a)], [b_all[j] for j in sorted(whole_b)]))
+            found, alone_a, alone_b = [], [], []
         for s in range(0, len(found), BATCH):
             chunk = found[s:s + BATCH]
             ia = sorted({i for i, _, _ in chunk})
             ib = sorted({j for _, j, _ in chunk})
             batches.append(([a_all[i] for i in ia], [b_all[j] for j in ib]))
         if alone_a or alone_b:
-            batches.append(([a_all[i] for i in alone_a], [b_all[j] for j in alone_b]))
-    rows, models, verified = [], [], True
+            # with the closest passages of the other document, so "only here" isn't said of something it covers too
+            sim = va @ vb.T if len(a_all) and len(b_all) else np.zeros((len(a_all), len(b_all)))
+            near_a = {int(i) for j in alone_b for i in np.argsort(-sim[:, j])[:2]}
+            near_b = {int(j) for i in alone_a for j in np.argsort(-sim[i])[:2]}
+            batches.append(([a_all[i] for i in sorted({*alone_a, *near_a})], [b_all[j] for j in sorted({*alone_b, *near_b})]))
+    rows, models, verified, failed = [], [], True, 0
     for n, (pa, pb) in enumerate(batches, 1):
         if not pa and not pb:
             continue
         if report:
             report(f"Comparing part {n} of {len(batches)}", 15 + 75 * (n - 1) / max(1, len(batches)))
-        try:
-            got, used, ok = _run(pa, pb, a_name, b_name, topic, _hints(pa, pb, a_text, b_text))
-        except StructuredError as e:
-            logger.warning("compare batch %d failed: %s", n, e)
-            if "unavailable" in str(e) and not rows:
-                raise jobs.UserFacingError("The free AI models are busy right now. Try again in a few minutes.") from e
+        part = None
+        for attempt in (1, 2) if failed < 2 else (2,):          # a busy minute passes; a busy day isn't waited out
+            try:
+                part = _run(pa, pb, a_name, b_name, topic, _hints(pa, pb, a_text, b_text))
+                break
+            except StructuredError as e:
+                logger.warning("compare batch %d failed (attempt %d): %s", n, attempt, e)
+            if attempt == 1:
+                time.sleep(RETRY_WAIT)
+        if part is None:
+            failed += 1
             continue
+        got, used, ok = part
         rows += got
         verified = verified and ok
         models += [m for m in used if m not in models]
+    if failed and failed == len(batches):           # never "no differences" when nothing could be compared
+        raise jobs.UserFacingError("The free AI models are busy right now. Try again in a few minutes.")
     rows, same, reworded = _grounded(rows, a_all, b_all, a_text, b_text)
     rows = _dedupe(_absent(rows, a_all, b_all, va, vb))
     stats.update(dropped_same_text=same, dropped_rewording=reworded)
     rows.sort(key=lambda r: min([c["chunk_id"] for c in ((r["a"] or r["b"]) or {}).get("cites", [])] or [0]))
-    stats.update(rows=len(rows), verified=verified, batches=len(batches))
+    stats.update(rows=len(rows), verified=verified, batches=len(batches), batches_failed=failed)
     return {"rows": rows, "stats": stats, "models": models, "topic": topic}
 
 
 # ── The artifact ─────────────────────────────────────────────────────────
 
-VERSION = "3"           # 2: documents named, not lettered; structure rows skipped. 3: names without extensions
+VERSION = "4"           # 3: names without extensions. 4: no passage left out; "only here" checked against the other
 
 
 def _check(params: dict) -> str | None:
