@@ -158,3 +158,11 @@ def test_near_copies_are_compared_sentence_by_sentence(monkeypatch):
     assert len(out["rows"]) == 2
     leave = out["rows"][0]
     assert leave["kind"] == "differs" and "25 days" in leave["b"]["text"] and leave["a"]["cites"] == [{"doc": "a", "chunk_id": 0, "page": 1}]
+
+
+def test_two_differences_in_one_pair_of_passages_are_both_kept():
+    def row(a, b):
+        return {"kind": "differs", "a": {"text": a, "cites": [{"chunk_id": 1}]}, "b": {"text": b, "cites": [{"chunk_id": 2}]}}
+    margin, churn = row("Gross margin rose to 72 percent.", "Gross margin fell to 72 percent."), row("Churn was 2.4 percent.", "Churn was 4 percent.")
+    again = row("The gross margin rose to 72 percent.", "Gross margin fell to 72 percent.")
+    assert dc._dedupe([margin, churn, again]) == [margin, churn]

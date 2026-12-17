@@ -260,6 +260,7 @@ def _grounded(rows: list[dict], a: list[dict], b: list[dict], a_text: str, b_tex
 
 NEAR_COPY = 0.6           # share of sentences found verbatim in the other document: "two versions of one text"
 SENTENCE_ROWS_MAX = 60
+SAME_ROW = 0.75           # share of words in common for two rows on the same passages to be one point
 
 
 def _sentence_rows(a: list[dict], b: list[dict], a_text: str, b_text: str) -> tuple[list[dict], list[str]]:
@@ -300,13 +301,17 @@ def _sentence_rows(a: list[dict], b: list[dict], a_text: str, b_text: str) -> tu
 
 
 def _dedupe(rows: list[dict]) -> list[dict]:
-    seen, out = set(), []
+    """The same point written twice: the same passages and nearly the same words. (One pair of passages can hold several
+    differences, so the passages alone don't make a duplicate.)"""
+    seen: list[tuple[tuple, set[str]]] = []
+    out = []
     for r in rows:
-        key = (r["kind"], tuple(c["chunk_id"] for c in (r["a"] or {}).get("cites", [])),
-               tuple(c["chunk_id"] for c in (r["b"] or {}).get("cites", [])))
-        if key in seen:
+        sides = [r.get("a") or {}, r.get("b") or {}]
+        key = (r["kind"], *(tuple(c["chunk_id"] for c in s.get("cites", [])) for s in sides))
+        words = set(re.findall(r"\w+", " ".join(s.get("text", "") for s in sides).lower()))
+        if any(k == key and len(words & w) >= SAME_ROW * len(words | w) for k, w in seen):
             continue
-        seen.add(key)
+        seen.append((key, words))
         out.append(r)
     return out
 
