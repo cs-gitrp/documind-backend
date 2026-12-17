@@ -426,6 +426,7 @@ def list_documents(x_client_id: str | None = Header(None), db: Session = Depends
             "queue_position": queue.position(d.id) if d.status == "processing" else None,
             "source_url": d.source_url,
             "origin": d.origin,
+            "previous_id": d.previous_id,     # 2.1: the version this one replaces
             **_report_fields(d),
             "upload_date": utc_iso(d.upload_date),
             "download_token": links.sign(d.id),       # the original file opens with this, for 24 h (services/links.py)
@@ -458,6 +459,9 @@ def delete_document(doc_id: str, x_client_id: str | None = Header(None), db: Ses
     from services.collections import forget_document
 
     forget_document(db, doc_id)        # 2.1: it leaves every collection
+    from services.versions import forget as leave_versions
+
+    leave_versions(db, doc_id)         # 2.1: and its version chain (the versions either side are joined)
     db.delete(doc)
     db.commit()
     return {"success": True}
