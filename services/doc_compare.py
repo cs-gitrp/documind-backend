@@ -44,11 +44,11 @@ TOGETHER = 14             # two documents with this few passages between them ar
 MAX_PAIRS = 30            # pairs sent to the model (most similar first, then in reading order)
 MAX_ALONE = 4             # one-sided candidates per document
 BATCH = 8                 # pairs per model call, at most
-BATCH_CHARS = 4000        # passage text per model call, at most: Groq's free tier refuses a request whose prompt and
+BATCH_CHARS = 8000        # passage text per model call, at most: Groq's free tier refuses a request whose prompt and
                           # answer budget pass 8,000 tokens, and a reasoning model with a long prompt spent its whole
-                          # answer budget thinking (14 Dec: whole parts of a long file came back empty). At 8,000 a
-                          # call over dense passages owed ~16 rows: answers came back cut off, or short of points
-                          # (14 Dec, long file: 32-35 of 39 found at 8,000, 37-38 at 4,000)
+                          # answer budget thinking (14 Dec: whole parts of a long file came back empty). Not smaller:
+                          # at 4,000 the queue found 36 of 39 on the long file but invented 9 rows (35 and 0 at 8,000):
+                          # seeing less of each document, the model called sections missing that sit in another call
 TOPIC_K = 6               # passages per document for a topic comparison
 
 
@@ -808,7 +808,7 @@ def compare(a_chunks: list[dict], b_chunks: list[dict], a_name: str, b_name: str
 VERSION = "8"           # 3: names without extensions. 4: no passage left out; "only here" checked against the other.
                         # 5: a batch no model answers is split once. 6: sections inside long passages paired; one-sided
                         # rows re-checked against the other document only; restated facts dropped. 7: quotes are the cited passages' own sentences.
-                        # 8: half-size calls; the checks against invented rows retry once; rows left unchecked counted
+                        # 8: the checks against invented rows retry once; rows left unchecked counted
 
 
 def _check(params: dict) -> str | None:
