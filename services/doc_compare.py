@@ -278,6 +278,48 @@ def _quoted(changed: list[vd.Unit], side: dict | None) -> list[vd.Unit]:
     return mine or changed
 
 
+QUOTE_MIN = 0.45          # content words shared (F1) for a model's wording to stand for a run of the passage's sentences
+QUOTE_SPAN = 3            # sentences in that run, at most
+_FILLER = frozenset("the a an and or of to in on at for from by with is are was were be been it its this that these "
+                    "those there their they we you your our us as".split())
+
+
+_BULLET = re.compile(r"\s*(?:[•▪●◦]|;)\s*")
+
+
+def _content(text: str) -> set[str]:
+    """Words that carry the meaning, in a base form: "months" and "month", "guaranteed" and "guarantee" agree."""
+    return {re.sub(r"(ing|es|ed|s|e)$", "", w) if len(w) > 4 else w
+            for w in re.findall(r"[a-z0-9]+(?:\.[0-9]+)?", text.lower()) if w not in _FILLER}
+
+
+def _overlap(a: set[str], b: set[str]) -> float:
+    return 2 * len(a & b) / (len(a) + len(b)) if a and b else 0.0
+
+
+def _verbatim(text: str, chunks: list[dict]) -> str | None:
+    """What a side shows as the document's words, taken from the document: the text itself when the cited passages
+    hold it word for word, else the run of their sentences closest to it (models paraphrase what they quote), else
+    None when nothing there is close."""
+    if any(_flat(text) in _flat(c["chunk"]) for c in chunks):
+        return text
+    q, best, score = _content(text), None, 0.0
+    for c in chunks:
+        us = vd.units({c["page"]: c["chunk"]})
+        runs = [" ".join(u.text for u in us[i:j]) for i in range(len(us)) for j in range(i + 1, min(i + QUOTE_SPAN, len(us)) + 1)]
+        runs += [p for u in us for p in _BULLET.split(u.text) if len(p) > 20 and p != u.text]   # one item of a long list
+        for run in runs:
+            if (s := _overlap(q, _content(run))) > score:
+                best, score = run.strip(), s
+    return best if score >= QUOTE_MIN else None
+
+
+def _side(text: str, support: str, chunks: list[dict], doc: str) -> dict:
+    """A row's side: the cited passages' own sentences when they can be found (`quoted`), the model's words otherwise."""
+    own = _verbatim(text, chunks)
+    return {"text": own or text, "quoted": own is not None, "support": support, "cites": [_cite(c, doc) for c in chunks]}
+
+
 def _shared(chunks: list[dict], other_text: str) -> float:
     keys = [u.key for c in chunks for u in vd.units({1: c["chunk"]}) if len(u.key) > 12]
     return sum(k in other_text for k in keys) / len(keys) if keys else 0.0
@@ -320,8 +362,7 @@ def _run(a: list[dict], b: list[dict], a_name: str, b_name: str, topic: str | No
             if not cites or not side.text.strip() or (res.verified and side.support not in ("yes", "partial")):
                 ok = False
                 break
-            sides[key] = {"text": side.text.strip(), "support": side.support,
-                          "cites": [_cite(chs[c - lo], doc) for c in cites]}
+            sides[key] = _side(side.text.strip(), side.support, [chs[c - lo] for c in cites], doc)
         kind = "differs" if "a" in sides and "b" in sides else "only_a" if "a" in sides else "only_b" if "b" in sides else None
         if ok and kind and r.topic.strip() and r.difference.strip():
             rows.append({"topic": r.topic.strip(), "kind": kind, "difference": r.difference.strip(),
@@ -433,8 +474,7 @@ def _second_look(near: list[tuple[dict, list[dict]]], names: tuple[str, str]) ->
                 if not cites or not item.other.text.strip() or (res.verified and item.other.support not in ("yes", "partial")):
                     continue                        # not shown to be in the other document: the row stays as it was
                 doc = "b" if r["kind"] == "only_a" else "a"
-                side = {"text": item.other.text.strip(), "support": item.other.support,
-                        "cites": [_cite(chunks[c - lo], doc) for c in cites]}
+                side = _side(item.other.text.strip(), item.other.support, [chunks[c - lo] for c in cites], doc)
                 turned[id(r)] = {"topic": r["topic"], "kind": "differs", "difference": item.difference.strip(),
                                  "a": r["a"] or side, "b": r["b"] or side}
                 logger.info("compare: a one-sided row is a difference after all: %s", r["topic"])
@@ -603,7 +643,7 @@ def _sentence_rows(a: list[dict], b: list[dict], a_text: str, b_text: str) -> tu
     for c in changes:
         if c.material is False:
             continue
-        side = lambda u, home, doc: {"text": u.text, "support": "yes", "cites": [_cite(home[u.key], doc)]} if u else None  # noqa: E731
+        side = lambda u, home, doc: {"text": u.text, "quoted": True, "support": "yes", "cites": [_cite(home[u.key], doc)]} if u else None  # noqa: E731
         unit = c.new or c.old
         words = unit.text.split()
         rows.append({"topic": (unit.section or " ".join(words[:6]) + ("…" if len(words) > 6 else ""))[:80],
@@ -742,9 +782,9 @@ def compare(a_chunks: list[dict], b_chunks: list[dict], a_name: str, b_name: str
 
 # ── The artifact ─────────────────────────────────────────────────────────
 
-VERSION = "6"           # 3: names without extensions. 4: no passage left out; "only here" checked against the other.
+VERSION = "7"           # 3: names without extensions. 4: no passage left out; "only here" checked against the other.
                         # 5: a batch no model answers is split once. 6: sections inside long passages paired; one-sided
-                        # rows re-checked against the other document only; restated facts dropped
+                        # rows re-checked against the other document only; restated facts dropped. 7: quotes are the cited passages' own sentences
 
 
 def _check(params: dict) -> str | None:
