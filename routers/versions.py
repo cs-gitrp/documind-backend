@@ -15,7 +15,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from models.database import Document, get_db
-from services import features
+from services import doc_compare, features  # noqa: F401  (doc_compare: the "compare" artifact kind, 2.1 B)
 from services import versions as V
 from services.demo import visible_to
 
