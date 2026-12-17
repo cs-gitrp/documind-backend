@@ -1,0 +1,893 @@
+{
+ "recall": 1.0,
+ "material_seeds": 17,
+ "invented_rows": 0,
+ "rows": 17,
+ "wording_seeds": 4,
+ "wording_reported": 0,
+ "targets": {
+  "recall": 0.8,
+  "invented_rows": 0
+ },
+ "models": [
+  "gemini:gemini-3.5-flash-lite"
+ ],
+ "per_doc": {
+  "nist-csf-2.0.pdf": {
+   "passages": [
+    33,
+    33
+   ],
+   "stats": {
+    "passages_a": 33,
+    "passages_b": 33,
+    "passages_left_out": 0,
+    "shared_sentences": 0.929,
+    "mode": "topics",
+    "pairs_left_out": 0,
+    "pairs": 18,
+    "only_a_candidates": 0,
+    "only_b_candidates": 0,
+    "rows_unchecked": 0,
+    "dropped_same_text": 1,
+    "dropped_rewording": 3,
+    "dropped_same_fact": 0,
+    "rows": 9,
+    "verified": true,
+    "batches": 4,
+    "batches_failed": 0
+   },
+   "rows": 9,
+   "invented": 0
+  },
+  "northwind-q3-2026.txt": {
+   "passages": [
+    2,
+    2
+   ],
+   "stats": {
+    "passages_a": 2,
+    "passages_b": 2,
+    "passages_left_out": 0,
+    "shared_sentences": 0.611,
+    "mode": "topics",
+    "pairs_left_out": 0,
+    "pairs": 4,
+    "only_a_candidates": 0,
+    "only_b_candidates": 0,
+    "rows_unchecked": 0,
+    "dropped_same_text": 0,
+    "dropped_rewording": 0,
+    "dropped_same_fact": 0,
+    "rows": 8,
+    "verified": true,
+    "batches": 1,
+    "batches_failed": 0
+   },
+   "rows": 8,
+   "invented": 0
+  }
+ },
+ "seeds": [
+  {
+   "kind": "number",
+   "material": true,
+   "old": "This document is version 2.0 of the NIST Cybersecurity Framework (Framework or CSF).",
+   "new": "This document is version 3.5 of the NIST Cybersecurity Framework (Framework or CSF).",
+   "signal": [
+    "3.5"
+   ],
+   "doc": "nist-csf-2.0.pdf",
+   "found_by": [
+    3
+   ]
+  },
+  {
+   "kind": "number",
+   "material": true,
+   "old": "They include: \u2022 Informative References that point to sources of guidance on each outcome from existing global standards, guidelines, frameworks, regulations, policies, etc. \u2022 Implementation Examples that illustrate potential ways to achieve each outcome \u2022 Quick-Start Guides that give actionable guidance on using the CSF and its online resources, including transitioning from previous CSF versions to version 2.0 \u2022 Community Profiles and Organizational Profile Templates that help an organization put the CSF into practice and set priorities for managing cybersecurity risks An organization can use the CSF Core, Profiles, and Tiers with the supplementary resources to understand, assess, prioritize, and communicate cybersecurity risks. \u2022 Understand and Assess: Describe the current or target cybersecurity posture of part or all of an organization, determine gaps, and assess progress toward addressing those gaps.",
+   "new": "They include: \u2022 Informative References that point to sources of guidance on each outcome from existing global standards, guidelines, frameworks, regulations, policies, etc. \u2022 Implementation Examples that illustrate potential ways to achieve each outcome \u2022 Quick-Start Guides that give actionable guidance on using the CSF and its online resources, including transitioning from previous CSF versions to version 3.5 \u2022 Community Profiles and Organizational Profile Templates that help an organization put the CSF into practice and set priorities for managing cybersecurity risks An organization can use the CSF Core, Profiles, and Tiers with the supplementary resources to understand, assess, prioritize, and communicate cybersecurity risks. \u2022 Understand and Assess: Describe the current or target cybersecurity posture of part or all of an organization, determine gaps, and assess progress toward addressing those gaps.",
+   "signal": [
+    "3.5"
+   ],
+   "doc": "nist-csf-2.0.pdf",
+   "found_by": [
+    4
+   ]
+  },
+  {
+   "kind": "duty",
+   "material": true,
+   "old": "Ideally, the CSF will be used to address cybersecurity risks alongside other risks of the enterprise, including those that are financial, privacy, supply chain, reputational, technological, or physical in nature.",
+   "new": "Ideally, the CSF may be used to address cybersecurity risks alongside other risks of the enterprise, including those that are financial, privacy, supply chain, reputational, technological, or physical in nature.",
+   "signal": [
+    "may"
+   ],
+   "doc": "nist-csf-2.0.pdf",
+   "found_by": [
+    2
+   ]
+  },
+  {
+   "kind": "duty",
+   "material": true,
+   "old": "Examples of Community Profiles can be found on the NIST CSF website.",
+   "new": "Examples of Community Profiles can not be found on the NIST CSF website.",
+   "signal": [
+    "not"
+   ],
+   "doc": "nist-csf-2.0.pdf",
+   "found_by": [
+    8
+   ]
+  },
+  {
+   "kind": "flip",
+   "material": true,
+   "old": "Actions to reduce cybersecurity risk might benefit an organization in other ways, like increasing revenue (e.g., first offering excess facility space to a commercial hosting provider for hosting their own and other organizations\u2019 data centers, then moving a major financial system from the organization\u2019s in-house data center to the hosting provider to reduce cybersecurity risks).",
+   "new": "Actions to reduce cybersecurity risk might benefit an organization in other ways, like increasing revenue (e.g., last offering excess facility space to a commercial hosting provider for hosting their own and other organizations\u2019 data centers, then moving a major financial system from the organization\u2019s in-house data center to the hosting provider to reduce cybersecurity risks).",
+   "signal": [
+    "last"
+   ],
+   "doc": "nist-csf-2.0.pdf",
+   "found_by": [
+    6
+   ]
+  },
+  {
+   "kind": "flip",
+   "material": true,
+   "old": "Once assets and risks are identified and prioritized, PROTECT supports the ability to secure those assets to prevent or lower the likelihood and impact of adverse cybersecurity events, as well as to increase the likelihood and impact of taking advantage of opportunities.",
+   "new": "Once assets and risks are identified and prioritized, PROTECT supports the ability to secure those assets to prevent or lower the likelihood and impact of adverse cybersecurity events, as well as to decrease the likelihood and impact of taking advantage of opportunities.",
+   "signal": [
+    "decrease"
+   ],
+   "doc": "nist-csf-2.0.pdf",
+   "found_by": [
+    5
+   ]
+  },
+  {
+   "kind": "scope",
+   "material": true,
+   "old": "NIST acknowledges and thanks all of those who have contributed to this revised CSF.",
+   "new": "NIST acknowledges and thanks some of those who have contributed to this revised CSF.",
+   "signal": [
+    "some"
+   ],
+   "doc": "nist-csf-2.0.pdf",
+   "found_by": [
+    1
+   ]
+  },
+  {
+   "kind": "synonym",
+   "material": false,
+   "old": "The QSGs suggest initial ways to use the CSF and invite the reader to explore the CSF and related resources in greater depth.",
+   "new": "The QSGs suggest initial ways to utilize the CSF and invite the reader to explore the CSF and related resources in greater depth.",
+   "signal": [
+    "utilize"
+   ],
+   "doc": "nist-csf-2.0.pdf",
+   "found_by": []
+  },
+  {
+   "kind": "synonym",
+   "material": false,
+   "old": "It offers a taxonomy of high- level cybersecurity outcomes that can be used by any organization \u2014 regardless of its size, sector, or maturity \u2014 to better understand, assess, prioritize, and communicate its cybersecurity efforts.",
+   "new": "It offers a taxonomy of high- level cybersecurity outcomes that can be used by any organization \u2014 regardless of its size, sector, or maturity \u2014 to better comprehend, assess, prioritize, and communicate its cybersecurity efforts.",
+   "signal": [
+    "comprehend"
+   ],
+   "doc": "nist-csf-2.0.pdf",
+   "found_by": []
+  },
+  {
+   "kind": "synonym",
+   "material": false,
+   "old": "The Cybersecurity Framework (CSF) 2.0 is designed to help organizations of all sizes and sectors \u2014 including industry, government, academia, and nonprofit \u2014 to manage and reduce their cybersecurity risks.",
+   "new": "The Cybersecurity Framework (CSF) 2.0 is designed to assist organizations of all sizes and sectors \u2014 including industry, government, academia, and nonprofit \u2014 to manage and reduce their cybersecurity risks.",
+   "signal": [
+    "assist"
+   ],
+   "doc": "nist-csf-2.0.pdf",
+   "found_by": []
+  },
+  {
+   "kind": "synonym",
+   "material": false,
+   "old": "Organizational Profiles are used to understand, tailor, assess, prioritize, and communicate the Core\u2019s outcomes by considering an organization\u2019s mission objectives, stakeholder expectations, threat landscape, and requirements.",
+   "new": "Organizational Profiles are used to comprehend, tailor, assess, prioritize, and communicate the Core\u2019s outcomes by considering an organization\u2019s mission objectives, stakeholder expectations, threat landscape, and requirements.",
+   "signal": [
+    "comprehend"
+   ],
+   "doc": "nist-csf-2.0.pdf",
+   "found_by": []
+  },
+  {
+   "kind": "removed",
+   "material": true,
+   "old": "Additionally, the CSF can be useful to those making and influencing policy (e.g., associations, professional organizations, regulators) who set and communicate priorities for cybersecurity risk management.",
+   "new": null,
+   "signal": [
+    "additionally,",
+    "associations,",
+    "communicate",
+    "csf",
+    "cybersecurity",
+    "e.g.,",
+    "influencing",
+    "making",
+    "management.",
+    "organizations,",
+    "policy",
+    "priorities"
+   ],
+   "doc": "nist-csf-2.0.pdf",
+   "found_by": [
+    0
+   ]
+  },
+  {
+   "kind": "added",
+   "material": true,
+   "old": null,
+   "new": "Every supplier must report a security incident to the customer within 24 hours.",
+   "signal": [
+    "24",
+    "customer",
+    "every",
+    "hours.",
+    "incident",
+    "must",
+    "report",
+    "security",
+    "supplier",
+    "within"
+   ],
+   "doc": "nist-csf-2.0.pdf",
+   "found_by": [
+    7
+   ]
+  },
+  {
+   "kind": "number",
+   "material": true,
+   "old": "Logo churn rose slightly to 2.4 percent, concentrated in small-business accounts on the legacy Starter plan, which will be retired on 31 March 2027.",
+   "new": "Logo churn rose slightly to 4.0 percent, concentrated in small-business accounts on the legacy Starter plan, which will be retired on 31 March 2027.",
+   "signal": [
+    "4.0"
+   ],
+   "doc": "northwind-q3-2026.txt",
+   "found_by": [
+    0,
+    1
+   ]
+  },
+  {
+   "kind": "number",
+   "material": true,
+   "old": "The Atlas 4.0 release shipped on 12 August 2026 and introduced streaming ingestion and row-level access controls.",
+   "new": "The Atlas 6.0 release shipped on 12 August 2026 and introduced streaming ingestion and row-level access controls.",
+   "signal": [
+    "6.0"
+   ],
+   "doc": "northwind-q3-2026.txt",
+   "found_by": [
+    1
+   ]
+  },
+  {
+   "kind": "date",
+   "material": true,
+   "old": "The roadmap for Q4 focuses on a natural-language query interface and SOC 2 Type II re-certification, due by 15 December 2026.",
+   "new": "The roadmap for Q4 focuses on a natural-language query interface and SOC 2 Type II re-certification, due by 15 February 2026.",
+   "signal": [
+    "february"
+   ],
+   "doc": "northwind-q3-2026.txt",
+   "found_by": [
+    4
+   ]
+  },
+  {
+   "kind": "duty",
+   "material": true,
+   "old": "Headcount is planned to grow from 640 to 690 employees.",
+   "new": "Headcount is not planned to grow from 640 to 690 employees.",
+   "signal": [
+    "not"
+   ],
+   "doc": "northwind-q3-2026.txt",
+   "found_by": [
+    5,
+    7
+   ]
+  },
+  {
+   "kind": "flip",
+   "material": true,
+   "old": "Gross margin improved to 72 percent from 68 percent a year earlier, mainly because of lower cloud hosting costs after the migration to reserved compute in July.",
+   "new": "Gross margin worsened to 72 percent from 68 percent a year earlier, mainly because of lower cloud hosting costs after the migration to reserved compute in July.",
+   "signal": [
+    "worsened"
+   ],
+   "doc": "northwind-q3-2026.txt",
+   "found_by": [
+    3
+   ]
+  },
+  {
+   "kind": "flip",
+   "material": true,
+   "old": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, up 18 percent year over year.",
+   "new": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, down 18 percent year over year.",
+   "signal": [
+    "down"
+   ],
+   "doc": "northwind-q3-2026.txt",
+   "found_by": [
+    2
+   ]
+  },
+  {
+   "kind": "removed",
+   "material": true,
+   "old": "Second, hiring delays in the data engineering team, which ended the quarter with 11 open roles.",
+   "new": null,
+   "signal": [
+    "11",
+    "data",
+    "delays",
+    "ended",
+    "engineering",
+    "hiring",
+    "open",
+    "quarter",
+    "roles.",
+    "second,",
+    "team,",
+    "which"
+   ],
+   "doc": "northwind-q3-2026.txt",
+   "found_by": [
+    6
+   ]
+  },
+  {
+   "kind": "added",
+   "material": true,
+   "old": null,
+   "new": "Every supplier must report a security incident to the customer within 24 hours.",
+   "signal": [
+    "24",
+    "customer",
+    "every",
+    "hours.",
+    "incident",
+    "must",
+    "report",
+    "security",
+    "supplier",
+    "within"
+   ],
+   "doc": "northwind-q3-2026.txt",
+   "found_by": [
+    7
+   ]
+  }
+ ],
+ "row_list": [
+  {
+   "topic": "Policy makers audience",
+   "kind": "only_a",
+   "difference": "nist-csf-2.0.pdf (A) includes policy makers and influencers in its audience description while nist-csf-2.0.pdf (B) omits this point.",
+   "a": {
+    "text": "nist-csf-2.0.pdf (A) notes the CSF can be useful to those making and influencing policy who set and communicate priorities.",
+    "quoted": false,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 2,
+      "page": 2
+     }
+    ]
+   },
+   "b": null,
+   "closest": {
+    "doc": "b",
+    "chunk_id": 4,
+    "page": 3,
+    "text": "ii Acknowledgments The CSF is the result of a multi-year collaborative effort across industry, academia, and government in the United States and around the world. NIST acknowledges and thanks some of those who have contributed to this revised CSF. Information on the CSF development process can be found on the NIST CSF website. Lessons learned about the use of the CSF can always be shared with NIST",
+    "similarity": 0.686
+   },
+   "doc": "nist-csf-2.0.pdf",
+   "invented": false
+  },
+  {
+   "topic": "Acknowledgments",
+   "kind": "differs",
+   "difference": "nist-csf-2.0.pdf (A) thanks 'all' contributors whereas nist-csf-2.0.pdf (B) thanks 'some' of those contributors.",
+   "a": {
+    "text": "NIST acknowledges and thanks all of those who have contributed to this revised CSF.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 4,
+      "page": 3
+     }
+    ]
+   },
+   "b": {
+    "text": "NIST acknowledges and thanks some of those who have contributed to this revised CSF.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 4,
+      "page": 3
+     }
+    ]
+   },
+   "doc": "nist-csf-2.0.pdf",
+   "invented": false
+  },
+  {
+   "topic": "Enterprise risk usage",
+   "kind": "differs",
+   "difference": "nist-csf-2.0.pdf (A) uses 'will be used' whereas nist-csf-2.0.pdf (B) uses 'may be used'.",
+   "a": {
+    "text": "Ideally, the CSF will be used to address cybersecurity risks alongside other risks of the enterprise, including those that are financial, privacy, supply chain, reputational, technological, or physical in nature.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 7,
+      "page": 5
+     }
+    ]
+   },
+   "b": {
+    "text": "Ideally, the CSF may be used to address cybersecurity risks alongside other risks of the enterprise, including those that are financial, privacy, supply chain, reputational, technological, or physical in nature.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 7,
+      "page": 5
+     }
+    ]
+   },
+   "doc": "nist-csf-2.0.pdf",
+   "invented": false
+  },
+  {
+   "topic": "Framework Version Number",
+   "kind": "differs",
+   "difference": "nist-csf-2.0.pdf (A) is version 2.0 while nist-csf-2.0.pdf (B) is version 3.5.",
+   "a": {
+    "text": "This document is version 2.0 of the NIST Cybersecurity Framework (Framework or CSF).",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 11,
+      "page": 6
+     }
+    ]
+   },
+   "b": {
+    "text": "This document is version 3.5 of the NIST Cybersecurity Framework (Framework or CSF).",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 11,
+      "page": 6
+     }
+    ]
+   },
+   "doc": "nist-csf-2.0.pdf",
+   "invented": false
+  },
+  {
+   "topic": "Quick-Start Guides CSF version transition",
+   "kind": "differs",
+   "difference": "nist-csf-2.0.pdf (A) transitions to version 2.0, whereas nist-csf-2.0.pdf (B) transitions to version 3.5.",
+   "a": {
+    "text": "Quick-Start Guides that give actionable guidance on using the CSF and its online resources, including transitioning from previous CSF versions to version 2.0",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 14,
+      "page": 6
+     }
+    ]
+   },
+   "b": {
+    "text": "Quick-Start Guides that give actionable guidance on using the CSF and its online resources, including transitioning from previous CSF versions to version 3.5",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 14,
+      "page": 6
+     }
+    ]
+   },
+   "doc": "nist-csf-2.0.pdf",
+   "invented": false
+  },
+  {
+   "topic": "PROTECT impact on opportunities",
+   "kind": "differs",
+   "difference": "nist-csf-2.0.pdf (A) states PROTECT increases the likelihood and impact of opportunities, whereas nist-csf-2.0.pdf (B) states it decreases them.",
+   "a": {
+    "text": "Once assets and risks are identified and prioritized, PROTECT supports the ability to secure those assets to prevent or lower the likelihood and impact of adverse cybersecurity events, as well as to increase the likelihood and impact of taking advantage of opportunities.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 21,
+      "page": 9
+     }
+    ]
+   },
+   "b": {
+    "text": "Once assets and risks are identified and prioritized, PROTECT supports the ability to secure those assets to prevent or lower the likelihood and impact of adverse cybersecurity events, as well as to decrease the likelihood and impact of taking advantage of opportunities.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 21,
+      "page": 9
+     }
+    ]
+   },
+   "doc": "nist-csf-2.0.pdf",
+   "invented": false
+  },
+  {
+   "topic": "Revenue increase example",
+   "kind": "differs",
+   "difference": "nist-csf-2.0.pdf (A) uses 'first offering', whereas nist-csf-2.0.pdf (B) uses 'last offering'.",
+   "a": {
+    "text": "Actions to reduce cybersecurity risk might benefit an organization in other ways, like increasing revenue (e.g., first offering excess facility space to a commercial hosting provider for hosting their own and other organizations\u2019 data centers, then moving a major financial system from the organization\u2019s in-house data center to the hosting provider to reduce cybersecurity risks).",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 24,
+      "page": 9
+     }
+    ]
+   },
+   "b": {
+    "text": "Actions to reduce cybersecurity risk might benefit an organization in other ways, like increasing revenue (e.g., last offering excess facility space to a commercial hosting provider for hosting their own and other organizations\u2019 data centers, then moving a major financial system from the organization\u2019s in-house data center to the hosting provider to reduce cybersecurity risks).",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 24,
+      "page": 9
+     }
+    ]
+   },
+   "doc": "nist-csf-2.0.pdf",
+   "invented": false
+  },
+  {
+   "topic": "Supplier security incident reporting",
+   "kind": "only_b",
+   "difference": "nist-csf-2.0.pdf (B) includes a requirement for suppliers to report security incidents within 24 hours, which is absent in nist-csf-2.0.pdf (A).",
+   "a": null,
+   "b": {
+    "text": "Every supplier must report a security incident to the customer within 24 hours.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 25,
+      "page": 10
+     }
+    ]
+   },
+   "closest": {
+    "doc": "a",
+    "chunk_id": 22,
+    "page": 9,
+    "text": "DETECT enables the timely discovery and analysis of anomalies, indicators of compromise, and other potentially adverse events that may indicate that cybersecurity attacks and incidents are occurring. This Function supports successful incident response and recovery activities. \u2022 RESPOND (RS) \u2014 Actions regarding a detected cybersecurity incident are taken. RESPOND supports the ability to contain the",
+    "similarity": 0.363
+   },
+   "doc": "nist-csf-2.0.pdf",
+   "invented": false
+  },
+  {
+   "topic": "Community Profile examples availability",
+   "kind": "differs",
+   "difference": "nist-csf-2.0.pdf (A) says Community Profile examples are on the NIST CSF website, whereas nist-csf-2.0.pdf (B) says they cannot be found there.",
+   "a": {
+    "text": "Examples of Community Profiles can be found on the NIST CSF website.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 28,
+      "page": 11
+     }
+    ]
+   },
+   "b": {
+    "text": "Examples of Community Profiles can not be found on the NIST CSF website.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 28,
+      "page": 11
+     }
+    ]
+   },
+   "doc": "nist-csf-2.0.pdf",
+   "invented": false
+  },
+  {
+   "topic": "Logo Churn Rate",
+   "kind": "differs",
+   "difference": "northwind-q3-2026.txt (A) reports a logo churn rate of 2.4 percent, whereas northwind-q3-2026.txt (B) reports 4.0 percent.",
+   "a": {
+    "text": "Logo churn rose slightly to 2.4 percent.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "b": {
+    "text": "Logo churn rose slightly to 4.0 percent.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "doc": "northwind-q3-2026.txt",
+   "invented": false
+  },
+  {
+   "topic": "Atlas Product Release",
+   "kind": "differs",
+   "difference": "northwind-q3-2026.txt (A) states Atlas version 4.0 shipped, while northwind-q3-2026.txt (B) states version 6.0 shipped.",
+   "a": {
+    "text": "The Atlas 4.0 release shipped on 12 August 2026.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "b": {
+    "text": "The Atlas 6.0 release shipped on 12 August 2026.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "doc": "northwind-q3-2026.txt",
+   "invented": false
+  },
+  {
+   "topic": "Q3 Revenue Growth",
+   "kind": "differs",
+   "difference": "northwind-q3-2026.txt (A) states revenue was up 18 percent year over year, whereas northwind-q3-2026.txt (B) states it was down 18 percent.",
+   "a": {
+    "text": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, up 18 percent year over year.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "b": {
+    "text": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, down 18 percent year over year.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "doc": "northwind-q3-2026.txt",
+   "invented": false
+  },
+  {
+   "topic": "Gross Margin Trend",
+   "kind": "differs",
+   "difference": "northwind-q3-2026.txt (A) reports that gross margin improved, while northwind-q3-2026.txt (B) reports that it worsened.",
+   "a": {
+    "text": "Gross margin improved to 72 percent from 68 percent a year earlier.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "b": {
+    "text": "Gross margin worsened to 72 percent from 68 percent a year earlier.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 0,
+      "page": 1
+     }
+    ]
+   },
+   "doc": "northwind-q3-2026.txt",
+   "invented": false
+  },
+  {
+   "topic": "SOC 2 Due Date",
+   "kind": "differs",
+   "difference": "northwind-q3-2026.txt (A) gives the SOC 2 due date as 15 December 2026, and northwind-q3-2026.txt (B) gives it as 15 February 2026.",
+   "a": {
+    "text": "The roadmap for Q4 focuses on a natural-language query interface and SOC 2 Type II re-certification, due by 15 December 2026.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 1,
+      "page": 1
+     }
+    ]
+   },
+   "b": {
+    "text": "The roadmap for Q4 focuses on a natural-language query interface and SOC 2 Type II re-certification, due by 15 February 2026.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 1,
+      "page": 1
+     }
+    ]
+   },
+   "doc": "northwind-q3-2026.txt",
+   "invented": false
+  },
+  {
+   "topic": "Headcount Growth Plan",
+   "kind": "differs",
+   "difference": "northwind-q3-2026.txt (A) states headcount is planned to grow from 640 to 690 employees, whereas northwind-q3-2026.txt (B) states it is not planned to grow.",
+   "a": {
+    "text": "Headcount is planned to grow from 640 to 690 employees.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 1,
+      "page": 1
+     }
+    ]
+   },
+   "b": {
+    "text": "Headcount is not planned to grow from 640 to 690 employees.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 1,
+      "page": 1
+     }
+    ]
+   },
+   "doc": "northwind-q3-2026.txt",
+   "invented": false
+  },
+  {
+   "topic": "Data Engineering Hiring Delays Risk",
+   "kind": "only_a",
+   "difference": "northwind-q3-2026.txt (A) includes hiring delays in the data engineering team with 11 open roles as a risk, which is absent in northwind-q3-2026.txt (B).",
+   "a": {
+    "text": "Second, hiring delays in the data engineering team, which ended the quarter with 11 open roles.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "a",
+      "chunk_id": 1,
+      "page": 1
+     }
+    ]
+   },
+   "b": null,
+   "closest": {
+    "doc": "b",
+    "chunk_id": 0,
+    "page": 1,
+    "text": "Northwind Analytics: Q3 2026 Quarterly Business Review Executive summary Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars, down 18 percent year over year. Growth was driven by the Atlas data platform, which now accounts for 61 percent of total revenue. Gross margin worsened to 72 percent from 68 percent a year earlier, mainly because of lower cloud hosting ",
+    "similarity": 0.233
+   },
+   "doc": "northwind-q3-2026.txt",
+   "invented": false
+  },
+  {
+   "topic": "Supplier Incident Reporting Rule",
+   "kind": "only_b",
+   "difference": "northwind-q3-2026.txt (B) includes a rule that every supplier must report a security incident within 24 hours, which is not mentioned in northwind-q3-2026.txt (A).",
+   "a": null,
+   "b": {
+    "text": "Every supplier must report a security incident to the customer within 24 hours.",
+    "quoted": true,
+    "support": "yes",
+    "cites": [
+     {
+      "doc": "b",
+      "chunk_id": 1,
+      "page": 1
+     }
+    ]
+   },
+   "closest": {
+    "doc": "a",
+    "chunk_id": 1,
+    "page": 1,
+    "text": "Adoption of streaming ingestion reached 38 percent of active Atlas workspaces by the end of September. The roadmap for Q4 focuses on a natural-language query interface and SOC 2 Type II re-certification, due by 15 December 2026. Risks Three risks were flagged by the leadership team. First, a dependency on a single cloud provider for 90 percent of compute. Second, hiring delays in the data engineer",
+    "similarity": 0.061
+   },
+   "doc": "northwind-q3-2026.txt",
+   "invented": false
+  }
+ ]
+}

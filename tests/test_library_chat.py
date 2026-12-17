@@ -220,3 +220,39 @@ def test_diagrams_pages_and_their_edits_work_across_the_library(library, monkeyp
     monkeypatch.setattr(artifacts, "request", fake_request)
     body = raw({"query": "make me an explainer of the lease notice rules", "mode": "auto"})
     assert requested["doc"] == "lease.pdf" and requested["kind"] == "page" and "Making your explainer from lease.pdf" in body
+
+
+# ── 2.1: a chat over a collection ──
+
+def _collection(owner, ids):
+    r = client.post("/api/collections", json={"name": "Lease file", "document_ids": ids}, headers={"X-Client-Id": owner})
+    assert r.status_code == 200, r.text
+    return r.json()["id"]
+
+
+def test_a_chat_over_a_collection_searches_only_its_documents_and_follows_it(library):
+    owner, ids = library["owner"], library["ids"]
+    cid = _collection(owner, [ids["lease"]])
+    answer, session_id, sources = _ask(owner, {"query": "How much notice must the tenant give?", "collection_id": cid})
+    assert "sixty days" in answer and set(library["searched"]) == {"lease"}
+    db = SessionLocal()
+    assert db.get(ChatSession, session_id).sources == f"collection:{cid}"
+    db.close()
+    listed = next(s for s in client.get("/api/chat/sessions", headers={"X-Client-Id": owner}).json() if s["id"] == session_id)
+    assert listed["collection_id"] == cid and listed["sources"] == f"collection:{cid}"
+    # documents added to the collection later are part of the next question
+    client.post(f"/api/collections/{cid}/documents", json={"document_ids": [ids["policy"]]}, headers={"X-Client-Id": owner})
+    library["searched"].clear()
+    _ask(owner, {"query": "What about refunds?", "session_id": session_id})
+    assert set(library["searched"]) == {"lease", "policy"}
+
+
+def test_an_empty_or_unknown_collection_never_falls_back_to_the_whole_library(library):
+    owner = library["owner"]
+    cid = _collection(owner, [])
+    answer, _, sources = _ask(owner, {"query": "How much notice must the tenant give?", "collection_id": cid})
+    assert "no documents yet" in answer and sources == [] and library["searched"] == []
+    r = client.post("/api/chat/", json={"query": "anything", "collection_id": "not-mine"}, headers={"X-Client-Id": owner})
+    assert r.status_code == 404
+    other = _collection(str(uuid.uuid4()), [])
+    assert client.post("/api/chat/", json={"query": "x", "collection_id": other}, headers={"X-Client-Id": owner}).status_code == 404

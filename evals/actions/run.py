@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -28,7 +29,8 @@ sys.path.insert(0, str(ROOT))
 
 
 def _norm(s: str) -> str:
-    return " ".join(s.lower().replace("\u2019", "'").split())
+    # models write "90\u2011day" with a non-breaking hyphen and "\u2019" for an apostrophe: the same words
+    return " ".join(re.sub("[\u2010-\u2015\u2212]", "-", s.lower().replace("\u2019", "'")).split())
 
 
 def main() -> None:

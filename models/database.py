@@ -87,6 +87,7 @@ class Document(Base):
     ingest_report = Column(Text)         # JSON: {"ocr_pages", "skipped_pages", "kinds"} (U1) or the failure reason
     source_url = Column(Text)            # D5: the web page or PDF link it was imported from (shown with citations)
     origin = Column(String)              # where it came from when there's no lasting link to show (e.g. "dropbox")
+    previous_id = Column(String, index=True)  # 2.1 version compare: the version this one replaces (same owner)
 
 class ChatSession(Base):
     __tablename__ = "chat_sessions"
@@ -176,6 +177,47 @@ class DocArtifact(Base):
     updated_at = Column(DateTime, default=get_utc_now, onupdate=get_utc_now)
 
     __table_args__ = (Index("ix_artifact_lookup", "doc_id", "kind", "params_hash"),)
+
+class Collection(Base):
+    """2.1: a named set of documents (a workspace) for one owner. Chats, search and views can be scoped to it."""
+    __tablename__ = "collections"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    client_id = Column(String, nullable=False, index=True)
+    name = Column(String, nullable=False)
+    description = Column(Text)
+    created_at = Column(DateTime, default=get_utc_now)
+    updated_at = Column(DateTime, default=get_utc_now, onupdate=get_utc_now)
+
+
+class CollectionDocument(Base):
+    """A document in a collection (a document can be in several). Removed with the document or the collection."""
+    __tablename__ = "collection_documents"
+    collection_id = Column(String, primary_key=True)
+    document_id = Column(String, primary_key=True, index=True)
+    added_at = Column(DateTime, default=get_utc_now)
+
+
+class Pin(Base):
+    """2.1 notebook: an answer or a passage kept for later. The text is copied, so a pin outlives its chat or
+    document; the ids it came from are kept to link back while they exist."""
+    __tablename__ = "pins"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    client_id = Column(String, nullable=False, index=True)
+    collection_id = Column(String, index=True)      # the notebook it belongs to (None: the general notebook)
+    kind = Column(String, nullable=False)           # answer | passage
+    text = Column(Text, nullable=False)
+    question = Column(Text)                         # answers: what was asked
+    sources = Column(Text)                          # answers: JSON [{doc_id, doc_name, page}] the answer cited
+    message_id = Column(String)
+    session_id = Column(String)
+    doc_id = Column(String)                         # passages: where it came from
+    doc_name = Column(String)
+    chunk_id = Column(Integer)
+    page = Column(Integer)
+    note = Column(Text)
+    created_at = Column(DateTime, default=get_utc_now)
+    updated_at = Column(DateTime, default=get_utc_now, onupdate=get_utc_now)
+
 
 class ShareLink(Base):
     """D3: a read-only public link to one conversation. The id is the secret (128-bit); delete = revoke."""
