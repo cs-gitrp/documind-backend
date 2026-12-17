@@ -1,0 +1,543 @@
+{
+ "questions": 48,
+ "library_documents": 7,
+ "right_document_top5": 1.0,
+ "right_document_first": 0.896,
+ "evidence_top5_library": 0.896,
+ "evidence_top5_single_document": 0.979,
+ "library_minus_single": {
+  "mean": -0.0833,
+  "lo": -0.1667,
+  "hi": -0.0208,
+  "significant": true
+ },
+ "rows": [
+  {
+   "id": "q001",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 2,
+   "evidence_library": false,
+   "evidence_single": true,
+   "other_docs": [
+    "nist-csf-2.0"
+   ]
+  },
+  {
+   "id": "q002",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "nist-csf-2.0"
+   ]
+  },
+  {
+   "id": "q003",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": []
+  },
+  {
+   "id": "q004",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": []
+  },
+  {
+   "id": "q005",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": []
+  },
+  {
+   "id": "q006",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "nist-csf-2.0"
+   ]
+  },
+  {
+   "id": "q007",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": []
+  },
+  {
+   "id": "q008",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": []
+  },
+  {
+   "id": "q009",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": []
+  },
+  {
+   "id": "q010",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": []
+  },
+  {
+   "id": "q011",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "nist-csf-2.0"
+   ]
+  },
+  {
+   "id": "q012",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": []
+  },
+  {
+   "id": "q013",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": []
+  },
+  {
+   "id": "q014",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q015",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": []
+  },
+  {
+   "id": "q016",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": []
+  },
+  {
+   "id": "q017",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": []
+  },
+  {
+   "id": "q018",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 2,
+   "evidence_library": false,
+   "evidence_single": true,
+   "other_docs": [
+    "nist-csf-2.0"
+   ]
+  },
+  {
+   "id": "q019",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": []
+  },
+  {
+   "id": "q020",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "nist-ai-rmf-1.0",
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q021",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "nist-ai-rmf-1.0"
+   ]
+  },
+  {
+   "id": "q022",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "nist-ai-rmf-1.0",
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q023",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q024",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": []
+  },
+  {
+   "id": "q025",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "nist-ai-rmf-1.0",
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q026",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q027",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 2,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-10050-medicare-and-you-digital"
+   ]
+  },
+  {
+   "id": "q028",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": []
+  },
+  {
+   "id": "q029",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": false,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q030",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "nist-ai-rmf-1.0",
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q031",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q032",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 2,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q033",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": false,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q034",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q035",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": false,
+   "evidence_single": false,
+   "other_docs": [
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q036",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q037",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 2,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q038",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q039",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "nist-csf-2.0"
+   ]
+  },
+  {
+   "id": "q040",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": []
+  },
+  {
+   "id": "q041",
+   "doc": "nist-csf-2.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q042",
+   "doc": "nist-ai-rmf-1.0",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": []
+  },
+  {
+   "id": "q043",
+   "doc": "northwind-q3-2026",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-financial-stability-report-20241122-digital",
+    "tables-p501-digital"
+   ]
+  },
+  {
+   "id": "q044",
+   "doc": "northwind-q3-2026",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-10050-medicare-and-you-digital",
+    "tables-p501-digital"
+   ]
+  },
+  {
+   "id": "q045",
+   "doc": "northwind-q3-2026",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-10050-medicare-and-you-digital",
+    "tables-NIST.SP.800-61r3-digital",
+    "tables-financial-stability-report-20241122-digital"
+   ]
+  },
+  {
+   "id": "q046",
+   "doc": "northwind-q3-2026",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "nist-csf-2.0",
+    "tables-10050-medicare-and-you-digital",
+    "tables-NIST.SP.800-61r3-digital"
+   ]
+  },
+  {
+   "id": "q047",
+   "doc": "northwind-q3-2026",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-10050-medicare-and-you-digital",
+    "tables-p501-digital"
+   ]
+  },
+  {
+   "id": "q048",
+   "doc": "northwind-q3-2026",
+   "right_doc": true,
+   "first_rank": 1,
+   "evidence_library": true,
+   "evidence_single": true,
+   "other_docs": [
+    "tables-10050-medicare-and-you-digital",
+    "tables-financial-stability-report-20241122-digital"
+   ]
+  }
+ ],
+ "pool_sweep_laptop": {
+  "note": "services/library_search.py PER_DOC / POOL_MAX; latency of the library search only, 48 questions, laptop CPU",
+  "6/40": {
+   "evidence_top5": 0.896,
+   "right_document_first": 0.896,
+   "p50_ms": 1304,
+   "p95_ms": 1634
+  },
+  "12/60": {
+   "evidence_top5": 0.958,
+   "right_document_first": 0.917,
+   "p50_ms": 1938,
+   "p95_ms": 2677
+  },
+  "20/80": {
+   "evidence_top5": 0.979,
+   "right_document_first": 0.938,
+   "p50_ms": 2569,
+   "p95_ms": 3161
+  }
+ }
+}
