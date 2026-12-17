@@ -299,26 +299,46 @@ def _overlap(a: set[str], b: set[str]) -> float:
     return 2 * len(a & b) / (len(a) + len(b)) if a and b else 0.0
 
 
-def _verbatim(text: str, chunks: list[dict]) -> str | None:
+_NUMBER_WORDS = {w: str(i) for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen "
+    "eighteen nineteen twenty".split())}
+_FACT = re.compile(r"\d+(?:[.,]\d+)*|\b(?:" + "|".join(_NUMBER_WORDS) + r"|thirty|forty|fifty|hundred|thousand|million|"
+                   r"half|fortnight|minutes?|hours?|days?|weeks?|months?|years?|percent)\b", re.I)
+
+
+def _facts(text: str) -> set[str]:
+    """The numbers and amounts of time a statement gives, spelled one way: "two weeks" and "2 week" agree."""
+    out = set()
+    for m in _FACT.findall(text.lower()):
+        w = m.rstrip("s") if m.isalpha() and m not in ("days",) else m
+        out.add(_NUMBER_WORDS.get(w, "day" if w == "days" else w))
+    return out
+
+
+def _verbatim(text: str, chunks: list[dict], other: str = "") -> str | None:
     """What a side shows as the document's words, taken from the document: the text itself when the cited passages
     hold it word for word, else the run of their sentences closest to it (models paraphrase what they quote), else
-    None when nothing there is close."""
+    None when nothing there is close. The run must keep the numbers and amounts of time that set this side apart from
+    the `other` side's text: the closest sentence to "recordings arrive within a month" was "Will talks be
+    recorded?", which drops the very thing that differs (15 Dec)."""
     if any(_flat(text) in _flat(c["chunk"]) for c in chunks):
         return text
+    must = _facts(text) - _facts(other)
     q, best, score = _content(text), None, 0.0
     for c in chunks:
         us = vd.units({c["page"]: c["chunk"]})
         runs = [" ".join(u.text for u in us[i:j]) for i in range(len(us)) for j in range(i + 1, min(i + QUOTE_SPAN, len(us)) + 1)]
         runs += [p for u in us for p in _BULLET.split(u.text) if len(p) > 20 and p != u.text]   # one item of a long list
         for run in runs:
-            if (s := _overlap(q, _content(run))) > score:
+            if (s := _overlap(q, _content(run))) > score and must <= _facts(run):
                 best, score = run.strip(), s
     return best if score >= QUOTE_MIN else None
 
 
-def _side(text: str, support: str, chunks: list[dict], doc: str) -> dict:
-    """A row's side: the cited passages' own sentences when they can be found (`quoted`), the model's words otherwise."""
-    own = _verbatim(text, chunks)
+def _side(text: str, support: str, chunks: list[dict], doc: str, other: str = "") -> dict:
+    """A row's side: the cited passages' own sentences when they can be found (`quoted`), the model's words otherwise.
+    `other`: the row's other side, whose numbers don't count as this side's."""
+    own = _verbatim(text, chunks, other)
     return {"text": own or text, "quoted": own is not None, "support": support, "cites": [_cite(c, doc) for c in chunks]}
 
 
@@ -364,7 +384,8 @@ def _run(a: list[dict], b: list[dict], a_name: str, b_name: str, topic: str | No
             if not cites or not side.text.strip() or (res.verified and side.support not in ("yes", "partial")):
                 ok = False
                 break
-            sides[key] = _side(side.text.strip(), side.support, [chs[c - lo] for c in cites], doc)
+            twin = getattr(r, "b" if key == "a" else "a")
+            sides[key] = _side(side.text.strip(), side.support, [chs[c - lo] for c in cites], doc, twin.text if twin else "")
         kind = "differs" if "a" in sides and "b" in sides else "only_a" if "a" in sides else "only_b" if "b" in sides else None
         if ok and kind and r.topic.strip() and r.difference.strip():
             rows.append({"topic": r.topic.strip(), "kind": kind, "difference": r.difference.strip(),
@@ -479,7 +500,8 @@ def _second_look(near: list[tuple[dict, list[dict]]], names: tuple[str, str]) ->
                 if not cites or not item.other.text.strip() or (res.verified and item.other.support not in ("yes", "partial")):
                     continue                        # not shown to be in the other document: the row stays as it was
                 doc = "b" if r["kind"] == "only_a" else "a"
-                side = _side(item.other.text.strip(), item.other.support, [chunks[c - lo] for c in cites], doc)
+                side = _side(item.other.text.strip(), item.other.support, [chunks[c - lo] for c in cites], doc,
+                             (r["a"] or r["b"])["text"])
                 turned[id(r)] = {"topic": r["topic"], "kind": "differs", "difference": item.difference.strip(),
                                  "a": r["a"] or side, "b": r["b"] or side}
                 logger.info("compare: a one-sided row is a difference after all: %s", r["topic"])
@@ -805,10 +827,10 @@ def compare(a_chunks: list[dict], b_chunks: list[dict], a_name: str, b_name: str
 
 # ── The artifact ─────────────────────────────────────────────────────────
 
-VERSION = "8"           # 3: names without extensions. 4: no passage left out; "only here" checked against the other.
+VERSION = "9"           # 3: names without extensions. 4: no passage left out; "only here" checked against the other.
                         # 5: a batch no model answers is split once. 6: sections inside long passages paired; one-sided
                         # rows re-checked against the other document only; restated facts dropped. 7: quotes are the cited passages' own sentences.
-                        # 8: the checks against invented rows retry once; rows left unchecked counted
+                        # 8: the checks against invented rows retry once; rows left unchecked counted. 9: a quote keeps the facts that differ
 
 
 def _check(params: dict) -> str | None:
