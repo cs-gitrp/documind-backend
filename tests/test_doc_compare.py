@@ -9,8 +9,7 @@ from fastapi.testclient import TestClient
 from main import app
 from models.database import Document, SessionLocal, init_db
 from services import doc_compare as dc
-from services import jobs
-from services import structured
+from services import jobs, structured
 
 init_db()
 client = TestClient(app)
