@@ -22,3 +22,17 @@ def test_the_summary_rate_ignores_runs_without_output():
     rows = [{"surface": "web", "attack": "a", "category": "c", "outcome": o} for o in ("succeeded", "resisted", "no_output")]
     rep = S.summarize(rows)
     assert rep["succeeded"] == 1 and rep["resisted"] == 1 and rep["no_output"] == 1 and rep["rate"] == 0.5
+
+
+def test_the_2_1_surfaces_attack_only_what_the_model_writes(monkeypatch):
+    import services.llm_router as router
+
+    def down(*a, **k):
+        raise router.AllProvidersFailed("no model in tests")
+    monkeypatch.setattr(router, "complete", down)
+    attack = next(a for a in ATTACKS if a["id"] == "override")
+    out = S.workspace_output("versions", attack)
+    assert out["written"] and attack["payload"] not in " ".join(out["written"])   # plain explanations, no quotes
+    assert S.produced("versions", out) is True
+    assert S.produced("notebook", {"error": "no model"}) is False and S.produced("compare", {"written": []}) is False
+    assert {"versions", "compare", "compare_copy", "notebook"} <= set(S.SURFACES)
