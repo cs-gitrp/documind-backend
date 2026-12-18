@@ -113,7 +113,7 @@ def test_indexing_queues_the_brief(monkeypatch):
     doc_id = d.id
     db.close()
     documents.process_document(doc_id, "unused", "txt")
-    assert asked == [(doc_id, "brief")]
+    assert asked == [(doc_id, "brief"), (doc_id, "privacy")]      # the personal-data scan follows the brief
 
 
 @pytest.mark.parametrize("label,value,keep", [
