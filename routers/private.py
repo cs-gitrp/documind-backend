@@ -66,9 +66,10 @@ def context(req: ContextRequest, request: Request, x_client_id: str | None = Hea
     messages, _ = build_messages(req.query, chunks, response_mode)
     sources = [
         {
-            "chunk_id": c["chunk_id"], "page": c["page"],
-            "score": round(c.get("rerank_score", c.get("rrf_score", 0)), 4),
-            "rrf_score": round(c.get("rrf_score", 0), 4), "rerank_score": round(c.get("rerank_score", 0), 4),
+            # float()/int(): the reranker's scores are numpy float32, which the JSON encoder refuses
+            "chunk_id": int(c["chunk_id"]), "page": int(c["page"]),
+            "score": round(float(c.get("rerank_score", c.get("rrf_score", 0))), 4),
+            "rrf_score": round(float(c.get("rrf_score", 0)), 4), "rerank_score": round(float(c.get("rerank_score", 0)), 4),
             "text": c["chunk"][:300], **passage_flags(c["chunk"]),
             **({"kind": c["kind"]} if c.get("kind") else {}),
             **({"doc_id": c["doc_id"], "filename": c["doc_name"]} if library else {}),

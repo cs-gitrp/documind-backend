@@ -2,6 +2,7 @@
 
 import uuid
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
@@ -12,7 +13,8 @@ init_db()
 client = TestClient(app)
 
 PASSAGES = [
-    {"chunk_id": 3, "page": 2, "chunk": "Rent is due on the 5th of each month.", "rrf_score": 0.03, "rerank_score": 0.92},
+    # numpy scores, as the reranker returns them (they once broke the JSON response)
+    {"chunk_id": 3, "page": 2, "chunk": "Rent is due on the 5th of each month.", "rrf_score": 0.03, "rerank_score": np.float32(0.92)},
     {"chunk_id": 7, "page": 4, "chunk": "Pets need written consent.", "rrf_score": 0.02, "rerank_score": 0.40},
 ]
 
