@@ -30,8 +30,11 @@ def _sig(doc_id: str, expires: int) -> str:
     return base64.urlsafe_b64encode(mac[:18]).decode().rstrip("=")
 
 
-def sign(doc_id: str, now: float | None = None) -> str:
-    expires = int((time.time() if now is None else now) + TTL_S)
+SHARED_TTL_S = 3600          # 2.3: a teammate's link, shorter so it dies soon after they leave the collection
+
+
+def sign(doc_id: str, now: float | None = None, ttl: int | None = None) -> str:
+    expires = int((time.time() if now is None else now) + (TTL_S if ttl is None else ttl))
     return f"{expires}.{_sig(doc_id, expires)}"
 
 

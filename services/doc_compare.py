@@ -845,6 +845,7 @@ def _check(params: dict) -> str | None:
 def build(a_id: str, params: dict, report: jobs.Report) -> jobs.BuildOutput:
     from config import INDEX_DIR
     from models.database import Document, SessionLocal
+    from services.access import share_a_collection
     from services.brief import load_chunks
     from services.demo import DEMO_CLIENT
 
@@ -852,8 +853,10 @@ def build(a_id: str, params: dict, report: jobs.Report) -> jobs.BuildOutput:
     with SessionLocal() as db:
         a = db.query(Document).filter(Document.id == a_id).first()
         b = db.query(Document).filter(Document.id == b_id).first()
-        # The result is stored on A, so B must be A's owner's own document or a shared sample.
-        if a is None or b is None or b.id == a.id or not (b.client_id == DEMO_CLIENT or b.client_id == a.client_id):
+        # The result is stored on A, so B must be A's owner's own document, a shared sample, or in a collection with A
+        # (2.3; then only people who can read both may open it: services/access.can_read_artifact).
+        if a is None or b is None or b.id == a.id or not (
+                b.client_id in (DEMO_CLIENT, a.client_id) or (a.client_id != DEMO_CLIENT and share_a_collection(db, a, b))):
             raise jobs.UserFacingError("Those two documents can't be compared.")
         if b.status != "indexed":
             raise jobs.UserFacingError("The other document is still being processed.")

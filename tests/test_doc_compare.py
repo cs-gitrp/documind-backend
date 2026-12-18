@@ -300,7 +300,9 @@ def test_only_your_own_documents_or_samples_can_be_compared(monkeypatch):
     h = {"X-Client-Id": me}
 
     r = client.post(f"/api/documents/{mine}/artifacts/compare", json={"with": theirs}, headers=h)
-    assert r.json()["status"] == "failed" and "can't be compared" in r.json()["error"]
+    assert r.status_code == 404                                       # refused before any work starts (2.3 access rule)
+    with pytest.raises(jobs.UserFacingError, match="can't be compared"):          # and by the builder itself
+        dc.build(mine, {"with": theirs}, lambda *a: None)
     assert client.post(f"/api/documents/{mine}/artifacts/compare", json={"with": mine}, headers=h).json()["status"] == "failed"
     assert client.post(f"/api/documents/{mine}/artifacts/compare", json={}, headers=h).status_code == 400
 

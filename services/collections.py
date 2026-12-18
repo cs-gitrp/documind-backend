@@ -39,14 +39,17 @@ def document_ids(db: Session, collection_id: str) -> list[str]:
             .filter(CollectionDocument.collection_id == collection_id).order_by(CollectionDocument.added_at)]
 
 
-def documents(db: Session, collection_id: str, owner: str | None) -> list[Document]:
-    """The collection's documents the owner can still see (indexed or not), in the order they were added."""
-    from services.demo import visible_to
+def documents(db: Session, collection_id: str, caller: str | None) -> list[Document]:
+    """The collection's documents (indexed or not), in the order they were added; none if the caller isn't in it.
+    2.3: members' documents count while they're members (services/access.py)."""
+    from services import access
 
+    if access.find(db, collection_id, caller)[0] is None:
+        return []
     ids = document_ids(db, collection_id)
     if not ids:
         return []
-    found = {d.id: d for d in db.query(Document).filter(Document.id.in_(ids), visible_to(owner))}
+    found = {d.id: d for d in db.query(Document).filter(Document.id.in_(ids), access.in_collection(collection_id))}
     return [found[i] for i in ids if i in found]
 
 
@@ -81,13 +84,16 @@ def add_documents(db: Session, collection: Collection, ids: list[str], owner: st
 
 
 def forget_document(db: Session, document_id: str) -> None:
-    """A deleted or pruned document leaves every collection."""
+    """A deleted or pruned document leaves every collection, with the comments on it."""
+    from services.team import forget_document as forget_comments
+
+    forget_comments(db, document_id)
     db.query(CollectionDocument).filter(CollectionDocument.document_id == document_id).delete(synchronize_session=False)
 
 
 def delete_collection(db: Session, collection: Collection) -> None:
-    from services.pins import forget_collection
+    from services.team import forget_collection
 
     db.query(CollectionDocument).filter(CollectionDocument.collection_id == collection.id).delete(synchronize_session=False)
-    forget_collection(db, collection.id)     # its notebook's pins move to the general notebook
+    forget_collection(db, collection.id)     # members, links and comments; pins move to the general notebooks
     db.delete(collection)

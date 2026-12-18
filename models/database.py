@@ -4,6 +4,7 @@ import uuid
 from contextlib import contextmanager
 
 from sqlalchemy import (
+    Boolean,
     Column,
     DateTime,
     Float,
@@ -196,6 +197,53 @@ class CollectionDocument(Base):
     collection_id = Column(String, primary_key=True)
     document_id = Column(String, primary_key=True, index=True)
     added_at = Column(DateTime, default=get_utc_now)
+
+
+class CollectionMember(Base):
+    """2.3 team spaces: someone in a shared collection, under the name they gave. The owner gets a row too (for the
+    name) the first time they share; who owns it is `Collection.client_id`. See services/team.py."""
+    __tablename__ = "collection_members"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))     # the public id: client ids are secrets
+    collection_id = Column(String, nullable=False, index=True)
+    client_id = Column(String, nullable=False, index=True)
+    name = Column(String, nullable=False)
+    role = Column(String, nullable=False)           # viewer | editor (owner: the owner's own row)
+    joined_at = Column(DateTime, default=get_utc_now)
+    seen_at = Column(DateTime)                      # last opened the discussion
+
+    __table_args__ = (UniqueConstraint("collection_id", "client_id", name="uq_collection_member"),)
+
+
+class CollectionInvite(Base):
+    """2.3 team spaces: an invite link. Only the token's hash is kept."""
+    __tablename__ = "collection_invites"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    collection_id = Column(String, nullable=False, index=True)
+    client_id = Column(String, nullable=False)      # who made it (the owner)
+    token_hash = Column(String, nullable=False, unique=True)
+    role = Column(String, nullable=False)           # viewer | editor
+    uses = Column(Integer, nullable=False, default=0)
+    expires_at = Column(DateTime, nullable=False)
+    created_at = Column(DateTime, default=get_utc_now)
+
+
+class Comment(Base):
+    """2.3 team spaces: a comment on a collection, one of its documents, or a passage; or a reply (parent_id)."""
+    __tablename__ = "comments"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    collection_id = Column(String, nullable=False, index=True)
+    parent_id = Column(String)
+    doc_id = Column(String, index=True)
+    chunk_id = Column(Integer)
+    page = Column(Integer)
+    quote = Column(Text)                            # the passage's opening words, copied by the server
+    body = Column(Text, nullable=False)
+    client_id = Column(String, nullable=False)      # "" once deleted
+    author = Column(String, nullable=False)         # their display name when they wrote it
+    resolved = Column(Boolean, nullable=False, default=False)
+    edited = Column(Boolean, nullable=False, default=False)
+    deleted = Column(Boolean, nullable=False, default=False)
+    created_at = Column(DateTime, default=get_utc_now)
 
 
 class Pin(Base):

@@ -242,6 +242,9 @@ def _owned_tables():
     from models.database import (
         ChatSession,
         Collection,
+        CollectionInvite,
+        CollectionMember,
+        Comment,
         DocArtifact,
         Document,
         Feedback,
@@ -253,7 +256,8 @@ def _owned_tables():
     from services.queue import Job
     from services.telegram import TelegramLink
 
-    return [Document, ChatSession, Feedback, ShareLink, DocArtifact, Job, Collection, Pin, *OWNED, *MCP_OWNED, TelegramLink]
+    return [Document, ChatSession, Feedback, ShareLink, DocArtifact, Job, Collection, Pin,
+            CollectionMember, CollectionInvite, Comment, *OWNED, *MCP_OWNED, TelegramLink]
 
 
 def claim_device(user_id: str, device_id: str) -> dict:
@@ -285,6 +289,9 @@ def claim_device(user_id: str, device_id: str) -> dict:
         if mine:
             db.query(Feedback).filter(Feedback.client_id == device_id, Feedback.message_id.in_(mine)).delete(
                 synchronize_session=False)
+        from services.team import merge_client
+
+        merge_client(db, device_id, user_id)       # 2.3: in one collection both ways -> one member
         moved = {}
         for model in _owned_tables():
             n = db.query(model).filter(model.client_id == device_id).update({model.client_id: user_id},
@@ -337,8 +344,14 @@ def delete_account(user_id: str) -> dict:
         db.query(ShareLink).filter(ShareLink.client_id == user_id).delete(synchronize_session=False)
         db.query(Feedback).filter(Feedback.client_id == user_id).delete(synchronize_session=False)
         from models.database import Collection, CollectionDocument
+        from services import team
 
+        team.forget_client(db, user_id)            # 2.3: out of other people's collections, comments' words erased
+        for d in doc_ids:
+            team.forget_document(db, d)
         mine = [c for (c,) in db.query(Collection.id).filter(Collection.client_id == user_id)]
+        for c in mine:
+            team.forget_collection(db, c)
         if mine:
             db.query(CollectionDocument).filter(CollectionDocument.collection_id.in_(mine)).delete(synchronize_session=False)
             db.query(Collection).filter(Collection.id.in_(mine)).delete(synchronize_session=False)

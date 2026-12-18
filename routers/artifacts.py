@@ -35,13 +35,13 @@ from services import (  # noqa: F401  (actions, audio_overview, brief, concept_m
     study,
     templates,
 )
-from services.demo import visible_to
+from services.access import can_read_artifact, readable_by
 
 router = APIRouter(tags=["artifacts"])
 
 
 def _doc(db: Session, doc_id: str, client_id: str | None) -> Document:
-    doc = db.query(Document).filter(Document.id == doc_id, visible_to(client_id)).first()
+    doc = db.query(Document).filter(Document.id == doc_id, readable_by(client_id)).first()
     if not doc:
         raise HTTPException(404, "Document not found")
     return doc
@@ -52,13 +52,21 @@ def _artifact(db: Session, artifact_id: str, client_id: str | None) -> DocArtifa
     if not row:
         raise HTTPException(404, "Artifact not found")
     _doc(db, row.doc_id, client_id)          # same visibility as its document
+    _second(db, row.kind, json.loads(row.params) if row.params else {}, client_id)
     return row
+
+
+def _second(db: Session, kind: str, params: dict | None, client_id: str | None) -> None:
+    """2.3: a comparison quotes a second document, so the caller must be able to read that one too."""
+    if not can_read_artifact(db, kind, params, client_id):
+        raise HTTPException(404, "Document not found")
 
 
 @router.post("/api/documents/{doc_id}/artifacts/{kind}")
 def create_artifact(doc_id: str, kind: str, request: Request, params: dict | None = Body(None), force: bool = False,
                     x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
     doc = _doc(db, doc_id, x_client_id)
+    _second(db, kind, params, x_client_id)
     if kind in ("page", "illustration"):                # Visuals 2: the same fair share as from the chat
         from services.limits import check_and_count
 
@@ -75,6 +83,7 @@ def latest_artifact(doc_id: str, kind: str, request: Request, x_client_id: str |
                     db: Session = Depends(get_db)):
     _doc(db, doc_id, x_client_id)
     params = {k: v for k, v in request.query_params.items()}
+    _second(db, kind, params, x_client_id)
     try:
         row = artifacts.find(db, doc_id, kind, params)
     except artifacts.ArtifactError as e:

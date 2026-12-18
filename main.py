@@ -32,6 +32,7 @@ from routers import (
     search,
     settings,
     share,
+    team,
     telegram,
     versions,
     voice,
@@ -184,6 +185,7 @@ app.include_router(features.router)
 app.include_router(feedback.router)
 app.include_router(share.router)
 app.include_router(collections.router)
+app.include_router(team.router)
 app.include_router(versions.router)
 app.include_router(pins.router)
 app.include_router(voice.router)

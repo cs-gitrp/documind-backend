@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from main import app
-from models.database import ChatSession, Message, SessionLocal, init_db
+from models.database import ChatSession, Document, Message, SessionLocal, init_db
 from services import followups
 from services.llm_router import AllProvidersFailed, Candidate
 
@@ -79,6 +79,8 @@ def answer():
     db = SessionLocal()
     sid = str(uuid.uuid4())
     now = datetime.datetime.now(datetime.timezone.utc)
+    if db.get(Document, "doc-1") is None:
+        db.add(Document(id="doc-1", filename="q3.pdf", file_type="pdf", status="indexed", client_id=H["X-Client-Id"]))
     db.add(ChatSession(id=sid, title="t", document_id="doc-1", client_id=H["X-Client-Id"]))
     db.add(Message(id=str(uuid.uuid4()), session_id=sid, role="user", content="What was revenue?", created_at=now))
     a = Message(id=str(uuid.uuid4()), session_id=sid, role="assistant", content="48.2 million [1].", mode="rag",
