@@ -954,3 +954,27 @@ What changed from the plan and why:
 | Private mode (headless Chrome; this PC's GT 730 has no WebGPU adapter, so SwiftShader) | Search, prompt, the q4f32 fallback (no `shader-f16`), model download from Hugging Face's CDN under the CSP, engine load (0.5B in 18 s) and the badge states all work. Generation never produced a first token on SwiftShader, even for a 7-word prompt in a bare page, so the answer step still needs a check on a real WebGPU GPU (any recent Chrome/Edge desktop or Android) |
 | UI pass | Answers stream in block by block; diagrams build in reading order and their arrows draw; evidence cards stagger in; all off under `prefers-reduced-motion`. Same-row arrows now arc over boxes in between instead of running through them (seen on the architecture diagram) |
 | Backend | full suite green (new: `test_telegram.py`, `test_multilingual.py`, `test_private_mode.py`) |
+
+### 2.3 Team spaces (built 10 Dec 2026, on feat/workspaces)
+
+Share a collection by link; members read it, ask across it and discuss it; editors add their own documents.
+
+| Question | Decision | Why |
+|---|---|---|
+| Who may read a document | One rule (`services/access.py`): yours, a sample, or in a collection you're in **while its owner is in it too**; checked on every read | Removing someone, or leaving, closes both directions at once, with nothing to clean up or forget |
+| Re-sharing | You can only add your own documents; a link to someone else's document in a collection its owner isn't in gives nobody anything | A member mustn't be able to pass a teammate's document on |
+| Views of two documents (`compare`, `changes`) | Opening one needs access to **both** documents | They're stored on the first document but quote the second |
+| Chats, pins | Stay each person's own; an old collection chat stops searching on leaving | Questions can be as sensitive as documents |
+| Identity | A display name given on joining, unique in the collection, no invisible characters; no account needed | DocuMind has no accounts by default. Names aren't verified: the link is what's trusted |
+| Invite links | 192-bit token, stored hashed, 7 days, 25 uses, after `#` in the URL (never sent to a server); removing a member turns every link off | The link used to join must not be a way back in |
+| Client ids | Never sent to other members (members have public ids) | A client id is the key to a library |
+| Teammates' original files | Signed links last 1 h, not 24 h | They die soon after someone leaves |
+| Comments | Plain text, quoted passage copied by the server, deletion erases the words; never given to a model | No misquoting, no injection path |
+
+What removal can't do, and the share dialog says so: take back what someone already copied, pinned or was told in a chat. A public share link of a member's own chat can quote a teammate's document.
+
+| Measured | Result |
+|---|---|
+| Access (`tests/test_team.py`, 38 tests) | 11 ways to open a document or its collection: all open to a member, all closed to a stranger and to a removed member; nothing passes on through a member's own collection; no client id or token in any response |
+| Two people, two browsers (30 checks, both themes, phone) | Share, join, read the original, search, comment, reply, resolve, add a file, leave. Not yet shown: one written answer using both people's files (every free model was out of quota); the search half finds passages in both |
+| Backend | 862 tests pass; `ruff check .` clean |
