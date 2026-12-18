@@ -8,7 +8,7 @@ back as an invisible text layer, so the source viewer shows the picture itself w
 on it, and a download is a searchable PDF.
 
 A picture also carries what OCR can't read: what a photo shows, a chart's shape, a whiteboard's arrows. A free
-vision model (the "vision" role) describes it once at upload; the description is added as one more passage,
+vision model (the "vision" role: Qwen 3.8 on Groq, then Gemini and Nemotron VL) describes it once at upload; the description is added as one more passage,
 marked as written by an AI model from the picture (kind "figure"), so answers that use it say so. A photo with
 no text at all is still searchable through it. Without a vision model the image is OCR-only.
 """

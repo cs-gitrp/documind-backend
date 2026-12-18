@@ -66,8 +66,8 @@ PROVIDERS: dict[str, Provider] = {
             "verify": [_GPT_OSS_SMALL, _GPT_OSS_LARGE],
             # Visuals 2 generated pages: long, designed HTML; the large model writes markedly better pages
             "create": [_GPT_OSS_LARGE, _GPT_OSS_SMALL],
-            # images as documents: describing a picture (Llama 4 Scout reads images; Gemini and Nemotron VL follow)
-            "vision": ["meta-llama/llama-4-scout-17b-16e-instruct"],
+            # images as documents: describing a picture (Qwen 3.8 reads images; Llama 4 Scout was withdrawn 9 Dec 2026)
+            "vision": ["qwen/qwen3.8-27b"],
         },
         # gpt-oss spends hidden reasoning tokens out of max_tokens; keep short tasks lean.
         extra={
