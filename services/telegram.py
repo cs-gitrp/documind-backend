@@ -267,8 +267,8 @@ def add_document(client_id: str, filename: str, data: bytes, image: bool = False
     from fastapi import HTTPException
 
     from config import UPLOAD_DIR
-    from routers.documents import MAX_FILE_MB, MAX_LIBRARY_MB
     from models.database import Document
+    from routers.documents import MAX_FILE_MB, MAX_LIBRARY_MB
     from services import features, image_docs, queue, safe_parse
     from services.limits import check_and_count
 

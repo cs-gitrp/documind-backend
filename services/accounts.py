@@ -355,7 +355,6 @@ def delete_account(user_id: str) -> dict:
         db.query(PairCode).filter(PairCode.client_id == user_id).delete(synchronize_session=False)
         from services.connectors.store import OWNED
         from services.mcp_oauth import OWNED as MCP_OWNED
-
         from services.telegram import TelegramLink
 
         for model in (*OWNED, *MCP_OWNED, TelegramLink):   # app sign-ins, rules, activity, assistants' tokens and
