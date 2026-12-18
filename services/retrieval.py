@@ -28,6 +28,7 @@ from rank_bm25 import BM25Okapi  # pip install rank-bm25
 
 from config import INDEX_DIR
 from services.embeddings import get_model
+from services.multilingual import BASELINE_K, E5, embedder_of, query_vector, relevance
 
 logger = logging.getLogger(__name__)
 
@@ -76,7 +77,8 @@ def _dense_retrieve(index, meta, query: str, top_k: int) -> list[dict]:
     chunks = meta["chunks"]
     pages  = meta.get("pages", [1] * len(chunks))
     kinds  = meta.get("kinds")
-    qvec   = get_model().encode([query]).astype(np.float32)
+    embedder = embedder_of(meta)       # the document's own embedder (services/multilingual.py)
+    qvec   = (query_vector(query, embedder) if embedder == E5 else get_model().encode([query])).astype(np.float32)
     distances, indices = index.search(qvec, top_k)
     results = []
     for rank, idx in enumerate(indices[0]):
@@ -157,6 +159,13 @@ def _rerank(query: str, candidates: list[dict], top_k: int) -> list[dict]:
     FlashRank cross-encoder reranker.
     Takes the RRF-fused candidates and re-scores them with a cross-encoder.
     """
+    # Passages from multilingual documents already carry a calibrated score (retrieve_hybrid): the English
+    # cross-encoder would sink them (Hindi recall@1 0.88 -> 0.35), so only the others are scored here and all merge.
+    scored    = [c for c in candidates if c.get("multilingual")]
+    if scored:
+        rest = [c for c in candidates if not c.get("multilingual")]
+        ranked_rest = _rerank(query, rest, len(rest)) if rest else []
+        return sorted(ranked_rest + scored, key=lambda x: -x.get("rerank_score", 0.0))[:top_k]
     ranker    = get_reranker()
     passages  = [{"id": c["chunk_id"], "text": c["chunk"]} for c in candidates]
     # Score each (query, passage) pair on its own. FlashRank's model is int8 with *dynamic*
@@ -224,13 +233,25 @@ def retrieve_hybrid(
         t = time.perf_counter()
         index, meta = _load_index_and_meta(doc_id)
         candidate_k  = top_k * overretrieve_factor
-        dense_results = _dense_retrieve(index, meta, query, candidate_k) if use_dense else []
+        multi = embedder_of(meta) == E5
+        if multi and use_dense:
+            use_bm25 = False      # whitespace BM25 fails across languages and scripts (services/multilingual.py)
+        # a multilingual document needs BASELINE_K + 1 candidates to measure how far the best stands out
+        dense_k = max(candidate_k, BASELINE_K + 1) if multi else candidate_k
+        dense_results = _dense_retrieve(index, meta, query, dense_k) if use_dense else []
         t_dense = time.perf_counter()
         bm25_results  = _bm25_retrieve(meta, query, candidate_k) if use_bm25 else []
         t_bm25 = time.perf_counter()
         fused         = _rrf_fuse(dense_results, bm25_results)
 
-        if use_reranker and len(fused) > 0:
+        if multi and dense_results:
+            # no cross-encoder can score these (services/multilingual.py): the calibrated margin is the rerank
+            # score, attached even without reranking so pools across documents can merge on one scale
+            by_id = {r["chunk_id"]: s for r, s in zip(dense_results, relevance([1 - r["score"] / 2 for r in dense_results]))}
+            for item in fused:
+                item["rerank_score"], item["multilingual"] = by_id.get(item["chunk_id"], 0.0), True
+            final = sorted(fused, key=lambda x: -x["rerank_score"])[:top_k] if use_reranker else fused[:top_k]
+        elif use_reranker and len(fused) > 0:
             final = _rerank(rerank_query or query, fused, top_k)
         else:
             final = fused[:top_k]

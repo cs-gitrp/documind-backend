@@ -34,8 +34,12 @@ def search(docs: list, query: str, top_k: int = 5) -> list[dict]:
             pool.append({**c, "doc_id": d.id, "doc_name": d.filename})
     if not pool:
         return []
+    # Passages of multilingual documents come pre-scored (services/multilingual.py) and cost the reranker nothing;
+    # their dense-only fusion scores are about half a hybrid one's, so they skip the cut instead of losing it.
+    scored = [c for c in pool if c.get("multilingual")]
+    pool = [c for c in pool if not c.get("multilingual")]
     pool.sort(key=lambda c: -c.get("rrf_score", 0))
-    pool = pool[:POOL_MAX]
+    pool = pool[:POOL_MAX] + scored
     for i, c in enumerate(pool):
         c["orig_chunk_id"], c["chunk_id"] = c["chunk_id"], i
     ranked = _rerank(query, pool, top_k)

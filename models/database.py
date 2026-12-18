@@ -88,6 +88,7 @@ class Document(Base):
     source_url = Column(Text)            # D5: the web page or PDF link it was imported from (shown with citations)
     origin = Column(String)              # where it came from when there's no lasting link to show (e.g. "dropbox")
     previous_id = Column(String, index=True)  # 2.1 version compare: the version this one replaces (same owner)
+    language = Column(String)            # ISO code when the text isn't English ("hi", "es"; services/multilingual.py)
 
 class ChatSession(Base):
     __tablename__ = "chat_sessions"

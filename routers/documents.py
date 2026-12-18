@@ -416,6 +416,8 @@ def process_document(doc_id: str, file_path: str, file_type: str):
         doc.faiss_index_path = result["index_path"]
         doc.summary = result["summary"]
         doc.progress = None
+        lang = result.get("language")
+        doc.language = lang if lang not in (None, "en", "und") else None
         if result.get("report"):
             doc.ingest_report = json.dumps(result["report"])
             doc.file_size = os.path.getsize(file_path)     # the OCR text layer changes the stored file
@@ -525,6 +527,7 @@ def list_documents(x_client_id: str | None = Header(None), db: Session = Depends
             "source_url": d.source_url,
             "origin": d.origin,
             "previous_id": d.previous_id,     # 2.1: the version this one replaces
+            "language": d.language,                    # set only when not English (services/multilingual.py)
             "privacy": scans.get(d.id),                  # personal data found: {total, counts} (services/privacy.py)
             **_report_fields(d),
             "upload_date": utc_iso(d.upload_date),

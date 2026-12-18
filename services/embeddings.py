@@ -83,3 +83,67 @@ def get_model() -> MiniLM:
         if _model is None:
             _model = MiniLM()
     return _model
+
+
+# ── Multilingual documents (TRD §6 S4+) ────────────────────────────────────────────────────────────────────────
+# A document that isn't English is indexed with a multilingual model instead (services/multilingual.py decides),
+# so English documents keep the exact embeddings every benchmark measured. multilingual-e5-small: 100 languages,
+# one vector space across them (an English question finds a Hindi passage), int8 ONNX ~118 MB, loaded only once
+# such a document exists. e5 wants "query: " and "passage: " in front of the text.
+
+MULTI_REPO = "intfloat/multilingual-e5-small"
+MULTI_FILE = "onnx/model_qint8_avx512_vnni.onnx"
+MULTI_NAME = "multilingual-e5-small"
+MULTI_MAX_TOKENS = 512
+
+
+class E5:
+    def __init__(self, repo: str = MULTI_REPO, file: str = MULTI_FILE, max_tokens: int = MULTI_MAX_TOKENS) -> None:
+        import onnxruntime as ort
+        from huggingface_hub import hf_hub_download
+        from tokenizers import Tokenizer
+
+        from services.cpu import cpu_budget
+
+        self.tokenizer = Tokenizer.from_file(hf_hub_download(repo, "tokenizer.json"))
+        self.tokenizer.enable_truncation(max_length=max_tokens)
+        pad = self.tokenizer.token_to_id("<pad>")
+        self.tokenizer.enable_padding(pad_id=pad if pad is not None else 0, pad_token="<pad>" if pad is not None else "[PAD]")
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = int(os.getenv("EMBED_THREADS") or cpu_budget())
+        opts.inter_op_num_threads = 1
+        opts.enable_cpu_mem_arena = False
+        self.session = ort.InferenceSession(hf_hub_download(repo, file), opts, providers=["CPUExecutionProvider"])
+        self.inputs = {i.name for i in self.session.get_inputs()}
+
+    def _encode(self, texts: list[str], batch_size: int = 16) -> np.ndarray:
+        out = []
+        for i in range(0, len(texts), batch_size):
+            enc = self.tokenizer.encode_batch(texts[i:i + batch_size])
+            ids = np.array([e.ids for e in enc], dtype=np.int64)
+            mask = np.array([e.attention_mask for e in enc], dtype=np.int64)
+            feed = {"input_ids": ids, "attention_mask": mask}
+            if "token_type_ids" in self.inputs:
+                feed["token_type_ids"] = np.zeros_like(ids)
+            hidden = self.session.run(None, feed)[0]
+            m = mask[..., None].astype(np.float32)
+            pooled = (hidden * m).sum(axis=1) / np.clip(m.sum(axis=1), 1e-9, None)
+            out.append(pooled / np.clip(np.linalg.norm(pooled, axis=1, keepdims=True), 1e-12, None))
+        return np.concatenate(out).astype(np.float32) if out else np.zeros((0, 384), dtype=np.float32)
+
+    def encode_passages(self, texts: list[str]) -> np.ndarray:
+        return self._encode([f"passage: {t}" for t in texts])
+
+    def encode_queries(self, texts: list[str]) -> np.ndarray:
+        return self._encode([f"query: {t}" for t in texts])
+
+
+_multi: E5 | None = None
+
+
+def get_multilingual() -> E5:
+    global _multi
+    with _lock:
+        if _multi is None:
+            _multi = E5()
+    return _multi

@@ -468,8 +468,6 @@ def add_chunks(doc_id: str, items: list[dict], index_dir: str | Path = INDEX_DIR
     are replaced, so a rerun doesn't duplicate them. Text chunks keep their ids (saved citations stay valid)."""
     import faiss
 
-    from services.embeddings import get_model
-
     meta_path = Path(index_dir) / f"{doc_id}_meta.json"
     index_path = Path(index_dir) / f"{doc_id}.index"
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
@@ -481,7 +479,11 @@ def add_chunks(doc_id: str, items: list[dict], index_dir: str | Path = INDEX_DIR
     chunks = [meta["chunks"][i] for i in keep]
     pages = [(meta.get("pages") or [1] * n)[i] for i in keep]
     spans = [meta["spans"][i] for i in keep] if meta.get("spans") else None
-    new_vecs = get_model().encode([it["text"] for it in items]).astype(np.float32) if items else np.zeros((0, index.d), np.float32)
+    from services import multilingual
+
+    # the document's own embedder: a multilingual index gets multilingual vectors for its figures too
+    new_vecs = (multilingual.passage_vectors([it["text"] for it in items], multilingual.embedder_of(meta)).astype(np.float32)
+                if items else np.zeros((0, index.d), np.float32))
     fresh = faiss.IndexFlatL2(index.d)
     fresh.add(np.vstack([vectors, new_vecs]).astype(np.float32))
     meta.update({
