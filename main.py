@@ -31,6 +31,7 @@ from routers import (
     search,
     settings,
     share,
+    telegram,
     versions,
     voice,
 )
@@ -190,6 +191,7 @@ app.include_router(account.router)
 app.include_router(connectors.router)
 app.include_router(check.router)
 app.include_router(mcp_oauth.router)
+app.include_router(telegram.router)
 app.router.routes.extend(MCP_ROUTES)   # Streamable HTTP MCP endpoint at /mcp
 
 

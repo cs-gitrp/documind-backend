@@ -251,8 +251,9 @@ def _owned_tables():
     from services.connectors.store import OWNED
     from services.mcp_oauth import OWNED as MCP_OWNED
     from services.queue import Job
+    from services.telegram import TelegramLink
 
-    return [Document, ChatSession, Feedback, ShareLink, DocArtifact, Job, Collection, Pin, *OWNED, *MCP_OWNED]
+    return [Document, ChatSession, Feedback, ShareLink, DocArtifact, Job, Collection, Pin, *OWNED, *MCP_OWNED, TelegramLink]
 
 
 def claim_device(user_id: str, device_id: str) -> dict:
@@ -355,7 +356,10 @@ def delete_account(user_id: str) -> dict:
         from services.connectors.store import OWNED
         from services.mcp_oauth import OWNED as MCP_OWNED
 
-        for model in (*OWNED, *MCP_OWNED):     # app sign-ins, rules, activity, assistants' tokens go with the account
+        from services.telegram import TelegramLink
+
+        for model in (*OWNED, *MCP_OWNED, TelegramLink):   # app sign-ins, rules, activity, assistants' tokens and
+            #                                                  linked Telegram chats go with the account
             db.query(model).filter(model.client_id == user_id).delete(synchronize_session=False)
         links = db.query(DeviceLink).filter(DeviceLink.user_id == user_id).delete(synchronize_session=False)
         db.query(User).filter(User.id == user_id).delete(synchronize_session=False)
