@@ -34,6 +34,7 @@ from services import (  # some modules register their feature flags at startup
     admission,
     answer_cache,
     coverage,
+    extraction,
     features,
     followups,
     illustrate,
@@ -561,6 +562,29 @@ def _artifact_reply(db: Session, doc: Document, page_params: dict | None, image_
     return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
 
 
+def _extraction_reply(docs: list[Document], query: str, session_id: str, trace) -> StreamingResponse:
+    """A table across documents: snapshots stream as each document's row arrives (the web app redraws the table)."""
+    def gen():
+        last = None
+        yield f"Reading {len(docs[:extraction.MAX_DOCS])} document{'s' if len(docs) > 1 else ''}. Each cell is checked against its passage; an empty cell means the document doesn't say.\n"
+        for snap in extraction.run(docs, query):
+            last = snap
+            yield f"\n⟦visual {_dumps(extraction.to_visual(snap))}⟧\n"
+        if last is None:
+            text = "I couldn't work out which columns you want. Name them, e.g. “extract the vendor, amount and due date from these invoices”."
+            yield text
+            visual_json = None
+        else:
+            text = extraction.markdown(last)
+            yield text
+            visual_json = _dumps(extraction.to_visual(last))
+        mid = _save_assistant_message(session_id, text, [], mode="library", trace_id=trace.trace_id, visual=visual_json)
+        yield f"\n⟦trace {_dumps({**trace.finish(output=text[:500]), 'message_id': mid})}⟧\n"
+        yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
+
+    return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
+
+
 def _relayout_reply(editing: dict, layout: str, session_id: str, trace, pre: str = "", route_json: str | None = None,
                     mode: str = "rag") -> StreamingResponse:
     """Visuals 2: the same checked diagram in another layout: no model call."""
@@ -1014,6 +1038,12 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
             return respond("The page to change isn't available any more. Ask for a new one.", "library")
         return _artifact_reply(db, doc, page_params, image_ask, req.query, owner, session_id, trace,
                                ip=request.client.host if request.client else None)
+    # "Pull vendor, amount and due date from these invoices": one cited row per document, filled in live.
+    if not editing and features.enabled("extraction") and extraction.wants_extraction(req.query):
+        docs = library_docs()
+        if not docs:
+            return respond("Add documents to your library first: the table gets one row per document.", "library")
+        return _extraction_reply(docs, req.query, session_id, trace)
     if editing or routing.decide(req.query, turn, False).intent == "visual":
         turn.visual = True
         turn.search = routing.search_text_for_visual(turn.search)
