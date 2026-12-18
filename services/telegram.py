@@ -32,7 +32,7 @@ import uuid
 import httpx
 from sqlalchemy import Column, DateTime, String
 
-from models.database import Base, SessionLocal, create_tables
+from models.database import Base, SessionLocal
 from services import features
 
 logger = logging.getLogger(__name__)
@@ -69,8 +69,6 @@ class TelegramLink(Base):
     client_id = Column(String, nullable=False, index=True)
     linked_at = Column(DateTime, nullable=False)
 
-
-create_tables([TelegramLink.__table__])
 
 
 # ---------------------------------------------------------------------------------------------- links

@@ -297,7 +297,7 @@ def create_tables(tables=None) -> None:
 # a module is imported: a table made at import time opened the database before the restore replaced it (an outage on
 # 11 Dec 2026), or before its folder existed (12 Dec).
 TABLE_MODULES = ("services.accounts", "services.answer_cache", "services.connectors.store", "services.mcp_oauth",
-                 "services.pairing", "services.queue", "services.web_lookup")
+                 "services.pairing", "services.queue", "services.telegram", "services.web_lookup")
 
 
 def init_db():
