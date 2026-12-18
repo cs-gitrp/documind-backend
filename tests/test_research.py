@@ -41,7 +41,7 @@ def _setup(monkeypatch):
     monkeypatch.setattr(research, "_web_passages", lambda q: web_asked.append(q) or [
         {"chunk": "Remote work became common after 2020.", "title": "Remote work", "url": "https://en.wikipedia.org/wiki/Remote_work",
          "site": "en.wikipedia.org", "provider": "wikipedia", "origin": "web"}])
-    monkeypatch.setattr(research, "_app_passages", lambda owner, q: [])
+    monkeypatch.setattr(research, "_app_pages", lambda owner, q: [])
 
     def gen(schema, task, passages, **k):
         if schema is research.Summary:
@@ -67,7 +67,10 @@ def test_research_plans_gathers_and_writes_a_cited_report(monkeypatch):
         "What is the remote work allowance?", "What is the history of remote work?"]
     assert web_asked == ["What is the history of remote work?"]                    # the web only where the library is weak
     origins = {s["origin"] for s in r["sources"]}
-    assert origins == {"doc", "web"} and all(s["n"] == i + 1 for i, s in enumerate(r["sources"]))
+    ns = [s["n"] for s in r["sources"]]
+    assert origins == {"doc", "web"} and ns == sorted(set(ns))                     # only cited sources, numbers kept
+    cited = {c for sec in r["sections"] for f in sec["findings"] for c in f["cites"]}
+    assert cited <= set(ns)
     web_n = next(s["n"] for s in r["sources"] if s["origin"] == "web")
     assert r["sections"][1]["findings"][0]["cites"] == [web_n]                       # local numbers mapped to report-wide ones
     assert r["conflicts"] and "## Where sources disagree" in body and "## Sources" in body
