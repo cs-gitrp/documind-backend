@@ -33,4 +33,4 @@ dm.redacted(doc["id"], "lease (redacted).pdf")    # personal data removed, not j
 
 ## Assistants
 
-To use DocuMind from Claude, ChatGPT, Cursor or VS Code instead, add `https://<api>/mcp` as a connector. The same abilities are tools there: `ask`, `search_documents`, `extract_table`, `research`, `get_brief`, `get_actions` and `verify_answer`.
+To use DocuMind from Claude, ChatGPT, Cursor or VS Code instead, add `https://<api>/mcp` as a connector. The same abilities are tools there: `ask`, `search_documents`, `extract_table`, `research`, `get_brief`, `get_actions`, `map_document` and `verify_answer`.

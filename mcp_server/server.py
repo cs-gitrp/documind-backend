@@ -712,7 +712,8 @@ def _artifact_payload(cid: str, document_id: str, kind: str) -> dict:
             return json.loads(row.payload)
         if row.status == "failed":
             raise UserFacingError(row.error or f"The {kind} couldn't be made for this document.")
-        raise UserFacingError(f"The {kind} is being prepared (it takes under a minute). Ask again shortly.")
+        wait = "a minute or two" if kind == "map" else "under a minute"
+        raise UserFacingError(f"The {kind} is being prepared (it takes {wait}). Ask again shortly.")
     finally:
         db.close()
 
@@ -741,6 +742,61 @@ async def get_actions(document_id: str, ctx: Context) -> Actions:
     """Obligations, deadlines and to-dos found in the document, each with the passage it comes from."""
     p = await anyio.to_thread.run_sync(_artifact_payload, client_id(ctx), document_id, "actions")
     return Actions(items=p.get("items") or [])
+
+
+class MapConcept(BaseModel):
+    name: str
+    kind: str = Field(description="concept, process, organization, person, role, product, place, document, metric or event")
+    description: str
+    pages: list[int] = Field(description="pages it comes from")
+
+
+class MapLink(BaseModel):
+    source: str
+    relation: str = Field(description="how source relates to target, e.g. 'requires', 'is part of'")
+    target: str
+    pages: list[int] = Field(description="pages that state it")
+
+
+class DocumentMap(BaseModel):
+    concepts: list[MapConcept] = Field(description="most connected first")
+    links: list[MapLink]
+    total_concepts: int = Field(description="concepts in the whole map (more than returned when `about` narrows it)")
+
+
+def _map(payload: dict, about: str | None) -> DocumentMap:
+    """The map by name instead of by id; with `about`, the concepts whose name matches and what they link to."""
+    nodes = {n["id"]: n for n in payload.get("nodes") or []}
+    edges = [e for e in payload.get("edges") or [] if e["source"] in nodes and e["target"] in nodes]
+    show = set(nodes)
+    if about and (want := " ".join(about.lower().split())):
+        hits = {i for i, n in nodes.items() if want in n["label"].lower() or n["label"].lower() in want}
+        if not hits:
+            names = ", ".join(n["label"] for n in list(nodes.values())[:15])
+            raise UserFacingError(f"No concept in this document's map matches '{about}'. It has: {names}.")
+        edges = [e for e in edges if e["source"] in hits or e["target"] in hits]
+        show = hits | {e["source"] for e in edges} | {e["target"] for e in edges}
+    pages = lambda cites: sorted({c["page"] for c in cites or [] if isinstance(c.get("page"), int)})  # noqa: E731
+    return DocumentMap(
+        concepts=[MapConcept(name=n["label"], kind=n.get("type") or "concept", description=n.get("description") or "",
+                             pages=pages(n.get("cites"))) for i, n in nodes.items() if i in show],
+        links=[MapLink(source=nodes[e["source"]]["label"], relation=e["label"], target=nodes[e["target"]]["label"],
+                       pages=pages(e.get("cites"))) for e in edges],
+        total_concepts=len(nodes))
+
+
+@server.tool(title="Concept map of a document", annotations=READ_ONLY)
+async def map_document(
+    document_id: str,
+    ctx: Context,
+    about: Annotated[str | None, Field(max_length=100, description="only this concept and what it connects to")] = None,
+) -> DocumentMap:
+    """
+    The document's main ideas and how they relate, each with the pages it comes from. Use it to see how a document
+    fits together, or (with `about`) everything it says one thing is connected to.
+    """
+    p = await anyio.to_thread.run_sync(_artifact_payload, client_id(ctx), document_id, "map")
+    return _map(p, about)
 
 
 # ── Resources ────────────────────────────────────────────────────────────
