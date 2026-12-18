@@ -116,10 +116,19 @@ def extract_row(doc_id: str, filename: str, fields: list[str], question: str) ->
     from services.retrieval import retrieve_hybrid
 
     row = {"doc_id": doc_id, "filename": filename, "cells": {f: None for f in fields}}
+    # one search per field, merged: a single query for all the fields found passages for some and missed others
+    # ("Key requirement" came back empty for a document that states it, 9 Dec)
+    passages: list[dict] = []
+    seen: set = set()
     try:
-        passages = retrieve_hybrid(doc_id, f"{' '.join(fields)} {question}"[:500], top_k=PASSAGES)
+        for f in fields:
+            for p in retrieve_hybrid(doc_id, f"{f} {question}"[:400], top_k=3):
+                if p["chunk_id"] not in seen:
+                    seen.add(p["chunk_id"])
+                    passages.append(p)
     except FileNotFoundError:
         return {**row, "error": "not indexed"}
+    passages = passages[:PASSAGES + 4]
     if not passages:
         return row
     try:
