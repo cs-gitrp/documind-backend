@@ -1,0 +1,107 @@
+{
+  "n": 60,
+  "candidates": 20,
+  "langs": {
+    "en": {
+      "passages": 240,
+      "embed_s": 51.1,
+      "same": {
+        "bm25": {
+          "r@1": 0.783,
+          "r@5": 0.917,
+          "mrr@10": 0.844
+        },
+        "minilm.dense": {
+          "r@1": 0.9,
+          "r@5": 0.967,
+          "mrr@10": 0.932
+        },
+        "minilm.hybrid": {
+          "r@1": 0.867,
+          "r@5": 1.0,
+          "mrr@10": 0.926
+        },
+        "minilm.hybrid+rerank_en": {
+          "r@1": 0.95,
+          "r@5": 1.0,
+          "mrr@10": 0.972,
+          "ms_per_q": 251,
+          "gold_score_p10": 0.696,
+          "gold_score_median": 0.994
+        },
+        "minilm.hybrid+rerank_multi": {
+          "r@1": 0.583,
+          "r@5": 0.917,
+          "mrr@10": 0.729,
+          "ms_per_q": 787,
+          "gold_score_p10": 0.997,
+          "gold_score_median": 0.999
+        },
+        "e5.dense": {
+          "r@1": 0.983,
+          "r@5": 1.0,
+          "mrr@10": 0.992
+        },
+        "e5.hybrid": {
+          "r@1": 0.9,
+          "r@5": 1.0,
+          "mrr@10": 0.944
+        },
+        "e5.dense+rerank_en": {
+          "r@1": 0.95,
+          "r@5": 1.0,
+          "mrr@10": 0.972,
+          "ms_per_q": 302,
+          "gold_score_p10": 0.696,
+          "gold_score_median": 0.994
+        },
+        "e5.dense+rerank_multi": {
+          "r@1": 0.683,
+          "r@5": 0.95,
+          "mrr@10": 0.796,
+          "ms_per_q": 868,
+          "gold_score_p10": 0.997,
+          "gold_score_median": 0.999
+        }
+      }
+    },
+    "hi": {
+      "same": {
+        "bm25": {
+          "r@1": 0.867,
+          "r@5": 0.933,
+          "mrr@10": 0.899
+        },
+        "minilm.dense": {
+          "r@1": 0.0,
+          "r@5": 0.017,
+          "mrr@10": 0.015
+        },
+        "minilm.hybrid": {
+          "r@1": 0.15,
+          "r@5": 0.9,
+          "mrr@10": 0.415
+        },
+        "e5.dense": {
+          "r@1": 0.883,
+          "r@5": 1.0,
+          "mrr@10": 0.925
+        },
+        "e5.hybrid": {
+          "r@1": 0.917,
+          "r@5": 0.983,
+          "mrr@10": 0.947
+        },
+        "e5.dense+rerank_en": {
+          "r@1": 0.35,
+          "r@5": 0.733,
+          "mrr@10": 0.534,
+          "ms_per_q": 807,
+          "gold_score_p10": 0.997,
+          "gold_score_median": 0.999
+        }
+      }
+    }
+  },
+  "note": "en: both rerankers on MiniLM hybrid and e5 dense candidates; hi: the English reranker only (MultiBERT was already ruled out on en, and the run was stopped after hi: 0.88 -> 0.35 recall@1 settled it). n=60, 10 candidates."
+}

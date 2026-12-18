@@ -11,6 +11,7 @@ New vs v1:
 
 import json
 import logging
+import os
 import uuid
 from datetime import datetime, timezone
 
@@ -20,6 +21,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from config import UPLOAD_DIR
 from models.database import (
     ChatSession,
     Document,
@@ -34,11 +36,14 @@ from services import (  # some modules register their feature flags at startup
     admission,
     answer_cache,
     coverage,
+    extraction,
     features,
     followups,
     illustrate,
+    image_docs,
     page_maker,
     rag_settings,
+    research,
     routing,
     tracing,
     visual,
@@ -271,6 +276,8 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
     if page_params or image_ask:
         return _artifact_reply(db, doc, page_params, image_ask, req.query, x_client_id, session_id, trace, pre, route_json,
                                ip=request.client.host if request.client else None)
+    if not editing and features.enabled("research") and research.wants_research(req.query):
+        return _research_reply([doc], req.query, x_client_id, session_id, trace, web=req.web is not False, apps=bool(req.notion))
 
     # Visuals 2: "make it a tree" changes only the layout: the same checked diagram, no model call.
     new_layout = visual.relayout(req.query) if editing else None
@@ -454,7 +461,12 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
                 yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
                 yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
                 return
-        guarded = GuardedStream(stream_response(messages, temperature), chunks, fence)
+        if doc.origin == "image" and features.enabled("image_docs"):
+            # a picture: the answer model also sees it, for what OCR and the description don't cover
+            tokens = image_docs.stream_with_picture(messages, os.path.join(UPLOAD_DIR, f"{doc.id}.pdf"), temperature)
+        else:
+            tokens = stream_response(messages, temperature)
+        guarded = GuardedStream(tokens, chunks, fence)
         try:
             yield from guarded
             # Saved history keeps the guarded text (images removed, unknown links disabled).
@@ -556,6 +568,49 @@ def _artifact_reply(db: Session, doc: Document, page_params: dict | None, image_
         mid = _save_assistant_message(session_id, text, [], mode="page", trace_id=trace.trace_id, route=route_json,
                                       visual=_dumps(card) if card else None)
         yield f"\n⟦trace {_dumps({**trace.finish(output=text), 'message_id': mid})}⟧\n"
+        yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
+
+    return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
+
+
+def _research_reply(docs: list[Document], query: str, owner: str | None, session_id: str, trace, *, web: bool,
+                    apps: bool) -> StreamingResponse:
+    """Deep research: report snapshots stream as the plan is researched (the web app redraws the report card)."""
+    def gen():
+        last = None
+        yield "Researching: planning the questions, then reading your documents"
+        yield f"{', the web' if web else ''}{' and your connected apps' if apps else ''}. Every sentence cites its source.\n"
+        for snap in research.run(query, docs, owner, web=web, apps=apps):
+            last = snap
+            yield f"\n⟦visual {_dumps(snap)}⟧\n"
+        text = research.markdown(last) if last and last["status"] == "done" else (last or {}).get("reason", "Research didn't find anything to report.")
+        yield text
+        mid = _save_assistant_message(session_id, text, [], mode="research", trace_id=trace.trace_id,
+                                      visual=_dumps(last) if last and last["status"] == "done" else None)
+        yield f"\n⟦trace {_dumps({**trace.finish(output=text[:500]), 'message_id': mid})}⟧\n"
+        yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
+
+    return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
+
+
+def _extraction_reply(docs: list[Document], query: str, session_id: str, trace) -> StreamingResponse:
+    """A table across documents: snapshots stream as each document's row arrives (the web app redraws the table)."""
+    def gen():
+        last = None
+        yield f"Reading {len(docs[:extraction.MAX_DOCS])} document{'s' if len(docs) > 1 else ''}. Each cell is checked against its passage; an empty cell means the document doesn't say.\n"
+        for snap in extraction.run(docs, query):
+            last = snap
+            yield f"\n⟦visual {_dumps(extraction.to_visual(snap))}⟧\n"
+        if last is None:
+            text = "I couldn't work out which columns you want. Name them, e.g. “extract the vendor, amount and due date from these invoices”."
+            yield text
+            visual_json = None
+        else:
+            text = extraction.markdown(last)
+            yield text
+            visual_json = _dumps(extraction.to_visual(last))
+        mid = _save_assistant_message(session_id, text, [], mode="library", trace_id=trace.trace_id, visual=visual_json)
+        yield f"\n⟦trace {_dumps({**trace.finish(output=text[:500]), 'message_id': mid})}⟧\n"
         yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
 
     return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
@@ -1014,6 +1069,15 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
             return respond("The page to change isn't available any more. Ask for a new one.", "library")
         return _artifact_reply(db, doc, page_params, image_ask, req.query, owner, session_id, trace,
                                ip=request.client.host if request.client else None)
+    # Deep research: a plan, then the library (+ web, + connected apps), then a cited report, all shown live.
+    if not editing and features.enabled("research") and research.wants_research(req.query):
+        return _research_reply(library_docs(), req.query, owner, session_id, trace, web=req.web is not False, apps=bool(req.notion))
+    # "Pull vendor, amount and due date from these invoices": one cited row per document, filled in live.
+    if not editing and features.enabled("extraction") and extraction.wants_extraction(req.query):
+        docs = library_docs()
+        if not docs:
+            return respond("Add documents to your library first: the table gets one row per document.", "library")
+        return _extraction_reply(docs, req.query, session_id, trace)
     if editing or routing.decide(req.query, turn, False).intent == "visual":
         turn.visual = True
         turn.search = routing.search_text_for_visual(turn.search)

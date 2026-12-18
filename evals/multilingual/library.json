@@ -1,0 +1,34 @@
+{
+  "en question -> en doc": {
+    "n": 60,
+    "r@1": 0.933,
+    "r@5": 0.933,
+    "top_from_right_doc": 0.95,
+    "top_score_median": 0.997,
+    "ms_per_q": 696
+  },
+  "hi question -> hi doc": {
+    "n": 60,
+    "r@1": 0.917,
+    "r@5": 0.983,
+    "top_from_right_doc": 0.983,
+    "top_score_median": 0.994,
+    "ms_per_q": 679
+  },
+  "en question -> hi doc": {
+    "n": 60,
+    "r@1": 0.85,
+    "r@5": 0.983,
+    "top_from_right_doc": 1.0,
+    "top_score_median": 0.938,
+    "ms_per_q": 568
+  },
+  "en question -> en doc (alone)": {
+    "n": 60,
+    "r@1": 0.933,
+    "r@5": 0.933,
+    "top_from_right_doc": 1.0,
+    "top_score_median": 0.997,
+    "ms_per_q": 432
+  }
+}

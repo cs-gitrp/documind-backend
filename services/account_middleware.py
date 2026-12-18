@@ -22,7 +22,7 @@ from services import accounts
 
 _DROP = (b"x-client-id", b"x-documind-device", b"authorization")
 # Endpoints that don't act for a caller. Claiming a pairing code is how an unlinked extension recovers.
-ANONYMOUS_PATHS = {"/api/pair/claim"}
+ANONYMOUS_PATHS = {"/api/pair/claim", "/api/telegram/webhook"}   # the webhook checks its own secret
 # Operator endpoints: their Authorization header is the ADMIN_TOKEN (routers/eval.py require_admin), not a sign-in,
 # so it is passed through untouched; X-Client-Id is still resolved as usual.
 OPERATOR_PREFIXES = ("/api/eval",)

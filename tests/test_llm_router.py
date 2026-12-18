@@ -75,8 +75,8 @@ def test_all_failing_raises_clear_error(env):
     env.setattr(router, "_client", lambda provider, retries: FakeClient(provider, log, fail=True))
     with pytest.raises(router.AllProvidersFailed):
         router.complete("answer", [{"role": "user", "content": "q"}])
-    # both groq models in the answer chain were tried
-    assert [m for _, m, _ in log] == ["openai/gpt-oss-20b", "openai/gpt-oss-120b"]
+    # every groq model in the answer chain was tried, Qwen (its own daily cap) last
+    assert [m for _, m, _ in log] == ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
 
 
 def test_no_provider_configured(env):
@@ -94,7 +94,8 @@ def test_retry_hint_is_parsed_from_provider_errors():
 def test_retry_hint_is_the_soonest_any_model_frees_up(env):
     """A per-minute limit on one model must not make callers wait out another model's daily cap."""
     env.setenv("GROQ_API_KEY", "g")
-    hints = {"openai/gpt-oss-20b": "Please try again in 1.5s", "openai/gpt-oss-120b": "Please try again in 22m3s"}
+    hints = {"openai/gpt-oss-20b": "Please try again in 1.5s", "openai/gpt-oss-120b": "Please try again in 22m3s",
+             "qwen/qwen3.8-27b": "Please try again in 9m"}
 
     class Limited(FakeClient):
         def create(self, model, messages, stream, **kw):

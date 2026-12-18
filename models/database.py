@@ -88,6 +88,7 @@ class Document(Base):
     source_url = Column(Text)            # D5: the web page or PDF link it was imported from (shown with citations)
     origin = Column(String)              # where it came from when there's no lasting link to show (e.g. "dropbox")
     previous_id = Column(String, index=True)  # 2.1 version compare: the version this one replaces (same owner)
+    language = Column(String)            # ISO code when the text isn't English ("hi", "es"; services/multilingual.py)
 
 class ChatSession(Base):
     __tablename__ = "chat_sessions"
@@ -296,7 +297,7 @@ def create_tables(tables=None) -> None:
 # a module is imported: a table made at import time opened the database before the restore replaced it (an outage on
 # 11 Dec 2026), or before its folder existed (12 Dec).
 TABLE_MODULES = ("services.accounts", "services.answer_cache", "services.connectors.store", "services.mcp_oauth",
-                 "services.pairing", "services.queue", "services.web_lookup")
+                 "services.pairing", "services.queue", "services.telegram", "services.web_lookup")
 
 
 def init_db():

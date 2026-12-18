@@ -32,10 +32,15 @@ def chunk_and_embed(page_texts: list, chunk_size: int, chunk_overlap: int):
             chunks.append(chunk)
             chunk_pages.append(page_data["page"])
     
-    embeddings = get_model().encode(chunks, show_progress_bar=False)
-    return chunks, chunk_pages, embeddings
+    # English documents: MiniLM, as benchmarked. Another language: the multilingual model (services/multilingual.py).
+    from services import multilingual
 
-def save_faiss_index(doc_id: str, chunks: list, chunk_pages: list, embeddings, spans: list | None = None):
+    embedder, language = multilingual.embedder_for_text(" ".join(chunks))
+    embeddings = multilingual.passage_vectors(chunks, embedder) if chunks else get_model().encode([], show_progress_bar=False)
+    return chunks, chunk_pages, embeddings, {"embedder": embedder, "language": language}
+
+def save_faiss_index(doc_id: str, chunks: list, chunk_pages: list, embeddings, spans: list | None = None,
+                     info: dict | None = None):
     os.makedirs(INDEX_DIR, exist_ok=True)
     dim = embeddings.shape[1]
     index = faiss.IndexFlatL2(dim)
@@ -47,7 +52,9 @@ def save_faiss_index(doc_id: str, chunks: list, chunk_pages: list, embeddings, s
     faiss.write_index(index, index_path)
     with open(meta_path, "w") as f:
         # spans: each chunk's [start, end] in its page text (S2 source viewer); None where not found.
-        json.dump({"chunks": chunks, "pages": chunk_pages, **({"spans": spans} if spans is not None else {})}, f)
+        # info: {"embedder", "language"}, written only for a multilingual index (no key = MiniLM, as before)
+        extra = info if info and info.get("embedder") != "minilm" else {}
+        json.dump({"chunks": chunks, "pages": chunk_pages, **({"spans": spans} if spans is not None else {}), **extra}, f)
 
     return index_path
 
@@ -74,13 +81,13 @@ def run_ingestion(file_path: str, file_type: str, doc_id: str,
         raise NoTextError("No readable text was found in this document.")
     if progress:
         progress("Indexing")
-    chunks, chunk_pages, embeddings = chunk_and_embed(page_texts, chunk_size, chunk_overlap)
+    chunks, chunk_pages, embeddings, info = chunk_and_embed(page_texts, chunk_size, chunk_overlap)
     from services.sources import compute_spans
 
     # Spans point into the text the source viewer reads back from the file. For OCRed pages that is the
     # invisible layer (same words, line breaks where the paragraphs were joined), so match against it.
     layer = read_document(file_path, file_type)[0] if report and report["ocr_pages"] else page_texts
-    index_path = save_faiss_index(doc_id, chunks, chunk_pages, embeddings, compute_spans(layer, chunks, chunk_pages))
+    index_path = save_faiss_index(doc_id, chunks, chunk_pages, embeddings, compute_spans(layer, chunks, chunk_pages), info)
     full_text = " ".join([p["text"] for p in page_texts])
     summary = full_text[:200].replace("\n", " ").strip()
     return {
@@ -89,4 +96,24 @@ def run_ingestion(file_path: str, file_type: str, doc_id: str,
         "index_path": index_path,
         "summary": summary,
         "report": report,
+        "language": info["language"],
     }
+
+
+def index_text_only(doc_id: str, page_texts: list[dict], chunk_size: int, chunk_overlap: int, kind: str = "text") -> dict:
+    """Index text that isn't in the file itself (a picture's AI description when it has no readable words):
+    no spans, since the viewer can't find these words on the page. Same result shape as run_ingestion."""
+    chunks, chunk_pages, embeddings, info = chunk_and_embed(page_texts, chunk_size, chunk_overlap)
+    if not chunks:
+        raise NoTextError("No readable text was found in this document.")
+    index_path = save_faiss_index(doc_id, chunks, chunk_pages, embeddings, info=info)
+    if kind != "text":                                    # e.g. "figure": answers say it was written by an AI model
+        meta_path = os.path.join(INDEX_DIR, f"{doc_id}_meta.json")
+        with open(meta_path, encoding="utf-8") as f:
+            meta = json.load(f)
+        meta["kinds"] = [kind] * len(chunks)
+        with open(meta_path, "w") as f:
+            json.dump(meta, f)
+    text = " ".join(p["text"] for p in page_texts)
+    return {"page_count": max((p["page"] for p in page_texts), default=1), "chunk_count": len(chunks),
+            "index_path": index_path, "summary": text[:200].replace("\n", " ").strip(), "language": info["language"]}

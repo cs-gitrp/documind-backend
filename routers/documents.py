@@ -22,9 +22,12 @@ from config import INDEX_DIR, UPLOAD_DIR
 from models.database import Document, get_db, utc_iso
 from services import (  # some modules register their feature flags at startup
     features,
+    image_docs,
     links,
     page_vision,
+    privacy,
     queue,
+    safe_parse,
 )
 
 features.register("url_import", default=True)      # D5: the web app shows "Import from a link" only when on
@@ -266,7 +269,8 @@ async def upload_document(
     db: Session = Depends(get_db)
 ):
     ext = file.filename.split(".")[-1].lower()
-    if ext not in ALLOWED_TYPES:
+    image = ext in image_docs.IMAGE_TYPES and features.enabled("image_docs")
+    if ext not in ALLOWED_TYPES and not image:
         raise HTTPException(400, f"Unsupported file type: {ext}")
 
     data = await file.read(MAX_FILE_MB * 1024 * 1024 + 1)
@@ -283,6 +287,15 @@ async def upload_document(
 
     with open(save_path, "wb") as f:
         f.write(data)
+    if image:
+        # a picture becomes a one-page PDF (in the limited child process): OCR, the viewer and downloads then treat
+        # it like a scanned page, and its AI description is added while it's indexed (services/image_docs.py)
+        pdf_path = os.path.join(UPLOAD_DIR, f"{doc_id}.pdf")
+        try:
+            image_docs.convert_upload(save_path, pdf_path)
+        except safe_parse.FileRefused as e:
+            raise HTTPException(400, str(e)) from e
+        save_path, ext = pdf_path, "pdf"
 
     doc = Document(
         id=doc_id,
@@ -290,7 +303,8 @@ async def upload_document(
         file_type=ext,
         file_size=os.path.getsize(save_path),
         status="processing",
-        client_id=x_client_id
+        client_id=x_client_id,
+        origin="image" if image else None,
     )
     db.add(doc)
     db.commit()
@@ -300,6 +314,17 @@ async def upload_document(
     queue.enqueue("ingest", doc_id, client_id=x_client_id, priority=queue.PRIORITY_UPLOAD,
                   payload={"path": save_path, "ext": ext})
     return {"id": doc_id, "filename": file.filename, "status": "processing"}
+
+def _start_privacy(db, doc) -> None:
+    """The personal-data scan, after indexing, in the background (services/privacy.py)."""
+    from services import artifacts, jobs
+
+    try:
+        with jobs.background():
+            artifacts.request(db, doc, "privacy", {}, client_id=doc.client_id)
+    except artifacts.ArtifactError as e:
+        logger.info("privacy scan not started for %s: %s", doc.id, e)
+
 
 def _start_brief(db, doc) -> None:
     """S1: queue the document's brief right after indexing, so it's ready when the reader opens it."""
@@ -362,7 +387,27 @@ def process_document(doc_id: str, file_path: str, file_type: str):
                 d.progress = message
                 db.commit()
 
-        result = run_ingestion(file_path, file_type, doc_id, chunk_size, chunk_overlap, progress=progress)
+        origin = db.query(Document.origin).filter(Document.id == doc_id).scalar()
+        db.commit()
+        description = None
+        if origin == "image" and features.enabled("image_docs"):
+            progress("Looking at the picture")
+            description = image_docs.describe(file_path)
+        try:
+            result = run_ingestion(file_path, file_type, doc_id, chunk_size, chunk_overlap, progress=progress)
+        except NoTextError:
+            if not description:
+                raise
+            # a picture with no readable words: its description is what can be searched (marked as AI-written)
+            from services.ingestion import index_text_only
+
+            result = index_text_only(doc_id, [{"page": 1, "text": image_docs.passage(description)}], chunk_size,
+                                     chunk_overlap, kind="figure")
+            description = None
+        if description:
+            from services.page_vision import add_chunks
+
+            result["chunk_count"] = add_chunks(doc_id, [{"text": image_docs.passage(description), "page": 1, "kind": "figure"}])
 
         doc = db.query(Document).filter(Document.id == doc_id).first()
         doc.status = "indexed"
@@ -371,12 +416,15 @@ def process_document(doc_id: str, file_path: str, file_type: str):
         doc.faiss_index_path = result["index_path"]
         doc.summary = result["summary"]
         doc.progress = None
+        lang = result.get("language")
+        doc.language = lang if lang not in (None, "en", "und") else None
         if result.get("report"):
             doc.ingest_report = json.dumps(result["report"])
             doc.file_size = os.path.getsize(file_path)     # the OCR text layer changes the stored file
         db.commit()
         _start_brief(db, doc)
-        if file_type == "pdf":
+        _start_privacy(db, doc)
+        if file_type == "pdf" and origin != "image":
             # U1: tables and charts read from page images on the GPU, after the text index is usable.
             queue.enqueue("vision", doc_id, client_id=doc.client_id, priority=queue.PRIORITY_BACKGROUND,
                           payload={"path": file_path, "kinds": (result.get("report") or {}).get("kinds") or []})
@@ -392,6 +440,57 @@ def process_document(doc_id: str, file_path: str, file_type: str):
             db.commit()
     finally:
         db.close()
+
+def _privacy_summaries(db, ids: list[str]) -> dict:
+    """{doc_id: {total, counts}} for finished personal-data scans (one query for the whole library)."""
+    from models.database import DocArtifact
+
+    if not ids:
+        return {}
+    out = {}
+    for row in (db.query(DocArtifact).filter(DocArtifact.doc_id.in_(ids), DocArtifact.kind == "privacy",
+                                             DocArtifact.status == "ready").order_by(DocArtifact.created_at).all()):
+        try:
+            p = json.loads(row.payload or "{}")
+        except ValueError:
+            continue
+        out[row.doc_id] = {"total": p.get("total", 0), "counts": p.get("counts", {}), "artifact_id": row.id}
+    return out
+
+
+@router.get("/{doc_id}/redacted")
+def redacted_copy(doc_id: str, kinds: str = "", x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    """A copy with the chosen kinds of personal data removed (all found kinds when none are given)."""
+    from fastapi.responses import Response
+
+    from models.database import DocArtifact
+
+    doc = db.query(Document).filter(Document.id == doc_id, visible_to(x_client_id)).first()
+    if not doc:
+        raise HTTPException(404, "Document not found")
+    row = (db.query(DocArtifact).filter(DocArtifact.doc_id == doc_id, DocArtifact.kind == "privacy", DocArtifact.status == "ready")
+           .order_by(DocArtifact.created_at.desc()).first())
+    if not row:
+        raise HTTPException(409, "The personal-data scan hasn't finished yet.")
+    wanted = {k for k in kinds.split(",") if k} or set(privacy.KINDS)
+    items = [it for it in json.loads(row.payload).get("items", []) if it["kind"] in wanted]
+    path = os.path.join(UPLOAD_DIR, f"{doc.id}.{doc.file_type}")
+    db.commit()
+    stem = os.path.splitext(doc.filename)[0]
+    if doc.file_type == "pdf":
+        data = privacy.redact_pdf(path, items)
+        return Response(data, media_type="application/pdf",
+                        headers={"Content-Disposition": f'attachment; filename="{stem} (redacted).pdf"'})
+    if doc.file_type == "docx":
+        from docx import Document as DocxDocument
+
+        text = "\n".join(p.text for p in DocxDocument(path).paragraphs)
+    else:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            text = f.read()
+    return Response(privacy.redact_text(text, items), media_type="text/plain; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{stem} (redacted).txt"'})
+
 
 def _report_fields(d: Document) -> dict:
     """U1: how many pages were read by OCR, or why indexing failed."""
@@ -416,6 +515,7 @@ def list_documents(x_client_id: str | None = Header(None), db: Session = Depends
     # The caller's own documents, newest first, then the shared read-only demo documents.
     docs = db.query(Document).filter(visible_to(x_client_id)).order_by(Document.upload_date.desc()).all()
     docs.sort(key=is_demo)
+    scans = _privacy_summaries(db, [d.id for d in docs if not is_demo(d)])
     return [
         {
             "id": d.id, "filename": d.filename, "file_type": d.file_type,
@@ -427,6 +527,8 @@ def list_documents(x_client_id: str | None = Header(None), db: Session = Depends
             "source_url": d.source_url,
             "origin": d.origin,
             "previous_id": d.previous_id,     # 2.1: the version this one replaces
+            "language": d.language,                    # set only when not English (services/multilingual.py)
+            "privacy": scans.get(d.id),                  # personal data found: {total, counts} (services/privacy.py)
             **_report_fields(d),
             "upload_date": utc_iso(d.upload_date),
             "download_token": links.sign(d.id),       # the original file opens with this, for 24 h (services/links.py)
