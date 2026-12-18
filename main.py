@@ -28,6 +28,7 @@ from routers import (
     mcp_oauth,
     pairing,
     pins,
+    private,
     search,
     settings,
     share,
@@ -192,6 +193,7 @@ app.include_router(connectors.router)
 app.include_router(check.router)
 app.include_router(mcp_oauth.router)
 app.include_router(telegram.router)
+app.include_router(private.router)
 app.router.routes.extend(MCP_ROUTES)   # Streamable HTTP MCP endpoint at /mcp
 
 
