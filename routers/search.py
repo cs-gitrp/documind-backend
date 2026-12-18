@@ -88,13 +88,13 @@ def search_passages(q: str, collection_id: str | None = None, limit: int = 10,
     q = " ".join(q.split())[:300]
     if not q or not x_client_id:
         return {"results": [], "searched": 0, "ms": 0}
-    docs_q = db.query(Document).filter(visible_to(x_client_id), Document.status == "indexed")
     if collection_id:
-        if coll.owned(db, collection_id, x_client_id) is None:
+        from services import access
+
+        if access.find(db, collection_id, x_client_id)[0] is None:
             raise HTTPException(404, "Collection not found")
-        ids = coll.document_ids(db, collection_id)
-        docs = docs_q.filter(Document.id.in_(ids)).all() if ids else []
+        docs = [d for d in coll.documents(db, collection_id, x_client_id) if d.status == "indexed"]
     else:
-        docs = docs_q.filter(Document.client_id == x_client_id).all()
+        docs = db.query(Document).filter(Document.client_id == x_client_id, Document.status == "indexed").all()
     db.commit()                    # release the connection: searching reads files and runs the reranker
     return passage_search.search(docs, q, max(1, min(limit, 25)))

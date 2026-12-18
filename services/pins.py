@@ -12,7 +12,7 @@ import json
 
 from sqlalchemy.orm import Session
 
-from models.database import ChatSession, Collection, Document, Message, Pin, utc_iso
+from models.database import ChatSession, Document, Message, Pin, utc_iso
 from services import features
 
 features.register("notebook", default=True)
@@ -39,7 +39,9 @@ def to_dict(p: Pin) -> dict:
 def _collection(db: Session, owner: str, collection_id: str | None) -> str | None:
     if not collection_id:
         return None
-    if not db.query(Collection.id).filter(Collection.id == collection_id, Collection.client_id == owner).first():
+    from services import access
+
+    if access.find(db, collection_id, owner)[0] is None:       # 2.3: a member keeps their own (private) pins here too
         raise PinError(404, "Collection not found")
     return collection_id
 
@@ -80,9 +82,9 @@ def pin_answer(db: Session, owner: str, message_id: str, collection_id: str | No
 
 def pin_passage(db: Session, owner: str, doc_id: str, chunk_id: int, collection_id: str | None, note: str = "") -> Pin:
     from services import sources
-    from services.demo import visible_to
+    from services.access import readable_by
 
-    doc = db.query(Document).filter(Document.id == doc_id, visible_to(owner)).first()
+    doc = db.query(Document).filter(Document.id == doc_id, readable_by(owner)).first()
     if doc is None:
         raise PinError(404, "Document not found")
     existing = db.query(Pin).filter(Pin.client_id == owner, Pin.doc_id == doc_id, Pin.chunk_id == chunk_id,

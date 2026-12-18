@@ -46,8 +46,11 @@ BURST = {
     "pair": (5, 5),          # pairing-code claims (D4): guessing is impractical at this rate
     "register": (5, 5),
     "create": (3, 6),
+    "invite": (10, 20),      # 2.3 team spaces: making, opening and accepting invite links
+    "comment": (20, 60),
 }
-_WHAT = {"create": "generated pages and pictures", "answer": "questions", "upload": "uploads", "voice": "voice questions", "pair": "pairing attempts", "register": "assistant registrations"}
+_WHAT = {"create": "generated pages and pictures", "answer": "questions", "upload": "uploads", "voice": "voice questions", "pair": "pairing attempts", "register": "assistant registrations",
+         "invite": "invite links", "comment": "comments"}
 
 
 class TokenBucket:

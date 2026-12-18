@@ -9,7 +9,9 @@
     POST   /api/collections/{id}/documents            {document_ids}
     DELETE /api/collections/{id}/documents/{doc_id}
 
-Everything is owner-only; another owner's collection is a 404 (never "exists but forbidden").
+A collection is its owner's, plus whoever they invited (2.3 team spaces, routers/team.py): members read it, editors
+also add and take out their own documents, and the rest is the owner's. To anyone else it's a 404 (never "exists
+but forbidden").
 """
 
 from __future__ import annotations
@@ -18,9 +20,18 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from models.database import Collection, CollectionDocument, get_db, utc_iso
+from models.database import (
+    Collection,
+    CollectionDocument,
+    CollectionMember,
+    Document,
+    get_db,
+    utc_iso,
+)
+from services import access, features, links
 from services import collections as C
-from services import features
+from services import team as T
+from services.demo import DEMO_CLIENT
 
 router = APIRouter(prefix="/api/collections", tags=["collections"])
 
@@ -45,23 +56,32 @@ def _on() -> None:
         raise HTTPException(404, "Collections are not available")
 
 
-def _get(db: Session, collection_id: str, owner: str | None) -> Collection:
-    row = C.owned(db, collection_id, owner)
+def _get(db: Session, collection_id: str, me: str | None, need: str = "viewer") -> Collection:
+    row, role = access.find(db, collection_id, me)
     if row is None:
         raise HTTPException(404, "Collection not found")
+    if access.RANK[role] < access.RANK[need]:
+        raise HTTPException(403, "Only the collection's owner can do that." if need == "owner"
+                            else "You can read and comment here. Ask the owner to make you an editor to add documents.")
     return row
 
 
-def _brief(row: Collection, count: int) -> dict:
+def _brief(db: Session, row: Collection, count: int, me: str, people: int | None = None, unread: int | None = None) -> dict:
     return {"id": row.id, "name": row.name, "description": row.description or "", "documents": count,
+            "role": access.role(db, row, me), "people": T.counts(db, [row])[row.id] if people is None else people,
+            "unread": T.unread(db, [row.id], me).get(row.id, 0) if unread is None else unread,
             "created_at": utc_iso(row.created_at), "updated_at": utc_iso(row.updated_at)}
 
 
-def _full(db: Session, row: Collection, owner: str) -> dict:
-    docs = C.documents(db, row.id, owner)
-    return {**_brief(row, len(docs)), "document_list": [
+def _full(db: Session, row: Collection, me: str) -> dict:
+    docs = C.documents(db, row.id, me)
+    names = {m.client_id: m.name for m in db.query(CollectionMember).filter(CollectionMember.collection_id == row.id)}
+    return {**_brief(db, row, len(docs), me), "document_list": [
         {"id": d.id, "filename": d.filename, "file_type": d.file_type, "status": d.status, "pages": d.page_count,
-         "uploaded": utc_iso(d.upload_date)} for d in docs]}
+         "uploaded": utc_iso(d.upload_date), "mine": d.client_id == me,
+         # a teammate's document: who brought it, and a short-lived link to open the original
+         "added_by": None if d.client_id in (me, DEMO_CLIENT) else names.get(d.client_id, "Owner"),
+         "download_token": links.sign(d.id, ttl=None if d.client_id == me else links.SHARED_TTL_S)} for d in docs]}
 
 
 @router.get("")
@@ -69,15 +89,17 @@ def list_collections(x_client_id: str | None = Header(None), db: Session = Depen
     _on()
     if not x_client_id:
         return []
-    rows = db.query(Collection).filter(Collection.client_id == x_client_id).order_by(Collection.updated_at.desc()).all()
+    rows = db.query(Collection).filter(Collection.id.in_(access.my_collections(x_client_id))).order_by(Collection.updated_at.desc()).all()
     ids: dict[str, list[str]] = {}
     if rows:
         links = (db.query(CollectionDocument.collection_id, CollectionDocument.document_id)
                  .filter(CollectionDocument.collection_id.in_([r.id for r in rows])).order_by(CollectionDocument.added_at))
         for cid, did in links:
             ids.setdefault(cid, []).append(did)
+    people, unread = T.counts(db, rows), T.unread(db, [r.id for r in rows], x_client_id)
     # document_ids lets the list draw each collection's file stack from the library it already has
-    return [{**_brief(r, len(ids.get(r.id, []))), "document_ids": ids.get(r.id, [])} for r in rows]
+    return [{**_brief(db, r, len(ids.get(r.id, [])), x_client_id, people[r.id], unread.get(r.id, 0)),
+             "document_ids": ids.get(r.id, [])} for r in rows]
 
 
 @router.post("")
@@ -109,7 +131,7 @@ def get_collection(collection_id: str, x_client_id: str | None = Header(None), d
 def update_collection(collection_id: str, body: CollectionPatch, x_client_id: str | None = Header(None),
                       db: Session = Depends(get_db)):
     _on()
-    row = _get(db, collection_id, x_client_id)
+    row = _get(db, collection_id, x_client_id, "owner")
     try:
         if body.name is not None:
             row.name = C.clean_name(body.name)
@@ -124,7 +146,7 @@ def update_collection(collection_id: str, body: CollectionPatch, x_client_id: st
 @router.delete("/{collection_id}")
 def delete_collection(collection_id: str, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
     _on()
-    C.delete_collection(db, _get(db, collection_id, x_client_id))
+    C.delete_collection(db, _get(db, collection_id, x_client_id, "owner"))
     db.commit()
     return {"success": True}
 
@@ -132,7 +154,7 @@ def delete_collection(collection_id: str, x_client_id: str | None = Header(None)
 @router.post("/{collection_id}/documents")
 def add_documents(collection_id: str, body: DocumentsIn, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
     _on()
-    row = _get(db, collection_id, x_client_id)
+    row = _get(db, collection_id, x_client_id, "editor")
     try:
         added = C.add_documents(db, row, body.document_ids, x_client_id)
     except C.CollectionError as e:
@@ -146,6 +168,8 @@ def add_documents(collection_id: str, body: DocumentsIn, x_client_id: str | None
 def remove_document(collection_id: str, doc_id: str, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
     _on()
     row = _get(db, collection_id, x_client_id)
+    if row.client_id != x_client_id and not db.query(Document.id).filter(Document.id == doc_id, Document.client_id == x_client_id).first():
+        raise HTTPException(403, "You can take out your own documents. Ask the owner about the others.")
     n = db.query(CollectionDocument).filter(CollectionDocument.collection_id == row.id,
                                             CollectionDocument.document_id == doc_id).delete(synchronize_session=False)
     if not n:

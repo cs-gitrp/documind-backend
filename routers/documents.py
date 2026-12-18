@@ -31,6 +31,7 @@ from services import (  # some modules register their feature flags at startup
 )
 
 features.register("url_import", default=True)      # D5: the web app shows "Import from a link" only when on
+from services.access import readable_by
 from services.demo import is_demo, visible_to
 from services.ingestion import NoTextError, run_ingestion
 from services.limits import check_and_count
@@ -573,7 +574,7 @@ def get_chunk(doc_id: str, chunk_id: int, x_client_id: str | None = Header(None)
     """S2: one passage in full (sources carry 300 characters), with its page and character span."""
     from services import safe_parse, sources
 
-    if not db.query(Document).filter(Document.id == doc_id, visible_to(x_client_id)).first():
+    if not db.query(Document).filter(Document.id == doc_id, readable_by(x_client_id)).first():
         raise HTTPException(404, "Document not found")
     db.commit()                    # release the connection: reading the file can take a while
     try:
@@ -589,7 +590,7 @@ def get_page_text(doc_id: str, page: int, x_client_id: str | None = Header(None)
     """S2: a page's extracted text, for the TXT/DOCX source view (PDFs render the real page instead)."""
     from services import safe_parse, sources
 
-    if not db.query(Document).filter(Document.id == doc_id, visible_to(x_client_id)).first():
+    if not db.query(Document).filter(Document.id == doc_id, readable_by(x_client_id)).first():
         raise HTTPException(404, "Document not found")
     db.commit()                    # release the connection: reading the file can take a while
     try:
@@ -608,7 +609,7 @@ def download_document(doc_id: str, inline: bool = False, t: str | None = None,
                       x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
     # Opened as a plain link (new tab, the PDF viewer), so usually no client header: the signed token from the
     # document list (services/links.py) proves the caller was shown this document. A bare id opens nothing.
-    doc = db.query(Document).filter(Document.id == doc_id, visible_to(x_client_id)).first() if x_client_id else None
+    doc = db.query(Document).filter(Document.id == doc_id, readable_by(x_client_id)).first() if x_client_id else None
     if doc is None:
         if not links.valid(doc_id, t):
             raise HTTPException(403, "This link has expired or isn't valid. Open the document again from your library.")

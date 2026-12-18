@@ -6,7 +6,7 @@ from starlette.concurrency import run_in_threadpool
 
 from models.database import Document, get_db
 from services import features, vocabulary, voice
-from services.demo import visible_to
+from services.access import readable_by
 from services.limits import check_and_count
 
 router = APIRouter(prefix="/api/voice", tags=["voice"])
@@ -22,7 +22,7 @@ async def transcribe(request: Request, audio: UploadFile = File(...), doc_id: st
     # Bias recognition toward the open document's own terms (only for documents this client can see).
     prompt = None
     if doc_id:
-        doc = db.query(Document).filter(Document.id == doc_id, visible_to(x_client_id)).first()
+        doc = db.query(Document).filter(Document.id == doc_id, readable_by(x_client_id)).first()
         if doc:
             prompt = vocabulary.document_prompt(doc.id, doc.filename)
     try:

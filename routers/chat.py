@@ -33,6 +33,7 @@ from models.database import (
     utc_iso,
 )
 from services import (  # some modules register their feature flags at startup
+    access,
     admission,
     answer_cache,
     coverage,
@@ -49,6 +50,7 @@ from services import (  # some modules register their feature flags at startup
     visual,
     web_lookup,
 )
+from services.access import readable_by
 from services.conversation import (
     LEVEL_RULES,
     prepare_turn,
@@ -56,7 +58,6 @@ from services.conversation import (
     smalltalk_kind,
     smalltalk_reply,
 )
-from services.demo import visible_to
 from services.graph_agent import run_graph_agent
 from services.injection import GuardedStream, passage_flags
 from services.limits import check_and_count
@@ -113,8 +114,8 @@ def chat(
 def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Session):
     if not req.document_id:
         return _library_chat(req, request, x_client_id, db)
-    # The document must be the caller's own or a shared demo document.
-    doc = db.query(Document).filter(Document.id == req.document_id, visible_to(x_client_id)).first()
+    # The document must be the caller's own, a shared demo document, or in a collection they're a member of.
+    doc = db.query(Document).filter(Document.id == req.document_id, readable_by(x_client_id)).first()
     if not doc:
         raise HTTPException(404, "Document not found")
     # End this read before the limits take their own connection: holding one while waiting for a second can
@@ -861,7 +862,7 @@ def message_followups(message_id: str, x_client_id: str | None = Header(None), d
     passages = [{"chunk": s.get("text", ""), "page": s.get("page")} for s in json.loads(msg.sources or "[]") if s.get("text")]
     # A chat across documents has no single document: suggest from the one its answer leaned on most.
     doc_id = session.document_id or next((s.get("doc_id") for s in json.loads(msg.sources or "[]") if s.get("doc_id")), None)
-    if not doc_id:
+    if not doc_id or not access.can_read(db, doc_id, x_client_id):     # 2.3: or no longer shared with them
         return {"message_id": msg.id, "kind": "next", "questions": []}
     db.commit()            # don't hold a pooled connection through the LLM call (see the answer stream above)
     result = followups.suggest(question, msg.content, passages, doc_id)
@@ -967,9 +968,7 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
     response_mode = "concise" if req.voice else settings["response_mode"]
 
     if req.collection_id:                              # checked before anything is saved
-        from services import collections as coll
-
-        if coll.owned(db, req.collection_id, owner) is None:
+        if access.find(db, req.collection_id, owner)[0] is None:
             raise HTTPException(404, "Collection not found")
 
     history: list[dict] = []
@@ -996,7 +995,8 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
     if collection_id:                                  # 2.1: the collection's documents as they are now
         from services import collections as coll
 
-        chosen = coll.document_ids(db, collection_id) if coll.owned(db, collection_id, owner) else []
+        member = access.find(db, collection_id, owner)[0] is not None
+        chosen = [d.id for d in coll.documents(db, collection_id, owner)] if member else []
 
     trace = tracing.RequestTrace("chat.library", user_id=tracing.anonymous_user(owner), session_id=session_id,
                                  input={"query": req.query, "documents": len(chosen) if chosen else "all"})
@@ -1016,6 +1016,8 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
             yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
         return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
 
+    if collection_id and not member:                   # an old chat, after leaving or the collection's deletion
+        return respond("You can't ask this collection any more: it was deleted, or you're no longer in it.", "library")
     if collection_id and not chosen:                   # never fall back to the whole library
         return respond("This collection has no documents yet. Add some to it, then ask again.", "library")
 
@@ -1032,7 +1034,7 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
         return respond(status, "connectors")
 
     def library_docs() -> list[Document]:
-        q = db.query(Document).filter(visible_to(owner), Document.status == "indexed")
+        q = db.query(Document).filter(readable_by(owner), Document.status == "indexed")
         q = q.filter(Document.id.in_(chosen)) if chosen else q.filter(Document.client_id == owner)
         return q.order_by(Document.upload_date.desc()).limit(MAX_LIBRARY_DOCS).all()
 
@@ -1061,7 +1063,7 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
         if page_params and page_params.get("base"):
             base = db.get(DocArtifact, page_params["base"])
             doc = next((d for d in docs if base and d.id == base.doc_id), None) or \
-                db.query(Document).filter(Document.id == (base.doc_id if base else ""), visible_to(owner)).first()
+                db.query(Document).filter(Document.id == (base.doc_id if base else ""), readable_by(owner)).first()
         else:
             best = library_search.search(docs, routing.search_text_for_visual(turn.search), top_k=3)
             doc = next((d for d in docs if best and d.id == best[0]["doc_id"]), docs[0])

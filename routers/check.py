@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from models.database import Document, get_db
 from services import features
-from services.demo import visible_to
+from services.access import readable_by
 from services.limits import check_and_count
 
 router = APIRouter(prefix="/api/check", tags=["check"])
@@ -50,7 +50,7 @@ def check_text(body: CheckIn, request: Request, x_client_id: str | None = Header
         raise HTTPException(400, "This browser has no DocuMind id yet; reload the app.")
     check_and_count("answer", x_client_id, request.client.host if request.client else None)
     text = " ".join(body.text.split())
-    q = db.query(Document).filter(visible_to(x_client_id), Document.status == "indexed")
+    q = db.query(Document).filter(readable_by(x_client_id), Document.status == "indexed")
     q = q.filter(Document.id.in_(body.document_ids)) if body.document_ids else q.filter(Document.client_id == x_client_id)
     docs = q.order_by(Document.upload_date.desc()).limit(30).all()
     if not docs:
