@@ -35,7 +35,7 @@ import openai
 
 logger = logging.getLogger(__name__)
 
-ROLES = ("answer", "rewrite", "agent", "judge", "plan", "verify", "create")
+ROLES = ("answer", "rewrite", "agent", "judge", "plan", "verify", "create", "vision")
 
 
 @dataclass(frozen=True)
@@ -66,6 +66,8 @@ PROVIDERS: dict[str, Provider] = {
             "verify": [_GPT_OSS_SMALL, _GPT_OSS_LARGE],
             # Visuals 2 generated pages: long, designed HTML; the large model writes markedly better pages
             "create": [_GPT_OSS_LARGE, _GPT_OSS_SMALL],
+            # images as documents: describing a picture (Llama 4 Scout reads images; Gemini and Nemotron VL follow)
+            "vision": ["meta-llama/llama-4-scout-17b-16e-instruct"],
         },
         # gpt-oss spends hidden reasoning tokens out of max_tokens; keep short tasks lean.
         extra={
@@ -330,6 +332,9 @@ def _record(role: str, served: Candidate, messages: list[dict], output: str, usa
         quota.add(f"tokens:{served.provider}", usage.get("input", 0) + usage.get("output", 0))
     trace = tracing.current()
     if trace is not None:
+        # a picture sent to a vision model stays out of traces: only its place is recorded
+        messages = [{**m, "content": [p if p.get("type") != "image_url" else {"type": "image_url", "image_url": "[image]"}
+                                      for p in m["content"]]} if isinstance(m.get("content"), list) else m for m in messages]
         trace.generation(role=role, provider=served.provider, model=served.model, messages=messages, output=output,
                          usage=usage, ms=(time.perf_counter() - t0) * 1000,
                          ttft_ms=(ttft - t0) * 1000 if ttft else None, params=params)

@@ -11,6 +11,7 @@ New vs v1:
 
 import json
 import logging
+import os
 import uuid
 from datetime import datetime, timezone
 
@@ -20,6 +21,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from config import UPLOAD_DIR
 from models.database import (
     ChatSession,
     Document,
@@ -38,6 +40,7 @@ from services import (  # some modules register their feature flags at startup
     features,
     followups,
     illustrate,
+    image_docs,
     page_maker,
     rag_settings,
     routing,
@@ -455,7 +458,12 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
                 yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
                 yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
                 return
-        guarded = GuardedStream(stream_response(messages, temperature), chunks, fence)
+        if doc.origin == "image" and features.enabled("image_docs"):
+            # a picture: the answer model also sees it, for what OCR and the description don't cover
+            tokens = image_docs.stream_with_picture(messages, os.path.join(UPLOAD_DIR, f"{doc.id}.pdf"), temperature)
+        else:
+            tokens = stream_response(messages, temperature)
+        guarded = GuardedStream(tokens, chunks, fence)
         try:
             yield from guarded
             # Saved history keeps the guarded text (images removed, unknown links disabled).

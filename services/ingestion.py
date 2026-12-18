@@ -90,3 +90,22 @@ def run_ingestion(file_path: str, file_type: str, doc_id: str,
         "summary": summary,
         "report": report,
     }
+
+
+def index_text_only(doc_id: str, page_texts: list[dict], chunk_size: int, chunk_overlap: int, kind: str = "text") -> dict:
+    """Index text that isn't in the file itself (a picture's AI description when it has no readable words):
+    no spans, since the viewer can't find these words on the page. Same result shape as run_ingestion."""
+    chunks, chunk_pages, embeddings = chunk_and_embed(page_texts, chunk_size, chunk_overlap)
+    if not chunks:
+        raise NoTextError("No readable text was found in this document.")
+    index_path = save_faiss_index(doc_id, chunks, chunk_pages, embeddings)
+    if kind != "text":                                    # e.g. "figure": answers say it was written by an AI model
+        meta_path = os.path.join(INDEX_DIR, f"{doc_id}_meta.json")
+        with open(meta_path, encoding="utf-8") as f:
+            meta = json.load(f)
+        meta["kinds"] = [kind] * len(chunks)
+        with open(meta_path, "w") as f:
+            json.dump(meta, f)
+    text = " ".join(p["text"] for p in page_texts)
+    return {"page_count": max((p["page"] for p in page_texts), default=1), "chunk_count": len(chunks),
+            "index_path": index_path, "summary": text[:200].replace("\n", " ").strip()}

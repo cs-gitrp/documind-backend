@@ -22,9 +22,11 @@ from config import INDEX_DIR, UPLOAD_DIR
 from models.database import Document, get_db, utc_iso
 from services import (  # some modules register their feature flags at startup
     features,
+    image_docs,
     links,
     page_vision,
     queue,
+    safe_parse,
 )
 
 features.register("url_import", default=True)      # D5: the web app shows "Import from a link" only when on
@@ -266,7 +268,8 @@ async def upload_document(
     db: Session = Depends(get_db)
 ):
     ext = file.filename.split(".")[-1].lower()
-    if ext not in ALLOWED_TYPES:
+    image = ext in image_docs.IMAGE_TYPES and features.enabled("image_docs")
+    if ext not in ALLOWED_TYPES and not image:
         raise HTTPException(400, f"Unsupported file type: {ext}")
 
     data = await file.read(MAX_FILE_MB * 1024 * 1024 + 1)
@@ -283,6 +286,15 @@ async def upload_document(
 
     with open(save_path, "wb") as f:
         f.write(data)
+    if image:
+        # a picture becomes a one-page PDF (in the limited child process): OCR, the viewer and downloads then treat
+        # it like a scanned page, and its AI description is added while it's indexed (services/image_docs.py)
+        pdf_path = os.path.join(UPLOAD_DIR, f"{doc_id}.pdf")
+        try:
+            image_docs.convert_upload(save_path, pdf_path)
+        except safe_parse.FileRefused as e:
+            raise HTTPException(400, str(e)) from e
+        save_path, ext = pdf_path, "pdf"
 
     doc = Document(
         id=doc_id,
@@ -290,7 +302,8 @@ async def upload_document(
         file_type=ext,
         file_size=os.path.getsize(save_path),
         status="processing",
-        client_id=x_client_id
+        client_id=x_client_id,
+        origin="image" if image else None,
     )
     db.add(doc)
     db.commit()
@@ -362,7 +375,27 @@ def process_document(doc_id: str, file_path: str, file_type: str):
                 d.progress = message
                 db.commit()
 
-        result = run_ingestion(file_path, file_type, doc_id, chunk_size, chunk_overlap, progress=progress)
+        origin = db.query(Document.origin).filter(Document.id == doc_id).scalar()
+        db.commit()
+        description = None
+        if origin == "image" and features.enabled("image_docs"):
+            progress("Looking at the picture")
+            description = image_docs.describe(file_path)
+        try:
+            result = run_ingestion(file_path, file_type, doc_id, chunk_size, chunk_overlap, progress=progress)
+        except NoTextError:
+            if not description:
+                raise
+            # a picture with no readable words: its description is what can be searched (marked as AI-written)
+            from services.ingestion import index_text_only
+
+            result = index_text_only(doc_id, [{"page": 1, "text": image_docs.passage(description)}], chunk_size,
+                                     chunk_overlap, kind="figure")
+            description = None
+        if description:
+            from services.page_vision import add_chunks
+
+            result["chunk_count"] = add_chunks(doc_id, [{"text": image_docs.passage(description), "page": 1, "kind": "figure"}])
 
         doc = db.query(Document).filter(Document.id == doc_id).first()
         doc.status = "indexed"
@@ -376,7 +409,7 @@ def process_document(doc_id: str, file_path: str, file_type: str):
             doc.file_size = os.path.getsize(file_path)     # the OCR text layer changes the stored file
         db.commit()
         _start_brief(db, doc)
-        if file_type == "pdf":
+        if file_type == "pdf" and origin != "image":
             # U1: tables and charts read from page images on the GPU, after the text index is usable.
             queue.enqueue("vision", doc_id, client_id=doc.client_id, priority=queue.PRIORITY_BACKGROUND,
                           payload={"path": file_path, "kinds": (result.get("report") or {}).get("kinds") or []})
