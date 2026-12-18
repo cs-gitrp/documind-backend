@@ -59,7 +59,8 @@ def test_answers_and_passages_are_copied_into_the_notebook(chunk):
     assert p["text"] == "Passage 2 of the policy." and p["page"] == 3 and p["doc_name"] == "Leave policy.txt"
     again = client.post("/api/pins", json={"kind": "passage", "doc_id": doc, "chunk_id": 2}, headers=_h(me)).json()
     assert again["id"] == p["id"]                                     # pinning twice keeps one pin
-    assert [x["id"] for x in client.get("/api/pins", headers=_h(me)).json()] == [p["id"], ans["id"]]
+    # a set: on Windows both can get the same clock tick
+    assert {x["id"] for x in client.get("/api/pins", headers=_h(me)).json()} == {p["id"], ans["id"]}
     edited = client.patch(f"/api/pins/{p['id']}", json={"note": "check this"}, headers=_h(me)).json()
     assert edited["note"] == "check this"
     assert client.delete(f"/api/pins/{p['id']}", headers=_h(me)).status_code == 200
