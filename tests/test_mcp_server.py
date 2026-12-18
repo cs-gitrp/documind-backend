@@ -74,9 +74,11 @@ def test_every_tool_is_read_only_with_structured_output(mode, as_owner):
             return (await c.list_tools()).tools
 
     tools = {t.name: t for t in run(go)}
-    assert set(tools) == {"list_documents", "search_documents", "get_passage", "ask", "verify_answer", "benchmark_summary"}
+    assert set(tools) == {"list_documents", "search_documents", "get_passage", "ask", "verify_answer", "benchmark_summary",
+                          "extract_table", "research", "get_brief", "get_actions"}
     for t in tools.values():
-        assert t.annotations.read_only_hint is True and t.annotations.open_world_hint is False
+        # research also searches the web where the documents are weak: honestly open-world; the rest stay closed
+        assert t.annotations.read_only_hint is True and t.annotations.open_world_hint is (t.name == "research")
         assert t.output_schema, f"{t.name} has no output schema"
     # The elicitation resolver parameter is internal, not part of the tool's input.
     assert "choice" not in tools["ask"].input_schema["properties"]
@@ -313,3 +315,21 @@ def test_search_ask_and_verify_point_hosts_at_the_card():
     html = srv.card()
     assert "__DOCUMIND_WEB__" not in html and "ui/notifications/tool-result" in html
     assert "innerHTML" not in html and "<script src" not in html               # text nodes only, nothing loaded from outside
+
+
+def test_extract_table_returns_cited_rows_and_csv(monkeypatch, as_owner):
+    def run_extraction(docs, request):
+        yield {"fields": ["Vendor", "Amount"], "rows": [], "pending": [], "done": 0, "total": 1}
+        yield {"fields": ["Vendor", "Amount"], "done": 1, "total": 1, "pending": [],
+               "rows": [{"doc_id": docs[0].id, "filename": docs[0].filename,
+                         "cells": {"Vendor": {"value": "Acme", "cites": [], "support": "yes"}, "Amount": None}}]}
+
+    monkeypatch.setattr("services.extraction.run", run_extraction)
+
+    async def go():
+        async with Client(srv.server) as c:
+            return (await c.call_tool("extract_table", {"request": "extract the vendor and amount from each invoice"})).structured_content
+
+    out = run(go)
+    assert out["fields"] == ["Vendor", "Amount"] and out["rows"][0]["cells"] == {"Vendor": "Acme", "Amount": None}
+    assert out["csv"].splitlines()[0] == "Document,Vendor,Amount" and ",Acme," in out["csv"]

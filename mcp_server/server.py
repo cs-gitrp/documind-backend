@@ -585,6 +585,164 @@ async def benchmark_summary() -> BenchmarkSummary:
     )
 
 
+# ── Newer abilities: a table across documents, deep research, a document's brief and its actions ──
+
+class TableRow(BaseModel):
+    document: str
+    document_id: str
+    cells: dict[str, str | None] = Field(description="the value per column; null where the document doesn't state it")
+
+
+class CrossTable(BaseModel):
+    fields: list[str]
+    rows: list[TableRow]
+    csv: str = Field(description="the same table as CSV")
+
+
+def _scope(cid: str, document_ids: list[str] | None) -> list:
+    docs = _documents(cid, ready_only=True)
+    if document_ids:
+        docs = [d for d in docs if d.id in set(document_ids)]
+    if not docs:
+        raise UserFacingError("No indexed documents to work from. Call list_documents to see what's available.")
+    return docs
+
+
+@server.tool(title="Extract a table across documents", annotations=READ_ONLY)
+async def extract_table(
+    request: Annotated[str, Field(min_length=5, description="e.g. 'extract the vendor, amount and due date from these invoices'")],
+    ctx: Context,
+    document_ids: Annotated[list[str] | None, Field(description="the documents to read; all indexed ones when omitted")] = None,
+) -> CrossTable:
+    """One row per document, one column per field asked for. Every value is checked against the passage it came
+    from; a value the document doesn't state stays empty instead of being guessed."""
+    import csv
+    import io
+
+    from services import extraction
+
+    cid = client_id(ctx)
+    _count_answer(cid)
+    docs = _scope(cid, document_ids)
+    gen = extraction.run(docs, request)
+    last = None
+    while True:
+        snap = await anyio.to_thread.run_sync(next, gen, None)
+        if snap is None:
+            break
+        last = snap
+        await ctx.report_progress(snap["done"], total=snap["total"], message=f"Read {snap['done']} of {snap['total']} documents")
+    if last is None:
+        raise UserFacingError("Couldn't tell which columns you want: name them, e.g. 'extract the vendor, amount and due date'.")
+    rows = [TableRow(document=r["filename"], document_id=r["doc_id"],
+                     cells={f: (r["cells"].get(f) or {}).get("value") for f in last["fields"]}) for r in last["rows"]]
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["Document", *last["fields"]])
+    for r in rows:
+        w.writerow([r.document, *[r.cells[f] or "" for f in last["fields"]]])
+    return CrossTable(fields=last["fields"], rows=rows, csv=buf.getvalue())
+
+
+class ResearchSource(BaseModel):
+    n: int
+    origin: Literal["doc", "web", "app"]
+    title: str
+    page: int | None = None
+    url: str | None = None
+    text: str
+
+
+class ResearchReport(BaseModel):
+    title: str
+    markdown: str = Field(description="the whole report with [n] citations and the numbered sources")
+    key_findings: list[str]
+    sources: list[ResearchSource]
+
+
+@server.tool(title="Deep research across the documents", annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False,
+                                                                                      idempotent_hint=False, open_world_hint=True))
+async def research(
+    question: Annotated[str, Field(min_length=5)],
+    ctx: Context,
+    document_ids: Annotated[list[str] | None, Field(description="the documents to research; all indexed ones when omitted")] = None,
+    use_web: Annotated[bool, Field(description="also search the web where the documents are weak")] = True,
+) -> ResearchReport:
+    """A plan of sub-questions, researched across the documents (and the web where they're weak), written up as a
+    report in which every sentence cites its source and disagreements between sources are called out. Slow
+    (about a minute) and uses DocuMind's LLM quota."""
+    from services import research as research_svc
+
+    cid = client_id(ctx)
+    _count_answer(cid)
+    docs = _scope(cid, document_ids)
+    gen = research_svc.run(question, docs, None, web=use_web, apps=False)
+    last, done = None, 0
+    while True:
+        snap = await anyio.to_thread.run_sync(next, gen, None)
+        if snap is None:
+            break
+        last = snap
+        done += 1
+        await ctx.report_progress(done, message={"planning": "Planning", "researching": "Researching", "writing": "Writing",
+                                                 "done": "Done", "failed": "Stopped"}[snap["status"]])
+    if not last or last["status"] != "done":
+        raise UserFacingError((last or {}).get("reason") or "Research found nothing to report.")
+    return ResearchReport(
+        title=last["title"], markdown=research_svc.markdown(last), key_findings=[p["text"] for p in last["summary"]],
+        sources=[ResearchSource(n=s["n"], origin=s["origin"], title=s["title"], page=s.get("page"), url=s.get("url"), text=s["text"])
+                 for s in last["sources"]],
+    )
+
+
+def _artifact_payload(cid: str, document_id: str, kind: str) -> dict:
+    """A document's ready artifact, or a readable 'being prepared' error after starting it."""
+    from models.database import Document, SessionLocal
+    from services import artifacts
+
+    _document(cid, document_id)
+    db = SessionLocal()
+    try:
+        doc = db.get(Document, document_id)
+        try:
+            row = artifacts.request(db, doc, kind, {}, client_id=cid)
+        except artifacts.ArtifactError as e:
+            raise UserFacingError(str(e)) from None
+        if row.status == "ready" and row.payload:
+            return json.loads(row.payload)
+        if row.status == "failed":
+            raise UserFacingError(row.error or f"The {kind} couldn't be made for this document.")
+        raise UserFacingError(f"The {kind} is being prepared (it takes under a minute). Ask again shortly.")
+    finally:
+        db.close()
+
+
+class Brief(BaseModel):
+    summary: list[dict] = Field(description="summary sentences, each with the passages (chunk_id, page) it cites")
+    key_numbers: list[dict] = Field(description="label, value and citations for each key number")
+    outline: list[dict]
+    glossary: list[dict]
+    questions: list[str] = Field(description="good questions the document answers")
+
+
+class Actions(BaseModel):
+    items: list[dict] = Field(description="obligations, deadlines and to-dos, each with its passage")
+
+
+@server.tool(title="Document brief", annotations=READ_ONLY)
+async def get_brief(document_id: str, ctx: Context) -> Brief:
+    """The document's brief: a cited summary, its key numbers, outline, glossary and good questions to ask."""
+    p = await anyio.to_thread.run_sync(_artifact_payload, client_id(ctx), document_id, "brief")
+    return Brief(**{k: p.get(k) or [] for k in ("summary", "key_numbers", "outline", "glossary", "questions")})
+
+
+@server.tool(title="Deadlines and action items", annotations=READ_ONLY)
+async def get_actions(document_id: str, ctx: Context) -> Actions:
+    """Obligations, deadlines and to-dos found in the document, each with the passage it comes from."""
+    p = await anyio.to_thread.run_sync(_artifact_payload, client_id(ctx), document_id, "actions")
+    return Actions(items=p.get("items") or [])
+
+
 # ── Resources ────────────────────────────────────────────────────────────
 
 @server.resource("documind://documents", title="Document library", mime_type="application/json")
