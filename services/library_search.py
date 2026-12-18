@@ -12,8 +12,9 @@ from __future__ import annotations
 import logging
 
 logger = logging.getLogger(__name__)
-PER_DOC = 6          # candidates each document contributes to the pool
-POOL_MAX = 40        # the reranker scores at most this many passages (one pair at a time, ~45 ms each)
+PER_DOC = 12         # candidates each document contributes to the pool (6 lost the evidence passage: 89.6% vs 97.9%
+#                      single-document, 7-doc library eval 9 Dec; 12/60 -> 95.8% for ~0.6 s, evals/workspace)
+POOL_MAX = 60        # the reranker scores at most this many passages (one pair at a time, ~45 ms each)
 
 
 def search(docs: list, query: str, top_k: int = 5) -> list[dict]:
