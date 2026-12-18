@@ -51,6 +51,9 @@ class Provider:
 
 _GPT_OSS_SMALL = "openai/gpt-oss-20b"
 _GPT_OSS_LARGE = "openai/gpt-oss-120b"
+# Qwen 3.8 (27B) on Groq has its own daily cap, separate from gpt-oss: the last Groq model for every role, so a day the
+# gpt-oss caps run out (evals, 8-9 Dec 2026) still answers on Groq before falling back to Gemini/OpenRouter.
+_QWEN = "qwen/qwen3.8-27b"
 
 PROVIDERS: dict[str, Provider] = {
     "groq": Provider(
@@ -58,16 +61,16 @@ PROVIDERS: dict[str, Provider] = {
         base_url="https://api.groq.com/openai/v1",
         key_env="GROQ_API_KEY",
         models={
-            "answer": [_GPT_OSS_SMALL, _GPT_OSS_LARGE],
-            "rewrite": [_GPT_OSS_SMALL],
-            "agent": [_GPT_OSS_SMALL, _GPT_OSS_LARGE],
-            "judge": [_GPT_OSS_LARGE, _GPT_OSS_SMALL],
-            "plan": [_GPT_OSS_SMALL],
-            "verify": [_GPT_OSS_SMALL, _GPT_OSS_LARGE],
+            "answer": [_GPT_OSS_SMALL, _GPT_OSS_LARGE, _QWEN],
+            "rewrite": [_GPT_OSS_SMALL, _QWEN],
+            "agent": [_GPT_OSS_SMALL, _GPT_OSS_LARGE, _QWEN],
+            "judge": [_GPT_OSS_LARGE, _GPT_OSS_SMALL, _QWEN],
+            "plan": [_GPT_OSS_SMALL, _QWEN],
+            "verify": [_GPT_OSS_SMALL, _GPT_OSS_LARGE, _QWEN],
             # Visuals 2 generated pages: long, designed HTML; the large model writes markedly better pages
-            "create": [_GPT_OSS_LARGE, _GPT_OSS_SMALL],
+            "create": [_GPT_OSS_LARGE, _GPT_OSS_SMALL, _QWEN],
             # images as documents: describing a picture (Qwen 3.8 reads images; Llama 4 Scout was withdrawn 9 Dec 2026)
-            "vision": ["qwen/qwen3.8-27b"],
+            "vision": [_QWEN],
         },
         # gpt-oss spends hidden reasoning tokens out of max_tokens; keep short tasks lean.
         extra={
