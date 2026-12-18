@@ -25,6 +25,7 @@ from services import (  # some modules register their feature flags at startup
     image_docs,
     links,
     page_vision,
+    privacy,
     queue,
     safe_parse,
 )
@@ -314,6 +315,17 @@ async def upload_document(
                   payload={"path": save_path, "ext": ext})
     return {"id": doc_id, "filename": file.filename, "status": "processing"}
 
+def _start_privacy(db, doc) -> None:
+    """The personal-data scan, after indexing, in the background (services/privacy.py)."""
+    from services import artifacts, jobs
+
+    try:
+        with jobs.background():
+            artifacts.request(db, doc, "privacy", {}, client_id=doc.client_id)
+    except artifacts.ArtifactError as e:
+        logger.info("privacy scan not started for %s: %s", doc.id, e)
+
+
 def _start_brief(db, doc) -> None:
     """S1: queue the document's brief right after indexing, so it's ready when the reader opens it."""
     from services import artifacts, jobs
@@ -409,6 +421,7 @@ def process_document(doc_id: str, file_path: str, file_type: str):
             doc.file_size = os.path.getsize(file_path)     # the OCR text layer changes the stored file
         db.commit()
         _start_brief(db, doc)
+        _start_privacy(db, doc)
         if file_type == "pdf" and origin != "image":
             # U1: tables and charts read from page images on the GPU, after the text index is usable.
             queue.enqueue("vision", doc_id, client_id=doc.client_id, priority=queue.PRIORITY_BACKGROUND,
@@ -425,6 +438,57 @@ def process_document(doc_id: str, file_path: str, file_type: str):
             db.commit()
     finally:
         db.close()
+
+def _privacy_summaries(db, ids: list[str]) -> dict:
+    """{doc_id: {total, counts}} for finished personal-data scans (one query for the whole library)."""
+    from models.database import DocArtifact
+
+    if not ids:
+        return {}
+    out = {}
+    for row in (db.query(DocArtifact).filter(DocArtifact.doc_id.in_(ids), DocArtifact.kind == "privacy",
+                                             DocArtifact.status == "ready").order_by(DocArtifact.created_at).all()):
+        try:
+            p = json.loads(row.payload or "{}")
+        except ValueError:
+            continue
+        out[row.doc_id] = {"total": p.get("total", 0), "counts": p.get("counts", {}), "artifact_id": row.id}
+    return out
+
+
+@router.get("/{doc_id}/redacted")
+def redacted_copy(doc_id: str, kinds: str = "", x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    """A copy with the chosen kinds of personal data removed (all found kinds when none are given)."""
+    from fastapi.responses import Response
+
+    from models.database import DocArtifact
+
+    doc = db.query(Document).filter(Document.id == doc_id, visible_to(x_client_id)).first()
+    if not doc:
+        raise HTTPException(404, "Document not found")
+    row = (db.query(DocArtifact).filter(DocArtifact.doc_id == doc_id, DocArtifact.kind == "privacy", DocArtifact.status == "ready")
+           .order_by(DocArtifact.created_at.desc()).first())
+    if not row:
+        raise HTTPException(409, "The personal-data scan hasn't finished yet.")
+    wanted = {k for k in kinds.split(",") if k} or set(privacy.KINDS)
+    items = [it for it in json.loads(row.payload).get("items", []) if it["kind"] in wanted]
+    path = os.path.join(UPLOAD_DIR, f"{doc.id}.{doc.file_type}")
+    db.commit()
+    stem = os.path.splitext(doc.filename)[0]
+    if doc.file_type == "pdf":
+        data = privacy.redact_pdf(path, items)
+        return Response(data, media_type="application/pdf",
+                        headers={"Content-Disposition": f'attachment; filename="{stem} (redacted).pdf"'})
+    if doc.file_type == "docx":
+        from docx import Document as DocxDocument
+
+        text = "\n".join(p.text for p in DocxDocument(path).paragraphs)
+    else:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            text = f.read()
+    return Response(privacy.redact_text(text, items), media_type="text/plain; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{stem} (redacted).txt"'})
+
 
 def _report_fields(d: Document) -> dict:
     """U1: how many pages were read by OCR, or why indexing failed."""
@@ -449,6 +513,7 @@ def list_documents(x_client_id: str | None = Header(None), db: Session = Depends
     # The caller's own documents, newest first, then the shared read-only demo documents.
     docs = db.query(Document).filter(visible_to(x_client_id)).order_by(Document.upload_date.desc()).all()
     docs.sort(key=is_demo)
+    scans = _privacy_summaries(db, [d.id for d in docs if not is_demo(d)])
     return [
         {
             "id": d.id, "filename": d.filename, "file_type": d.file_type,
@@ -460,6 +525,7 @@ def list_documents(x_client_id: str | None = Header(None), db: Session = Depends
             "source_url": d.source_url,
             "origin": d.origin,
             "previous_id": d.previous_id,     # 2.1: the version this one replaces
+            "privacy": scans.get(d.id),                  # personal data found: {total, counts} (services/privacy.py)
             **_report_fields(d),
             "upload_date": utc_iso(d.upload_date),
             "download_token": links.sign(d.id),       # the original file opens with this, for 24 h (services/links.py)
