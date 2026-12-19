@@ -117,7 +117,7 @@ def test_a_question_gets_a_cited_answer_with_only_the_cited_sources(bot, monkeyp
     ]
     from services import library_search, llm_router
 
-    monkeypatch.setattr(library_search, "search", lambda docs, q, top_k=5: chunks)
+    monkeypatch.setattr(library_search, "search", lambda docs, q, top_k=5, **k: chunks)
     monkeypatch.setattr(llm_router, "complete", lambda *a, **k: ("**Rent** is due on the 5th [1].", {}))
     telegram.handle(update(chat, text="when is rent due?"))
     text = bot[-1]["text"]
@@ -130,7 +130,28 @@ def test_an_answer_without_markers_lists_each_page_once():
     assert telegram.sources_footer(chunks, "No markers here.") == "\n\n<b>Sources</b>\n• a.pdf, p. 1\n• b.pdf, p. 2"
 
 
-def test_nothing_relevant_says_so_without_a_model_call(bot, monkeypatch):
+def test_the_bots_token_is_never_logged(monkeypatch, caplog):
+    """11 Dec: httpx logs each request's address at INFO, and Telegram's address holds the token."""
+    import logging
+
+    import httpx
+
+    real = httpx.Client
+    offline = httpx.MockTransport(lambda req: httpx.Response(200, json={"ok": True, "result": {"file_path": "x"}}))
+    monkeypatch.setattr(httpx._api, "Client", lambda **k: real(transport=offline))
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123:test-token")
+    with caplog.at_level(logging.INFO):
+        assert telegram.api("getFile", file_id="1") == {"file_path": "x"}                  # a real request, just not sent
+        assert telegram.download("1") is not None
+        monkeypatch.setattr(httpx._api, "Client", lambda **k: real(transport=httpx.MockTransport(lambda req: httpx.Response(500))))
+        telegram.api("getFile", file_id="1")
+        telegram.download("1")
+    assert "test-token" not in caplog.text
+
+
+@pytest.mark.parametrize("says,shown", [("Sam compares the leases by 15 December [1].", True),
+                                        ("I cannot find this information in the provided document.", False)])
+def test_a_weak_match_is_read_before_giving_up(bot, monkeypatch, says, shown):
     chat, owner = linked_chat(bot)
     db = SessionLocal()
     db.add(Document(id=str(uuid.uuid4()), filename="a.pdf", file_type="pdf", file_size=1, status="indexed", client_id=owner))
@@ -138,11 +159,27 @@ def test_nothing_relevant_says_so_without_a_model_call(bot, monkeypatch):
     db.close()
     from services import library_search, llm_router
 
-    monkeypatch.setattr(library_search, "search", lambda docs, q, top_k=5: [
+    monkeypatch.setattr(library_search, "search", lambda docs, q, top_k=5, **k: [
         {"chunk_id": 0, "page": 1, "chunk": "x", "doc_id": "a", "doc_name": "a.pdf", "rerank_score": 0.01}])
-    monkeypatch.setattr(llm_router, "complete", lambda *a, **k: pytest.fail("no model call expected"))
-    telegram.handle(update(chat, text="what's the capital of Peru?"))
-    assert "couldn't find" in bot[-1]["text"]
+    monkeypatch.setattr(llm_router, "complete", lambda *a, **k: (says, {}))
+    telegram.handle(update(chat, text="what does Sam have to do?"))
+    assert ("15 December" in bot[-1]["text"]) is shown and ("couldn't find" in bot[-1]["text"]) is not shown
+
+
+def test_deadlines_reach_the_model_by_their_dates(bot, monkeypatch):
+    chat, owner = linked_chat(bot)
+    db = SessionLocal()
+    db.add(Document(id=str(uuid.uuid4()), filename="plan.txt", file_type="txt", file_size=1, status="indexed", client_id=owner))
+    db.commit()
+    db.close()
+    from services import library_search, llm_router
+
+    asked = []
+    monkeypatch.setattr(library_search, "search", lambda docs, q, top_k=5, **k: [])
+    monkeypatch.setattr("services.retrieval._load_index_and_meta", lambda doc_id: (None, {"chunks": ["Quiz on Friday 18 December."], "pages": [1]}))
+    monkeypatch.setattr(llm_router, "complete", lambda role, m, **k: asked.append(m[-1]["content"]) or ("Quiz on 18 December [1].", {}))
+    telegram.handle(update(chat, text="what deadlines do I have?"))
+    assert "18 December" in bot[-1]["text"] and "Quiz on Friday 18 December." in asked[0] and "Today is" in asked[0]
 
 
 def test_a_voice_note_is_transcribed_shown_and_answered(bot, monkeypatch):
