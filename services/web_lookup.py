@@ -423,11 +423,6 @@ _ANSWER_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9*\"'(])|\n+")
 _FACT = re.compile(r"\[\d{1,2}\]|【\d")          # a sentence that cites a passage
 
 
-def plain(text: str) -> str:
-    """An answer without bold marks and curly apostrophes: "do **not**" and "doesn\u2019t" are admissions too."""
-    return re.sub(r"\*\*", "", text.replace("\u2019", "'"))
-
-
 def gap(question: str, doc_answer: str, coverage_json: str | None = None) -> tuple[str, bool] | None:
     """
     What to look up after the document's answer: (query, partial) or None.
