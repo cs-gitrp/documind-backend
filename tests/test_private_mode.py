@@ -78,3 +78,21 @@ def test_library_sources_name_their_document(owner_doc, monkeypatch):
         {**p, "doc_id": doc_id, "doc_name": "lease.pdf"} for p in PASSAGES])
     r = client.post("/api/private/context", json={"query": "rent?"}, headers={"X-Client-Id": owner}).json()
     assert r["sources"][0]["doc_id"] == doc_id and r["sources"][0]["filename"] == "lease.pdf"
+
+
+def test_a_collection_question_searches_only_that_collection(owner_doc, monkeypatch):
+    from models.database import Collection, CollectionDocument
+    from services import library_search
+
+    owner, doc_id = owner_doc
+    cid, other = str(uuid.uuid4()), str(uuid.uuid4())
+    with SessionLocal() as db:
+        db.add(Document(id=other, filename="other.pdf", file_type="pdf", file_size=1, status="indexed", client_id=owner))
+        db.add(Collection(id=cid, client_id=owner, name="Flat"))
+        db.add(CollectionDocument(collection_id=cid, document_id=doc_id))
+        db.commit()
+    seen = []
+    monkeypatch.setattr(library_search, "search", lambda docs, q, top_k=5: seen.append([d.filename for d in docs]) or [])
+    ask = lambda who: client.post("/api/private/context", json={"query": "rent?", "collection_id": cid}, headers={"X-Client-Id": who}).status_code  # noqa: E731
+    assert ask(owner) == 200 and seen == [["lease.pdf"]]
+    assert ask("web-stranger") == 404 and len(seen) == 1

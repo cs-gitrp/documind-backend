@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from models.database import Document, get_db
 from services import features
+from services.access import readable_by
 from services.demo import visible_to
 from services.injection import passage_flags
 from services.limits import check_and_count
@@ -32,6 +33,7 @@ class ContextRequest(BaseModel):
     query: str = Field(min_length=1, max_length=4000)
     document_id: str | None = None
     document_ids: list[str] | None = None
+    collection_id: str | None = None       # 2.1: only this collection's documents
 
 
 @router.post("/context")
@@ -43,7 +45,7 @@ def context(req: ContextRequest, request: Request, x_client_id: str | None = Hea
     if not features.enabled("private_mode"):
         raise HTTPException(404, "Private mode is off on this server.")
     check_and_count("answer", x_client_id, request.client.host if request.client else None)
-    docs = db.query(Document).filter(visible_to(x_client_id), Document.status == "indexed")
+    docs = db.query(Document).filter(readable_by(x_client_id), Document.status == "indexed")
     if req.document_id:
         doc = docs.filter(Document.id == req.document_id).first()
         if doc is None:
@@ -54,7 +56,16 @@ def context(req: ContextRequest, request: Request, x_client_id: str | None = Hea
             raise HTTPException(404, "Document index not found. Please re-upload.") from None
         library = False
     else:
-        chosen = docs.filter(Document.id.in_(req.document_ids)).all() if req.document_ids else docs.all()
+        if req.collection_id:
+            from services import access, collections
+
+            if access.find(db, req.collection_id, x_client_id)[0] is None:
+                raise HTTPException(404, "Collection not found")
+            chosen = [d for d in collections.documents(db, req.collection_id, x_client_id) if d.status == "indexed"]
+        elif req.document_ids:
+            chosen = docs.filter(Document.id.in_(req.document_ids)).all()
+        else:                                        # the whole library: this person's own (and samples), never a teammate's
+            chosen = db.query(Document).filter(visible_to(x_client_id), Document.status == "indexed").all()
         chunks = library_search.search(chosen, req.query, top_k=TOP_K) if chosen else []
         library = True
         if chunks and max(float(c.get("rerank_score", 0)) for c in chunks) < MIN_RERANK:
