@@ -60,21 +60,49 @@ def test_someone_elses_document_is_not_found(owner_doc):
     assert r.status_code == 404
 
 
-def test_library_question_with_nothing_relevant_returns_no_prompt(owner_doc, monkeypatch):
+def test_library_question_with_no_passages_returns_no_prompt(owner_doc, monkeypatch):
     owner, _ = owner_doc
     from services import library_search
 
-    monkeypatch.setattr(library_search, "search", lambda docs, q, top_k=5: [
-        {**PASSAGES[0], "rerank_score": 0.05, "doc_id": "x", "doc_name": "lease.pdf"}])
+    monkeypatch.setattr(library_search, "search", lambda docs, q, top_k=5, **k: [])
     r = client.post("/api/private/context", json={"query": "capital of Peru?"}, headers={"X-Client-Id": owner}).json()
     assert r == {"messages": None, "sources": []}
+
+
+def test_a_weak_match_is_left_for_the_model_to_judge(owner_doc, monkeypatch):
+    """11 Dec: a low rerank score alone hid the answers to most broad questions."""
+    owner, _ = owner_doc
+    from services import library_search
+
+    monkeypatch.setattr(library_search, "search", lambda docs, q, top_k=5, **k: [
+        {**PASSAGES[0], "rerank_score": 0.01, "doc_id": "x", "doc_name": "lease.pdf"}])
+    r = client.post("/api/private/context", json={"query": "what do I have to do?"}, headers={"X-Client-Id": owner}).json()
+    assert len(r["sources"]) == 1 and PASSAGES[0]["chunk"] in r["messages"][-1]["content"]
 
 
 def test_library_sources_name_their_document(owner_doc, monkeypatch):
     owner, doc_id = owner_doc
     from services import library_search
 
-    monkeypatch.setattr(library_search, "search", lambda docs, q, top_k=5: [
+    monkeypatch.setattr(library_search, "search", lambda docs, q, top_k=5, **k: [
         {**p, "doc_id": doc_id, "doc_name": "lease.pdf"} for p in PASSAGES])
     r = client.post("/api/private/context", json={"query": "rent?"}, headers={"X-Client-Id": owner}).json()
     assert r["sources"][0]["doc_id"] == doc_id and r["sources"][0]["filename"] == "lease.pdf"
+
+
+def test_a_collection_question_searches_only_that_collection(owner_doc, monkeypatch):
+    from models.database import Collection, CollectionDocument
+    from services import library_search
+
+    owner, doc_id = owner_doc
+    cid, other = str(uuid.uuid4()), str(uuid.uuid4())
+    with SessionLocal() as db:
+        db.add(Document(id=other, filename="other.pdf", file_type="pdf", file_size=1, status="indexed", client_id=owner))
+        db.add(Collection(id=cid, client_id=owner, name="Flat"))
+        db.add(CollectionDocument(collection_id=cid, document_id=doc_id))
+        db.commit()
+    seen = []
+    monkeypatch.setattr(library_search, "search", lambda docs, q, top_k=5, **k: seen.append([d.filename for d in docs]) or [])
+    ask = lambda who: client.post("/api/private/context", json={"query": "rent?", "collection_id": cid}, headers={"X-Client-Id": who}).status_code  # noqa: E731
+    assert ask(owner) == 200 and seen == [["lease.pdf"]]
+    assert ask("web-stranger") == 404 and len(seen) == 1

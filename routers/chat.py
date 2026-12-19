@@ -37,11 +37,13 @@ from services import (  # some modules register their feature flags at startup
     admission,
     answer_cache,
     coverage,
+    date_passages,
     extraction,
     features,
     followups,
     illustrate,
     image_docs,
+    library_questions,
     page_maker,
     rag_settings,
     research,
@@ -58,6 +60,7 @@ from services.conversation import (
     smalltalk_kind,
     smalltalk_reply,
 )
+from services.demo import is_demo, visible_to
 from services.graph_agent import run_graph_agent
 from services.injection import GuardedStream, passage_flags
 from services.limits import check_and_count
@@ -229,6 +232,8 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
     from services.connectors import assistant as connector_assistant
 
     status = connector_assistant.status_reply(x_client_id, req.query)
+    if not status and library_questions.wants_list(req.query):
+        status = _library_listing(db, x_client_id, None, None)
     if status:
         def status_generate():
             yield pre + status
@@ -635,6 +640,104 @@ def _relayout_reply(editing: dict, layout: str, session_id: str, trace, pre: str
     return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
 
 
+# ── Questions about the documents themselves (services/library_questions.py) ──
+
+OVERVIEW_PASSAGES = 10
+
+
+def _library_listing(db: Session, owner: str | None, collection_id: str | None, chosen: list[str] | None) -> str:
+    """"What documents do I have?": the library (or this chat's documents), newest first, each with its brief's first line."""
+    from services import artifacts
+
+    if collection_id or chosen:
+        docs = db.query(Document).filter(readable_by(owner), Document.id.in_(chosen or []))
+    else:
+        docs = db.query(Document).filter(visible_to(owner))
+    docs = docs.order_by(Document.upload_date.desc()).limit(100).all()
+    samples = [] if collection_id or chosen else [d for d in docs if is_demo(d)]
+    docs = [d for d in docs if d not in samples]
+    summaries = {}
+    for d in docs[:40]:
+        try:
+            row = artifacts.find(db, d.id, "brief")
+            first = next((s["text"] for s in json.loads(row.payload).get("summary") or [] if s.get("text")), "") if row and row.payload else ""
+        except (artifacts.ArtifactError, ValueError, TypeError):
+            first = ""
+        if first:
+            summaries[d.id] = first if len(first) <= 160 else first[:157].rsplit(" ", 1)[0] + "…"
+    return library_questions.listing(docs, samples, summaries, collection=collection_id)
+
+
+def _whole_document(db: Session, doc: Document) -> tuple[str | None, list[dict]] | None:
+    """For "tell me about this document": (its brief as a cited answer or None, passages from end to end)."""
+    from config import INDEX_DIR
+    from services import artifacts
+    from services.brief import _spread, load_chunks
+
+    try:
+        chunks = load_chunks(doc.id, INDEX_DIR)
+    except FileNotFoundError:
+        return None
+    if not chunks:
+        return None
+    named = {"doc_id": doc.id, "doc_name": doc.filename}
+    try:
+        row = artifacts.find(db, doc.id, "brief") if _brief_ready(db, doc) else None
+        brief = routing.brief_answer(json.loads(row.payload), doc.id, str(INDEX_DIR)) if row and row.payload else None
+    except (artifacts.ArtifactError, ValueError):
+        brief = None
+    if brief:
+        text, sources = brief
+        return text, [{**s, "doc_id": doc.id, "filename": doc.filename} for s in sources]
+    return None, [{**c, **named} for c in _spread(chunks, OVERVIEW_PASSAGES)]
+
+
+def _overview_reply(about, ready: str | None, passages: list[dict], *, turn, response_mode: str, temperature: float,
+                    session_id: str, trace):
+    """The whole of one document: its brief if it has one (already checked), else written from passages across it."""
+    doc = about.docs[0]
+    lead = f"Going by your newest document, **{doc.filename}**:\n\n" if about.how == "newest" else ""
+    sources = passages if ready else [
+        {"chunk_id": c["chunk_id"], "page": c["page"], "doc_id": c["doc_id"], "filename": c["doc_name"], "score": 0, "rrf_score": 0,
+         "rerank_score": 0, "text": c["chunk"][:300], **passage_flags(c["chunk"])} for c in passages]
+
+    def gen():
+        guarded = None
+        if ready and turn.language == "en" and turn.level == "standard" and not turn.spoken:
+            final = lead + ready
+            yield final
+        else:
+            blocks = passages
+            if ready:                                # another language or reading level: rewrite it from the passages
+                from config import INDEX_DIR
+                from services.brief import _spread, load_chunks
+
+                blocks = [{**c, "doc_id": doc.id, "doc_name": doc.filename} for c in _spread(load_chunks(doc.id, INDEX_DIR), OVERVIEW_PASSAGES)]
+            messages, fence = build_messages(f"Give an overview of the document “{doc.filename}”: what it is, its main points, and the "
+                                             f"facts that matter.\n(They asked: {turn.original})", blocks,
+                                             "concise" if turn.spoken else "detailed", turn=turn)
+            guarded = GuardedStream(stream_response(messages, temperature), blocks, fence)
+            if lead:
+                yield lead
+            try:
+                yield from guarded
+                final = lead + guarded.report["text"]
+            except AllProvidersFailed as e:
+                logger.error("answer failed: %s", e)
+                final = UNAVAILABLE
+                yield f"\n{UNAVAILABLE}"
+            if ready:
+                sources[:] = [{"chunk_id": c["chunk_id"], "page": c["page"], "doc_id": doc.id, "filename": doc.filename, "score": 0,
+                               "rrf_score": 0, "rerank_score": 0, "text": c["chunk"][:300], **passage_flags(c["chunk"])} for c in blocks]
+            if guarded.report and guarded.needs_notice:
+                yield f"\n⟦guard {_dumps(guarded.notice())}⟧\n"
+        mid = _save_assistant_message(session_id, final, sources, mode="library", trace_id=trace.trace_id)
+        yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
+        yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
+
+    return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
+
+
 def _last_page(db: Session, session_id: str) -> dict | None:
     """The generated page in this chat's latest answer ({"artifact_id", "style", "topic"}), if it finished."""
     from models.database import DocArtifact
@@ -755,6 +858,11 @@ def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks:
     if not (final and final != UNAVAILABLE):
         return "", None
     found = web_lookup.gap(question, final, cov)
+    partial = found[1] if found else True
+    ask, look_up = question, turn.search
+    if found and partial and turn.language == "en":
+        # "Who is Sam, and what is X?" with only X missing: asked in full, the web answered with some other Sam
+        ask, look_up, partial = web_lookup.narrow(question, turn.search, final)
     rules = [LEVEL_RULES[turn.level]] if turn.level in LEVEL_RULES else []
     if turn.language != "en":
         from services.language import rule as language_rule
@@ -767,7 +875,7 @@ def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks:
         origin = "notion" if apps == ["notion"] else "apps"
         yield f"\n⟦web {_dumps({'status': 'searching', 'origin': origin})}⟧\n"
         try:
-            res = apps_search.lookup(owner, question, turn.search, doc_chunks, partial=found[1] if found else True,
+            res = apps_search.lookup(owner, ask, look_up, doc_chunks, partial=partial,
                                      extra_rules="\n".join(rules), doc_answer=final)
         except Exception:  # noqa: BLE001  (connected apps are extra; never break an answer for them)
             logger.exception("connected apps lookup failed")
@@ -784,12 +892,11 @@ def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks:
             return "", None
     if not (req.web and web_lookup.enabled() and found):
         return "", None
-    _, partial = found
     yield f"\n⟦web {_dumps({'status': 'searching'})}⟧\n"
     try:
         # Only the question leaves the server: the standalone search text (follow-ups resolved, Hindi translated).
         # A partial answer goes to the model (not to the search provider) so it explains only what's missing.
-        res = web_lookup.lookup(question, turn.search, doc_chunks, partial=partial, extra_rules="\n".join(rules),
+        res = web_lookup.lookup(ask, look_up, doc_chunks, partial=partial, extra_rules="\n".join(rules),
                                 doc_answer=final)
     except Exception:  # noqa: BLE001  (the web is extra; never break an answer for it)
         logger.exception("web lookup failed")
@@ -948,6 +1055,7 @@ def delete_session(
 LIBRARY_EMPTY = "I cannot find this information in your documents."
 LIBRARY_NOWHERE = "I cannot find this information in your documents or your connected apps."
 MAX_LIBRARY_DOCS = 30
+HOLD = 240          # characters of an answer from a weak match held back: every "I cannot find this" shows itself by then
 
 
 COLLECTION = "collection:"          # ChatSession.sources for a chat over a collection (2.1)
@@ -1023,7 +1131,6 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
 
     from services.connectors import apps_search
     from services.conversation import library_smalltalk_reply
-    from services.followups import MIN_RERANK
 
     apps = apps_search.ready_apps(owner) if req.notion else []
     if turn.smalltalk:
@@ -1033,10 +1140,37 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
     if status:
         return respond(status, "connectors")
 
+    # Questions about the documents themselves ("what have I uploaded?", "summarise this one"): which documents are
+    # meant is worked out before anything is searched (services/library_questions.py).
+    if library_questions.wants_list(req.query):
+        return respond(_library_listing(db, owner, collection_id, chosen), library_questions.LIST_MODE)
+    in_scope = db.query(Document).filter(readable_by(owner), Document.status == "indexed")
+    in_scope = in_scope.filter(Document.id.in_(chosen)) if chosen else in_scope.filter(visible_to(owner))
+    in_scope = in_scope.order_by(Document.upload_date.desc()).limit(MAX_LIBRARY_DOCS).all()
+    in_scope.sort(key=is_demo)                                # samples last: "the newest" is one of their own
+    answers = (db.query(Message).filter(Message.session_id == session_id, Message.role == "assistant")
+               .order_by(Message.created_at.desc()).limit(6).all()) if req.session_id else []
+    about = (library_questions.Focus() if apps and apps_search.mentions_app(req.query)
+             else library_questions.focus(req.query, turn.question, in_scope, answers))
+    if about.docs:
+        chosen = [d.id for d in about.docs]
+        req.web = False if about.how != "name" or about.overview else req.web      # it's about their own file
+        if about.how in ("name", "position"):
+            turn.question = req.query                         # the rewrite can lose the name ("What does CI stand for?")
+    if about.overview:
+        whole = _whole_document(db, about.docs[0])
+        if whole and not (page_maker.wants_page(req.query) or illustrate.wants_image(req.query)):
+            return _overview_reply(about, *whole, turn=turn, response_mode=response_mode, temperature=temperature,
+                                   session_id=session_id, trace=trace)
+
     def library_docs() -> list[Document]:
         q = db.query(Document).filter(readable_by(owner), Document.status == "indexed")
-        q = q.filter(Document.id.in_(chosen)) if chosen else q.filter(Document.client_id == owner)
-        return q.order_by(Document.upload_date.desc()).limit(MAX_LIBRARY_DOCS).all()
+        newest = Document.upload_date.desc()
+        if chosen:
+            return q.filter(Document.id.in_(chosen)).order_by(newest).limit(MAX_LIBRARY_DOCS).all()
+        own = q.filter(Document.client_id == owner).order_by(newest).limit(MAX_LIBRARY_DOCS).all()
+        # a newcomer's library is the samples; once they have a document of their own, those stay out of its answers
+        return own or q.filter(visible_to(owner)).order_by(newest).limit(MAX_LIBRARY_DOCS).all()
 
     # Visuals 2 across the library: a diagram draws on every document (each citation names its document); a page or
     # picture is made from the one document that best matches what it's about, and the reply says which.
@@ -1087,16 +1221,21 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
 
     question, search = turn.question, turn.search
     # A chat with no document chosen: a question aimed at a connected app goes straight to the apps (no document
-    # search, no "not in your documents" line first); otherwise the library is searched, and when nothing in it is
-    # relevant enough the document answer (and its model call) is skipped for the apps and then the web.
+    # search, no "not in your documents" line first); otherwise the library is searched. A weak match is read by the
+    # answer model too, quietly: if it finds nothing there, the apps and then the web take over as if it hadn't been
+    # asked. (The reranker's score alone used to decide, and it hid most answers to broad questions; see
+    # library_search.search.) Questions that collect dates find their passages by the dates in them.
     open_chat = not chosen
     to_apps = open_chat and bool(apps) and apps_search.mentions_app(question)
     chunks: list[dict] = []
+    weak = dated = False
     if not to_apps:
-        docs = library_docs()
-        chunks = library_search.search(docs, search, top_k=top_k) if docs else []
-        if open_chat and chunks and max(float(c.get("rerank_score", 0)) for c in chunks) < MIN_RERANK:
-            chunks = []                                       # nothing relevant: don't spend a model call saying so
+        found = library_search.gather(library_docs(), search, top_k=top_k)
+        chunks, dated, weak = found.chunks, found.dated, open_chat and found.weak
+        if weak and turn.visual and not dated:
+            chunks = []                                       # nothing to draw from
+    if date_passages.personal(question) or date_passages.personal(search):
+        req.web = False                                       # "my deadlines" aren't on the web; someone else's are
     sources = [
         {"chunk_id": c["chunk_id"], "page": c["page"], "doc_id": c["doc_id"], "filename": c["doc_name"],
          "score": round(c.get("rerank_score", c.get("rrf_score", 0)), 4), "rrf_score": round(c.get("rrf_score", 0), 4),
@@ -1105,6 +1244,7 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
     ]
 
     def generate():
+        answered = bool(chunks)
         if chunks and turn.visual and features.enabled("visual_answers"):
             from services.injection import guard_output
 
@@ -1122,17 +1262,36 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
                 yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
                 return
         if chunks:
-            messages, fence = build_messages(question, chunks, response_mode, turn=turn)
+            asked = question
+            if about.docs:                                    # only the answer step: a web lookup never sees file names
+                asked += "\n(They mean the document " + " and ".join(f"“{d.filename}”" for d in about.docs[:3]) + ".)"
+            if dated:
+                asked += date_passages.note(search)
+            messages, fence = build_messages(asked, chunks, response_mode, turn=turn)
             guarded = GuardedStream(stream_response(messages, temperature), chunks, fence)
+            held = "" if weak else None                       # a weak match: nothing shows until it's clearly an answer
             try:
-                yield from guarded
+                for piece in guarded:
+                    if held is None:
+                        yield piece
+                        continue
+                    held += piece
+                    if len(held) > HOLD and not web_lookup.found_nothing(question, held):
+                        yield held
+                        held = None
                 final = guarded.report["text"]
+                if held is not None:
+                    answered = not web_lookup.found_nothing(question, final)
+                    if answered:
+                        yield held
             except AllProvidersFailed as e:
                 logger.error("answer failed: %s", e)
                 final = UNAVAILABLE
-                yield f"\n{UNAVAILABLE}"
-            if guarded.report and guarded.needs_notice:
+                yield f"{held or ''}\n{UNAVAILABLE}"
+            if answered and guarded.report and guarded.needs_notice:
                 yield f"\n⟦guard {_dumps(guarded.notice())}⟧\n"
+        if answered:
+            pass
         elif open_chat:
             # nothing relevant in the library (or the question is for an app): straight to the apps, then the web,
             # with no "not in your documents" line first; that line shows only if they find nothing either

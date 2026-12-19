@@ -59,6 +59,8 @@ def update_settings(body: SettingsUpdate, x_client_id: str | None = Header(None)
 
 @router.delete("/storage")
 def clear_storage(x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
+    from services import index_cache
+
     docs = db.query(Document).filter(Document.client_id == x_client_id).all()
     for doc in docs:
         doc_id = doc.id
@@ -73,7 +75,8 @@ def clear_storage(x_client_id: str | None = Header(None), db: Session = Depends(
             path = os.path.join(INDEX_DIR, f"{doc_id}{suffix}")
             if os.path.exists(path):
                 os.remove(path)
-                
+        index_cache.forget(doc_id)
+
         db.delete(doc)
         
     db.commit()

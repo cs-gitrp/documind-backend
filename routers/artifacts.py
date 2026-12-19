@@ -180,5 +180,5 @@ def page_view(artifact_id: str, t: str = "", db: Session = Depends(get_db)):
     row = db.query(DocArtifact).filter(DocArtifact.id == artifact_id, DocArtifact.kind == "page").first()
     if not row or row.status != "ready" or not row.payload:
         raise HTTPException(404, "Page not found")
-    html = json.loads(row.payload)["html"]
+    html = page_maker.with_current_bridge(json.loads(row.payload)["html"])
     return HTMLResponse(html, headers=page_maker.response_headers(list(dict.fromkeys(WEB_ORIGINS))))

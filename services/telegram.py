@@ -36,12 +36,14 @@ from models.database import Base, SessionLocal
 from services import features
 
 logger = logging.getLogger(__name__)
+# httpx logs every request's address at INFO, and a bot's address holds its token (as Wikipedia's holds the question).
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 API = "https://api.telegram.org"
 MAX_MESSAGE = 4000            # Telegram's limit is 4096 characters after entities are parsed
 MAX_DOWNLOAD = 20 * 1024 * 1024   # bots can't download larger files through getFile
 TOP_K = 5
-MIN_RERANK = 0.2              # below this nothing in the library answers the question (= followups.MIN_RERANK)
+NOT_FOUND = "I couldn't find that in your documents."
 
 
 def token() -> str:
@@ -68,7 +70,6 @@ class TelegramLink(Base):
     chat_id = Column(String, primary_key=True)
     client_id = Column(String, nullable=False, index=True)
     linked_at = Column(DateTime, nullable=False)
-
 
 
 # ---------------------------------------------------------------------------------------------- links
@@ -217,14 +218,18 @@ def sources_footer(chunks: list[dict], answer: str) -> str:
 
 # ---------------------------------------------------------------------------------------------- answering
 
+MAX_DOCS = 30
+
+
 def _ready_docs(client_id: str) -> list:
     from models.database import Document
     from services.demo import visible_to
 
     db = SessionLocal()
     try:
-        return (db.query(Document).filter(visible_to(client_id), Document.status == "indexed")
-                .order_by(Document.upload_date.desc()).all())
+        q = db.query(Document).filter(Document.status == "indexed").order_by(Document.upload_date.desc())
+        # the samples are for a newcomer; once someone has a document of their own, they stay out of its answers
+        return q.filter(Document.client_id == client_id).limit(MAX_DOCS).all() or q.filter(visible_to(client_id)).limit(MAX_DOCS).all()
     finally:
         db.close()
 
@@ -233,7 +238,7 @@ def answer(client_id: str, question: str) -> str:
     """A cited answer over the library as Telegram HTML, or a plain explanation of why there isn't one."""
     from fastapi import HTTPException
 
-    from services import library_search
+    from services import citations, date_passages, library_search, web_lookup
     from services.injection import guard_output
     from services.limits import check_and_count
     from services.llm import build_messages
@@ -246,17 +251,21 @@ def answer(client_id: str, question: str) -> str:
         check_and_count("answer", client_id, None)
     except HTTPException as e:
         return html.escape(str(e.detail))
-    chunks = library_search.search(docs, question, top_k=TOP_K)
-    if not chunks or max(float(c.get("rerank_score", 0)) for c in chunks) < MIN_RERANK:
-        return "I couldn't find that in your documents."
-    messages, fence = build_messages(question, chunks, "balanced")
+    found = library_search.gather(docs, question, top_k=TOP_K)
+    chunks = found.chunks
+    if not chunks:
+        return NOT_FOUND
+    asked = question + (date_passages.note(question) if found.dated else "")
+    messages, fence = build_messages(asked, chunks, "balanced")
     try:
         raw, _ = complete("answer", messages, temperature=0.2, max_tokens=1200)
     except AllProvidersFailed:
         return "Every free model is busy right now. Try again in a few minutes."
-    report = guard_output(raw, chunks, fence)
+    report = guard_output(citations.normalise(raw, len(chunks)), chunks, fence)
     if report.get("leaked"):
         return "I couldn't answer that safely from these documents."
+    if web_lookup.found_nothing(question, report["text"]):
+        return NOT_FOUND
     return to_html(report["text"]) + sources_footer(chunks, report["text"])
 
 

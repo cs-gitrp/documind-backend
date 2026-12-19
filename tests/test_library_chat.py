@@ -120,12 +120,110 @@ def elsewhere(monkeypatch):
     return calls
 
 
-def test_a_weak_library_match_skips_the_document_answer(library, elsewhere, monkeypatch):
-    monkeypatch.setattr("services.retrieval._rerank", lambda q, cands, top_k: [{**c, "rerank_score": 0.05} for c in cands][:top_k])
+REAL_GAP = chat.web_lookup.gap
+
+
+def _weak(monkeypatch, says: str):
+    """Every passage scores about 0 (as it does for a broad question), and the answer model says this."""
+    monkeypatch.setattr("services.retrieval._rerank", lambda q, cands, top_k: [{**c, "rerank_score": 0.01} for c in cands][:top_k])
+    monkeypatch.setattr(chat, "stream_response", lambda m, t: iter(w + " " for w in says.split(" ")))
+    monkeypatch.setattr(chat.web_lookup, "gap", REAL_GAP)
+
+
+def test_a_weak_match_the_documents_dont_answer_goes_on_without_saying_so(library, elsewhere, monkeypatch):
+    _weak(monkeypatch, "I cannot find this information in the provided document.")
     answer, _, sources = _ask(library["owner"], {"query": "When is the budget review?"})
-    assert library["prompts"] == []                                    # no model call to say "not in your documents"
-    assert chat.LIBRARY_EMPTY not in answer and "budget review is on Tuesday" in answer and sources == []
+    assert "cannot find" not in answer and "budget review is on Tuesday" in answer and sources == []
     assert elsewhere[0]["chunks"] == []
+
+
+@pytest.mark.parametrize("says", ["Sixty days [1].", "The tenant gives sixty days of notice [1], and rent is due on the first [2]. " * 5])
+def test_a_weak_match_the_documents_do_answer_is_shown(library, elsewhere, monkeypatch, says):
+    """11 Dec: a low rerank score alone hid the answers to most broad questions, and the web answered instead."""
+    _weak(monkeypatch, says)
+    answer, _, sources = _ask(library["owner"], {"query": "What are they supposed to do?"})
+    assert answer.startswith(says.strip()) and len(sources) == 4                    # every closest passage was read
+    assert elsewhere[0]["final"].startswith(says.strip())                           # the answer, not "nothing found"
+
+
+def test_each_part_of_a_question_is_searched_for_itself(monkeypatch):
+    from services import library_search as ls
+
+    def passage(i, score):
+        return {"doc_id": "d", "chunk_id": i, "chunk": f"p{i}", "page": 1, "doc_name": "d", "rerank_score": score}
+
+    asked: list = []
+
+    def search(docs, q, top_k=5, widen=0.0, most=40):
+        asked.append(q)
+        return {"How do I descale it": [passage(7, 0.99), passage(1, 0.0)], "where is glass collected": [passage(9, 0.9)]}.get(
+            q, [passage(1, 0.08), passage(2, 0.0)])
+
+    monkeypatch.setattr(ls, "search", search)
+    found = ls.gather(["d"], "How do I descale it, and where is glass collected?")
+    assert [c["chunk_id"] for c in found.chunks][:2] == [7, 9] and not found.weak and 2 in [c["chunk_id"] for c in found.chunks]
+    asked.clear()
+    assert ls.gather(["d"], "Where is it?").weak and asked == ["Where is it?"]           # one part: one search
+
+
+def test_a_weak_match_is_not_drawn(library, elsewhere, monkeypatch):
+    from services import intent
+
+    _weak(monkeypatch, "x")
+    monkeypatch.setattr(intent, "classify", lambda text: intent.Intent("visual", 0.9, "model", 1.0))
+    _, _, sources = _ask(library["owner"], {"query": "draw a diagram of photosynthesis", "mode": "auto"})
+    assert sources == [] and elsewhere[0]["chunks"] == []
+
+
+# ── "Which deadlines do I have?" ──
+
+DATED = ["Quiz on Friday 18 December. Hand in the lab report by Monday 4 January.", "Cells have walls.", "The final exam is on 26 March."]
+
+
+def test_deadlines_are_found_by_their_dates(library, monkeypatch):
+    _weak(monkeypatch, "Quiz on 18 December [1].")
+    monkeypatch.setattr("services.retrieval._load_index_and_meta", lambda doc_id: (None, {"chunks": DATED, "pages": [1, 1, 2]}))
+    prompts: list = []
+    monkeypatch.setattr(chat, "stream_response", lambda m, t: prompts.append(json.dumps(m)) or iter(["Quiz on 18 December [1]."]))
+    seen: list = []
+    monkeypatch.setattr(chat, "_web_part", lambda req, *a, **k: seen.append(req.web) or _nothing())
+    answer, _, sources = _ask(library["owner"], {"query": "Which deadlines do I have in December and January?"})
+    assert "18 December" in answer and [s["text"] for s in sources] == [DATED[0]] * 2            # one per document, March left out
+    assert "Today is" in prompts[0] and "Cells have walls" not in prompts[0]
+    assert seen == [False]                                                           # their own deadlines aren't on the web
+
+
+def _nothing():
+    """A web step that finds nothing."""
+    yield from ()
+    return "", None
+
+
+@pytest.mark.parametrize("q,asks", [
+    ("Which deadlines do I have in December and January?", True), ("What important dates are coming up?", True),
+    ("What's due this week?", True), ("list all the dates in these files", True), ("When is my exam?", True),
+    ("When is the rent due?", False), ("How much notice must I give?", False), ("What is the capital of Peru?", False),
+])
+def test_which_questions_collect_dates(q, asks):
+    from services import date_passages
+
+    assert date_passages.wanted(q) is asks
+
+
+def test_dates_and_months_are_read():
+    from datetime import date
+
+    from services import date_passages as dp
+
+    assert dp.months_asked("what is due in Dec and January?") == {12, 1} and dp.months_asked("may I see my deadlines?") == set()
+    assert dp.months_asked("anything due next month?", date(2026, 12, 11)) == {1}
+    assert dp.score("Submit the form by 2026-12-18.", {12}) == 1 and dp.score("Submit the form by 2026-12-18.", {1}) == 0
+    assert dp.score("The lease must be renewed before 31 January.", {1}) == 1
+    assert dp.score("The house was painted in May.", set()) == 0 and dp.score("It may be done by 3 people.", set()) == 0
+    friday = date(2026, 12, 11)
+    assert "means January 2027" in dp.note("what's due next month?", friday) and "means December 2026" in dp.note("due this month", friday)
+    assert "means 14 December to 20 December 2026" in dp.note("due next week?", friday) and "means" not in dp.note("my deadlines", friday)
+    assert not dp.personal("What are the UCAS deadlines?") and dp.personal("what are my deadlines?")
 
 
 def test_a_question_for_an_app_goes_straight_to_the_apps(library, elsewhere, monkeypatch):
@@ -166,6 +264,7 @@ def test_filler_words_before_small_talk_are_still_small_talk(library):
 def test_a_web_miss_with_nothing_above_it_does_not_say_also(library, monkeypatch):
     monkeypatch.setattr("services.retrieval._rerank", lambda q, cands, top_k: [{**c, "rerank_score": 0.05} for c in cands][:top_k])
     monkeypatch.setattr(chat.web_lookup, "gap", lambda *a, **k: ("q", False))
+    monkeypatch.setattr(chat.web_lookup, "found_nothing", lambda *a, **k: True)
     monkeypatch.setattr(chat.web_lookup, "enabled", lambda: True)
     monkeypatch.setattr(chat.web_lookup, "lookup", lambda *a, **k: {"status": "nothing_found", "sources": [], "providers": [], "text": ""})
     answer, _, _ = _ask(library["owner"], {"query": "What is the airspeed of a swallow?"})
@@ -256,3 +355,28 @@ def test_an_empty_or_unknown_collection_never_falls_back_to_the_whole_library(li
     assert r.status_code == 404
     other = _collection(str(uuid.uuid4()), [])
     assert client.post("/api/chat/", json={"query": "x", "collection_id": other}, headers={"X-Client-Id": owner}).status_code == 404
+
+
+def test_a_newcomer_is_answered_from_the_samples(monkeypatch):
+    """No documents of their own yet: the samples are the library. With one of their own, samples stay out."""
+    from services import library_search
+    from services.demo import DEMO_CLIENT
+
+    sample, mine, owner = str(uuid.uuid4()), str(uuid.uuid4()), str(uuid.uuid4())
+    looked_in: list = []
+    monkeypatch.setattr(library_search, "search", lambda docs, q, **k: looked_in.append({d.id for d in docs}) or [])
+    monkeypatch.setattr(chat.web_lookup, "gap", lambda *a, **k: None)
+    db = SessionLocal()
+    try:
+        db.add(Document(id=sample, filename="sample.txt", file_type="txt", status="indexed", client_id=DEMO_CLIENT))
+        db.commit()
+        _ask(owner, {"query": "What was the revenue in the third quarter?"})
+        assert sample in looked_in[-1]
+        db.add(Document(id=mine, filename="mine.pdf", file_type="pdf", status="indexed", client_id=owner))
+        db.commit()
+        _ask(owner, {"query": "What was the revenue in the third quarter?"})
+        assert looked_in[-1] == {mine}
+    finally:
+        db.query(Document).filter(Document.id.in_([sample, mine])).delete()
+        db.commit()
+        db.close()

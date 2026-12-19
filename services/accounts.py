@@ -265,12 +265,17 @@ def claim_device(user_id: str, device_id: str) -> dict:
     Move everything this browser made anonymously into the account, in one transaction. Re-running it is
     harmless (nothing is left to move). The anonymous id keeps working afterwards, as an empty library.
     """
+    if not is_account(user_id):
+        raise AuthError("Sign in to keep this browser's documents.")
+    return bring_over(user_id, device_id)
+
+
+def bring_over(user_id: str, device_id: str) -> dict:
+    """Moves everything an anonymous id owns into another library (an account's, or the one an extension is paired with)."""
     from models.database import Feedback
     from services.pairing import PairCode
 
-    if not is_account(user_id):
-        raise AuthError("Sign in to keep this browser's documents.")
-    if not device_id or is_reserved(device_id) or len(device_id) > 200:
+    if not device_id or device_id == user_id or is_reserved(device_id) or is_account(device_id) or len(device_id) > 200:
         return {}
     db = SessionLocal()
     try:

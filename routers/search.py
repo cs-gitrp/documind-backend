@@ -12,9 +12,11 @@ router = APIRouter(
 @router.get("/")
 def search(
     q: str,
+    limit: int = 5,
     x_client_id: str | None = Header(None),
     db: Session = Depends(get_db)
 ):
+    limit = max(1, min(limit, 100))
     # Results are scoped to the caller: never return other clients' documents or chats.
     if not q.strip() or not x_client_id:
         return {
@@ -34,7 +36,7 @@ def search(
         db.query(ChatSession)
         .filter(ChatSession.client_id == x_client_id, ChatSession.title.ilike(f"%{q}%"))
         .order_by(ChatSession.created_at.desc())
-        .limit(5)
+        .limit(limit)
         .all()
     )
 
@@ -42,7 +44,8 @@ def search(
         db.query(Message, ChatSession.document_id)
         .join(ChatSession, Message.session_id == ChatSession.id)
         .filter(ChatSession.client_id == x_client_id, Message.content.ilike(f"%{q}%"))
-        .limit(5)
+        .order_by(Message.created_at.desc())
+        .limit(limit)
         .all()
     )
 
@@ -95,6 +98,6 @@ def search_passages(q: str, collection_id: str | None = None, limit: int = 10,
             raise HTTPException(404, "Collection not found")
         docs = [d for d in coll.documents(db, collection_id, x_client_id) if d.status == "indexed"]
     else:
-        docs = db.query(Document).filter(Document.client_id == x_client_id, Document.status == "indexed").all()
+        docs = db.query(Document).filter(visible_to(x_client_id), Document.status == "indexed").all()     # what their library shows
     db.commit()                    # release the connection: searching reads files and runs the reranker
     return passage_search.search(docs, q, max(1, min(limit, 25)))

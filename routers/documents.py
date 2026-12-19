@@ -554,11 +554,13 @@ def delete_document(doc_id: str, x_client_id: str | None = Header(None), db: Ses
         if os.path.exists(path):
             os.remove(path)
 
+    from services import index_cache
     from services.answer_cache import forget
     from services.artifacts import delete_for_doc
 
     delete_for_doc(db, doc_id)
     forget(doc_id)                     # C3: cached answers about a deleted document go with it
+    index_cache.forget(doc_id)
     from services.collections import forget_document
 
     forget_document(db, doc_id)        # 2.1: it leaves every collection

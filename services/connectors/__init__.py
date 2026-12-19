@@ -18,6 +18,8 @@ from dataclasses import asdict, dataclass, field
 from services import features
 
 features.register("connectors", default=True)
+features.register("assistant_sign_in", default=False)     # adding DocuMind inside Claude and ChatGPT: set up and checked
+SIGN_IN_APPS = {"claude", "chatgpt"}                       # shown as planned until then
 
 
 @dataclass(frozen=True)
@@ -33,7 +35,7 @@ class Tool:
 class Connector:
     id: str
     name: str
-    category: str          # notes | files | work | code | web | ai
+    category: str          # notes | files | chat | work | code | web | ai
     status: str            # connect | builtin | planned
     summary: str
     how: str
@@ -69,6 +71,10 @@ CATALOG: tuple[Connector, ...] = (
     Connector("assistants", "Claude, Cursor, VS Code", "ai", "builtin",
               "Use your library from other AI assistants: they search, cite and fact-check against it.",
               "DocuMind's MCP server, with a key you create here", "Your library, read-only"),
+    Connector("telegram", "Telegram", "chat", "builtin",
+              "Ask your library from your phone: type or send a voice note, or send a file to add it.",
+              "DocuMind's Telegram bot, linked to this library with a one-time code",
+              "Only what you send the bot. DocuMind keeps the chat's id, never your number"),
     Connector("calendar", "Google Calendar", "work", "connect",
               "Add deadlines and meetings from your documents as events after you approve, and answer questions about them.",
               "Google's Calendar API through DocuMind's Google app, with access to events only.",
@@ -89,6 +95,10 @@ CATALOG: tuple[Connector, ...] = (
               (Tool("search", "Search issues and pull requests", "read", "on", "When your documents don't answer, look in your repositories' issues and pull requests and cite them"),
                Tool("docs", "Read docs in your repositories", "read", "on", "Look in Markdown files (READMEs, docs) in your own repositories"),
                Tool("issue", "Open issues", "act", "ask", "Open an issue from an action item or an answer, after you approve the preview"))),
+    Connector("claude", "Claude", "ai", "planned", "Ask your library from inside Claude, with the same citations.",
+              "A connector you add in Claude and approve here, with no key to copy", "Your library, read-only", phase="Next"),
+    Connector("chatgpt", "ChatGPT", "ai", "planned", "Ask your library from inside ChatGPT, with the same citations.",
+              "A connector you add in ChatGPT and approve here, with no key to copy", "Your library, read-only", phase="Next"),
     Connector("slack", "Slack", "work", "planned", "Share an answer with its citations to a channel.",
               "Slack's official MCP server with a DocuMind Slack app", "Channels you pick", phase="Later"),
     Connector("gmail", "Gmail", "work", "builtin", "Check the email you're reading against your documents, or add it to your library.",

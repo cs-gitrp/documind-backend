@@ -56,7 +56,7 @@ def _app_line(owner: str | None, cid: str) -> str:
     name = NAMES[cid][0]
     link = store.get_link(owner, cid) if owner and store.configured() else None
     if link is None:
-        return f"**{name}** isn't connected yet. Open **Connectors** in the sidebar, choose **{name}** and click **Connect**."
+        return f"**{name}** isn't connected yet. Open **Connectors** (under **More**), choose **{name}** and click **Connect**."
     if link.status != "connected":
         return f"Your **{name}** connection has expired. Open **Connectors → {name}** and click **Reconnect**."
     who = f" ({link.label})" if link.label else ""
@@ -76,7 +76,7 @@ def _notion_reply(owner: str | None) -> str:
 
     link = store.get_link(owner, "notion") if owner and store.configured() else None
     if link is None:
-        return ("Notion isn't connected yet. Open **Connectors** in the sidebar, choose **Notion** and click "
+        return ("Notion isn't connected yet. Open **Connectors** (under **More**), choose **Notion** and click "
                 "**Connect Notion**. After that I can answer from your pages, import them, and save answers there.")
     if link.status != "connected":
         return "Your Notion connection has expired. Open **Connectors → Notion** and click **Reconnect**."

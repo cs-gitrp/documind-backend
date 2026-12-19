@@ -103,7 +103,7 @@ def best_sentence(claim: str, passage: str) -> str:
 def split_claims(answer: str) -> list[dict]:
     """Sentence-level claims with the passages they cite ([n] / 【n】), like the LLM check produces."""
     out = []
-    for raw in _SENTENCES.split(answer):
+    for raw in _SENTENCES.split(answer.replace("**", "")):
         s = re.sub(r"^[\s>*#\-•\d.)]+", "", raw).strip()
         cited = sorted({int(a or b) for a, b in _CITE.findall(s)})
         text = re.sub(r"\s+([.,;:!?])", r"\1", _CITE.sub("", s)).replace("**", "").strip()

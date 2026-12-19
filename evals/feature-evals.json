@@ -1,0 +1,454 @@
+{
+ "judge": "gpt-oss-120b",
+ "rows": [
+  {
+   "feature": "Contradiction finder",
+   "variant": null,
+   "measure": "findings we did not plant (false alarms, or real ones in the source)",
+   "count": 0,
+   "of": 4,
+   "unit": "documents",
+   "models": [],
+   "date": "2026-12-11",
+   "code": "ccbca70",
+   "job": "consistency"
+  },
+  {
+   "feature": "Contradiction finder",
+   "variant": null,
+   "measure": "planted contradicting statements found",
+   "k": 25,
+   "n": 36,
+   "lo": 0.5314,
+   "hi": 0.82,
+   "models": [],
+   "date": "2026-12-11",
+   "code": "ccbca70",
+   "job": "consistency"
+  },
+  {
+   "feature": "Contradiction finder",
+   "variant": "unseen documents",
+   "measure": "findings we did not plant (false alarms, or real ones in the source)",
+   "count": 3,
+   "of": 6,
+   "unit": "documents",
+   "models": [],
+   "date": "2026-12-11",
+   "code": "ccbca70",
+   "job": "consistency_heldout"
+  },
+  {
+   "feature": "Contradiction finder",
+   "variant": "unseen documents",
+   "measure": "planted contradicting statements found",
+   "k": 39,
+   "n": 56,
+   "lo": 0.5666,
+   "hi": 0.801,
+   "models": [],
+   "date": "2026-12-11",
+   "code": "ccbca70",
+   "job": "consistency_heldout"
+  },
+  {
+   "feature": "Action list",
+   "variant": null,
+   "measure": "expected items found",
+   "k": 18,
+   "n": 20,
+   "lo": 0.699,
+   "hi": 0.9721,
+   "models": [
+    "gemini-3.5-flash-lite",
+    "gpt-oss-20b"
+   ],
+   "date": "2026-12-11",
+   "code": "6101e2f",
+   "job": "actions"
+  },
+  {
+   "feature": "Action list",
+   "variant": null,
+   "measure": "dates right",
+   "k": 10,
+   "n": 11,
+   "lo": 0.6226,
+   "hi": 0.9838,
+   "models": [
+    "gemini-3.5-flash-lite",
+    "gpt-oss-20b"
+   ],
+   "date": "2026-12-11",
+   "code": "6101e2f",
+   "job": "actions"
+  },
+  {
+   "feature": "Action list",
+   "variant": null,
+   "measure": "items backed by the document",
+   "k": 29,
+   "n": 29,
+   "lo": 0.883,
+   "hi": 1.0,
+   "models": [
+    "gemini-3.5-flash-lite",
+    "gpt-oss-20b"
+   ],
+   "date": "2026-12-11",
+   "code": "6101e2f",
+   "job": "actions"
+  },
+  {
+   "feature": "Templates",
+   "variant": null,
+   "measure": "expected facts found",
+   "k": 47,
+   "n": 49,
+   "lo": 0.8629,
+   "hi": 0.9887,
+   "models": [
+    "gemini-3.5-flash-lite",
+    "gpt-oss-20b"
+   ],
+   "date": "2026-12-11",
+   "code": "6101e2f",
+   "job": "templates"
+  },
+  {
+   "feature": "Templates",
+   "variant": null,
+   "measure": "items backed by the document",
+   "k": 78,
+   "n": 79,
+   "lo": 0.9317,
+   "hi": 0.9978,
+   "models": [
+    "gemini-3.5-flash-lite",
+    "gpt-oss-20b"
+   ],
+   "date": "2026-12-11",
+   "code": "6101e2f",
+   "job": "templates"
+  },
+  {
+   "feature": "Templates",
+   "variant": null,
+   "measure": "empty sections left empty",
+   "k": 11,
+   "n": 11,
+   "lo": 0.7412,
+   "hi": 1.0,
+   "models": [
+    "gemini-3.5-flash-lite",
+    "gpt-oss-20b"
+   ],
+   "date": "2026-12-11",
+   "code": "6101e2f",
+   "job": "templates"
+  },
+  {
+   "feature": "Generated pages",
+   "variant": null,
+   "measure": "built",
+   "k": 6,
+   "n": 6,
+   "lo": 0.6097,
+   "hi": 1.0,
+   "models": [],
+   "date": "2026-12-11",
+   "code": "6101e2f",
+   "job": "pages"
+  },
+  {
+   "feature": "Generated pages",
+   "variant": null,
+   "measure": "statements backed by the document",
+   "k": 40,
+   "n": 43,
+   "lo": 0.8139,
+   "hi": 0.976,
+   "models": [],
+   "date": "2026-12-11",
+   "code": "6101e2f",
+   "job": "pages"
+  },
+  {
+   "feature": "Diagrams",
+   "variant": null,
+   "measure": "built",
+   "k": 8,
+   "n": 14,
+   "lo": 0.3259,
+   "hi": 0.7862,
+   "models": [],
+   "date": "2026-12-11",
+   "code": "6101e2f",
+   "job": "diagrams"
+  },
+  {
+   "feature": "Diagrams",
+   "variant": null,
+   "measure": "statements backed by the document",
+   "k": 43,
+   "n": 43,
+   "lo": 0.918,
+   "hi": 1.0,
+   "models": [],
+   "date": "2026-12-11",
+   "code": "6101e2f",
+   "job": "diagrams"
+  },
+  {
+   "feature": "Compare",
+   "variant": "two versions",
+   "measure": "planted differences found",
+   "k": 17,
+   "n": 17,
+   "lo": 0.8157,
+   "hi": 1.0,
+   "models": [
+    "gpt-oss-20b"
+   ],
+   "date": "2026-12-11",
+   "code": "6101e2f",
+   "job": "compare"
+  },
+  {
+   "feature": "Compare",
+   "variant": "two versions",
+   "measure": "rows that are real differences",
+   "k": 17,
+   "n": 17,
+   "lo": 0.8157,
+   "hi": 1.0,
+   "models": [
+    "gpt-oss-20b"
+   ],
+   "date": "2026-12-11",
+   "code": "6101e2f",
+   "job": "compare"
+  },
+  {
+   "feature": "Compare",
+   "variant": "two versions, as if unrelated",
+   "measure": "planted differences found",
+   "k": 17,
+   "n": 17,
+   "lo": 0.8157,
+   "hi": 1.0,
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "date": "2026-12-15",
+   "code": "3c11b27",
+   "job": "compare_model"
+  },
+  {
+   "feature": "Compare",
+   "variant": "two versions, as if unrelated",
+   "measure": "rows that are real differences",
+   "k": 17,
+   "n": 17,
+   "lo": 0.8157,
+   "hi": 1.0,
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "date": "2026-12-15",
+   "code": "3c11b27",
+   "job": "compare_model"
+  },
+  {
+   "feature": "Compare",
+   "variant": "different documents",
+   "measure": "differences found",
+   "k": 14,
+   "n": 14,
+   "lo": 0.7847,
+   "hi": 1.0,
+   "models": [
+    "gemini-3.5-flash-lite",
+    "gpt-oss-120b",
+    "gpt-oss-20b"
+   ],
+   "date": "2026-12-15",
+   "code": "3c11b27",
+   "job": "compare_rewritten"
+  },
+  {
+   "feature": "Compare",
+   "variant": "different documents",
+   "measure": "rows that are real differences",
+   "k": 14,
+   "n": 14,
+   "lo": 0.7847,
+   "hi": 1.0,
+   "models": [
+    "gemini-3.5-flash-lite",
+    "gpt-oss-120b",
+    "gpt-oss-20b"
+   ],
+   "date": "2026-12-15",
+   "code": "3c11b27",
+   "job": "compare_rewritten"
+  },
+  {
+   "feature": "Compare",
+   "variant": "different documents, long",
+   "measure": "differences found",
+   "k": 35,
+   "n": 39,
+   "lo": 0.7642,
+   "hi": 0.9594,
+   "models": [
+    "gemini-3.5-flash-lite",
+    "gpt-oss-120b",
+    "gpt-oss-20b"
+   ],
+   "date": "2026-12-15",
+   "code": "3c11b27",
+   "job": "compare_rewritten"
+  },
+  {
+   "feature": "Compare",
+   "variant": "different documents, long",
+   "measure": "rows that are real differences",
+   "k": 37,
+   "n": 37,
+   "lo": 0.9059,
+   "hi": 1.0,
+   "models": [
+    "gemini-3.5-flash-lite",
+    "gpt-oss-120b",
+    "gpt-oss-20b"
+   ],
+   "date": "2026-12-15",
+   "code": "3c11b27",
+   "job": "compare_rewritten"
+  },
+  {
+   "feature": "Compare",
+   "variant": "different documents, held out",
+   "measure": "differences found",
+   "k": 28,
+   "n": 28,
+   "lo": 0.8794,
+   "hi": 1.0,
+   "models": [
+    "gemini-3.5-flash-lite",
+    "gpt-oss-120b",
+    "gpt-oss-20b"
+   ],
+   "date": "2026-12-15",
+   "code": "3c11b27",
+   "job": "compare_rewritten"
+  },
+  {
+   "feature": "Compare",
+   "variant": "different documents, held out",
+   "measure": "rows that are real differences",
+   "k": 28,
+   "n": 28,
+   "lo": 0.8794,
+   "hi": 1.0,
+   "models": [
+    "gemini-3.5-flash-lite",
+    "gpt-oss-120b",
+    "gpt-oss-20b"
+   ],
+   "date": "2026-12-15",
+   "code": "3c11b27",
+   "job": "compare_rewritten"
+  },
+  {
+   "feature": "Compare",
+   "variant": "different documents, long, held out",
+   "measure": "differences found",
+   "k": 24,
+   "n": 28,
+   "lo": 0.6851,
+   "hi": 0.943,
+   "models": [
+    "gemini-3.5-flash-lite",
+    "gpt-oss-120b",
+    "gpt-oss-20b"
+   ],
+   "date": "2026-12-15",
+   "code": "3c11b27",
+   "job": "compare_rewritten"
+  },
+  {
+   "feature": "Compare",
+   "variant": "different documents, long, held out",
+   "measure": "rows that are real differences",
+   "k": 23,
+   "n": 23,
+   "lo": 0.8569,
+   "hi": 1.0,
+   "models": [
+    "gemini-3.5-flash-lite",
+    "gpt-oss-120b",
+    "gpt-oss-20b"
+   ],
+   "date": "2026-12-15",
+   "code": "3c11b27",
+   "job": "compare_rewritten"
+  },
+  {
+   "feature": "Notebook report",
+   "variant": null,
+   "measure": "sentences backed by the pins",
+   "k": 30,
+   "n": 30,
+   "lo": 0.8865,
+   "hi": 1.0,
+   "models": [
+    "gemini-3.5-flash-lite",
+    "gpt-oss-20b"
+   ],
+   "date": "2026-12-11",
+   "code": "6101e2f",
+   "job": "notebook"
+  },
+  {
+   "feature": "Concept maps",
+   "variant": null,
+   "measure": "statements backed by the document",
+   "k": 90,
+   "n": 94,
+   "lo": 0.8956,
+   "hi": 0.9833,
+   "models": [],
+   "date": "2026-12-12",
+   "code": "8d14222",
+   "job": "maps"
+  },
+  {
+   "feature": "Study mode",
+   "variant": null,
+   "measure": "quiz answers backed by the document",
+   "k": 22,
+   "n": 23,
+   "lo": 0.7901,
+   "hi": 0.9923,
+   "models": [],
+   "date": "2026-12-13",
+   "code": "8d14222",
+   "job": "study"
+  },
+  {
+   "feature": "Study mode",
+   "variant": null,
+   "measure": "flashcards backed by the document",
+   "k": 34,
+   "n": 34,
+   "lo": 0.8985,
+   "hi": 1.0,
+   "models": [],
+   "date": "2026-12-13",
+   "code": "8d14222",
+   "job": "study"
+  }
+ ]
+}

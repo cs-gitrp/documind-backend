@@ -10,10 +10,10 @@ Drop-in replacement: retrieve_chunks() signature unchanged.
 New:   retrieve_hybrid()  — used by chat and eval routers.
 """
 
-import json
 import logging
 import os
 import time
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +27,7 @@ from flashrank import Ranker, RerankRequest  # pip install flashrank
 from rank_bm25 import BM25Okapi  # pip install rank-bm25
 
 from config import INDEX_DIR
+from services import index_cache
 from services.embeddings import get_model
 from services.multilingual import BASELINE_K, E5, embedder_of, query_vector, relevance
 
@@ -66,10 +67,13 @@ def _load_index_and_meta(doc_id: str):
     meta_path  = os.path.join(INDEX_DIR, f"{doc_id}_meta.json")
     if not os.path.exists(index_path):
         raise FileNotFoundError(f"No index found for document {doc_id}")
-    index = faiss.read_index(index_path)
-    with open(meta_path) as f:
-        meta = json.load(f)
-    return index, meta
+    return index_cache.load(index_path, meta_path)
+
+
+@lru_cache(maxsize=32)
+def _encoded(encode, query: str) -> np.ndarray:
+    """The question as a vector, once: a library asks every one of its documents the same thing."""
+    return encode([query]).astype(np.float32)
 
 
 def _dense_retrieve(index, meta, query: str, top_k: int) -> list[dict]:
@@ -78,7 +82,7 @@ def _dense_retrieve(index, meta, query: str, top_k: int) -> list[dict]:
     pages  = meta.get("pages", [1] * len(chunks))
     kinds  = meta.get("kinds")
     embedder = embedder_of(meta)       # the document's own embedder (services/multilingual.py)
-    qvec   = (query_vector(query, embedder) if embedder == E5 else get_model().encode([query])).astype(np.float32)
+    qvec   = query_vector(query, embedder).astype(np.float32) if embedder == E5 else _encoded(get_model().encode, query)
     distances, indices = index.search(qvec, top_k)
     results = []
     for rank, idx in enumerate(indices[0]):
@@ -101,8 +105,11 @@ def _bm25_retrieve(meta, query: str, top_k: int) -> list[dict]:
     pages  = meta.get("pages", [1] * len(chunks))
     kinds  = meta.get("kinds")
     # Simple whitespace tokenisation (good enough; you can swap in spaCy)
-    tokenised_corpus = [c.lower().split() for c in chunks]
-    bm25 = BM25Okapi(tokenised_corpus)
+    bm25 = getattr(meta, "bm25", None)
+    if bm25 is None:
+        bm25 = BM25Okapi([c.lower().split() for c in chunks])
+        if isinstance(meta, index_cache.Meta):
+            meta.bm25 = bm25
     tokenised_query  = query.lower().split()
     scores = bm25.get_scores(tokenised_query)
     top_indices = np.argsort(scores)[::-1][:top_k]
