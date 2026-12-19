@@ -42,6 +42,7 @@ from services import (  # some modules register their feature flags at startup
     followups,
     illustrate,
     image_docs,
+    library_questions,
     page_maker,
     rag_settings,
     research,
@@ -58,6 +59,7 @@ from services.conversation import (
     smalltalk_kind,
     smalltalk_reply,
 )
+from services.demo import is_demo, visible_to
 from services.graph_agent import run_graph_agent
 from services.injection import GuardedStream, passage_flags
 from services.limits import check_and_count
@@ -229,6 +231,8 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
     from services.connectors import assistant as connector_assistant
 
     status = connector_assistant.status_reply(x_client_id, req.query)
+    if not status and library_questions.wants_list(req.query):
+        status = _library_listing(db, x_client_id, None, None)
     if status:
         def status_generate():
             yield pre + status
@@ -635,6 +639,104 @@ def _relayout_reply(editing: dict, layout: str, session_id: str, trace, pre: str
     return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
 
 
+# ── Questions about the documents themselves (services/library_questions.py) ──
+
+OVERVIEW_PASSAGES = 10
+
+
+def _library_listing(db: Session, owner: str | None, collection_id: str | None, chosen: list[str] | None) -> str:
+    """"What documents do I have?": the library (or this chat's documents), newest first, each with its brief's first line."""
+    from services import artifacts
+
+    if collection_id or chosen:
+        docs = db.query(Document).filter(readable_by(owner), Document.id.in_(chosen or []))
+    else:
+        docs = db.query(Document).filter(visible_to(owner))
+    docs = docs.order_by(Document.upload_date.desc()).limit(100).all()
+    samples = [] if collection_id or chosen else [d for d in docs if is_demo(d)]
+    docs = [d for d in docs if d not in samples]
+    summaries = {}
+    for d in docs[:40]:
+        try:
+            row = artifacts.find(db, d.id, "brief")
+            first = next((s["text"] for s in json.loads(row.payload).get("summary") or [] if s.get("text")), "") if row and row.payload else ""
+        except (artifacts.ArtifactError, ValueError, TypeError):
+            first = ""
+        if first:
+            summaries[d.id] = first if len(first) <= 160 else first[:157].rsplit(" ", 1)[0] + "…"
+    return library_questions.listing(docs, samples, summaries, collection=collection_id)
+
+
+def _whole_document(db: Session, doc: Document) -> tuple[str | None, list[dict]] | None:
+    """For "tell me about this document": (its brief as a cited answer or None, passages from end to end)."""
+    from config import INDEX_DIR
+    from services import artifacts
+    from services.brief import _spread, load_chunks
+
+    try:
+        chunks = load_chunks(doc.id, INDEX_DIR)
+    except FileNotFoundError:
+        return None
+    if not chunks:
+        return None
+    named = {"doc_id": doc.id, "doc_name": doc.filename}
+    try:
+        row = artifacts.find(db, doc.id, "brief") if _brief_ready(db, doc) else None
+        brief = routing.brief_answer(json.loads(row.payload), doc.id, str(INDEX_DIR)) if row and row.payload else None
+    except (artifacts.ArtifactError, ValueError):
+        brief = None
+    if brief:
+        text, sources = brief
+        return text, [{**s, "doc_id": doc.id, "filename": doc.filename} for s in sources]
+    return None, [{**c, **named} for c in _spread(chunks, OVERVIEW_PASSAGES)]
+
+
+def _overview_reply(about, ready: str | None, passages: list[dict], *, turn, response_mode: str, temperature: float,
+                    session_id: str, trace):
+    """The whole of one document: its brief if it has one (already checked), else written from passages across it."""
+    doc = about.docs[0]
+    lead = f"Going by your newest document, **{doc.filename}**:\n\n" if about.how == "newest" else ""
+    sources = passages if ready else [
+        {"chunk_id": c["chunk_id"], "page": c["page"], "doc_id": c["doc_id"], "filename": c["doc_name"], "score": 0, "rrf_score": 0,
+         "rerank_score": 0, "text": c["chunk"][:300], **passage_flags(c["chunk"])} for c in passages]
+
+    def gen():
+        guarded = None
+        if ready and turn.language == "en" and turn.level == "standard" and not turn.spoken:
+            final = lead + ready
+            yield final
+        else:
+            blocks = passages
+            if ready:                                # another language or reading level: rewrite it from the passages
+                from config import INDEX_DIR
+                from services.brief import _spread, load_chunks
+
+                blocks = [{**c, "doc_id": doc.id, "doc_name": doc.filename} for c in _spread(load_chunks(doc.id, INDEX_DIR), OVERVIEW_PASSAGES)]
+            messages, fence = build_messages(f"Give an overview of the document “{doc.filename}”: what it is, its main points, and the "
+                                             f"facts that matter.\n(They asked: {turn.original})", blocks,
+                                             "concise" if turn.spoken else "detailed", turn=turn)
+            guarded = GuardedStream(stream_response(messages, temperature), blocks, fence)
+            if lead:
+                yield lead
+            try:
+                yield from guarded
+                final = lead + guarded.report["text"]
+            except AllProvidersFailed as e:
+                logger.error("answer failed: %s", e)
+                final = UNAVAILABLE
+                yield f"\n{UNAVAILABLE}"
+            if ready:
+                sources[:] = [{"chunk_id": c["chunk_id"], "page": c["page"], "doc_id": doc.id, "filename": doc.filename, "score": 0,
+                               "rrf_score": 0, "rerank_score": 0, "text": c["chunk"][:300], **passage_flags(c["chunk"])} for c in blocks]
+            if guarded.report and guarded.needs_notice:
+                yield f"\n⟦guard {_dumps(guarded.notice())}⟧\n"
+        mid = _save_assistant_message(session_id, final, sources, mode="library", trace_id=trace.trace_id)
+        yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
+        yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
+
+    return StreamingResponse(tracing.iterate_with_trace(trace, gen()), media_type="text/plain")
+
+
 def _last_page(db: Session, session_id: str) -> dict | None:
     """The generated page in this chat's latest answer ({"artifact_id", "style", "topic"}), if it finished."""
     from models.database import DocArtifact
@@ -1033,6 +1135,29 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
     if status:
         return respond(status, "connectors")
 
+    # Questions about the documents themselves ("what have I uploaded?", "summarise this one"): which documents are
+    # meant is worked out before anything is searched (services/library_questions.py).
+    if library_questions.wants_list(req.query):
+        return respond(_library_listing(db, owner, collection_id, chosen), library_questions.LIST_MODE)
+    in_scope = db.query(Document).filter(readable_by(owner), Document.status == "indexed")
+    in_scope = in_scope.filter(Document.id.in_(chosen)) if chosen else in_scope.filter(visible_to(owner))
+    in_scope = in_scope.order_by(Document.upload_date.desc()).limit(MAX_LIBRARY_DOCS).all()
+    in_scope.sort(key=is_demo)                                # samples last: "the newest" is one of their own
+    answers = (db.query(Message).filter(Message.session_id == session_id, Message.role == "assistant")
+               .order_by(Message.created_at.desc()).limit(6).all()) if req.session_id else []
+    about = (library_questions.Focus() if apps and apps_search.mentions_app(req.query)
+             else library_questions.focus(req.query, turn.question, in_scope, answers))
+    if about.docs:
+        chosen = [d.id for d in about.docs]
+        req.web = False if about.how != "name" or about.overview else req.web      # it's about their own file
+        if about.how in ("name", "position"):
+            turn.question = req.query                         # the rewrite can lose the name ("What does CI stand for?")
+    if about.overview:
+        whole = _whole_document(db, about.docs[0])
+        if whole and not (page_maker.wants_page(req.query) or illustrate.wants_image(req.query)):
+            return _overview_reply(about, *whole, turn=turn, response_mode=response_mode, temperature=temperature,
+                                   session_id=session_id, trace=trace)
+
     def library_docs() -> list[Document]:
         q = db.query(Document).filter(readable_by(owner), Document.status == "indexed")
         q = q.filter(Document.id.in_(chosen)) if chosen else q.filter(Document.client_id == owner)
@@ -1122,7 +1247,10 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
                 yield f"\n__SESSION_ID__{session_id}__SOURCES__{_dumps(sources)}"
                 return
         if chunks:
-            messages, fence = build_messages(question, chunks, response_mode, turn=turn)
+            asked = question
+            if about.docs:                                    # only the answer step: a web lookup never sees file names
+                asked += "\n(They mean the document " + " and ".join(f"“{d.filename}”" for d in about.docs[:3]) + ".)"
+            messages, fence = build_messages(asked, chunks, response_mode, turn=turn)
             guarded = GuardedStream(stream_response(messages, temperature), chunks, fence)
             try:
                 yield from guarded

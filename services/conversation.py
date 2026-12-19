@@ -41,7 +41,7 @@ _SMALLTALK: list[tuple[str, re.Pattern]] = [
     ("thanks", re.compile(r"^\s*(thanks?|thank\s*you|thx|ty|tysm|thanks a lot|thank you so much|much appreciated)(\s+(so much|a lot|again))?" + _END, re.I)),
     ("bye", re.compile(r"^\s*(bye+|goodbye|good\s*bye|see\s*(you|ya)|cya|take care|good\s*night|that'?s all|that is all)(\s+(for now|then))?" + _END, re.I)),
     ("ack", re.compile(r"^\s*(ok(ay)?|k+|cool|great|nice|awesome|perfect|got it|understood|alright|sure|fine|wow|good|makes sense)" + _END, re.I)),
-    ("help", re.compile(r"^\s*(help|who are you|what are you|what can you do|how does this work|how do (i|you) use (this|you)|what do you do)" + _END, re.I)),
+    ("help", re.compile(r"^\s*(help|who are you|what are you|what can you do|what (to|can i|should i|do i) ask( you| here)?|how does this work|how do (i|you) use (this|you)|what do you do)" + _END, re.I)),
 ]
 # T4: the same small talk in Hindi (Devanagari) and Hinglish. Matched after English.
 _END_HI = r"[\s!.?,।:;)(\-~*^_]*(?:😊|🙂|👋|🙏|👍)?[\s!.?।]*$"
