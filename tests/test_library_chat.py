@@ -264,6 +264,7 @@ def test_filler_words_before_small_talk_are_still_small_talk(library):
 def test_a_web_miss_with_nothing_above_it_does_not_say_also(library, monkeypatch):
     monkeypatch.setattr("services.retrieval._rerank", lambda q, cands, top_k: [{**c, "rerank_score": 0.05} for c in cands][:top_k])
     monkeypatch.setattr(chat.web_lookup, "gap", lambda *a, **k: ("q", False))
+    monkeypatch.setattr(chat.web_lookup, "found_nothing", lambda *a, **k: True)
     monkeypatch.setattr(chat.web_lookup, "enabled", lambda: True)
     monkeypatch.setattr(chat.web_lookup, "lookup", lambda *a, **k: {"status": "nothing_found", "sources": [], "providers": [], "text": ""})
     answer, _, _ = _ask(library["owner"], {"query": "What is the airspeed of a swallow?"})

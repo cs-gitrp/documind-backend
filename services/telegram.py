@@ -218,14 +218,18 @@ def sources_footer(chunks: list[dict], answer: str) -> str:
 
 # ---------------------------------------------------------------------------------------------- answering
 
+MAX_DOCS = 30
+
+
 def _ready_docs(client_id: str) -> list:
     from models.database import Document
     from services.demo import visible_to
 
     db = SessionLocal()
     try:
-        return (db.query(Document).filter(visible_to(client_id), Document.status == "indexed")
-                .order_by(Document.upload_date.desc()).all())
+        q = db.query(Document).filter(Document.status == "indexed").order_by(Document.upload_date.desc())
+        # the samples are for a newcomer; once someone has a document of their own, they stay out of its answers
+        return q.filter(Document.client_id == client_id).limit(MAX_DOCS).all() or q.filter(visible_to(client_id)).limit(MAX_DOCS).all()
     finally:
         db.close()
 

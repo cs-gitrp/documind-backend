@@ -26,7 +26,8 @@ _ASKS = re.compile(
     r"|\b(?:what|anything)\b[^?]{0,20}\bdue\b(?=\s*(?:this|next|in|on|by|before|soon|\?|$))"
     r"|\bwhen (?:is|are) (?:everything|anything|things|it all) due\b|\bupcoming\b|\bcoming up\b", re.I)
 # asked of the person's own life, where a general web page about "deadlines" would be a wrong answer, not a helpful one
-_OWN = re.compile(r"\b(?:i|we|my|our|me|us)\b|\bcoming up\b|\bupcoming\b|\b(?:everything|anything)\b"
+_OWN = re.compile(r"\b(?:i|we|my|our|me|(?-i:us))\b|\b(?:coming up|upcoming)\b(?=\s*(?:[?.!]|$|soon|this|next|deadlines?|dates?|exams?|"
+                  r"meetings?|appointments?|bills?|assignments?))|\b(?:everything|anything)\b"
                   r"|\b(?:this|next) (?:week|month)\b", re.I)
 _MINE = re.compile(r"\b(?:my|our) (?:deadlines?|exams?|due dates?|appointments?|meetings?|bills?|assignments?|to-?dos?|schedule)\b", re.I)
 
@@ -65,11 +66,19 @@ def _months(text: str) -> list[tuple[int, int]]:
     return out
 
 
+_RANGE = re.compile(rf"\b({_M})(?:\s+\d{{1,2}}(?:st|nd|rd|th)?)?,?(?:\s+\d{{4}})?\s*(?:\bto\b|\bthrough\b|\btill\b|\b(?:and )?until\b|-|\u2013|\u2014)"
+                    rf"\s*(?:\d{{1,2}}(?:st|nd|rd|th)?\s+(?:of\s+)?)?({_M})(?=\W|$)", re.I)
+_BETWEEN = re.compile(rf"\bbetween\s+(?:\d{{1,2}}(?:st|nd|rd|th)?\s+)?({_M})\b[^?]{{0,20}}?\band\s+(?:\d{{1,2}}(?:st|nd|rd|th)?\s+)?({_M})(?=\W|$)", re.I)
+
+
 def months_asked(question: str, today: date | None = None) -> set[int]:
     """The months a question names; empty means any. "May I ..." isn't a month."""
     today = today or date.today()
     out = {_MONTH[w.lower()] for w in re.findall(rf"\b({'|'.join(_MONTH)})\b", question, re.I)
            if not (w.lower() == "may" and w != "May") and not (w == "May" and question.startswith("May"))}
+    for a, b in (*_RANGE.findall(question), *_BETWEEN.findall(question)):      # "December to March": the months between too
+        first, last = _MONTH[a.lower().rstrip(".")], _MONTH[b.lower().rstrip(".")]
+        out |= {(first - 1 + i) % 12 + 1 for i in range((last - first) % 12 + 1)}
     if re.search(r"\bthis month\b", question, re.I):
         out.add(today.month)
     if re.search(r"\bnext month\b", question, re.I):

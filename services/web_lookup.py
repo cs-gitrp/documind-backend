@@ -419,7 +419,7 @@ def answer(question: str, web: list[dict], doc: list[dict], *, partial: bool = F
 
 # ── When to look ─────────────────────────────────────────────────────────
 
-_ANSWER_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9*\"'(])|\n+")
+_ANSWER_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9*\"'(])|(?<=\u0964)\s*|\n+")     # \u0964: the Hindi full stop
 _FACT = re.compile(r"\[\d{1,2}\]|【\d")          # a sentence that cites a passage
 
 
@@ -449,13 +449,36 @@ def gap(question: str, doc_answer: str, coverage_json: str | None = None) -> tup
     return question, len(silent) < len(sents)               # only admissions: nothing was answered
 
 
+# "the documents don't mention it": about the documents, so even with a citation it's nothing found. "The policy does not
+# cover floods [1]" is something a document says: an answer.
+_ABSENT = re.compile(
+    r"\b(?:documents?|passages?|text|reports?|notes?|files?|sources?|it|they|lease|policy|manual|contract)\b[^.!?]{0,60}?\b(?:does|do|did)(?: not|n't)\s+"
+    r"(?:say|mention|state|specify|describe|discuss|explain|define)\b|\bnot (?:stated|mentioned|specified|described|discussed|explained|defined)\b"
+    r"|\bno (?:information|mention|details?)\b|\b(?:cannot|can't|could not|couldn't|unable to) find\b", re.I)
+_PIECE = re.compile(r"(?<=[.!?\u0964])\s*(?=\S)|\n+")
+
+
 def found_nothing(question: str, doc_answer: str) -> bool:
     """The answer says, from start to end, that the documents don't have it."""
+    from services.coverage import _CLAUSE
+    from services.followups import REFUSALS
+    from services.language import REFUSALS as LOCAL_REFUSALS
+
     g = gap(question, doc_answer)
-    return bool(g) and g[1] is False
+    if not g or g[1]:
+        return False
+    for piece in (c for s in _PIECE.split(plain(doc_answer)) for c in _CLAUSE.split(s)):
+        low = piece.lower()
+        if _FACT.search(piece) and len(piece.split()) >= 3 and not (
+                _ABSENT.search(piece) or any(r in low for r in (*REFUSALS, *LOCAL_REFUSALS))):
+            return False                                   # it cites something it found
+    return True
 
 
 _POINTS_BACK = re.compile(r"\b(?:it|its|they|their|them|he|she|his|her|him|that|this|those|these|there|one|ones|same)\b", re.I)
+
+
+_NAME = re.compile(r"\b[A-Z][\w&'-]*(?:\s+[A-Z][\w&'-]*)*")
 
 
 def narrow(question: str, search_text: str, doc_answer: str) -> tuple[str, str, bool]:
@@ -474,8 +497,12 @@ def narrow(question: str, search_text: str, doc_answer: str) -> tuple[str, str, 
     if not parts:
         return question, search_text, True
     part = " and ".join(parts)
-    if _POINTS_BACK.search(part):
-        return f"{question}\nThe rest is answered already. Answer only this part: {part}?", search_text, True
+    others = [p for p in coverage.split_parts(question) if p not in parts and not re.match(r"who(?:'s| is| was)\b", p, re.I)]
+    leans = bool(re.search(r"\bthe\b", part, re.I)) and bool(others)    # "when was Northwind founded, and who is the CEO?"
+    if _POINTS_BACK.search(part) or leans:
+        names = [n for p in others for n in _NAME.findall(p.partition(" ")[2]) if n not in part]
+        look_up = f"{part} {' '.join(dict.fromkeys(names))}" if leans and names and not _POINTS_BACK.search(part) else search_text
+        return f"{question}\nThe rest is answered already. Answer only this part: {part}?", look_up, True
     return f"{part[0].upper()}{part[1:]}?", part, False
 
 
