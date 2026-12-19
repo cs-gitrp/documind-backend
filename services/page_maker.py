@@ -115,7 +115,8 @@ Content:
 Design:
 - Modern, clean, readable and visually striking, in one inline <style>. Use these CSS variables, which DocuMind
   sets for light and dark mode: --bg, --fg, --muted, --card, --border, --accent, --accent-soft, --accent-2,
-  --accent-3, --font, --mono. Never hard-code the page's background or text colours.
+  --accent-3, --font, --mono. Never hard-code colours, inside SVG too: fill boxes with var(--card) or
+  var(--accent-soft) and write on them in var(--fg), so everything stays readable in both modes.
 - Responsive: max-width about 880px, centred, generous spacing, works at 360px wide.
 - Draw visuals with HTML, CSS and inline SVG (diagrams, bars for numbers the passages state, icons). No external
   images, fonts, stylesheets, scripts, links or frames: the page has no internet access and they would break.
@@ -203,6 +204,54 @@ BRIDGE = """
   window.addEventListener('load',size);new ResizeObserver(size).observe(document.documentElement);
 })();
 """
+
+
+# The model picks colours, and sometimes pairs a fixed pale box with DocuMind's theme text (white on mint in dark mode).
+# This checks each piece of text against what is really behind it and, only where it can't be read, makes it black or white.
+CONTRAST = """
+(function(){
+  function rgb(s){var m=/rgba?\\(([^)]+)\\)/.exec(s||'');if(!m)return null;var p=m[1].split(/[ ,\\/]+/).map(Number);
+    return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}}
+  function lum(c){return [c.r,c.g,c.b].map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)})
+    .reduce(function(t,v,i){return t+v*[.2126,.7152,.0722][i]},0)}
+  function ratio(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+  function behind(el){for(var e=el;e;e=e.parentElement){var s=getComputedStyle(e);
+    if(s.backgroundImage&&s.backgroundImage!=='none')return null;             // a gradient: can't be sure, leave it
+    var c=rgb(s.backgroundColor);if(c&&c.a>.6)return c}
+    return rgb(getComputedStyle(document.body).backgroundColor)||{r:255,g:255,b:255,a:1}}
+  function behindSvg(t){var svg=t.ownerSVGElement,b=t.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,hit;
+    [].forEach.call(svg.querySelectorAll('rect,circle,ellipse,polygon,path'),function(s){
+      if(!(s.compareDocumentPosition(t)&4))return;                             // drawn after the text: not behind it
+      var r=s.getBoundingClientRect();if(x<r.left||x>r.right||y<r.top||y>r.bottom)return;
+      var st=getComputedStyle(s);if(st.fill==='none')return;
+      if(/^url/.test(st.fill)){hit='unsure';return}
+      var c=rgb(st.fill);if(c&&c.a*parseFloat(st.fillOpacity||1)*parseFloat(st.opacity||1)>.6&&s.tagName!=='path')hit=c});
+    return hit==='unsure'?null:hit||behind(svg)}
+  function fix(){
+    [].forEach.call(document.querySelectorAll('[data-dm-ink]'),function(e){e.style.removeProperty(e.getAttribute('data-dm-ink'));e.removeAttribute('data-dm-ink')});
+    [].forEach.call(document.body.querySelectorAll('*'),function(e){
+      if(/^(SCRIPT|STYLE|svg)$/.test(e.tagName))return;
+      var own=[].some.call(e.childNodes,function(n){return n.nodeType===3&&n.nodeValue.trim()});if(!own)return;
+      var svgText=/^(text|tspan)$/i.test(e.tagName),prop=svgText?'fill':'color',st=getComputedStyle(e);
+      if(!e.getClientRects().length)return;
+      var ink=rgb(st[prop]),back=svgText?behindSvg(e):behind(e);if(!ink||!back||ratio(ink,back)>=3)return;
+      var dark={r:26,g:24,b:21},light={r:255,g:255,b:255};
+      e.setAttribute('data-dm-ink',prop);
+      e.style.setProperty(prop,ratio(dark,back)>=ratio(light,back)?'#1a1815':'#fff','important')})}
+  var t;function soon(){clearTimeout(t);t=setTimeout(fix,120)}
+  window.addEventListener('load',soon);window.addEventListener('message',soon);document.addEventListener('click',soon);
+  document.addEventListener('keydown',soon);window.addEventListener('resize',soon);soon();
+})();
+"""
+
+
+def with_current_bridge(html: str) -> str:
+    """A stored page with today's DocuMind script, so pages made earlier get its fixes too."""
+    start = html.rfind('<script id="dm-bridge">')
+    end = html.find("</script>", start)
+    if start < 0 or end < 0:
+        return html
+    return html[:start] + f'<script id="dm-bridge">{BRIDGE}{CONTRAST}' + html[end:]
 
 
 def _cites(value: str | None, n: int) -> list[int]:
@@ -337,7 +386,7 @@ def finish(doc) -> tuple[str, str]:
     style.text = BASE_STYLE
     head.insert(3, style)                                         # first, so the page's own style can build on it
     bridge = doc.makeelement("script", {"id": "dm-bridge"})
-    bridge.text = BRIDGE
+    bridge.text = BRIDGE + CONTRAST
     body = doc.find("body")
     (body if body is not None else doc).append(bridge)
     title_el = head.find("title")
