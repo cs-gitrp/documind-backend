@@ -200,6 +200,9 @@ def test_dates_and_months_are_read():
     assert dp.score("Submit the form by 2026-12-18.", {12}) == 1 and dp.score("Submit the form by 2026-12-18.", {1}) == 0
     assert dp.score("The lease must be renewed before 31 January.", {1}) == 1
     assert dp.score("The house was painted in May.", set()) == 0 and dp.score("It may be done by 3 people.", set()) == 0
+    friday = date(2026, 12, 11)
+    assert "means January 2027" in dp.note("what's due next month?", friday) and "means December 2026" in dp.note("due this month", friday)
+    assert "means 14 December to 20 December 2026" in dp.note("due next week?", friday) and "means" not in dp.note("my deadlines", friday)
     assert not dp.personal("What are the UCAS deadlines?") and dp.personal("what are my deadlines?")
 
 

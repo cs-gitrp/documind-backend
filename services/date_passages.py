@@ -10,7 +10,7 @@ The answer model then reads those passages and picks the dates that fit.
 from __future__ import annotations
 
 import re
-from datetime import date
+from datetime import date, timedelta
 
 MAX_PASSAGES = 10
 PER_DOC = 4            # one long document full of dates mustn't push out the others
@@ -106,9 +106,25 @@ def find(docs: list, question: str, today: date | None = None) -> list[dict]:
     return sorted(found, key=lambda c: -c["dates"])[:MAX_PASSAGES]
 
 
-def note(today: date | None = None) -> str:
+def _when(question: str, today: date) -> str:
+    """"next month" spelled out: left to the model, it was read as this month (11 Dec)."""
+    said = re.search(r"\b(this|next) (week|month)\b", question, re.I)
+    if not said:
+        return ""
+    ahead = said.group(1).lower() == "next"
+    if said.group(2).lower() == "month":
+        first = date(today.year + (ahead and today.month == 12), today.month % 12 + 1 if ahead else today.month, 1)
+        meant = f"{first:%B %Y}"
+    else:
+        monday = today - timedelta(days=today.weekday()) + timedelta(days=7 * ahead)
+        sunday = monday + timedelta(days=6)
+        meant = f"{monday.day} {monday:%B} to {sunday.day} {sunday:%B %Y}"
+    return f" \u201c{said.group(0).capitalize()}\u201d means {meant}."
+
+
+def note(question: str = "", today: date | None = None) -> str:
     """Added to the question for the answer step only."""
     today = today or date.today()
-    return (f"\n(Today is {today:%A} {today.day} {today:%B %Y}. These passages were picked because they give dates. List every date in "
+    return (f"\n(Today is {today:%A} {today.day} {today:%B %Y}.{_when(question, today)} These passages were picked because they give dates. List every date in "
             "them that fits the question, soonest first: the date, what it is for, and which document says so. A date with "
-            "no year is the next one to come. Leave out dates that don't fit, and dates that aren't something to do or be ready for.)")
+            "no year is the next one to come; don't add a weekday the passage doesn't give. Leave out dates that don't fit, and dates that aren't something to do or be ready for.)")

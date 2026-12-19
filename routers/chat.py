@@ -1276,7 +1276,7 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
             if about.docs:                                    # only the answer step: a web lookup never sees file names
                 asked += "\n(They mean the document " + " and ".join(f"“{d.filename}”" for d in about.docs[:3]) + ".)"
             if dated:
-                asked += date_passages.note()
+                asked += date_passages.note(search)
             messages, fence = build_messages(asked, chunks, response_mode, turn=turn)
             guarded = GuardedStream(stream_response(messages, temperature), chunks, fence)
             held = "" if weak else None                       # a weak match: nothing shows until it's clearly an answer
