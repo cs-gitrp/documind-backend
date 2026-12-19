@@ -201,6 +201,17 @@ def get_models():
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+@router.get("/features")
+def get_feature_evals():
+    """
+    Every feature's measured quality from the eval queue's latest run (services/feature_evals.py): what was measured,
+    k of n, its 95% interval, the models, date and code version. Public, no content: numbers only.
+    """
+    from services import feature_evals
+
+    return feature_evals.latest()
+
+
 @router.get("/benchmark")
 def get_benchmark():
     """
