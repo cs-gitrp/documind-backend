@@ -301,6 +301,10 @@ QUOTE_RULE = """The user quoted text from the document. Find it in the passages 
 simplify it, summarise it, say what it means), using those passages and citing them. That counts as found: reply
 "I cannot find this information" only if the quoted text is in none of the passages."""
 
+PARTS_RULE = """The question asks more than one thing. Take each part on its own: answer every part the passages cover, with its
+citations, then say in one short sentence which part the document doesn't say. This overrides the "cannot find" rule: reply
+"I cannot find this information in the provided document." on its own only if the passages cover none of the parts."""
+
 REASONING_RULE = f"""The user is asking for your judgement. First state the relevant facts from the passages, with citations.
 Then add a short section that starts with the line **{REASONING_HEADING}** and answer the question
 directly there, weighing those facts. In that section, don't introduce facts, numbers or names that the
@@ -329,6 +333,8 @@ are shown on screen, not read out."""
 
 def extra_rules(turn: Turn | None) -> str:
     """Rules added to the answer prompt for follow-ups, opinion, voice and visual questions; '' for a plain typed first turn."""
+    from services.coverage import split_parts
+
     if turn is None:
         return ""
     parts = []
@@ -338,6 +344,10 @@ def extra_rules(turn: Turn | None) -> str:
         # "Explain this part: <passage>" as a follow-up got "I cannot find this information" 3 times in 5, with the
         # passage first in the context: an explanation isn't literally in the document (12 Dec 2026)
         parts.append(QUOTE_RULE)
+    elif len(split_parts(turn.question)) > 1:
+        # "What was the revenue, and who is the CEO?" was refused whole 7 times in 8, with the revenue in the first
+        # passage, because one half wasn't there (19 Dec 2026)
+        parts.append(PARTS_RULE)
     if turn.reasoning:
         parts.append(REASONING_RULE)
     if turn.spoken:

@@ -17,6 +17,7 @@ from main import app
 from models.database import Document, SessionLocal, init_db
 from services import conversation
 from services.conversation import (
+    PARTS_RULE,
     REASONING_HEADING,
     Turn,
     clean_history,
@@ -25,6 +26,7 @@ from services.conversation import (
     split_reasoning,
     wants_reasoning,
 )
+from services.coverage import split_parts
 from services.injection import Fence
 from services.llm import build_messages
 
@@ -51,6 +53,11 @@ def test_first_turn_prompt_is_unchanged_for_benchmark_questions(q):
     fence = Fence(nonce="n0nce", canary="dm-canary")
     before, _ = build_messages(q, CHUNKS, "balanced", fence=fence)
     after, _ = build_messages(q, CHUNKS, "balanced", fence=fence, turn=prepare_turn(q, []))
+    if len(split_parts(q)) > 1:
+        # 7 of the 54 ask two things and get one more rule, nothing else. Judged both ways on 19 Dec 2026 (14 answers
+        # each): correct 0.93 without it and 0.89 with it (one half mark), grounded 0.96 and 0.98.
+        assert after[1]["content"].count(PARTS_RULE) == 1
+        after[1]["content"] = after[1]["content"].replace(f"\n{PARTS_RULE}", "")
     assert after == before
     assert len(after) == 2 and "earlier turns" not in after[1]["content"] and REASONING_HEADING not in after[1]["content"]
 
