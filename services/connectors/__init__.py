@@ -33,7 +33,7 @@ class Tool:
 class Connector:
     id: str
     name: str
-    category: str          # notes | files | work | code | web | ai
+    category: str          # notes | files | chat | work | code | web | ai
     status: str            # connect | builtin | planned
     summary: str
     how: str
@@ -69,6 +69,10 @@ CATALOG: tuple[Connector, ...] = (
     Connector("assistants", "Claude, Cursor, VS Code", "ai", "builtin",
               "Use your library from other AI assistants: they search, cite and fact-check against it.",
               "DocuMind's MCP server, with a key you create here", "Your library, read-only"),
+    Connector("telegram", "Telegram", "chat", "builtin",
+              "Ask your library from your phone: type or send a voice note, or send a file to add it.",
+              "DocuMind's Telegram bot, linked to this library with a one-time code",
+              "Only what you send the bot. DocuMind keeps the chat's id, never your number"),
     Connector("calendar", "Google Calendar", "work", "connect",
               "Add deadlines and meetings from your documents as events after you approve, and answer questions about them.",
               "Google's Calendar API through DocuMind's Google app, with access to events only.",

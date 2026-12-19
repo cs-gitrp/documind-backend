@@ -67,6 +67,10 @@ def _connectable(cid: str):
 
 def _state(owner: str | None, c) -> dict:
     out = {"connected": False}
+    if owner and c.id == "telegram":
+        from services import telegram
+
+        out["connected"] = telegram.linked_count(owner) > 0
     if owner and c.status == "connect":
         link = store.get_link(owner, c.id)
         if link:
@@ -80,8 +84,10 @@ def _state(owner: str | None, c) -> dict:
 @router.get("")
 @router.get("/")
 def catalogue(x_client_id: str | None = Header(None)):
-    return {"available": _available(),
-            "connectors": [{**connectors.describe(c), **_state(x_client_id, c)} for c in connectors.CATALOG]}
+    from services import telegram
+
+    shown = [c for c in connectors.CATALOG if c.id != "telegram" or telegram.enabled()]      # only where there is a bot
+    return {"available": _available(), "connectors": [{**connectors.describe(c), **_state(x_client_id, c)} for c in shown]}
 
 
 class Connect(BaseModel):
