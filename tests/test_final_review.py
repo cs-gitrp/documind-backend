@@ -33,7 +33,14 @@ def test_the_missing_part_keeps_what_it_is_about():
     ask, search, partial = W.narrow(q, "s", "Northwind was founded in 1998 [1]. The document does not mention who the CEO is.")
     assert search == "who is the CEO Northwind" and partial and "Answer only this part" in ask
     q = "what does the lease cost and what is the notice period?"
-    assert W.narrow(q, "whole", "The lease costs $4,650 [1]. The document does not mention the notice period.")[1:] == ("whole", True)
+    assert W.narrow(q, "whole", "The lease costs $4,650 [1]. The document does not mention the notice period.")[1:] == ("what is the notice period", True)
+
+
+def test_a_lead_in_is_not_a_claim():
+    from services.verifier import split_claims
+
+    said = "Based on the provided document:\n\n* **Deposit:** The tenants pay a deposit of 1,670 pounds [1].\n* **Move cost:** The document does not say."
+    assert [c["text"] for c in split_claims(said)] == ["Deposit: The tenants pay a deposit of 1,670 pounds.", "Move cost: The document does not say."]
 
 
 @pytest.mark.parametrize("question, months", [

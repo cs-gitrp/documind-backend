@@ -501,7 +501,7 @@ def narrow(question: str, search_text: str, doc_answer: str) -> tuple[str, str, 
     leans = bool(re.search(r"\bthe\b", part, re.I)) and bool(others)    # "when was Northwind founded, and who is the CEO?"
     if _POINTS_BACK.search(part) or leans:
         names = [n for p in others for n in _NAME.findall(p.partition(" ")[2]) if n not in part]
-        look_up = f"{part} {' '.join(dict.fromkeys(names))}" if leans and names and not _POINTS_BACK.search(part) else search_text
+        look_up = search_text if _POINTS_BACK.search(part) else f"{part} {' '.join(dict.fromkeys(names))}".strip()
         return f"{question}\nThe rest is answered already. Answer only this part: {part}?", look_up, True
     return f"{part[0].upper()}{part[1:]}?", part, False
 
