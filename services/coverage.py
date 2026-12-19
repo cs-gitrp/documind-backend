@@ -84,6 +84,8 @@ def plain(text: str) -> str:
 
 def _clauses(answer: str) -> list[str]:
     """The answer's sentences, with "the rent is $10, but it doesn't say when it's due" as two."""
+    from services.web_lookup import plain
+
     out, heading = [], ""
     for line in answer.splitlines():
         line = line.strip()

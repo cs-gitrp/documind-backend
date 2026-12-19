@@ -146,6 +146,26 @@ def test_a_weak_match_the_documents_do_answer_is_shown(library, elsewhere, monke
     assert elsewhere[0]["final"].startswith(says.strip())                           # the answer, not "nothing found"
 
 
+def test_each_part_of_a_question_is_searched_for_itself(monkeypatch):
+    from services import library_search as ls
+
+    def passage(i, score):
+        return {"doc_id": "d", "chunk_id": i, "chunk": f"p{i}", "page": 1, "doc_name": "d", "rerank_score": score}
+
+    asked: list = []
+
+    def search(docs, q, top_k=5, widen=0.0):
+        asked.append(q)
+        return {"How do I descale it": [passage(7, 0.99), passage(1, 0.0)], "where is glass collected": [passage(9, 0.9)]}.get(
+            q, [passage(1, 0.08), passage(2, 0.0)])
+
+    monkeypatch.setattr(ls, "search", search)
+    found = ls.gather(["d"], "How do I descale it, and where is glass collected?")
+    assert [c["chunk_id"] for c in found.chunks][:2] == [7, 9] and not found.weak and 2 in [c["chunk_id"] for c in found.chunks]
+    asked.clear()
+    assert ls.gather(["d"], "Where is it?").weak and asked == ["Where is it?"]           # one part: one search
+
+
 def test_a_weak_match_is_not_drawn(library, elsewhere, monkeypatch):
     from services import intent
 

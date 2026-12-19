@@ -32,6 +32,38 @@ def test_an_answer_admitting_a_missing_part_is_a_partial_lookup():
     assert W.gap("When is rent due, and what is a security deposit?", answer) == ("When is rent due, and what is a security deposit?", True)
 
 
+def test_a_short_answer_with_a_gap_is_not_a_refusal():
+    q = "What is the rent and when is it due?"
+    assert W.gap(q, "The rent is $4,650 a month [1]. The document doesn't say when it is due.") == (q, True)
+    assert not W.found_nothing(q, "The rent is $4,650 a month [1]. The document doesn't say when it is due.")
+    assert W.found_nothing(q, "I cannot find this information in the provided document.")
+    assert not W.found_nothing(q, "The rent is $4,650, due on the first [1].")
+
+
+@pytest.mark.parametrize("says", [
+    "The provided documents do not contain any information about a Wi-Fi password.",
+    "The provided documents do **not** contain a Wi-Fi password.",
+    "The document doesn\u2019t mention a Wi-Fi password.",
+])
+def test_every_way_the_models_admit_a_gap_counts(says):
+    q = "Who is Sam and what is the Wi-Fi password?"
+    said = "**Sam Doyle** will compare the old and new leases by 15 December [8].\n\n" + says
+    assert W.gap(q, said) == (q, True) and W.narrow(q, "s", said)[1] == "what is the Wi-Fi password"
+
+
+def test_only_the_missing_part_is_looked_up():
+    """11 Dec: "Who is Sam and what is the Wi-Fi password?" got a character called Sam from a video game."""
+    said = ("**Who is Sam?**\n\nSam Doyle works with Juniper Studio and will compare the leases [8].\n\n**Wi-Fi password**\n\n"
+            "I cannot find this information in the provided document. None of the passages mention a Wi-Fi password.")
+    assert W.narrow("Who is Sam and what is the Wi-Fi password?", "s", said) == ("What is the Wi-Fi password?", "what is the Wi-Fi password", False)
+    # leans on the rest of the question: searched whole, but told which part
+    ask, search, partial = W.narrow("What was the revenue and how fast did it grow?", "s",
+                                    "Revenue was $48.2 million [1]. The document does not state how fast revenue grew.")
+    assert "Answer only this part: how fast did it grow?" in ask and search == "s" and partial
+    # it can't be told which part: as before
+    assert W.narrow("What is hysteresis?", "s", "The notes mention hysteresis [1]. They don't define it.") == ("What is hysteresis?", "s", True)
+
+
 def test_a_covered_answer_never_searches():
     assert W.gap("What is the rent?", "The rent is 2,150 dollars a month [1].") is None
     # Both parts answered without citations (the model forgot them): not a gap, nothing goes to the web.
@@ -243,6 +275,15 @@ def test_an_answered_question_never_goes_to_the_web(chat_env):
     body = TestClient(app).post("/api/chat/", json={"query": "Why were the readings repeated?", "document_id": doc_id},
                                 headers=H).text
     assert "⟦web" not in body and looked == []
+
+
+def test_the_chat_sends_only_the_missing_part_to_the_web(chat_env):
+    chat, doc_id, looked, mp = chat_env
+    mp.setattr(chat, "stream_response", lambda m, t: iter(["Sam Doyle will compare the old and new leases [1]. ",
+                                                           "The document does not mention a Wi-Fi password."]))
+    body = TestClient(app).post("/api/chat/", json={"query": "Who is Sam and what is the Wi-Fi password?", "document_id": doc_id},
+                                headers=H).text
+    assert looked == [("What is the Wi-Fi password?", "what is the Wi-Fi password", False)] and "⟦web" in body
 
 
 def test_the_settings_switch_turns_the_web_off(chat_env):

@@ -420,6 +420,12 @@ def answer(question: str, web: list[dict], doc: list[dict], *, partial: bool = F
 # ── When to look ─────────────────────────────────────────────────────────
 
 _ANSWER_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9*\"'(])|\n+")
+_FACT = re.compile(r"\[\d{1,2}\]|【\d")          # a sentence that cites a passage
+
+
+def plain(text: str) -> str:
+    """An answer without bold marks and curly apostrophes: "do **not**" and "doesn\u2019t" are admissions too."""
+    return re.sub(r"\*\*", "", text.replace("\u2019", "'"))
 
 
 def gap(question: str, doc_answer: str, coverage_json: str | None = None) -> tuple[str, bool] | None:
@@ -437,13 +443,45 @@ def gap(question: str, doc_answer: str, coverage_json: str | None = None) -> tup
     from services.followups import _is_refusal
     from services.language import REFUSALS as LOCAL_REFUSALS
 
+    doc_answer = plain(doc_answer)
+    sents = [s.strip() for s in _ANSWER_SENT.split(doc_answer) if len(s.split()) >= 3]
     if _is_refusal(doc_answer):
-        return question, False
-    sents = [s.strip() for s in _ANSWER_SENT.split(plain(doc_answer)) if len(s.split()) >= 3]
+        # "The rent is $4,650 [1]. The document doesn't say when it's due." is short, but it isn't a refusal
+        return question, any(_FACT.search(s) and not (SILENT.search(s) or _is_refusal(s)) for s in sents)
     silent = [s for s in sents if SILENT.search(s) or any(r in s.lower() for r in LOCAL_REFUSALS)]
     if not silent:
         return None
     return question, len(silent) < len(sents)               # only admissions: nothing was answered
+
+
+def found_nothing(question: str, doc_answer: str) -> bool:
+    """The answer says, from start to end, that the documents don't have it."""
+    g = gap(question, doc_answer)
+    return bool(g) and g[1] is False
+
+
+_POINTS_BACK = re.compile(r"\b(?:it|its|they|their|them|he|she|his|her|him|that|this|those|these|there|one|ones|same)\b", re.I)
+
+
+def narrow(question: str, search_text: str, doc_answer: str) -> tuple[str, str, bool]:
+    """
+    A partial answer's lookup, cut down to the part that's missing: (what to ask, what to search for, partial).
+    Unchanged when the part can't be told (services/coverage.py), and only worded tighter when the part leans on the
+    rest ("how fast did it grow?" means nothing on its own).
+    """
+    from services import coverage
+
+    try:
+        parts = [p["part"] for p in coverage.coverage(question, doc_answer) or [] if p["status"] == "not_covered"]
+    except Exception:  # noqa: BLE001  (knowing the part is a bonus; never break a lookup for it)
+        logger.exception("could not tell which part is missing")
+        parts = []
+    if not parts:
+        return question, search_text, True
+    part = " and ".join(parts)
+    if _POINTS_BACK.search(part):
+        return f"{question}\nThe rest is answered already. Answer only this part: {part}?", search_text, True
+    return f"{part[0].upper()}{part[1:]}?", part, False
 
 
 def lookup(question: str, search_text: str, doc_chunks: list[dict], *, partial: bool, extra_rules: str = "",

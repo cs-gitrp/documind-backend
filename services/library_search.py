@@ -10,10 +10,60 @@ reranker and the real ones back afterwards. Every passage keeps its document id 
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
+from itertools import zip_longest
 
 logger = logging.getLogger(__name__)
 PER_DOC = 12         # candidates each document contributes to the pool (6 lost the evidence passage: 89.6% vs 97.9%
 #                      single-document, 7-doc library eval 9 Dec; 12/60 -> 95.8% for ~0.6 s, evals/workspace)
+MAX_PARTS, PER_PART = 3, 3
+FLOOR = 0.2          # = followups.MIN_RERANK: a best passage below this may or may not answer the question
+
+
+@dataclass
+class Found:
+    chunks: list[dict]
+    weak: bool          # no passage clearly answers it: only the answer model can tell, so let it read them
+    dated: bool         # the question collects dates, and these passages give them (add date_passages.note)
+
+
+def _strong(chunks: list[dict]) -> list[dict]:
+    return [c for c in chunks if float(c.get("rerank_score", 0)) >= FLOOR]
+
+
+def _by_part(docs: list, query: str, chunks: list[dict]) -> list[dict]:
+    """
+    "How do I descale it, and where is glass collected?": no passage answers both, so each scores about 0 for the whole
+    (0.08) and 0.9 or more for its own half. The best passages of each part first, in turn, then the ones for the whole.
+    """
+    from services.coverage import split_parts
+
+    parts = split_parts(query)[:MAX_PARTS]
+    if len(parts) < 2:
+        return chunks
+    each = [search(docs, p, top_k=PER_PART) for p in parts]
+    out, seen = [], set()
+    for c in [c for rank in zip_longest(*each) for c in rank if c] + chunks:
+        if (c["doc_id"], c["chunk_id"]) not in seen:
+            seen.add((c["doc_id"], c["chunk_id"]))
+            out.append(c)
+    return out[:max(len(chunks), PER_PART * len(parts))]
+
+
+def gather(docs: list, query: str, top_k: int = 5) -> Found:
+    """The passages to answer a question over several documents from."""
+    from services import date_passages
+
+    chunks = search(docs, query, top_k=top_k, widen=FLOOR) if docs else []
+    strong = _strong(chunks)
+    if chunks and not strong:
+        chunks = _by_part(docs, query, chunks)
+        strong = _strong(chunks)
+    dates = date_passages.find(docs, query) if date_passages.wanted(query) else []
+    if dates:
+        have = {(c["doc_id"], c["chunk_id"]) for c in dates}
+        return Found(dates + [c for c in strong if (c["doc_id"], c["chunk_id"]) not in have], not strong, True)
+    return Found(chunks, bool(chunks) and not strong, False)
 POOL_MAX = 60        # the reranker scores at most this many passages (one pair at a time, ~45 ms each)
 
 

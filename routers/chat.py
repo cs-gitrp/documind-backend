@@ -858,6 +858,11 @@ def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks:
     if not (final and final != UNAVAILABLE):
         return "", None
     found = web_lookup.gap(question, final, cov)
+    partial = found[1] if found else True
+    ask, look_up = question, turn.search
+    if found and partial and turn.language == "en":
+        # "Who is Sam, and what is X?" with only X missing: asked in full, the web answered with some other Sam
+        ask, look_up, partial = web_lookup.narrow(question, turn.search, final)
     rules = [LEVEL_RULES[turn.level]] if turn.level in LEVEL_RULES else []
     if turn.language != "en":
         from services.language import rule as language_rule
@@ -870,7 +875,7 @@ def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks:
         origin = "notion" if apps == ["notion"] else "apps"
         yield f"\n⟦web {_dumps({'status': 'searching', 'origin': origin})}⟧\n"
         try:
-            res = apps_search.lookup(owner, question, turn.search, doc_chunks, partial=found[1] if found else True,
+            res = apps_search.lookup(owner, ask, look_up, doc_chunks, partial=partial,
                                      extra_rules="\n".join(rules), doc_answer=final)
         except Exception:  # noqa: BLE001  (connected apps are extra; never break an answer for them)
             logger.exception("connected apps lookup failed")
@@ -887,12 +892,11 @@ def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks:
             return "", None
     if not (req.web and web_lookup.enabled() and found):
         return "", None
-    _, partial = found
     yield f"\n⟦web {_dumps({'status': 'searching'})}⟧\n"
     try:
         # Only the question leaves the server: the standalone search text (follow-ups resolved, Hindi translated).
         # A partial answer goes to the model (not to the search provider) so it explains only what's missing.
-        res = web_lookup.lookup(question, turn.search, doc_chunks, partial=partial, extra_rules="\n".join(rules),
+        res = web_lookup.lookup(ask, look_up, doc_chunks, partial=partial, extra_rules="\n".join(rules),
                                 doc_answer=final)
     except Exception:  # noqa: BLE001  (the web is extra; never break an answer for it)
         logger.exception("web lookup failed")
@@ -904,12 +908,6 @@ def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks:
     yield f"\n⟦web {_dumps(payload)}⟧\n"
     yield text
     return text, payload
-
-
-def _found_nothing(question: str, answer: str) -> bool:
-    """The answer says, from start to end, that the documents don't have it."""
-    gap = web_lookup.gap(question, answer)
-    return bool(gap) and gap[1] is False
 
 
 def _brief_ready(db: Session, doc: Document) -> bool:
@@ -1133,7 +1131,6 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
 
     from services.connectors import apps_search
     from services.conversation import library_smalltalk_reply
-    from services.followups import MIN_RERANK
 
     apps = apps_search.ready_apps(owner) if req.notion else []
     if turn.smalltalk:
@@ -1231,18 +1228,11 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
     open_chat = not chosen
     to_apps = open_chat and bool(apps) and apps_search.mentions_app(question)
     chunks: list[dict] = []
-    dated: list[dict] = []
-    weak = False
+    weak = dated = False
     if not to_apps:
-        docs = library_docs()
-        chunks = library_search.search(docs, search, top_k=top_k, widen=MIN_RERANK) if docs else []
-        weak = open_chat and bool(chunks) and max(float(c.get("rerank_score", 0)) for c in chunks) < MIN_RERANK
-        dated = date_passages.find(docs, search) if date_passages.wanted(search) else []
-        if dated:
-            have = {(c["doc_id"], c["chunk_id"]) for c in dated}
-            chunks = dated + [c for c in chunks if float(c.get("rerank_score", 0)) >= MIN_RERANK
-                              and (c["doc_id"], c["chunk_id"]) not in have]
-        elif weak and turn.visual:
+        found = library_search.gather(library_docs(), search, top_k=top_k)
+        chunks, dated, weak = found.chunks, found.dated, open_chat and found.weak
+        if weak and turn.visual and not dated:
             chunks = []                                       # nothing to draw from
     if date_passages.personal(question) or date_passages.personal(search):
         req.web = False                                       # "my deadlines" aren't on the web; someone else's are
@@ -1286,12 +1276,12 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
                         yield piece
                         continue
                     held += piece
-                    if len(held) > HOLD and not _found_nothing(question, held):
+                    if len(held) > HOLD and not web_lookup.found_nothing(question, held):
                         yield held
                         held = None
                 final = guarded.report["text"]
                 if held is not None:
-                    answered = not _found_nothing(question, final)
+                    answered = not web_lookup.found_nothing(question, final)
                     if answered:
                         yield held
             except AllProvidersFailed as e:
