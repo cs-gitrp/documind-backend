@@ -263,7 +263,7 @@ def searched(monkeypatch):
 
     seen = []
 
-    def search(docs, q, top_k=5):
+    def search(docs, q, top_k=5, **kw):
         seen.append({d.filename for d in docs})
         return [{"chunk": "Rent is due on the fifth.", "page": 1, "chunk_id": 0, "doc_id": d.id, "doc_name": d.filename,
                  "rrf_score": 0.5, "rerank_score": 0.9} for d in docs]

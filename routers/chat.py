@@ -37,6 +37,7 @@ from services import (  # some modules register their feature flags at startup
     admission,
     answer_cache,
     coverage,
+    date_passages,
     extraction,
     features,
     followups,
@@ -905,6 +906,12 @@ def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks:
     return text, payload
 
 
+def _found_nothing(question: str, answer: str) -> bool:
+    """The answer says, from start to end, that the documents don't have it."""
+    gap = web_lookup.gap(question, answer)
+    return bool(gap) and gap[1] is False
+
+
 def _brief_ready(db: Session, doc: Document) -> bool:
     from services import artifacts
 
@@ -1050,6 +1057,7 @@ def delete_session(
 LIBRARY_EMPTY = "I cannot find this information in your documents."
 LIBRARY_NOWHERE = "I cannot find this information in your documents or your connected apps."
 MAX_LIBRARY_DOCS = 30
+HOLD = 240          # characters of an answer from a weak match held back: every "I cannot find this" shows itself by then
 
 
 COLLECTION = "collection:"          # ChatSession.sources for a chat over a collection (2.1)
@@ -1216,16 +1224,28 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
 
     question, search = turn.question, turn.search
     # A chat with no document chosen: a question aimed at a connected app goes straight to the apps (no document
-    # search, no "not in your documents" line first); otherwise the library is searched, and when nothing in it is
-    # relevant enough the document answer (and its model call) is skipped for the apps and then the web.
+    # search, no "not in your documents" line first); otherwise the library is searched. A weak match is read by the
+    # answer model too, quietly: if it finds nothing there, the apps and then the web take over as if it hadn't been
+    # asked. (The reranker's score alone used to decide, and it hid most answers to broad questions; see
+    # library_search.search.) Questions that collect dates find their passages by the dates in them.
     open_chat = not chosen
     to_apps = open_chat and bool(apps) and apps_search.mentions_app(question)
     chunks: list[dict] = []
+    dated: list[dict] = []
+    weak = False
     if not to_apps:
         docs = library_docs()
-        chunks = library_search.search(docs, search, top_k=top_k) if docs else []
-        if open_chat and chunks and max(float(c.get("rerank_score", 0)) for c in chunks) < MIN_RERANK:
-            chunks = []                                       # nothing relevant: don't spend a model call saying so
+        chunks = library_search.search(docs, search, top_k=top_k, widen=MIN_RERANK) if docs else []
+        weak = open_chat and bool(chunks) and max(float(c.get("rerank_score", 0)) for c in chunks) < MIN_RERANK
+        dated = date_passages.find(docs, search) if date_passages.wanted(search) else []
+        if dated:
+            have = {(c["doc_id"], c["chunk_id"]) for c in dated}
+            chunks = dated + [c for c in chunks if float(c.get("rerank_score", 0)) >= MIN_RERANK
+                              and (c["doc_id"], c["chunk_id"]) not in have]
+        elif weak and turn.visual:
+            chunks = []                                       # nothing to draw from
+    if date_passages.personal(question) or date_passages.personal(search):
+        req.web = False                                       # "my deadlines" aren't on the web; someone else's are
     sources = [
         {"chunk_id": c["chunk_id"], "page": c["page"], "doc_id": c["doc_id"], "filename": c["doc_name"],
          "score": round(c.get("rerank_score", c.get("rrf_score", 0)), 4), "rrf_score": round(c.get("rrf_score", 0), 4),
@@ -1234,6 +1254,7 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
     ]
 
     def generate():
+        answered = bool(chunks)
         if chunks and turn.visual and features.enabled("visual_answers"):
             from services.injection import guard_output
 
@@ -1254,17 +1275,33 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
             asked = question
             if about.docs:                                    # only the answer step: a web lookup never sees file names
                 asked += "\n(They mean the document " + " and ".join(f"“{d.filename}”" for d in about.docs[:3]) + ".)"
+            if dated:
+                asked += date_passages.note()
             messages, fence = build_messages(asked, chunks, response_mode, turn=turn)
             guarded = GuardedStream(stream_response(messages, temperature), chunks, fence)
+            held = "" if weak else None                       # a weak match: nothing shows until it's clearly an answer
             try:
-                yield from guarded
+                for piece in guarded:
+                    if held is None:
+                        yield piece
+                        continue
+                    held += piece
+                    if len(held) > HOLD and not _found_nothing(question, held):
+                        yield held
+                        held = None
                 final = guarded.report["text"]
+                if held is not None:
+                    answered = not _found_nothing(question, final)
+                    if answered:
+                        yield held
             except AllProvidersFailed as e:
                 logger.error("answer failed: %s", e)
                 final = UNAVAILABLE
-                yield f"\n{UNAVAILABLE}"
-            if guarded.report and guarded.needs_notice:
+                yield f"{held or ''}\n{UNAVAILABLE}"
+            if answered and guarded.report and guarded.needs_notice:
                 yield f"\n⟦guard {_dumps(guarded.notice())}⟧\n"
+        if answered:
+            pass
         elif open_chat:
             # nothing relevant in the library (or the question is for an app): straight to the apps, then the web,
             # with no "not in your documents" line first; that line shows only if they find nothing either

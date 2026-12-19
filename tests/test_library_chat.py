@@ -120,12 +120,87 @@ def elsewhere(monkeypatch):
     return calls
 
 
-def test_a_weak_library_match_skips_the_document_answer(library, elsewhere, monkeypatch):
-    monkeypatch.setattr("services.retrieval._rerank", lambda q, cands, top_k: [{**c, "rerank_score": 0.05} for c in cands][:top_k])
+REAL_GAP = chat.web_lookup.gap
+
+
+def _weak(monkeypatch, says: str):
+    """Every passage scores about 0 (as it does for a broad question), and the answer model says this."""
+    monkeypatch.setattr("services.retrieval._rerank", lambda q, cands, top_k: [{**c, "rerank_score": 0.01} for c in cands][:top_k])
+    monkeypatch.setattr(chat, "stream_response", lambda m, t: iter(w + " " for w in says.split(" ")))
+    monkeypatch.setattr(chat.web_lookup, "gap", REAL_GAP)
+
+
+def test_a_weak_match_the_documents_dont_answer_goes_on_without_saying_so(library, elsewhere, monkeypatch):
+    _weak(monkeypatch, "I cannot find this information in the provided document.")
     answer, _, sources = _ask(library["owner"], {"query": "When is the budget review?"})
-    assert library["prompts"] == []                                    # no model call to say "not in your documents"
-    assert chat.LIBRARY_EMPTY not in answer and "budget review is on Tuesday" in answer and sources == []
+    assert "cannot find" not in answer and "budget review is on Tuesday" in answer and sources == []
     assert elsewhere[0]["chunks"] == []
+
+
+@pytest.mark.parametrize("says", ["Sixty days [1].", "The tenant gives sixty days of notice [1], and rent is due on the first [2]. " * 5])
+def test_a_weak_match_the_documents_do_answer_is_shown(library, elsewhere, monkeypatch, says):
+    """11 Dec: a low rerank score alone hid the answers to most broad questions, and the web answered instead."""
+    _weak(monkeypatch, says)
+    answer, _, sources = _ask(library["owner"], {"query": "What are they supposed to do?"})
+    assert answer.startswith(says.strip()) and len(sources) == 4                    # every closest passage was read
+    assert elsewhere[0]["final"].startswith(says.strip())                           # the answer, not "nothing found"
+
+
+def test_a_weak_match_is_not_drawn(library, elsewhere, monkeypatch):
+    from services import intent
+
+    _weak(monkeypatch, "x")
+    monkeypatch.setattr(intent, "classify", lambda text: intent.Intent("visual", 0.9, "model", 1.0))
+    _, _, sources = _ask(library["owner"], {"query": "draw a diagram of photosynthesis", "mode": "auto"})
+    assert sources == [] and elsewhere[0]["chunks"] == []
+
+
+# ── "Which deadlines do I have?" ──
+
+DATED = ["Quiz on Friday 18 December. Hand in the lab report by Monday 4 January.", "Cells have walls.", "The final exam is on 26 March."]
+
+
+def test_deadlines_are_found_by_their_dates(library, monkeypatch):
+    _weak(monkeypatch, "Quiz on 18 December [1].")
+    monkeypatch.setattr("services.retrieval._load_index_and_meta", lambda doc_id: (None, {"chunks": DATED, "pages": [1, 1, 2]}))
+    prompts: list = []
+    monkeypatch.setattr(chat, "stream_response", lambda m, t: prompts.append(json.dumps(m)) or iter(["Quiz on 18 December [1]."]))
+    seen: list = []
+    monkeypatch.setattr(chat, "_web_part", lambda req, *a, **k: seen.append(req.web) or _nothing())
+    answer, _, sources = _ask(library["owner"], {"query": "Which deadlines do I have in December and January?"})
+    assert "18 December" in answer and [s["text"] for s in sources] == [DATED[0]] * 2            # one per document, March left out
+    assert "Today is" in prompts[0] and "Cells have walls" not in prompts[0]
+    assert seen == [False]                                                           # their own deadlines aren't on the web
+
+
+def _nothing():
+    """A web step that finds nothing."""
+    yield from ()
+    return "", None
+
+
+@pytest.mark.parametrize("q,asks", [
+    ("Which deadlines do I have in December and January?", True), ("What important dates are coming up?", True),
+    ("What's due this week?", True), ("list all the dates in these files", True), ("When is my exam?", True),
+    ("When is the rent due?", False), ("How much notice must I give?", False), ("What is the capital of Peru?", False),
+])
+def test_which_questions_collect_dates(q, asks):
+    from services import date_passages
+
+    assert date_passages.wanted(q) is asks
+
+
+def test_dates_and_months_are_read():
+    from datetime import date
+
+    from services import date_passages as dp
+
+    assert dp.months_asked("what is due in Dec and January?") == {12, 1} and dp.months_asked("may I see my deadlines?") == set()
+    assert dp.months_asked("anything due next month?", date(2026, 12, 11)) == {1}
+    assert dp.score("Submit the form by 2026-12-18.", {12}) == 1 and dp.score("Submit the form by 2026-12-18.", {1}) == 0
+    assert dp.score("The lease must be renewed before 31 January.", {1}) == 1
+    assert dp.score("The house was painted in May.", set()) == 0 and dp.score("It may be done by 3 people.", set()) == 0
+    assert not dp.personal("What are the UCAS deadlines?") and dp.personal("what are my deadlines?")
 
 
 def test_a_question_for_an_app_goes_straight_to_the_apps(library, elsewhere, monkeypatch):

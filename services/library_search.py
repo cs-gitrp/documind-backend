@@ -17,8 +17,14 @@ PER_DOC = 12         # candidates each document contributes to the pool (6 lost 
 POOL_MAX = 60        # the reranker scores at most this many passages (one pair at a time, ~45 ms each)
 
 
-def search(docs: list, query: str, top_k: int = 5) -> list[dict]:
-    """The top_k passages across these documents for the query: chunk dicts with doc_id and doc_name."""
+def search(docs: list, query: str, top_k: int = 5, widen: float = 0.0) -> list[dict]:
+    """
+    The top_k passages across these documents for the query: chunk dicts with doc_id and doc_name.
+
+    widen: when even the best passage reranks below this, the closest passages by meaning are added. The reranker was
+    trained on factual questions and gives every passage about 0 for a broad one ("what does Sam have to do?"), so its
+    order there is noise (11 Dec: 18 of 24 such questions, answerable from the library, had no passage at 0.2).
+    """
     from services.retrieval import _rerank, retrieve_hybrid
 
     pool: list[dict] = []
@@ -43,6 +49,10 @@ def search(docs: list, query: str, top_k: int = 5) -> list[dict]:
     for i, c in enumerate(pool):
         c["orig_chunk_id"], c["chunk_id"] = c["chunk_id"], i
     ranked = _rerank(query, pool, top_k)
+    if max((c.get("rerank_score", 0.0) for c in ranked), default=0.0) < widen:
+        near = sorted((c for c in pool if "dense_rank" in c and not c.get("multilingual")), key=lambda c: c["score"])
+        picked = {id(c) for c in ranked}
+        ranked += [c for c in near[:top_k] if id(c) not in picked]        # score: the L2 distance, smallest first
     for c in ranked:
         c["chunk_id"] = c.pop("orig_chunk_id")
     return ranked
