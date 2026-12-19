@@ -42,6 +42,9 @@ _DUE = re.compile(
     r"\b(?:by|before|until|no later than|due|deadlines?|hand(?:ed)? in|submit\w*|submission|exams?|quiz\w*|tests?|meetings?|launch\w*|"
     r"renew\w*|expir\w*|ends?|ended|ending|starts?|report back|appointments?|pay(?:ment|ments|able)?|return\w*|must|delivery|"
     r"deliver\w*|complete[ds]?|finish\w*|final|moves? to|proof|valid|closes?|closing|reminder|scheduled?|book(?:ed)?)\b", re.I)
+# could there be a date at all? ("may" is nearly always the verb: only next to something a date has). Asked of lowercase.
+_MAYBE = re.compile(r"\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b|\bmay\s+\d|\d{4}-\d\d-\d\d|\d[/.]\d{1,2}[/.]\d\d"
+                    r"|(?:\d\w*|\b(?:by|before|until|in|of|each|every|from|to|through|late|early|mid))[\s-]+may\b")
 NEAR = 110             # characters either side of a date in which a "due" word counts
 
 
@@ -88,15 +91,20 @@ def months_asked(question: str, today: date | None = None) -> set[int]:
 
 def score(text: str, months: set[int]) -> int:
     """How many dates about something due this passage gives (in those months, if any are named)."""
-    seen = set()
-    for pos, month in _months(text):
-        if (not months or month in months) and _DUE.search(text[max(0, pos - NEAR):pos + NEAR]):
-            seen.add((pos // 12, month))                     # "Monday 4 January" matches more than one pattern
-    return len(seen)
+    return sum(not months or month in months for _, month in _due(text))
+
+
+def _due(text: str) -> set[tuple[int, int]]:
+    """(about where, month) of each date about something due."""
+    if not _MAYBE.search(text.lower()):                              # most passages: the close look below is slow
+        return set()
+    return {(pos // 12, month) for pos, month in _months(text)      # "Monday 4 January" matches more than one pattern
+            if _DUE.search(text[max(0, pos - NEAR):pos + NEAR])}
 
 
 def find(docs: list, question: str, today: date | None = None) -> list[dict]:
     """The passages across these documents that give dates, most dates first, shaped like search results."""
+    from services.index_cache import Meta
     from services.retrieval import _load_index_and_meta
 
     months, found = months_asked(question, today), []
@@ -106,8 +114,14 @@ def find(docs: list, question: str, today: date | None = None) -> list[dict]:
         except (FileNotFoundError, ValueError, RuntimeError):
             continue
         pages, mine = meta.get("pages") or [], []
-        for i, text in enumerate(meta.get("chunks") or []):
-            n = score(text, months)
+        chunks = meta.get("chunks") or []
+        due = getattr(meta, "dates", None)
+        if due is None:
+            due = [_due(text) for text in chunks]
+            if isinstance(meta, Meta):
+                meta.dates = due
+        for i, text in enumerate(chunks):
+            n = sum(not months or month in months for _, month in due[i])
             if n:
                 mine.append({"chunk": text, "chunk_id": i, "page": pages[i] if i < len(pages) else 1, "doc_id": d.id,
                              "doc_name": d.filename, "dates": n, "rerank_score": 0.0, "rrf_score": 0.0})

@@ -37,6 +37,7 @@ def _snippet(text: str, query: str) -> str:
 
 def search(docs: list, query: str, limit: int = 10) -> dict:
     """{"results": [{doc_id, doc_name, page, chunk_id, snippet, score}], "searched": n, "ms": t}."""
+    from services.library_search import pick
     from services.retrieval import _rerank, retrieve_hybrid
 
     t0 = time.perf_counter()
@@ -50,8 +51,7 @@ def search(docs: list, query: str, limit: int = 10) -> dict:
             logger.exception("passage search skipped %s", d.id)
             continue
         pool += [{**c, "doc_id": d.id, "doc_name": d.filename} for c in found]
-    pool.sort(key=lambda c: -c.get("rrf_score", 0))
-    pool = pool[:POOL]
+    pool = pick(pool, POOL)
     for i, c in enumerate(pool):                       # chunk ids repeat across documents: unique ids for the reranker
         c["orig_chunk_id"], c["chunk_id"] = c["chunk_id"], i
     ranked = _rerank(query, pool, min(limit, len(pool))) if pool else []

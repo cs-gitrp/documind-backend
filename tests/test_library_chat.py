@@ -154,7 +154,7 @@ def test_each_part_of_a_question_is_searched_for_itself(monkeypatch):
 
     asked: list = []
 
-    def search(docs, q, top_k=5, widen=0.0):
+    def search(docs, q, top_k=5, widen=0.0, most=40):
         asked.append(q)
         return {"How do I descale it": [passage(7, 0.99), passage(1, 0.0)], "where is glass collected": [passage(9, 0.9)]}.get(
             q, [passage(1, 0.08), passage(2, 0.0)])

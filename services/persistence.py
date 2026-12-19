@@ -313,6 +313,9 @@ def delete_files(doc_id: str) -> None:
         Path(UPLOAD_DIR, f"{doc_id}.{ext}").unlink(missing_ok=True)
     for suffix in (".index", "_meta.json"):
         Path(INDEX_DIR, f"{doc_id}{suffix}").unlink(missing_ok=True)
+    from services import index_cache
+
+    index_cache.forget(doc_id)
     # Artifact files are named "<doc_id>__<kind>__<artifact_id>.<ext>" (services/artifacts.py).
     for p in Path(ARTIFACT_DIR).glob(f"{doc_id}__*") if Path(ARTIFACT_DIR).exists() else []:
         p.unlink(missing_ok=True)
