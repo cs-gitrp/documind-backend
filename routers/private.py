@@ -26,7 +26,6 @@ router = APIRouter(prefix="/api/private", tags=["private"])
 features.register("private_mode", default=True)
 
 TOP_K = 5
-MIN_RERANK = 0.2         # = followups.MIN_RERANK: below this nothing in the documents answers the question
 
 
 class ContextRequest(BaseModel):
@@ -38,7 +37,7 @@ class ContextRequest(BaseModel):
 
 @router.post("/context")
 def context(req: ContextRequest, request: Request, x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
-    from services import library_search, rag_settings
+    from services import date_passages, library_search, rag_settings
     from services.llm import build_messages
     from services.retrieval import retrieve_hybrid
 
@@ -54,7 +53,7 @@ def context(req: ContextRequest, request: Request, x_client_id: str | None = Hea
             chunks = [{**c, "doc_id": doc.id, "doc_name": doc.filename} for c in retrieve_hybrid(doc.id, req.query, top_k=TOP_K)]
         except FileNotFoundError:
             raise HTTPException(404, "Document index not found. Please re-upload.") from None
-        library = False
+        library = dated = False
     else:
         if req.collection_id:
             from services import access, collections
@@ -66,15 +65,16 @@ def context(req: ContextRequest, request: Request, x_client_id: str | None = Hea
             chosen = docs.filter(Document.id.in_(req.document_ids)).all()
         else:                                        # the whole library: this person's own (and samples), never a teammate's
             chosen = db.query(Document).filter(visible_to(x_client_id), Document.status == "indexed").all()
-        chunks = library_search.search(chosen, req.query, top_k=TOP_K) if chosen else []
-        library = True
-        if chunks and max(float(c.get("rerank_score", 0)) for c in chunks) < MIN_RERANK:
-            chunks = []
+        # a weak match is sent too: the model in the browser reads it and says if it isn't there. The reranker's score
+        # alone used to decide, and it hid the answers to most broad questions (services/library_search.py).
+        found = library_search.gather(chosen, req.query, top_k=TOP_K)
+        chunks, library, dated = found.chunks, True, found.dated
     response_mode = rag_settings.effective(db, x_client_id)["response_mode"]
     db.commit()
     if not chunks:
         return {"messages": None, "sources": []}
-    messages, _ = build_messages(req.query, chunks, response_mode)
+    asked = req.query + (date_passages.note(req.query) if dated else "")
+    messages, _ = build_messages(asked, chunks, response_mode)
     sources = [
         {
             # float()/int(): the reranker's scores are numpy float32, which the JSON encoder refuses

@@ -86,7 +86,9 @@ def _state(owner: str | None, c) -> dict:
 def catalogue(x_client_id: str | None = Header(None)):
     from services import telegram
 
-    shown = [c for c in connectors.CATALOG if c.id != "telegram" or telegram.enabled()]      # only where there is a bot
+    ready = connectors.features.enabled("assistant_sign_in")
+    shown = [c for c in connectors.CATALOG if (c.id != "telegram" or telegram.enabled())      # only where there is a bot
+             and not (ready and c.id in connectors.SIGN_IN_APPS)]                             # then they're under "assistants"
     return {"available": _available(), "connectors": [{**connectors.describe(c), **_state(x_client_id, c)} for c in shown]}
 
 

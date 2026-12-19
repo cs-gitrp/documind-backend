@@ -548,3 +548,20 @@ def test_update_from_notion_reindexes_only_when_the_page_changed(fake_as, notion
     assert client.post(f"/api/connectors/notion/refresh/{doc_id}", headers={"X-Client-Id": "someone-else"}).status_code in (404, 409)
     acts = [a["summary"] for a in client.get("/api/connectors/notion/activity", headers=h).json()["activity"]]
     assert any(a.startswith("Updated “Lease notes”") for a in acts)
+
+
+def test_claude_and_chatgpt_are_planned_until_the_owner_has_set_them_up(monkeypatch):
+    def seen():
+        got = client.get("/api/connectors", headers={"X-Client-Id": "x"}).json()["connectors"]
+        return {c["id"]: c["status"] for c in got if c["id"] in ("claude", "chatgpt")}
+
+    assert seen() == {"claude": "planned", "chatgpt": "planned"}
+    monkeypatch.setenv("FEATURE_ASSISTANT_SIGN_IN", "1")
+    assert seen() == {}
+
+
+def test_the_web_app_is_told_how_long_documents_are_kept(monkeypatch):
+    monkeypatch.setenv("DOCUMIND_BACKGROUND", "1")
+    assert client.get("/api/features").json()["retention_days"] == 7
+    monkeypatch.setenv("DOCUMIND_BACKGROUND", "0")
+    assert client.get("/api/features").json()["retention_days"] is None

@@ -254,6 +254,11 @@ def sync() -> int:
     return len(ops)
 
 
+def keeps_for() -> int | None:
+    """How many days a document is kept, so the web app can say so; None where nothing is ever pruned (local runs)."""
+    return RETENTION_DAYS if os.getenv("DOCUMIND_BACKGROUND", "1") != "0" else None
+
+
 def prune(now: datetime.datetime | None = None) -> dict:
     """Delete visitors' documents and chats older than RETENTION_DAYS (demo documents are kept)."""
     from models.database import (
