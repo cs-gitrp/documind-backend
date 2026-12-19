@@ -1160,8 +1160,12 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
 
     def library_docs() -> list[Document]:
         q = db.query(Document).filter(readable_by(owner), Document.status == "indexed")
-        q = q.filter(Document.id.in_(chosen)) if chosen else q.filter(Document.client_id == owner)
-        return q.order_by(Document.upload_date.desc()).limit(MAX_LIBRARY_DOCS).all()
+        newest = Document.upload_date.desc()
+        if chosen:
+            return q.filter(Document.id.in_(chosen)).order_by(newest).limit(MAX_LIBRARY_DOCS).all()
+        own = q.filter(Document.client_id == owner).order_by(newest).limit(MAX_LIBRARY_DOCS).all()
+        # a newcomer's library is the samples; once they have a document of their own, those stay out of its answers
+        return own or q.filter(visible_to(owner)).order_by(newest).limit(MAX_LIBRARY_DOCS).all()
 
     # Visuals 2 across the library: a diagram draws on every document (each citation names its document); a page or
     # picture is made from the one document that best matches what it's about, and the reply says which.

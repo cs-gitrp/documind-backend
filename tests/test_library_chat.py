@@ -256,3 +256,28 @@ def test_an_empty_or_unknown_collection_never_falls_back_to_the_whole_library(li
     assert r.status_code == 404
     other = _collection(str(uuid.uuid4()), [])
     assert client.post("/api/chat/", json={"query": "x", "collection_id": other}, headers={"X-Client-Id": owner}).status_code == 404
+
+
+def test_a_newcomer_is_answered_from_the_samples(monkeypatch):
+    """No documents of their own yet: the samples are the library. With one of their own, samples stay out."""
+    from services import library_search
+    from services.demo import DEMO_CLIENT
+
+    sample, mine, owner = str(uuid.uuid4()), str(uuid.uuid4()), str(uuid.uuid4())
+    looked_in: list = []
+    monkeypatch.setattr(library_search, "search", lambda docs, q, **k: looked_in.append({d.id for d in docs}) or [])
+    monkeypatch.setattr(chat.web_lookup, "gap", lambda *a, **k: None)
+    db = SessionLocal()
+    try:
+        db.add(Document(id=sample, filename="sample.txt", file_type="txt", status="indexed", client_id=DEMO_CLIENT))
+        db.commit()
+        _ask(owner, {"query": "What was the revenue in the third quarter?"})
+        assert sample in looked_in[-1]
+        db.add(Document(id=mine, filename="mine.pdf", file_type="pdf", status="indexed", client_id=owner))
+        db.commit()
+        _ask(owner, {"query": "What was the revenue in the third quarter?"})
+        assert looked_in[-1] == {mine}
+    finally:
+        db.query(Document).filter(Document.id.in_([sample, mine])).delete()
+        db.commit()
+        db.close()
