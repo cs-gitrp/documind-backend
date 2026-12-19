@@ -4,7 +4,7 @@
       {
         "ask": "layers",
         "built": false,
-        "secs": 0.9
+        "secs": 2.4
       },
       {
         "ask": "tree",
@@ -14,125 +14,319 @@
       {
         "ask": "mindmap",
         "built": false,
-        "secs": 0.9
+        "secs": 1.4
       },
       {
         "ask": "columns",
-        "built": false,
-        "secs": 1.0
+        "built": true,
+        "layout": "columns",
+        "groups": 2,
+        "boxes": 9,
+        "links": 1,
+        "left_out": 0,
+        "judged": 6,
+        "supported": 1.0,
+        "secs": 1.8,
+        "revised": false
       }
     ],
     "nist-csf-2.0.pdf": [
       {
         "ask": "layers",
-        "built": false,
-        "secs": 1.1
+        "built": true,
+        "layout": "layers",
+        "groups": 3,
+        "boxes": 7,
+        "links": 2,
+        "left_out": 4,
+        "judged": 6,
+        "supported": 1.0,
+        "secs": 2.0,
+        "revised": false
       },
       {
         "ask": "tree",
-        "built": false,
-        "secs": 0.9
+        "built": true,
+        "layout": "tree",
+        "groups": 5,
+        "boxes": 19,
+        "links": 0,
+        "left_out": 2,
+        "judged": 6,
+        "supported": 1.0,
+        "secs": 3.6,
+        "revised": false
       },
       {
         "ask": "mindmap",
         "built": false,
-        "secs": 1.0
+        "secs": 1.9
       },
       {
         "ask": "columns",
-        "built": false,
-        "secs": 0.9
+        "built": true,
+        "layout": "columns",
+        "groups": 3,
+        "boxes": 5,
+        "links": 4,
+        "left_out": 1,
+        "judged": 6,
+        "supported": 1.0,
+        "secs": 1.9,
+        "revised": false
+      },
+      {
+        "ask": "edit",
+        "built": true,
+        "layout": "layers",
+        "groups": 3,
+        "boxes": 9,
+        "links": 2,
+        "left_out": 1,
+        "judged": 6,
+        "supported": 1.0,
+        "secs": 2.3,
+        "revised": true
       }
     ],
     "northwind-q3-2026.txt": [
       {
         "ask": "layers",
-        "built": false,
-        "secs": 0.2
+        "built": true,
+        "layout": "tree",
+        "groups": 2,
+        "boxes": 5,
+        "links": 0,
+        "left_out": 0,
+        "judged": 5,
+        "supported": 1.0,
+        "secs": 0.5,
+        "revised": false
       },
       {
         "ask": "tree",
         "built": false,
-        "secs": 0.2
+        "secs": 1.6
       },
       {
         "ask": "mindmap",
-        "built": false,
-        "secs": 0.2
+        "built": true,
+        "layout": "mindmap",
+        "groups": 1,
+        "boxes": 3,
+        "links": 0,
+        "left_out": 0,
+        "judged": 3,
+        "supported": 1.0,
+        "secs": 1.5,
+        "revised": false
       },
       {
         "ask": "columns",
         "built": false,
-        "secs": 0.2
+        "secs": 0.6
+      },
+      {
+        "ask": "edit",
+        "built": true,
+        "layout": "tree",
+        "groups": 2,
+        "boxes": 5,
+        "links": 0,
+        "left_out": 0,
+        "judged": 5,
+        "supported": 1.0,
+        "secs": 0.9,
+        "revised": true
       }
     ],
     "summary": {
-      "asked": 12,
-      "built": 0,
-      "boxes_median": 0,
-      "links_median": 0,
-      "judged": 0,
+      "asked": 14,
+      "built": 8,
+      "boxes_median": 6.0,
+      "links_median": 0.5,
+      "judged": 43,
       "unjudged": 0,
-      "supported": null,
-      "fully_supported": 0.0,
+      "supported": 1.0,
+      "fully_supported": 1.0,
       "secs_median": null
     },
-    "ran_at": "2026-12-11 11:26"
+    "ran_at": "2026-12-11 22:07"
   },
   "pages": {
     "nist-ai-rmf-1.0.pdf": [
       {
         "ask": "make me an explainer of the AI RMF core",
-        "built": false,
-        "error": "The model didn't return a page. Try again.",
-        "secs": 5.1
+        "built": true,
+        "style": "explainer",
+        "title": "AI RMF Core Explainer",
+        "stats": {
+          "checked": 12,
+          "kept": 8,
+          "dropped_unsupported": 4,
+          "dropped_uncited": 2,
+          "illustration": "off"
+        },
+        "kb": 6.9,
+        "judged": 8,
+        "supported": 0.75,
+        "audit": {
+          "no_external": true,
+          "csp": true,
+          "bridge": true,
+          "no_iframe": true
+        },
+        "secs": 4.9,
+        "models": [
+          "groq:openai/gpt-oss-120b"
+        ]
       },
       {
         "ask": "create an infographic of trustworthy AI characteristics",
-        "built": false,
-        "error": "The model didn't return a page. Try again.",
-        "secs": 4.1
+        "built": true,
+        "style": "infographic",
+        "title": "Trustworthy AI Infographic",
+        "stats": {
+          "checked": 14,
+          "kept": 9,
+          "dropped_unsupported": 5,
+          "dropped_uncited": 0,
+          "illustration": "off"
+        },
+        "kb": 8.8,
+        "judged": 8,
+        "supported": 0.875,
+        "audit": {
+          "no_external": true,
+          "csp": true,
+          "bridge": true,
+          "no_iframe": true
+        },
+        "secs": 2.5,
+        "models": [
+          "groq:openai/gpt-oss-120b"
+        ]
       }
     ],
     "nist-csf-2.0.pdf": [
       {
         "ask": "make me an explainer of the CSF 2.0 functions",
-        "built": false,
-        "error": "The model didn't return a page. Try again.",
-        "secs": 2.0
+        "built": true,
+        "style": "explainer",
+        "title": "CSF 2.0 – One‑Page Explainer",
+        "stats": {
+          "checked": 16,
+          "kept": 12,
+          "dropped_unsupported": 4,
+          "dropped_uncited": 7,
+          "illustration": "off"
+        },
+        "kb": 8.4,
+        "judged": 8,
+        "supported": 1.0,
+        "audit": {
+          "no_external": true,
+          "csp": true,
+          "bridge": true,
+          "no_iframe": true
+        },
+        "secs": 2.7,
+        "models": [
+          "groq:openai/gpt-oss-120b"
+        ]
       },
       {
         "ask": "create an infographic of CSF profiles and tiers",
-        "built": false,
-        "error": "The model didn't return a page. Try again.",
-        "secs": 1.9
+        "built": true,
+        "style": "infographic",
+        "title": "CSF Profiles & Tiers Overview",
+        "stats": {
+          "checked": 16,
+          "kept": 13,
+          "dropped_unsupported": 3,
+          "dropped_uncited": 0,
+          "illustration": "off"
+        },
+        "kb": 8.1,
+        "judged": 8,
+        "supported": 1.0,
+        "audit": {
+          "no_external": true,
+          "csp": true,
+          "bridge": true,
+          "no_iframe": true
+        },
+        "secs": 3.3,
+        "models": [
+          "groq:openai/gpt-oss-120b"
+        ]
       }
     ],
     "northwind-q3-2026.txt": [
       {
         "ask": "make me a report page on Northwind's Q3 results",
-        "built": false,
-        "error": "The model didn't return a page. Try again.",
-        "secs": 0.3
+        "built": true,
+        "style": "report",
+        "title": "Northwind Analytics Q3 2026 Briefing",
+        "stats": {
+          "checked": 29,
+          "kept": 18,
+          "dropped_unsupported": 11,
+          "dropped_uncited": 5,
+          "illustration": "off"
+        },
+        "kb": 9.6,
+        "judged": 8,
+        "supported": 1.0,
+        "audit": {
+          "no_external": true,
+          "csp": true,
+          "bridge": true,
+          "no_iframe": true
+        },
+        "secs": 3.8,
+        "models": [
+          "groq:openai/gpt-oss-120b"
+        ]
       },
       {
         "ask": "create an infographic of Northwind's quarter",
-        "built": false,
-        "error": "The model didn't return a page. Try again.",
-        "secs": 0.2
+        "built": true,
+        "style": "infographic",
+        "title": "Northwind Q3 2026 Review",
+        "stats": {
+          "checked": 8,
+          "kept": 3,
+          "dropped_unsupported": 5,
+          "dropped_uncited": 3,
+          "illustration": "off"
+        },
+        "kb": 4.9,
+        "judged": 3,
+        "supported": 1.0,
+        "audit": {
+          "no_external": true,
+          "csp": true,
+          "bridge": true,
+          "no_iframe": true
+        },
+        "secs": 0.6,
+        "models": [
+          "groq:openai/gpt-oss-20b"
+        ]
       }
     ],
     "summary": {
       "asked": 6,
-      "built": 0,
-      "facts_kept_median": 0,
-      "left_out_share": 0.0,
-      "judged": 0,
+      "built": 6,
+      "facts_kept_median": 10.5,
+      "left_out_share": 0.4375,
+      "judged": 43,
       "unjudged": 0,
-      "supported": null,
-      "lockdown_passed": "0/0",
+      "supported": 0.9302,
+      "lockdown_passed": "6/6",
       "secs_median": null
     },
-    "ran_at": "2026-12-11 11:25"
+    "ran_at": "2026-12-11 20:09"
   }
 }
