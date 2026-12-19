@@ -68,7 +68,7 @@ CATALOG: tuple[Connector, ...] = (
     Connector("extension", "Browser extension", "web", "builtin",
               "Add the page, PDF or YouTube video you're on, and ask in a side panel.",
               "The DocuMind extension for Edge, Firefox and Chrome", "The page you're on, only when you click"),
-    Connector("assistants", "Claude Code, Cursor, VS Code", "ai", "builtin",
+    Connector("assistants", "Claude, Cursor, VS Code", "ai", "builtin",
               "Use your library from other AI assistants: they search, cite and fact-check against it.",
               "DocuMind's MCP server, with a key you create here", "Your library, read-only"),
     Connector("telegram", "Telegram", "chat", "builtin",
