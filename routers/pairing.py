@@ -19,6 +19,7 @@ features.register("pairing", default=True)
 
 class Claim(BaseModel):
     code: str
+    library: str | None = None      # the extension's own anonymous library, the first time it pairs: what's in it comes along
 
 
 @router.post("/start")
@@ -36,6 +37,8 @@ def claim(body: Claim, request: Request):
     client_id = pairing.claim(body.code)
     if client_id is None:
         raise HTTPException(404, "That code isn't valid or has expired. Show a new code in DocuMind's Settings.")
+    if body.library:
+        accounts.bring_over(client_id, body.library)
     if accounts.is_account(client_id):
         client_id = accounts.create_link(client_id, "extension")["key"]
     return {"client_id": client_id}
