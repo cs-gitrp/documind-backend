@@ -9,9 +9,9 @@
 [![CI](https://github.com/cs-gitrp/documind-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/cs-gitrp/documind-backend/actions/workflows/ci.yml)
 [![Case study](https://img.shields.io/badge/read-the_case_study-e2552b?style=flat-square)](docs/CASE_STUDY.md)
 
-<img src="docs/media/demo.gif" alt="DocuMind tour: home, library, a cited answer with evidence, the agent verifying its claims, history, benchmarks and MCP setup" width="900">
+<img src="docs/media/demo.gif" alt="A tour of DocuMind: home, the library, a cited answer, collections, connectors, the notebook and the benchmarks" width="900">
 
-<sub>A live tour of every page: a cited answer with its evidence, the agent splitting a two-part question and verifying each claim, history, the benchmarks, and MCP setup.</sub>
+<sub>Home, the library, a cited answer, collections, connectors, the notebook and the benchmarks.</sub>
 
 </div>
 
@@ -41,24 +41,20 @@ defense, tracing and the evaluation suite. The web app is in [documind-ai](https
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/media/chat-rag.png" alt="Cited answer with the evidence rail: where each passage sits in the document"><br><sub>Cited answer with the evidence rail: where each passage sits in the document</sub></td>
-    <td width="50%" valign="top"><img src="docs/media/chat-agent.png" alt="Agent mode: live plan and searches, then a claim-by-claim self-check with quotes"><br><sub>Agent mode: live plan and searches, then a claim-by-claim self-check with quotes</sub></td>
+    <td width="50%" valign="top"><img src="docs/media/answer.png" alt="An answer, with a line from the sentence to the passage it came from"><br><sub>An answer, with a line from the sentence to the passage it came from</sub></td>
+    <td width="50%" valign="top"><img src="docs/media/library.png" alt="The library as a shelf: each book opens to its real first page"><br><sub>The library as a shelf: each book opens to its real first page</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/media/chat-guard.png" alt="Prompt-injection guard: a poisoned document's link disabled, the passage flagged"><br><sub>Prompt-injection guard: a poisoned document's link disabled, the passage flagged</sub></td>
-    <td width="50%" valign="top"><img src="docs/media/settings-mcp.png" alt="Connect Claude, Cursor or VS Code over MCP with copy-ready setup"><br><sub>Connect Claude, Cursor or VS Code over MCP with copy-ready setup</sub></td>
+    <td width="50%" valign="top"><img src="docs/media/collections.png" alt="Folders you can ask as one, and share with a team"><br><sub>Folders you can ask as one, and share with a team</sub></td>
+    <td width="50%" valign="top"><img src="docs/media/notebook.png" alt="Pin what matters, then have it written up as a cited report"><br><sub>Pin what matters, then have it written up as a cited report</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/media/bench-agent-vs-rag.png" alt="Agent vs RAG with 95% intervals: only the multi-hop gain is real"><br><sub>Agent vs RAG with 95% intervals: only the multi-hop gain is real</sub></td>
-    <td width="50%" valign="top"><img src="docs/media/bench-significance.png" alt="Which pipeline steps survive a significance test"><br><sub>Which pipeline steps survive a significance test</sub></td>
+    <td width="50%" valign="top"><img src="docs/media/connectors.png" alt="Plug your apps in by their cords"><br><sub>Plug your apps in by their cords</sub></td>
+    <td width="50%" valign="top"><img src="docs/media/benchmarks.png" alt="Every benchmark question is a page; the yellow line is where the right passage came"><br><sub>Every benchmark question is a page; the yellow line is where the right passage came</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/media/library.png" alt="Library with shared sample documents, ready to try"><br><sub>Library with shared sample documents, ready to try</sub></td>
-    <td width="50%" valign="top"><img src="docs/media/history.png" alt="Every conversation kept and searchable, per document"><br><sub>Every conversation kept and searchable, per document</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="docs/media/bench-answers.png" alt="Answer quality: correctness, grounding and citations per question type"><br><sub>Answer quality: correctness, grounding and citations per question type</sub></td>
-    <td width="50%" valign="top"><img src="docs/media/wake-up.png" alt="Free hosting sleeps when idle: the app explains the one-minute wake-up"><br><sub>Free hosting sleeps when idle: the app explains the one-minute wake-up</sub></td>
+    <td width="50%" valign="top"><img src="docs/media/models.png" alt="The small models DocuMind trained, against what they replaced"><br><sub>The small models DocuMind trained, against what they replaced</sub></td>
+    <td width="50%" valign="top"><img src="docs/media/history.png" alt="Every conversation by day"><br><sub>Every conversation by day</sub></td>
   </tr>
 </table>
 
