@@ -32,12 +32,14 @@ from models.database import (
     get_db,
     utc_iso,
 )
+from services import about as about_documind
 from services import (  # some modules register their feature flags at startup
     access,
     admission,
     answer_cache,
     coverage,
     date_passages,
+    deeper,
     extraction,
     features,
     followups,
@@ -72,6 +74,33 @@ from services.retrieval import retrieve_hybrid
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 logger = logging.getLogger(__name__)
 UNAVAILABLE = "[The language model is unavailable right now. Please try again.]"
+
+# How a refusal starts. An answer is held back only while its first words could still be one of these, so a second
+# look (services/deeper.py) can replace it before anything shows; any other answer streams as before.
+_REFUSAL_STARTS = ("i cannot find", "i can't find", "i could not find", "i couldn't find", "the document does not",
+                   "the document doesn't", "the provided document does not", "the provided document doesn't",
+                   "your documents don't", "your documents do not", "जानकारी", "jaankari")
+
+
+def _may_refuse(text: str) -> bool:
+    t = text.lstrip(" *_>\n").lower()
+    return any(r.startswith(t) or t.startswith(r) for r in _REFUSAL_STARTS)
+
+
+def _second_look(question: str, final: str, chunks: list[dict], response_mode: str, turn) -> str | None:
+    """A reasoned answer in place of a refusal, when the passages bear on the question (services/deeper.py)."""
+    if final == UNAVAILABLE or not chunks or not features.enabled("second_look") or not web_lookup.found_nothing(question, final):
+        return None
+    return deeper.answer(question, chunks, response_mode, turn)
+
+
+def _about_reply(question: str, turn) -> str:
+    rule = ""
+    if turn.language != "en":
+        from services.language import rule as language_rule
+
+        rule = language_rule(turn.language)
+    return about_documind.reply(question, rule)
 
 
 class ChatRequest(BaseModel):
@@ -217,8 +246,8 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
     pre = route.marker() if route else ""
     route_json = route.to_json() if route else None
 
-    if turn.smalltalk:
-        reply = smalltalk_reply(turn.smalltalk, doc.filename, turn.language)
+    if (asked_about := about_documind.asks_about(req.query)) or turn.smalltalk:
+        reply = _about_reply(req.query, turn) if asked_about else smalltalk_reply(turn.smalltalk, doc.filename, turn.language)
 
         def smalltalk_generate():
             yield pre + reply
@@ -473,16 +502,28 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
         else:
             tokens = stream_response(messages, temperature)
         guarded = GuardedStream(tokens, chunks, fence)
+        held = ""                                     # the first words, while they could still begin a refusal
         try:
-            yield from guarded
+            for piece in guarded:
+                if held is None:
+                    yield piece
+                    continue
+                held += piece
+                if not _may_refuse(held):
+                    yield held
+                    held = None
             # Saved history keeps the guarded text (images removed, unknown links disabled).
             final = guarded.report["text"]
+            if held is not None:
+                looked = _second_look(question, final, chunks, response_mode, turn)
+                final = looked or final
+                yield final if looked else held
         except AllProvidersFailed as e:
             # Every free model is rate-limited: end the answer with a clear notice instead of dropping the
             # connection. Text streamed before the failure never passed the output guard, so it isn't saved.
             logger.error("answer failed: %s", e)
             final = UNAVAILABLE
-            yield f"\n{UNAVAILABLE}"
+            yield f"{held or ''}\n{UNAVAILABLE}"
         if guarded.report and guarded.needs_notice:
             yield f"\n⟦guard {_dumps(guarded.notice())}⟧\n"
         if guarded.report:
@@ -1133,6 +1174,8 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
     from services.conversation import library_smalltalk_reply
 
     apps = apps_search.ready_apps(owner) if req.notion else []
+    if about_documind.asks_about(req.query):
+        return respond(_about_reply(req.query, turn), "about")
     if turn.smalltalk:
         names = [connector_assistant.NAMES[a][0] for a in apps if a in connector_assistant.NAMES]
         return respond(library_smalltalk_reply(turn.smalltalk, names, turn.language), "smalltalk")
@@ -1269,21 +1312,27 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
                 asked += date_passages.note(search)
             messages, fence = build_messages(asked, chunks, response_mode, turn=turn)
             guarded = GuardedStream(stream_response(messages, temperature), chunks, fence)
-            held = "" if weak else None                       # a weak match: nothing shows until it's clearly an answer
+            held = ""                                         # nothing shows until it's clearly an answer (below)
             try:
                 for piece in guarded:
                     if held is None:
                         yield piece
                         continue
                     held += piece
-                    if len(held) > HOLD and not web_lookup.found_nothing(question, held):
+                    # a weak match is held until it's clearly an answer; a strong one only while it could be a refusal
+                    if (len(held) > HOLD and not web_lookup.found_nothing(question, held)) if weak else not _may_refuse(held):
                         yield held
                         held = None
                 final = guarded.report["text"]
                 if held is not None:
-                    answered = not web_lookup.found_nothing(question, final)
+                    looked = _second_look(question, final, chunks, response_mode, turn)
+                    if looked:
+                        final = held = looked
+                    answered = bool(looked) or not web_lookup.found_nothing(question, final)
                     if answered:
                         yield held
+                    elif not weak:
+                        final = LIBRARY_EMPTY             # shown once, below, as before
             except AllProvidersFailed as e:
                 logger.error("answer failed: %s", e)
                 final = UNAVAILABLE
@@ -1292,6 +1341,14 @@ def _library_chat(req: ChatRequest, request: Request, owner: str | None, db: Ses
                 yield f"\n⟦guard {_dumps(guarded.notice())}⟧\n"
         if answered:
             pass
+        elif open_chat and about_documind.mentions_maker(question):
+            # "Who is Chandan?" with nothing on it in their documents: it's about DocuMind's maker
+            final = _about_reply(question, turn)
+            yield final
+            mid = _save_assistant_message(session_id, final, [], mode="about", trace_id=trace.trace_id)
+            yield f"\n⟦trace {_dumps({**trace.finish(output=final), 'message_id': mid})}⟧\n"
+            yield f"\n__SESSION_ID__{session_id}__SOURCES__[]"
+            return
         elif open_chat:
             # nothing relevant in the library (or the question is for an app): straight to the apps, then the web,
             # with no "not in your documents" line first; that line shows only if they find nothing either

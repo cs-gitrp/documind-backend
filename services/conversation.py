@@ -234,6 +234,7 @@ class Turn:
     language: str = "en"     # T4: 'en' | 'hi' | 'hinglish'; non-English answers in that language, search in English
     visual: bool = False     # C2 auto mode routed a visual request: lay the answer out as a table or steps
     level: str = "standard"  # U2 reading level: simple | standard | expert (standard adds no rule)
+    deeper: bool = False     # a second look after a refusal (services/deeper.py)
 
     def __post_init__(self) -> None:
         if not self.search:
@@ -340,7 +341,9 @@ def extra_rules(turn: Turn | None) -> str:
     parts = []
     if turn.history:
         parts.append(FOLLOWUP_RULE)
-    if quotes_a_passage(turn.original):
+    if turn.deeper:
+        pass
+    elif quotes_a_passage(turn.original):
         # "Explain this part: <passage>" as a follow-up got "I cannot find this information" 3 times in 5, with the
         # passage first in the context: an explanation isn't literally in the document (12 Dec 2026)
         parts.append(QUOTE_RULE)
@@ -348,7 +351,11 @@ def extra_rules(turn: Turn | None) -> str:
         # "What was the revenue, and who is the CEO?" was refused whole 7 times in 8, with the revenue in the first
         # passage, because one half wasn't there (19 Dec 2026)
         parts.append(PARTS_RULE)
-    if turn.reasoning:
+    if turn.deeper:
+        from services.deeper import RULE as DEEPER_RULE
+
+        parts.append(DEEPER_RULE)
+    elif turn.reasoning:
         parts.append(REASONING_RULE)
     if turn.spoken:
         parts.append(SPOKEN_RULE)
