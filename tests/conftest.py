@@ -38,6 +38,8 @@ os.environ["DATA_ENCRYPTION_KEY"] = ""
 os.environ["PARSE_ISOLATED"] = "0"
 # Jobs (indexing, generated views) run inside enqueue(): tests see results without worker threads.
 os.environ["JOBS_INLINE"] = "1"
+# The second look after a refusal calls the answer model again: off unless a test turns it on (test_second_look.py).
+os.environ["FEATURE_SECOND_LOOK"] = "0"
 # Trained models (M1 intent, M2 verifier, M4 entities) are off: tests use rules or fakes, never a Hub download.
 os.environ["INTENT_MODEL"] = "0"
 os.environ["VERIFIER_MODEL"] = "0"
