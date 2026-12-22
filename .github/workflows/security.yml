@@ -27,6 +27,8 @@ jobs:
           for f in requirements*.txt; do
             case "$f" in requirements-dev.txt|requirements-eval.txt) continue ;; esac
             echo "::group::$f"
-            pip-audit -r "$f" --progress-spinner off
+            # GHSA-rr9w-vmjp-9cg9 (Pillow 13.0.0, no fix released yet): only reachable through PIL.ImageMath, which
+            # nothing here uses (tests/test_no_imagemath.py fails if that changes). Remove once Pillow ships a fix.
+            pip-audit -r "$f" --progress-spinner off --ignore-vuln GHSA-rr9w-vmjp-9cg9
             echo "::endgroup::"
           done
