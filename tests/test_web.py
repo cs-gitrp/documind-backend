@@ -239,7 +239,7 @@ def chat_env(monkeypatch, tmp_path):
     monkeypatch.setattr(W, "enabled", lambda: True)
     looked = []
 
-    def lookup(question, search_text, doc_chunks, *, partial, extra_rules="", doc_answer=""):
+    def lookup(question, search_text, doc_chunks, *, partial, extra_rules="", doc_answer="", context=""):
         looked.append((question, search_text, partial))
         return {"status": "answered", "text": "Hysteresis is when magnetization lags behind the applied field [W1].",
                 "sources": [{"n": 1, "title": "Magnetic hysteresis", "url": WEB[0]["url"], "site": "en.wikipedia.org",
@@ -409,3 +409,110 @@ def test_the_default_order_asks_exa_before_tavily(monkeypatch):
     monkeypatch.setenv("TAVILY_API_KEY", "t")
     monkeypatch.setenv("EXA_API_KEY", "e")
     assert W.available()[:2] == ["exa", "tavily"]
+
+
+# ── Same name, different thing (22 Dec: Northwind Analytics' CEO came back as Northwind Health's) ──
+
+NORTHWIND = [{"chunk": "Northwind Analytics closed the third quarter of 2026 with revenue of 48.2 million dollars. "
+                       "Northwind Analytics added 214 enterprise customers.", "page": 1}]
+HEALTH = WebPage("Leadership - Northwind Health", "https://northwindhealth.com/leadership/", "northwindhealth.com",
+                 "Northwind Health is led by its CEO Phillip Berry, who founded Northwind Health in 2017.", "exa")
+ANALYTICS = WebPage("Northwind Analytics names a CEO", "https://news.example/northwind-analytics", "news.example",
+                    "Northwind Analytics appointed Dana Reyes as chief executive officer in 2025.", "exa")
+
+
+def test_the_name_the_documents_always_use_is_the_one_searched():
+    assert W.namesakes("Who is Northwind's CEO?", NORTHWIND) == {"Northwind": "Northwind Analytics"}
+    assert W.namesakes("Who is the CEO of Northwind Analytics?", NORTHWIND) == {}      # asked in full already
+
+
+def test_a_short_name_the_documents_also_use_alone_stays_as_asked():
+    nist = [{"chunk": "The NIST Cybersecurity Framework 2.0 was published by NIST in 2024. NIST also wrote the AI RMF."}]
+    assert W.namesakes("What is NIST?", nist) == {}
+    assert W.namesakes("What is hysteresis?", DOC) == {}                                # no names: nothing changes
+
+
+def test_pages_about_a_namesake_are_never_the_answer(monkeypatch):
+    searched = []
+    monkeypatch.setattr(W, "search", lambda q, providers=None: (searched.append(q), ([HEALTH], ["exa"]))[1])
+    monkeypatch.setattr(W, "answer", lambda *a, **k: pytest.fail("a namesake's page must not reach the model"))
+    res = W.lookup("Who is Northwind's CEO?", "Who is Northwind's CEO?", NORTHWIND, partial=False)
+    assert searched == ["Who is Northwind Analytics's CEO?"]
+    assert res["status"] == "nothing_found" and res["namesake"]["others"] == ["Northwind Health"]
+    note = W.namesake_note(res["namesake"])
+    assert "Northwind Analytics" in note and "Northwind Health" in note and "Phillip" not in note
+
+
+RETIRE = WebPage("About - NorthWind Analytics", "https://northwind-retire.example/about", "northwind-retire.example",
+                 "NorthWind Analytics was founded by a retired captain and helps people plan their retirement.", "exa")
+
+
+def _pages_reaching_the_model(monkeypatch, pages, verdicts):
+    monkeypatch.setattr(W, "search", lambda q, providers=None: (pages, ["exa"]))
+    asked, got = [], {}
+    monkeypatch.setattr(W, "same_one", lambda name, doc, ps: (asked.append((name, ps)), verdicts(ps))[1])
+    monkeypatch.setattr(W, "passages", lambda q, ps, k=W.PASSAGES: (got.setdefault("pages", ps), [])[1])
+    monkeypatch.setattr(W, "answer", lambda *a, **k: {"status": "nothing_found", "text": "", "used": []})
+    res = W.lookup("Who is Northwind's CEO?", "Who is Northwind's CEO?", NORTHWIND, partial=False)
+    return res, asked, got.get("pages")
+
+
+def test_pages_about_the_same_one_still_answer(monkeypatch):
+    _, asked, pages = _pages_reaching_the_model(monkeypatch, [HEALTH, ANALYTICS],
+                                                lambda ps: ["same" if p is ANALYTICS else "different" for p in ps])
+    assert asked == [("Northwind Analytics", [ANALYTICS])] and pages == [ANALYTICS]
+
+
+def test_a_namesake_with_the_very_same_name_is_told_apart_by_what_the_documents_say(monkeypatch):
+    """23 Dec: searched as "Northwind Analytics", the web found a real NorthWind Analytics, a retirement adviser."""
+    res, _, pages = _pages_reaching_the_model(monkeypatch, [RETIRE], lambda ps: ["different"])
+    assert pages is None and res["status"] == "nothing_found"
+    assert "others that only share the name" in W.namesake_note(res["namesake"])
+    res, _, pages = _pages_reaching_the_model(monkeypatch, [RETIRE], lambda ps: ["unclear"])
+    assert pages is None and res["status"] == "nothing_found"           # only "same" may answer
+
+
+def test_an_unchecked_page_is_never_used(monkeypatch):
+    res, _, pages = _pages_reaching_the_model(monkeypatch, [ANALYTICS], lambda ps: None)
+    assert res["status"] == "unavailable" and pages is None
+
+
+def test_a_question_naming_nothing_in_the_documents_skips_the_check(monkeypatch):
+    monkeypatch.setattr(W, "search", lambda q, providers=None: (W_PAGES, ["wikipedia"]))
+    monkeypatch.setattr(W, "same_one", lambda *a: pytest.fail("nothing to tell apart"))
+    monkeypatch.setattr(W, "passages", lambda q, ps, k=W.PASSAGES: [])
+    monkeypatch.setattr(W, "answer", lambda *a, **k: {"status": "nothing_found", "text": "", "used": []})
+    W.lookup("What is hysteresis?", "What is hysteresis?", DOC, partial=False)
+    W.lookup("Who won the 2022 World Cup?", "Who won the 2022 World Cup?", NORTHWIND, partial=False)
+
+
+W_PAGES = [WebPage("Magnetic hysteresis", WEB[0]["url"], "en.wikipedia.org", WEB[0]["chunk"], "wikipedia")]
+
+
+def test_the_chat_says_the_web_only_knows_namesakes(chat_env, monkeypatch):
+    chat, doc_id, _, mp = chat_env
+    mp.setattr(chat, "stream_response", lambda m, t: iter(["The document doesn't say who the CEO is."]))
+    seen = {"asked": "Northwind", "named": "Northwind Analytics", "others": ["Northwind Health"]}
+    monkeypatch.setattr(W, "lookup", lambda *a, **k: {"status": "nothing_found", "sources": [], "providers": ["exa"],
+                                                      "text": "", "namesake": seen})
+    body = TestClient(app).post("/api/chat/", json={"query": "Who is Northwind's CEO?", "document_id": doc_id}, headers=H).text
+    assert "for Northwind Analytics, the one in your documents" in body and "Northwind Health, which only shares the name" in body
+    assert chat.WEB_NOTHING not in body
+
+
+def test_a_same_verdict_needs_a_detail_that_is_really_on_both(monkeypatch):
+    import services.llm_router as router
+
+    pages = [ANALYTICS, RETIRE, RETIRE]
+    reply = json.dumps({"pages": [{"n": 1, "verdict": "same", "shared": "214 enterprise customers"},     # not on the page
+                                  {"n": 2, "verdict": "same", "shared": "Northwind Analytics"},          # only the name
+                                  {"n": 3, "verdict": "same", "shared": "retirement"}]})               # not in the documents
+    monkeypatch.setattr(router, "complete", lambda *a, **k: (reply, None))
+    assert W.same_one("Northwind Analytics", NORTHWIND, pages) == ["unclear", "unclear", "unclear"]
+    reply2 = json.dumps({"pages": [{"n": 1, "verdict": "same", "shared": "Northwind Analytics appointed"}]})
+    monkeypatch.setattr(router, "complete", lambda *a, **k: (reply2, None))
+    assert W.same_one("Northwind Analytics", NORTHWIND, [ANALYTICS]) == ["unclear"]   # "appointed" isn't in the documents
+    page = WebPage("Q3 results", "https://n.example", "n.example", "Northwind Analytics reported revenue of 48.2 million dollars.", "exa")
+    reply3 = json.dumps({"pages": [{"n": 1, "verdict": "same", "shared": "48.2 million dollars"}]})
+    monkeypatch.setattr(router, "complete", lambda *a, **k: (reply3, None))
+    assert W.same_one("Northwind Analytics", NORTHWIND, [page]) == ["same"]

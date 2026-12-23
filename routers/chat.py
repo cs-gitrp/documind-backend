@@ -886,6 +886,29 @@ def _doc_passages(srcs: list[dict]) -> list[dict]:
     return out
 
 
+def _named_in(req, doc_chunks: list[dict]) -> str:
+    """The documents behind an answer, by name and opening text: what tells "Northwind Analytics" in a fictional review
+    apart from a real company with that name (services/web_lookup.py)."""
+    from services import sources as source_store
+
+    ids = list(dict.fromkeys([i for i in [getattr(req, "document_id", None), *(c.get("doc_id") for c in doc_chunks)] if i]))[:2]
+    out = []
+    db = SessionLocal()
+    try:
+        for doc_id in ids:
+            doc = db.query(Document).filter(Document.id == doc_id).first()
+            try:
+                first = source_store.chunk(doc_id, 0)["text"][:900]
+            except (FileNotFoundError, IndexError, KeyError, TypeError):
+                first = ""
+            out.append(f"{doc.filename if doc else ''}\n{first}".strip())
+    except Exception:  # noqa: BLE001  (a better comparison is a bonus; never break a lookup for it)
+        logger.exception("could not read the documents' openings")
+    finally:
+        db.close()
+    return "\n\n".join(o for o in out if o)
+
+
 def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks: list[dict], owner: str | None = None,
               alone: bool = False):
     """
@@ -938,11 +961,13 @@ def _web_part(req, turn, question: str, final: str, cov: str | None, doc_chunks:
         # Only the question leaves the server: the standalone search text (follow-ups resolved, Hindi translated).
         # A partial answer goes to the model (not to the search provider) so it explains only what's missing.
         res = web_lookup.lookup(ask, look_up, doc_chunks, partial=partial, extra_rules="\n".join(rules),
-                                doc_answer=final)
+                                doc_answer=final, context=_named_in(req, doc_chunks))
     except Exception:  # noqa: BLE001  (the web is extra; never break an answer for it)
         logger.exception("web lookup failed")
         res = {"status": "unavailable", "sources": [], "providers": [], "text": ""}
     nothing = WEB_NOTHING_ALONE if alone else WEB_NOTHING          # alone: no answer above it to say "also" after
+    if res.get("namesake"):                                         # the web only knows others with that name
+        nothing = web_lookup.namesake_note(res["namesake"], alone)
     body = res["text"] if res["status"] == "answered" else nothing if res["status"] == "nothing_found" else WEB_DOWN
     payload = {k: v for k, v in res.items() if k != "text"}
     text = f"\n\n{WEB_LABEL}\n\n{body}"
