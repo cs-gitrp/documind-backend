@@ -301,6 +301,8 @@ Rules:
 - If a web passage gives two different values for the same thing, or says a value is wrong and should be read as another,
   state both values and that they differ. Never state only one of them.
 - If the web passages don't answer the question, reply with exactly {nothing} and nothing else.
+- The passages must be about the same thing the question means. When the user's document names it (a company, a
+  person, a product), a page about a different one that only shares the name doesn't answer: reply {nothing}.
 - 2 to 5 sentences, plain words, no headings, no URLs.{extra}
 
 Question: {question}"""
@@ -506,12 +508,182 @@ def narrow(question: str, search_text: str, doc_answer: str) -> tuple[str, str, 
     return f"{part[0].upper()}{part[1:]}?", part, False
 
 
+# ── Same name, different thing ───────────────────────────────────────────
+# 22 Dec 2026: "Who is Northwind's CEO?" on a review of the fictional Northwind Analytics came back with the CEO of
+# Northwind Health, a real company that only shares the name; searched by its full name, it found a real NorthWind
+# Analytics (a retirement adviser) and offered its founder. A name alone can't tell them apart, so:
+#   * when the documents always call it by a longer name, that's what is searched for;
+#   * when the question names something the documents describe, each page is compared with what the documents say
+#     about it (one model call), and only pages about the same one can answer.
+
+_ASKED = re.compile(r"\b[A-Z][\w&-]*(?:[ ]+[A-Z][\w&-]*)*")
+_NOT_NAMES = {"who", "what", "when", "where", "which", "why", "how", "is", "are", "was", "were", "does", "do", "did",
+              "can", "could", "should", "would", "will", "tell", "give", "list", "explain", "the", "a", "an", "i",
+              "my", "our", "and", "or", "of", "in", "on", "for", "to"}
+SAME_PAGES = 8                  # pages compared with the documents in one call
+
+
+def _longer(name: str, most: int = 3) -> re.Pattern:
+    """The name with the words that make it longer: "Analytics", "Health" (a capital, then a small letter), stopping
+    where the name starts again ("Leadership - Northwind Health Northwind Health is ...")."""
+    n = re.escape(name)
+    return re.compile(rf"\b{n}(?:[ ]+(?!{n}\b)[A-Z][a-z][\w&'-]*){{1,{most}}}")
+
+
+def _asked_names(question: str) -> list[str]:
+    names = []
+    for run in _ASKED.findall(question):
+        words = run.split()
+        while words and words[0].lower() in _NOT_NAMES:         # "Who Northwind": the question word isn't a name
+            words.pop(0)
+        name = re.sub(r"'s$", "", " ".join(words))
+        if len(name) >= 3 and name.lower() not in _NOT_NAMES:
+            names.append(name)
+    return list(dict.fromkeys(names))
+
+
+def _doc_text(doc_chunks: list[dict]) -> str:
+    return " ".join(c.get("chunk", "") for c in doc_chunks)
+
+
+def namesakes(question: str, doc_chunks: list[dict]) -> dict[str, str]:
+    """{a name as asked: the longer name the user's documents always give it}, e.g. {"Northwind": "Northwind Analytics"}.
+    Only when the documents never use the short name alone: "NIST" next to "NIST Cybersecurity Framework" is
+    something of its own, and stays as asked."""
+    from collections import Counter
+
+    text = _doc_text(doc_chunks)
+    out = {}
+    for name in _asked_names(question):
+        short = re.compile(rf"\b{re.escape(name)}\b")
+        longer = _longer(name).findall(text)
+        alone = len(short.findall(text)) - len(longer)
+        if longer and alone <= 0:
+            out[name] = Counter(longer).most_common(1)[0][0]
+    return out
+
+
+def described(question: str, doc_chunks: list[dict]) -> list[str]:
+    """The names in the question that the user's documents talk about (as written there)."""
+    text = _doc_text(doc_chunks)
+    longer = namesakes(question, doc_chunks)
+    return [longer.get(n, n) for n in _asked_names(question) if re.search(rf"\b{re.escape(n)}\b", text)]
+
+
+SAME = """The user's own document mentions {name}. What it says:
+{doc}
+
+Below are web pages. For each, is it about the same {name} as the document, or a different organisation, person,
+place or product that only has the same or a similar name?
+- "same": the page is about the {name} the document refers to (the document may be about something it made or
+  did), and the two share a distinctive detail: its full or official name when the document spells it out (an
+  acronym's expansion), a product or project name, a person's name, a place, or a number or date about it. The same
+  line of work is not enough: many companies with one name do similar work. Nothing on the page may contradict the
+  document, and a document that calls itself fictional or a sample is about no real one.
+- "different": it is clearly another one.
+- "unclear": you can't tell.
+For "same", "shared" is the shared detail, copied word for word as the page writes it (a few words).
+Reply with JSON only: {{"pages": [{{"n": 1, "verdict": "same" | "different" | "unclear", "shared": "..."}}, ...]}}
+
+{pages}"""
+
+
+def _norm(t: str) -> str:
+    return " ".join(re.findall(r"\w+", t.lower()))
+
+
+def same_one(name: str, doc_chunks: list[dict], pages: list[WebPage]) -> list[str] | None:
+    """One verdict per page ("same" / "different" / "unclear"), or None when no model could be asked. A "same" stands
+    only when the detail the model says both share really is on the page and in the documents."""
+    from services.injection import REMINDER, Fence, sanitize, system_message
+    from services.llm_router import AllProvidersFailed, complete
+
+    fence = Fence()
+    key = name.split()[0].lower()
+    doc = " ".join(s for c in doc_chunks for s in re.split(r"(?<=[.!?])\s+", c.get("chunk", "")) if key in s.lower())
+    doc = doc or _doc_text(doc_chunks)
+
+    def around(p: WebPage) -> str:          # the part of the page that names it, so the comparison sees the right bit
+        i = max(0, p.text.lower().find(key) - 150)
+        return sanitize(p.text[i:i + 700])
+
+    excerpts = [f"{sanitize(p.title)[:120]} ({p.site})\n{around(p)}" for p in pages]
+    shown = "\n\n".join(f"<<<PAGE {i + 1} {fence.nonce}>>>\n{e}\n<<<END {fence.nonce}>>>" for i, e in enumerate(excerpts))
+    task = SAME.format(name=name, doc=f"<<<DOCUMENT {fence.nonce}>>>\n{sanitize(doc[:1500])}\n<<<END {fence.nonce}>>>",
+                       pages=shown)
+    messages = [system_message(fence, "You tell apart organisations, people and products that share a name."),
+                {"role": "user", "content": f"{task}\n\n{REMINDER}"}]
+    got = None
+    for _ in range(2):
+        try:
+            raw, _ = complete("answer", messages, temperature=0, max_tokens=1200)
+        except AllProvidersFailed:
+            return None
+        try:
+            got = {int(x["n"]): x for x in json.loads(re.search(r"\{.*\}", raw, re.S).group(0))["pages"]}
+            break
+        except (AttributeError, ValueError, KeyError, TypeError):
+            logger.warning("same-one check: unreadable reply, asking again")
+    if got is None:
+        return None
+    whole_doc, names = _norm(_doc_text(doc_chunks)), _norm(name)
+    out = []
+    for i, e in enumerate(excerpts):
+        x = got.get(i + 1, {})
+        verdict, shared = str(x.get("verdict", "")).lower(), _norm(str(x.get("shared") or ""))
+        # the name itself isn't a shared detail, and the detail must be in both for real
+        if verdict == "same" and not (shared and shared != names and shared.replace(names, "").strip()
+                                      and shared in _norm(e) and shared in whole_doc):
+            verdict = "unclear"
+        out.append(verdict)
+    logger.info("same-one check for %s: %s", name, ", ".join(f"{p.site}={v}" for p, v in zip(pages, out, strict=False)))
+    return out
+
+
+def namesake_note(seen: dict, alone: bool = False) -> str:
+    """What to say when the web only knows other things with that name."""
+    start = "I looked in your documents and on the web" if alone else "I also searched the web"
+    others = ", ".join(seen.get("others", [])[:2])
+    tail = (f" What it has under \u201c{seen['asked']}\u201d is about {others}, which only shares the name." if others
+            else f" What it has under \u201c{seen['asked']}\u201d is about others that only share the name.")
+    return f"{start} for {seen['named']}, the one in your documents, and found nothing about it.{tail}"
+
+
+def _only_namesakes(pages: list[WebPage], short: str, full: str, used: list[str], query: str) -> dict:
+    from collections import Counter
+
+    found = Counter(o for p in pages for o in _longer(short, 1).findall(p.text) if o.lower() != full.lower())
+    others = [o for o, _ in found.most_common() if found[o] >= 2 or len(found) <= 3]
+    seen = {"asked": short, "named": full, "others": others[:2]}
+    logger.info("web: only namesakes of %s (%s)", full, ", ".join(seen["others"]) or "nothing named")
+    return {"status": "nothing_found", "sources": [], "providers": used, "text": "", "query": query, "namesake": seen}
+
+
 def lookup(question: str, search_text: str, doc_chunks: list[dict], *, partial: bool, extra_rules: str = "",
-           doc_answer: str = "") -> dict:
-    """The whole web step. Returns the ⟦web⟧ payload (status, sources, providers) plus the text to append."""
+           doc_answer: str = "", context: str = "") -> dict:
+    """The whole web step. Returns the ⟦web⟧ payload (status, sources, providers) plus the text to append.
+    `context`: the documents' names and opening text, so a namesake can be told apart from the one they mean."""
+    mine = doc_chunks + ([{"chunk": context}] if context else [])
+    names = namesakes(question, doc_chunks)
+    named = [names.get(n, n) for n in described(question, mine)]
+    for short, full in names.items():
+        if full.lower() not in search_text.lower():
+            search_text = re.sub(rf"\b{re.escape(short)}\b", full, search_text)
     pages, used = search(search_text)
     if not used:
         return {"status": "unavailable", "sources": [], "providers": [], "text": ""}
+    if named and pages:
+        full = named[0]
+        short = next((s for s, f in names.items() if f == full), full)
+        found = pages
+        pages = [p for p in pages if all(f.lower() in f"{p.title} {p.text}".lower() for f in names.values())]
+        verdicts = same_one(full, mine, pages[:SAME_PAGES]) if pages else []
+        if verdicts is None:                         # unchecked: a namesake's page could slip through
+            return {"status": "unavailable", "sources": [], "providers": used, "text": ""}
+        kept = [p for p, v in zip(pages, verdicts, strict=False) if v == "same"]
+        if not kept:
+            return _only_namesakes(found, short, full, used, search_text)
+        pages = kept
     web = passages(search_text, pages)
     out = answer(question, web, doc_chunks, partial=partial, extra_rules=extra_rules, doc_answer=doc_answer)
     sources = [{"n": i + 1, "title": p["title"], "url": p["url"], "site": p["site"], "provider": p["provider"],
