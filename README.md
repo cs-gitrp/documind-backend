@@ -11,7 +11,7 @@
 
 </div>
 
-{{dark-1}}
+https://github.com/user-attachments/assets/86f03e5c-5031-4b1e-9bb7-a6a9856386d3
 
 <p align="center"><sub>The story, in one scroll: the home page plays how a question becomes a checked answer. The rest of the tour is <a href="#the-tour">below</a>.</sub></p>
 
@@ -45,25 +45,25 @@ Every frame is the real app on real documents, recorded at 1920 × 1080 and play
 
 The shelf, the covers and the list; a lease opened and asked, each sentence tied to its passage; the tools; then a question across everything.
 
-{{dark-2}}
+https://github.com/user-attachments/assets/c0dec5b2-a7ee-4494-aad6-cb4e70395e74
 
 ### 3 · Compare, collect, <i>keep</i>
 
 Two leases side by side, a collection and its map, the notebook and the history.
 
-{{dark-3}}
+https://github.com/user-attachments/assets/a11fc05b-f768-40a7-908b-09da57dc461d
 
 ### 4 · Beside every page, plugged into <i>your apps</i>
 
 The browser extension's page, and the switchboard of connectors.
 
-{{dark-4}}
+https://github.com/user-attachments/assets/5ed93cb9-5903-40d2-925e-9b5067b90a64
 
 ### 5 · Measured, and <i>taken apart</i>
 
 Benchmarks, the workshop manual, the trained models, settings and search.
 
-{{dark-5}}
+https://github.com/user-attachments/assets/9600ebba-e2e6-443d-9df0-09c1a6f70c4d
 
 ## See it
 
