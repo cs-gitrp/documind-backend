@@ -39,7 +39,7 @@ defense, tracing and the evaluation suite. The web app is in [documind-ai](https
 
 ## The tour
 
-Every frame is the real app on real documents, recorded at 1920 × 1080 and played at 1.25×; waits for an answer are sped up further. Each chapter plays by itself and starts again at the end.
+Every frame is the real app on real documents, recorded at 1920 × 1080 and shown at 1280 wide, 20 frames a second, played at 1.25×; waits for an answer are sped up further. Each chapter plays by itself and starts again at the end.
 
 ### 2 · Your library, and <i>asking it</i>
 
