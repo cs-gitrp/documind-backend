@@ -9,11 +9,11 @@
 [![CI](https://github.com/cs-gitrp/documind-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/cs-gitrp/documind-backend/actions/workflows/ci.yml)
 [![Case study](https://img.shields.io/badge/read-the_case_study-e2552b?style=flat-square)](docs/CASE_STUDY.md)
 
-<img src="docs/media/demo.gif" alt="A tour of DocuMind: home, the library, a cited answer, collections, connectors, the notebook and the benchmarks" width="900">
-
-<sub>Home, the library, a cited answer, collections, connectors, the notebook and the benchmarks.</sub>
-
 </div>
+
+{{dark-1}}
+
+<p align="center"><sub>The story, in one scroll: the home page plays how a question becomes a checked answer. The rest of the tour is <a href="#the-tour">below</a>.</sub></p>
 
 This is the **backend**: FastAPI with hybrid retrieval, a LangGraph agent, an MCP server, prompt-injection
 defense, tracing and the evaluation suite. The web app is in [documind-ai](https://github.com/cs-gitrp/documind-ai).
@@ -37,24 +37,62 @@ defense, tracing and the evaluation suite. The web app is in [documind-ai](https
   OpenRouter, data mirrored across restarts, daily fair-use limits, CI-gated deploys. Profiling cut retrieval
   from **9.5 s to 0.9 s** (thread pools vs the container's real CPU quota) and memory by half (ONNX, no PyTorch).
 
+## The tour
+
+Every frame is the real app on real documents, recorded at 1920 × 1080 and played at 1.25×; waits for an answer are sped up further. Press play on any chapter.
+
+### 2 · Your library, and <i>asking it</i>
+
+The shelf, the covers and the list; a lease opened and asked, each sentence tied to its passage; the tools; then a question across everything.
+
+{{dark-2}}
+
+### 3 · Compare, collect, <i>keep</i>
+
+Two leases side by side, a collection and its map, the notebook and the history.
+
+{{dark-3}}
+
+### 4 · Beside every page, plugged into <i>your apps</i>
+
+The browser extension's page, and the switchboard of connectors.
+
+{{dark-4}}
+
+### 5 · Measured, and <i>taken apart</i>
+
+Benchmarks, the workshop manual, the trained models, settings and search.
+
+{{dark-5}}
+
 ## See it
+
+<sub>Full HD, dark theme. Click a picture for full size.</sub>
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/media/answer.png" alt="An answer, with a line from the sentence to the passage it came from"><br><sub>An answer, with a line from the sentence to the passage it came from</sub></td>
-    <td width="50%" valign="top"><img src="docs/media/library.png" alt="The library as a shelf: each book opens to its real first page"><br><sub>The library as a shelf: each book opens to its real first page</sub></td>
+    <td width="50%" valign="top"><a href="docs/media/home.png"><img src="docs/media/home.png" alt="Home: ask your files anything, and see the exact line"></a><br><sub>Home: ask your files anything, and see the exact line</sub></td>
+    <td width="50%" valign="top"><a href="docs/media/library.png"><img src="docs/media/library.png" alt="The library as a shelf: each book opens to its real first page"></a><br><sub>The library as a shelf: each book opens to its real first page</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/media/collections.png" alt="Folders you can ask as one, and share with a team"><br><sub>Folders you can ask as one, and share with a team</sub></td>
-    <td width="50%" valign="top"><img src="docs/media/notebook.png" alt="Pin what matters, then have it written up as a cited report"><br><sub>Pin what matters, then have it written up as a cited report</sub></td>
+    <td width="50%" valign="top"><a href="docs/media/answer.png"><img src="docs/media/answer.png" alt="An answer, with a line from the sentence to the passage it came from"></a><br><sub>An answer, with a line from the sentence to the passage it came from</sub></td>
+    <td width="50%" valign="top"><a href="docs/media/compare.png"><img src="docs/media/compare.png" alt="Two versions side by side, every difference cited"></a><br><sub>Two versions side by side, every difference cited</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/media/connectors.png" alt="Plug your apps in by their cords"><br><sub>Plug your apps in by their cords</sub></td>
-    <td width="50%" valign="top"><img src="docs/media/benchmarks.png" alt="Every benchmark question is a page; the yellow line is where the right passage came"><br><sub>Every benchmark question is a page; the yellow line is where the right passage came</sub></td>
+    <td width="50%" valign="top"><a href="docs/media/collections.png"><img src="docs/media/collections.png" alt="Folders you can ask as one, and share with a team"></a><br><sub>Folders you can ask as one, and share with a team</sub></td>
+    <td width="50%" valign="top"><a href="docs/media/notebook.png"><img src="docs/media/notebook.png" alt="Pin what matters, then have it written up as a cited report"></a><br><sub>Pin what matters, then have it written up as a cited report</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="docs/media/models.png" alt="The small models DocuMind trained, against what they replaced"><br><sub>The small models DocuMind trained, against what they replaced</sub></td>
-    <td width="50%" valign="top"><img src="docs/media/history.png" alt="Every conversation by day"><br><sub>Every conversation by day</sub></td>
+    <td width="50%" valign="top"><a href="docs/media/connectors.png"><img src="docs/media/connectors.png" alt="Plug your apps in by their cords"></a><br><sub>Plug your apps in by their cords</sub></td>
+    <td width="50%" valign="top"><a href="docs/media/extension.png"><img src="docs/media/extension.png" alt="The browser extension, beside any page"></a><br><sub>The browser extension, beside any page</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/media/benchmarks.png"><img src="docs/media/benchmarks.png" alt="Every benchmark question is a page; the yellow line is where the right passage came"></a><br><sub>Every benchmark question is a page; the yellow line is where the right passage came</sub></td>
+    <td width="50%" valign="top"><a href="docs/media/inside.png"><img src="docs/media/inside.png" alt="How it works, taken apart and measured"></a><br><sub>How it works, taken apart and measured</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/media/models.png"><img src="docs/media/models.png" alt="The small models DocuMind trained, against what they replaced"></a><br><sub>The small models DocuMind trained, against what they replaced</sub></td>
+    <td width="50%" valign="top"><a href="docs/media/history.png"><img src="docs/media/history.png" alt="Every conversation by day"></a><br><sub>Every conversation by day</sub></td>
   </tr>
 </table>
 
@@ -305,7 +343,8 @@ anonymous, not a full account system.
 
 ### Connect
 
-**Claude.ai, ChatGPT and other apps that sign in:** add a custom connector with the server URL
+**Claude.ai, ChatGPT and other apps that sign in** (built and tested; switched off on the live server, flag
+`assistant_sign_in`, until it has been checked end to end there): add a custom connector with the server URL
 `https://<backend>/mcp`. The app opens DocuMind's consent page; after **Allow** it gets a read-only token for that
 library (1 day, refreshed automatically, revocable under **Settings → Connect an AI assistant**). Search results,
 answers and fact-checks show as a card with their passages where the app supports MCP Apps.
