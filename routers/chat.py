@@ -188,6 +188,9 @@ def _answer(req: ChatRequest, request: Request, x_client_id: str | None, db: Ses
         session_id=session_id,
         input={"query": req.query, "document_id": req.document_id, "mode": req.mode},
     )
+    from services import distill
+
+    trace.distill = distill.links(db, x_client_id, session_id, doc)
     tracing.bind(trace)  # retrieval below runs in this context; streaming re-binds per step
 
     # Save user message
@@ -1110,7 +1113,11 @@ def delete_session(
     db.query(Feedback).filter(Feedback.session_id == session_id).delete()
     db.query(Message).filter(Message.session_id == session_id).delete()
     db.query(ChatSession).filter(ChatSession.id == session_id).delete()
+    from services import distill
+
+    distill.forget(db, "conversation", [session_id])     # and out of every future training set
     db.commit()
+    distill.flush_soon()
     return {"success": True}
 
 

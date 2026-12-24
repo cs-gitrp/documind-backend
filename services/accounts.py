@@ -325,10 +325,11 @@ def delete_account(user_id: str) -> dict:
         ShareLink,
         UsageCounter,
     )
-    from services import answer_cache, persistence
+    from services import answer_cache, distill, persistence
     from services.artifacts import delete_for_doc
     from services.pairing import PairCode
     from services.queue import Job
+    from services.tracing import anonymous_user
 
     if not is_account(user_id):
         raise AuthError("Sign in to delete your account.")
@@ -380,6 +381,10 @@ def delete_account(user_id: str) -> dict:
             db.query(model).filter(model.client_id == user_id).delete(synchronize_session=False)
         links = db.query(DeviceLink).filter(DeviceLink.user_id == user_id).delete(synchronize_session=False)
         db.query(User).filter(User.id == user_id).delete(synchronize_session=False)
+        # Out of every future training set. Documents and chats too: some were filed under a device's id before sign-in.
+        distill.forget(db, "source", doc_ids)
+        distill.forget(db, "conversation", sessions)
+        distill.forget(db, "user", [anonymous_user(user_id) or ""])
         db.commit()
     except Exception:
         db.rollback()
@@ -392,4 +397,5 @@ def delete_account(user_id: str) -> dict:
         persistence.delete_files(doc_id)
         answer_cache.forget(doc_id)
     _seen.pop(user_id, None)
+    distill.flush_soon()
     return {"documents": len(doc_ids), "sessions": len(sessions), "links": links}

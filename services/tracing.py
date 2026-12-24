@@ -23,6 +23,7 @@ import hashlib
 import logging
 import os
 import time
+import uuid
 from collections import defaultdict
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -65,6 +66,8 @@ class RequestTrace:
                  input: Any = None, metadata: dict | None = None) -> None:
         self.name = name
         self.t0 = time.perf_counter()
+        self.run_id = uuid.uuid4().hex               # joins one question's model calls in Distill
+        self.distill: dict[str, str] = {}            # what Distill may keep of them (services/distill.py)
         self.stage_ms: dict[str, float] = defaultdict(float)
         self.llm_calls: list[dict] = []
         self._stack: list[Any] = []

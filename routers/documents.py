@@ -567,8 +567,12 @@ def delete_document(doc_id: str, x_client_id: str | None = Header(None), db: Ses
     from services.versions import forget as leave_versions
 
     leave_versions(db, doc_id)         # 2.1: and its version chain (the versions either side are joined)
+    from services import distill
+
+    distill.forget(db, "source", [doc_id])   # and out of every future training set
     db.delete(doc)
     db.commit()
+    distill.flush_soon()
     return {"success": True}
 
 @router.get("/{doc_id}/chunks/{chunk_id}")
