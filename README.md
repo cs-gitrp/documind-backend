@@ -39,7 +39,7 @@ defense, tracing and the evaluation suite. The web app is in [documind-ai](https
 
 ## The tour
 
-Every frame is the real app on real documents, recorded at 1920 × 1080 and shown at 1280 wide, 20 frames a second, played at 1.25×; waits for an answer are sped up further. Each chapter plays by itself and starts again at the end.
+Every frame is the real app on real documents, recorded at 1920 × 1080 and shown at 1280 wide, 20 frames a second, played at 1.5×; waits for an answer are sped up further. Each chapter plays by itself and starts again at the end.
 
 ### 2 · Your library, and <i>asking it</i>
 
@@ -343,8 +343,7 @@ anonymous, not a full account system.
 
 ### Connect
 
-**Claude.ai, ChatGPT and other apps that sign in** (built and tested; switched off on the live server, flag
-`assistant_sign_in`, until it has been checked end to end there): add a custom connector with the server URL
+**Claude.ai, ChatGPT and other apps that sign in:** add a custom connector with the server URL
 `https://<backend>/mcp`. The app opens DocuMind's consent page; after **Allow** it gets a read-only token for that
 library (1 day, refreshed automatically, revocable under **Settings → Connect an AI assistant**). Search results,
 answers and fact-checks show as a card with their passages where the app supports MCP Apps.
