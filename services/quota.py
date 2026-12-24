@@ -95,7 +95,7 @@ def allow_tokens(amount: float, background: bool = False) -> bool:
     from services.llm_router import enabled_providers
 
     providers = enabled_providers() or ["groq"]
-    return any(allow(f"tokens:{p}", amount, background) for p in providers)
+    return any(allow(f"tokens:{'groq' if p == 'distill' else p}", amount, background) for p in providers)
 
 
 def snapshot() -> dict:

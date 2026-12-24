@@ -28,9 +28,10 @@ import threading
 import time
 from collections import Counter
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
+import httpx
 import openai
 
 logger = logging.getLogger(__name__)
@@ -103,11 +104,17 @@ PROVIDERS: dict[str, Provider] = {
         # Nemotron reasons before answering; keep that short so it can't eat the whole token budget.
         extra={role: {"extra_body": {"reasoning": {"effort": "low"}}} for role in ROLES},
     ),
+    # Distill (services/distill.py): Groq's models through our own gateway, which records the calls so DocuMind can train
+    # smaller models. Used only when it's set up and listed in LLM_PROVIDERS, e.g. "distill,groq,gemini,openrouter"; if
+    # it's down, the next provider answers as usual.
+    "distill": Provider(name="distill", base_url="", key_env="DISTILL_API_KEY", models={}, extra={}),
     # Load tests only (evals/load): a canned answer streamed at a realistic pace, so a load test measures DocuMind
     # (retrieval, OCR, queue, streaming) and not a free provider's quota. Enabled only with FAKE_LLM=1 AND "fake"
     # listed in LLM_PROVIDERS; never in production.
     "fake": Provider(name="fake", base_url="", key_env="FAKE_LLM", models={role: ["canned"] for role in ROLES}, extra={}),
 }
+
+PROVIDERS["distill"] = replace(PROVIDERS["distill"], models=PROVIDERS["groq"].models, extra=PROVIDERS["groq"].extra)
 
 FAKE_ANSWER = ("According to the document, the figure asked about is reported in the quarterly review [1]. "
                "It is described together with the main drivers of the result and the outlook for next quarter [1].")
@@ -228,7 +235,7 @@ def _env(name: str) -> str:
 
 def enabled_providers() -> list[str]:
     order = [p.strip() for p in (_env("LLM_PROVIDERS") or "groq,gemini,openrouter").split(",")]
-    return [p for p in order if p in PROVIDERS and _env(PROVIDERS[p].key_env)]
+    return [p for p in order if p in PROVIDERS and _env(PROVIDERS[p].key_env) and (p != "distill" or _env("DISTILL_BASE_URL"))]
 
 
 def candidates(role: str) -> list[Candidate]:
@@ -248,11 +255,13 @@ def _client(provider: str, retries: int) -> openai.OpenAI:
     with _lock:
         if key not in _clients:
             p = PROVIDERS[provider]
+            timeout = float(_env("LLM_TIMEOUT_S") or 60)
             _clients[key] = openai.OpenAI(
                 api_key=_env(p.key_env),
-                base_url=p.base_url,
+                base_url=_env("DISTILL_BASE_URL") if provider == "distill" else p.base_url,
                 max_retries=retries,
-                timeout=float(_env("LLM_TIMEOUT_S") or 60),
+                # our own gateway answers a connection at once or is down: then the next provider shouldn't wait
+                timeout=httpx.Timeout(timeout, connect=2.0) if provider == "distill" else timeout,
             )
         return _clients[key]
 
@@ -272,12 +281,19 @@ def _create(role: str, messages: list[dict], stream: bool, **kwargs: Any) -> tup
     errors: list[str] = []
     retry_after: float | None = None
     cands = _order(cands)
+    distill_down = False
     for i, c in enumerate(cands):
         is_last = i == len(cands) - 1
+        if c.provider == "distill" and distill_down and not is_last:
+            continue                             # one gateway serves all its models: don't knock again
         # Retry only when nothing else is left. Any retry here waits as long as a busy model asks (48 s on 11 Dec), while
         # the next model in line could answer at once.
         retries = last_retries if is_last else 0
         params = {**PROVIDERS[c.provider].extra.get(role, {}), **kwargs}
+        if c.provider == "distill":
+            from services import distill
+
+            params["extra_headers"] = {**distill.headers(role), **(kwargs.get("extra_headers") or {})}
         try:
             if c.provider == "fake":
                 resp = _fake(stream)
@@ -299,6 +315,7 @@ def _create(role: str, messages: list[dict], stream: bool, **kwargs: Any) -> tup
         except openai.APIError as e:
             # Rate limit, auth, unknown model, 5xx, connection: all mean "try the next one".
             logger.warning("LLM %s via %s:%s failed: %s", role, c.provider, c.model, e)
+            distill_down = distill_down or (c.provider == "distill" and isinstance(e, openai.APIConnectionError))
             errors.append(f"{c.provider}:{c.model}: {type(e).__name__}")
             hint = _retry_after(e)
             if isinstance(e, openai.RateLimitError):
@@ -332,7 +349,8 @@ def _record(role: str, served: Candidate, messages: list[dict], output: str, usa
     from services import quota, tracing
 
     if usage:  # daily free-tier budget (services/quota.py); metering never breaks a call
-        quota.add(f"tokens:{served.provider}", usage.get("input", 0) + usage.get("output", 0))
+        provider = "groq" if served.provider == "distill" else served.provider     # Distill passes on to Groq
+        quota.add(f"tokens:{provider}", usage.get("input", 0) + usage.get("output", 0))
     trace = tracing.current()
     if trace is not None:
         # a picture sent to a vision model stays out of traces: only its place is recorded

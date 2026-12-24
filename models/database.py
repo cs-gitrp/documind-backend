@@ -344,7 +344,7 @@ def create_tables(tables=None) -> None:
 # Modules with tables of their own. Their tables are made here, at startup after the saved data is restored, never when
 # a module is imported: a table made at import time opened the database before the restore replaced it (an outage on
 # 11 Dec 2026), or before its folder existed (12 Dec).
-TABLE_MODULES = ("services.accounts", "services.answer_cache", "services.connectors.store", "services.mcp_oauth",
+TABLE_MODULES = ("services.accounts", "services.answer_cache", "services.connectors.store", "services.distill", "services.mcp_oauth",
                  "services.pairing", "services.queue", "services.telegram", "services.web_lookup")
 
 

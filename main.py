@@ -98,7 +98,7 @@ def _startup_jobs() -> None:
 
 
 async def _maintenance(stop: asyncio.Event) -> None:
-    from services import persistence
+    from services import distill, persistence
 
     await anyio.to_thread.run_sync(_startup_jobs)
     last_prune = time.monotonic()
@@ -112,6 +112,7 @@ async def _maintenance(stop: asyncio.Event) -> None:
             if sum((await anyio.to_thread.run_sync(persistence.prune)).values()):
                 await anyio.to_thread.run_sync(persistence.sync)
                 await anyio.to_thread.run_sync(persistence.squash_history)
+        await anyio.to_thread.run_sync(distill.flush)           # deletions Distill has not confirmed yet
         await anyio.to_thread.run_sync(persistence.sync)
 
 
