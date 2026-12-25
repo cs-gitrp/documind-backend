@@ -60,7 +60,6 @@ def update_settings(body: SettingsUpdate, x_client_id: str | None = Header(None)
 @router.delete("/storage")
 def clear_storage(x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
     from services import distill, index_cache
-    from services.tracing import anonymous_user
 
     docs = db.query(Document).filter(Document.client_id == x_client_id).all()
     for doc in docs:
@@ -81,7 +80,7 @@ def clear_storage(x_client_id: str | None = Header(None), db: Session = Depends(
         db.delete(doc)
         
     distill.forget(db, "source", [d.id for d in docs])     # and out of every future training set
-    distill.forget(db, "user", [anonymous_user(x_client_id) or ""])
+    distill.forget_person(db, x_client_id)
     db.commit()
     distill.flush_soon()
     return {"success": True, "message": "All documents and indexes deleted."}

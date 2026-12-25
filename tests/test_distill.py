@@ -1,5 +1,6 @@
 """Distill: what DocuMind offers for training, and that a deletion always arrives. No network."""
 
+import datetime as dt
 from types import SimpleNamespace as NS
 
 import httpx
@@ -11,7 +12,7 @@ import services.llm_router as router
 from models.database import ChatSession, Document, Message, SessionLocal, init_db
 from services import distill, tracing
 from services.connectors import apps_search
-from services.distill import DistillForget
+from services.distill import DistillEarlier, DistillForget
 
 ME = "distill-test-browser"
 
@@ -29,6 +30,7 @@ def on(monkeypatch):
     router._failures.clear()
     with SessionLocal() as db:
         db.query(DistillForget).delete()
+        db.query(DistillEarlier).delete()
         db.commit()
     yield monkeypatch
     tracing.bind(None)
@@ -189,6 +191,61 @@ def test_deleting_an_account_reaches_its_documents_chats_and_person(on):
         db.commit()
     accounts.delete_account(owner)
     assert waiting() == [("conversation", "ss-3"), ("source", "dd-3"), ("user", tracing.anonymous_user(owner))]
+
+
+def codes(*owners):
+    return sorted(("user", tracing.anonymous_user(o)) for o in owners)
+
+
+def test_deleting_an_account_reaches_what_was_recorded_before_signing_in(on):
+    """The library moved from an extension's browser to this one, and from here into an account; its rows are gone."""
+    from services import accounts
+
+    on.setattr(accounts, "is_account", lambda user_id: user_id.startswith("account"))
+    accounts.bring_over("first-browser", "extension-browser")
+    accounts.claim_device("account-1", "first-browser")
+    accounts.claim_device("account-1", "first-browser")   # every sign-in does this again
+    accounts.delete_account("account-1")
+    assert waiting() == codes("account-1", "first-browser", "extension-browser")
+    with SessionLocal() as db:
+        assert not db.query(DistillEarlier).count()
+
+
+def test_deleting_everything_reaches_it_too_and_only_ones_own(on):
+    from main import app
+    from services import accounts
+
+    accounts.bring_over(ME, "extension-browser")
+    accounts.bring_over("someone-else", "their-browser")
+    assert TestClient(app).delete("/api/settings/storage", headers={"X-Client-Id": ME}).status_code == 200
+    assert waiting() == codes(ME, "extension-browser")
+    with SessionLocal() as db:
+        assert [r.owner for r in db.query(DistillEarlier)] == ["someone-else"]
+
+
+def test_an_earlier_code_is_kept_no_longer_than_the_records(on):
+    from services import accounts
+
+    with SessionLocal() as db:
+        old = dt.datetime.now(dt.timezone.utc) - distill.KEPT - dt.timedelta(days=1)
+        db.add(DistillEarlier(owner="long-ago", code="abc", created_at=old))
+        db.commit()
+    accounts.bring_over(ME, "extension-browser")
+    with SessionLocal() as db:
+        assert [r.owner for r in db.query(DistillEarlier)] == [ME]
+
+
+def test_a_move_that_fails_leaves_no_code_behind(on):
+    from services import accounts, team
+
+    def broken(*a):
+        raise RuntimeError("the database went away")
+
+    on.setattr(team, "merge_client", broken)
+    with pytest.raises(RuntimeError):
+        accounts.bring_over(ME, "extension-browser")
+    with SessionLocal() as db:
+        assert not db.query(DistillEarlier).count()
 
 
 def answering(monkeypatch, handler):

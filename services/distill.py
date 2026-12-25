@@ -11,7 +11,11 @@ This module keeps the promises of the privacy page (section "Training DocuMind's
   * Google. Nothing read through Google's APIs may train a model: a document from Drive, or a chat where a connected app
     could answer or has answered, is never offered.
   * Deleting. A deleted document, conversation or account is written down in the same transaction and sent to Distill
-    until it confirms, across restarts.
+    until it confirms, across restarts. Records made before someone signed in are filed under their browser's code, so
+    that code is remembered when its library moves into the account.
+
+To stop recording, take "distill" out of LLM_PROVIDERS and leave the two keys for 90 days: until then Distill may still
+hold records, and deletions have to reach it.
 
 Distill removes names, numbers and other personal details before it stores any text.
 """
@@ -34,6 +38,7 @@ logger = logging.getLogger(__name__)
 
 GOOGLE_LINK = re.compile(r"^https?://([\w-]+\.)*google(usercontent)?\.com/", re.I)
 TIMEOUT_S = 10.0
+KEPT = dt.timedelta(days=90)                    # Distill keeps no record longer, so an earlier code is useless after that
 
 
 class DistillForget(Base):
@@ -42,6 +47,14 @@ class DistillForget(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     kind = Column(String, nullable=False)          # user | conversation | source
     value = Column(String, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=lambda: dt.datetime.now(dt.timezone.utc))
+
+
+class DistillEarlier(Base):
+    """A code this person's records were filed under before their library moved here (signing in, pairing)."""
+    __tablename__ = "distill_earlier"
+    owner = Column(String, primary_key=True)
+    code = Column(String, primary_key=True)
     created_at = Column(DateTime, nullable=False, default=lambda: dt.datetime.now(dt.timezone.utc))
 
 
@@ -109,6 +122,32 @@ def forget(db: Session, kind: str, values: list[str]) -> None:
     """Write deletions down in the caller's transaction; `flush` sends them once it's committed."""
     if configured():
         db.add_all([DistillForget(kind=kind, value=v) for v in values if v])
+
+
+def moved(db: Session, old: str, new: str) -> None:
+    """A library changes owner, in the caller's transaction: its records stay under the old owner's codes."""
+    from services import tracing
+
+    if not configured():
+        return
+    now = dt.datetime.now(dt.timezone.utc)
+    db.query(DistillEarlier).filter(DistillEarlier.created_at < now - KEPT).delete(synchronize_session=False)
+    earlier = db.query(DistillEarlier).filter(DistillEarlier.owner == old)
+    codes = {tracing.anonymous_user(old), *(row.code for row in earlier)} - {tracing.anonymous_user(new)}
+    earlier.delete(synchronize_session=False)
+    for code in codes:
+        db.merge(DistillEarlier(owner=new, code=code, created_at=now))
+
+
+def forget_person(db: Session, owner: str | None) -> None:
+    """Everything filed under this person, also from before they signed in, in the caller's transaction."""
+    from services import tracing
+
+    if not configured() or not owner:
+        return
+    earlier = db.query(DistillEarlier).filter(DistillEarlier.owner == owner)
+    forget(db, "user", [tracing.anonymous_user(owner) or "", *(row.code for row in earlier)])
+    earlier.delete(synchronize_session=False)
 
 
 _flushing = threading.Lock()
