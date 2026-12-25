@@ -273,6 +273,7 @@ def claim_device(user_id: str, device_id: str) -> dict:
 def bring_over(user_id: str, device_id: str) -> dict:
     """Moves everything an anonymous id owns into another library (an account's, or the one an extension is paired with)."""
     from models.database import Feedback
+    from services import distill
     from services.pairing import PairCode
 
     if not device_id or device_id == user_id or is_reserved(device_id) or is_account(device_id) or len(device_id) > 200:
@@ -303,6 +304,7 @@ def bring_over(user_id: str, device_id: str) -> dict:
                                                                              synchronize_session=False)
             moved[model.__tablename__] = n
         db.query(PairCode).filter(PairCode.client_id == device_id).delete(synchronize_session=False)
+        distill.moved(db, device_id, user_id)      # so a later deletion also reaches what was recorded before this
         db.commit()
     except Exception:
         db.rollback()
@@ -329,7 +331,6 @@ def delete_account(user_id: str) -> dict:
     from services.artifacts import delete_for_doc
     from services.pairing import PairCode
     from services.queue import Job
-    from services.tracing import anonymous_user
 
     if not is_account(user_id):
         raise AuthError("Sign in to delete your account.")
@@ -384,7 +385,7 @@ def delete_account(user_id: str) -> dict:
         # Out of every future training set. Documents and chats too: some were filed under a device's id before sign-in.
         distill.forget(db, "source", doc_ids)
         distill.forget(db, "conversation", sessions)
-        distill.forget(db, "user", [anonymous_user(user_id) or ""])
+        distill.forget_person(db, user_id)
         db.commit()
     except Exception:
         db.rollback()
