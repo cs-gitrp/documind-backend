@@ -14,7 +14,7 @@ import json
 import re
 
 from services import verifier  # noqa: F401  (registers the fast_verifier flag at startup)
-from services.text_match import quotes
+from services.text_match import quoted_part
 
 CHECK_PROMPT = """Check an answer against the passages it was written from. Be skeptical: answers often
 add plausible details that the passages do not contain.
@@ -102,7 +102,10 @@ def verify_claims(claims: list[dict], passages_text: str) -> list[dict]:
             out.append(c)
             continue
         quote = str(c.get("evidence") or "")
-        c["evidence_verified"] = quotes(passages_text, quote)
+        found = quoted_part(passages_text, quote)
+        c["evidence_verified"] = found is not None
+        if found is not None:
+            c["evidence"] = found                # people are shown the document's words, without "(Passage 4)"
         if label in ("yes", "partial") and not c["evidence_verified"]:
             c["supported_raw"], label = label, "no"
         c["supported"] = label if label in ("yes", "partial", "no") else "no"

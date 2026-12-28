@@ -57,6 +57,32 @@ def test_shortened_and_joined_quotes_are_accepted():
     assert _verify("can accelerate research and development | They also may complicate risk measurement")["evidence_verified"]
 
 
+@pytest.mark.parametrize("quote", [
+    '"Third-party data or systems can accelerate research and development and facilitate technology transition." (Passage 4)',
+    "“They also may complicate risk measurement.” (Passages 1 & 2)",
+    'Passage 1: "can accelerate research and development" and Passage 7: "They also may complicate risk measurement."',
+    '"They also may complicate risk measurement." – so a risk is named.',
+    "They also may complicate risk measurement. [passage 2, page 14]",
+])
+def test_what_a_model_writes_around_its_quote_is_no_part_of_it(quote):
+    """One yes in five was thrown away for the words "(Passage 4)" (recorded answers, 28 Dec 2026)."""
+    found = _verify(quote)
+    assert found["supported"] == "yes"
+    assert "assage" not in found["evidence"] and '"' not in found["evidence"]          # what people are shown
+
+
+@pytest.mark.parametrize("quote", [
+    '"Third-party data or systems can not accelerate research and development." (Passage 4)',
+    '"They also may complicate 3 risk measurements." (Passage 1)',
+    '"They also may complicate risk measurement." and "Every supplier has to be audited twice."',
+    'The passage says that suppliers are "risk" and "data or systems".',          # too few words of the document
+    "(Passage 4)",
+    "Suppliers have to be audited every year. (Passage 4)",
+])
+def test_and_it_hides_no_quote_that_is_changed_or_made_up(quote):
+    assert _verify(quote)["supported"] == "no"
+
+
 def test_invented_quote_downgrades_the_claim():
     c = _verify("Third-party data always introduces legal liability for the deployer", "partial")
     assert c["supported"] == "no" and c["supported_raw"] == "partial"
