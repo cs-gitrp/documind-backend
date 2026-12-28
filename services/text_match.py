@@ -80,11 +80,28 @@ def _quoted(words: list[str], passage: list[str]) -> bool:
     return False
 
 
-def quotes(passage: str, quote: str) -> bool:
-    """True if every part of the quote is in the passage (parts: around "...", " | ", bullets, sentence ends)."""
+# What a model writes around its quote: where it found it, "(Passage 4)", and quotation marks with words of its own beside
+_POINTER = re.compile(r"[(\[【][^()\[\]【】]{0,40}\b(?:passages?|pages?|pp?\.)\s*\d[^()\[\]【】]{0,40}[)\]】]", re.I)
+_MARKED = re.compile(r"[\"“„«]([^\"“”„«»]+)[\"”“»]")
+MIN_MARKED = 5          # words between quotation marks, all together; the prompts ask for 5 to 30
+
+
+def quoted_part(passage: str, quote: str) -> str | None:
+    """The quote without what the model says about it: where it stands, or its own words beside the quotation marks.
+    None when a part of it (parts: around "...", " | ", bullets, sentence ends) isn't in the passage."""
+    words = _words(passage)
+    if _all_quoted(quote, words):
+        return quote
+    bare = " ".join(_POINTER.sub(" ", quote).split())
+    if bare != " ".join(quote.split()) and _all_quoted(bare, words):
+        return bare.strip(' "“”„«»')
+    marked = [m.strip() for m in _MARKED.findall(bare) if len(_words(m)) >= MIN_WORDS]
+    if sum(len(_words(m)) for m in marked) >= MIN_MARKED and all(_all_quoted(m, words) for m in marked):
+        return " … ".join(marked)
+    return None
+
+
+def _all_quoted(quote: str, passage: list[str]) -> bool:
     pieces = [w for part in _PIECES.split(quote) if len(w := _words(part)) >= MIN_WORDS]
     pieces = pieces or [w for w in [_words(quote)] if len(w) >= MIN_WORDS]          # a table row: "12 | 34 | 56"
-    if not pieces:
-        return False
-    words = _words(passage)
-    return all(_quoted(piece, words) for piece in pieces)
+    return bool(pieces) and all(_quoted(piece, passage) for piece in pieces)
