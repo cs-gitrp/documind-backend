@@ -3,23 +3,23 @@
 # so the server fits a 1 GB VM (see services/embeddings.py).
 
 # API
-fastapi==0.168.3
+fastapi==0.168.4
 PyJWT==2.15.1               # A1: verifies the web app's sign-in tokens
 cryptography==50.0.2        # connectors: app sign-ins are encrypted at rest
 uvicorn==0.58.0
-python-multipart==0.0.36
+python-multipart==0.0.37
 pydantic==2.14.4
 SQLAlchemy==2.1.10
 python-dotenv==1.2.4
 
 # LLM (OpenAI-compatible SDK; talks to Groq, Gemini and OpenRouter)
-openai==3.73.0
+openai==3.76.1
 
 # Agent orchestration
-langgraph==1.3.4
+langgraph==1.3.6
 
 # MCP server (stdio: python -m mcp_server; Streamable HTTP: /mcp)
-mcp==2.3.0
+mcp==2.4.1
 
 # Observability (optional: enabled when LANGFUSE_* keys are set)
 langfuse==5.3.0
