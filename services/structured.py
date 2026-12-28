@@ -156,6 +156,11 @@ Statements:
 Return ONLY JSON: {{"results": [{{"id": 1, "supported": "yes" | "partial" | "no",
 "evidence": "an exact quote from the cited passages, 5-30 words"}}]}}"""
 
+# Added only when a statement cites nothing: the checker then often called every such statement unsupported, for that
+# reason alone (19 of 83 answers with three or more of them, 28 Dec 2026).
+UNCITED = ("\nA statement that cites none is checked against all the passages: a missing citation is no reason to call it "
+           "unsupported.\n")
+
 VERIFY_BATCH = 30
 
 
@@ -192,13 +197,14 @@ def llm_verify_statements(items: list[tuple[str, list[int]]], passages: list[dic
     passages_text = "\n".join(sanitize(p.get("chunk", p.get("text", ""))) for p in passages)
     for start in range(0, len(items), VERIFY_BATCH):
         batch = items[start:start + VERIFY_BATCH]
-        statements = "\n".join(f"{i + 1}. {text} (cites: {', '.join(map(str, cites))})" for i, (text, cites) in enumerate(batch))
+        statements = "\n".join(f"{i + 1}. {text} (cites: {', '.join(map(str, cites)) or 'none'})" for i, (text, cites) in enumerate(batch))
+        note = "" if all(cites for _, cites in batch) else UNCITED
         fence = Fence()
         try:
             raw, _ = complete("verify", [
                 system_message(fence, "You check statements against the documents they were written from."),
                 {"role": "user", "content": f"Passages:\n{fence_passages(passages, fence)}\n\n{REMINDER}\n\n"
-                                            + VERIFY_PROMPT.format(statements=statements)},
+                                            + VERIFY_PROMPT.format(statements=statements + note)},
             ], temperature=0.0, max_tokens=3000)
         except AllProvidersFailed:
             return None
