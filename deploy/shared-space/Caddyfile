@@ -1,0 +1,44 @@
+# The one door of the shared Space. No access log: callers' keys and questions are in headers and addresses.
+{
+	admin off
+	auto_https off
+	persist_config off
+	log {
+		level WARN
+	}
+	servers {
+		# The Space's own proxy stands in front: keep the visitor's address it reports (daily limits count by address).
+		trusted_proxies static private_ranges
+	}
+}
+
+:7860 {
+	# Distill. Never retried (a call costs money), nothing buffered, 502 at once when it is down (its SDKs then go
+	# straight to the provider), and the call is dropped when the caller leaves.
+	handle /v1/* {
+		reverse_proxy 127.0.0.1:8002 {
+			transport http {
+				dial_timeout 2s
+				keepalive 60s
+			}
+		}
+	}
+
+	# How the programs are doing (run.py). No keys, no content.
+	handle /_space/* {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	# DocuMind: everything else. While it starts, a visitor waits instead of seeing an error. A question or an upload is
+	# only tried again when no connection was made, so nothing is ever sent twice.
+	handle {
+		reverse_proxy 127.0.0.1:8001 {
+			lb_try_duration 90s
+			lb_try_interval 500ms
+			transport http {
+				dial_timeout 2s
+				keepalive 60s
+			}
+		}
+	}
+}

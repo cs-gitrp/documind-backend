@@ -1,0 +1,35 @@
+# What runs in the shared Space. run.py reads this file.
+#
+#   secrets    a Space secret named <secrets><NAME> reaches only this program, as <NAME>
+#   pass       Space secrets starting with this reach only this program under their own name
+#   env        fixed settings
+#   nice       0 goes first; a higher number gives way when the CPUs are busy
+#   memory_mb  resident memory of the program and its children; above it the program is restarted
+#   health     asked on 127.0.0.1:<port>; a program that was healthy and stops answering is restarted
+
+[router]
+command = ["/usr/local/bin/caddy", "run", "--config", "/home/user/space/Caddyfile", "--adapter", "caddyfile"]
+cwd = "/home/user"
+memory_mb = 512
+
+[documind]
+command = ["/home/user/documind/.venv/bin/python", "/home/user/space/guard.py", "uvicorn", "main:app", "--host", "127.0.0.1",
+           "--port", "8001", "--proxy-headers", "--forwarded-allow-ips", "*", "--timeout-keep-alive", "75"]
+cwd = "/home/user/documind"
+port = 8001
+health = "/health"
+secrets = "DOCUMIND__"
+memory_mb = 8192
+env = { HF_HOME = "/home/user/models", PUBLIC_HOSTNAME = "cs-hug-distill.hf.space" }
+
+[distill]
+command = ["/home/user/distill/backend/.venv/bin/python", "/home/user/space/guard.py", "uvicorn", "--factory",
+           "distill_control.server:from_environment", "--host", "127.0.0.1", "--port", "8002"]
+cwd = "/home/user/distill/backend"
+port = 8002
+health = "/v1/health"
+secrets = "DISTILL__"
+pass = "DISTILL_"
+nice = 10
+memory_mb = 1024
+env = { UVICORN_TIMEOUT_KEEP_ALIVE = "75", UVICORN_H11_MAX_INCOMPLETE_EVENT_SIZE = "131072" }
