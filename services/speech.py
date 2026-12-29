@@ -67,11 +67,19 @@ def engine():
     global _engine
     with _lock:
         if _engine is None:
+            import onnxruntime as ort
             from kokoro_onnx import Kokoro
+
+            from services.cpu import cpu_budget
 
             folder = model_dir()
             paths = {name: _fetch(name, sha, folder) for name, sha in FILES.items()}
-            _engine = Kokoro(str(paths["kokoro-v1.0.int8.onnx"]), str(paths["voices-v1.0.bin"]))
+            # Kokoro would open the model with a thread for every core of the host; in a container that is allowed only
+            # a few they fight over them (see services/cpu.py).
+            opts = ort.SessionOptions()
+            opts.intra_op_num_threads = cpu_budget()
+            session = ort.InferenceSession(str(paths["kokoro-v1.0.int8.onnx"]), opts, providers=["CPUExecutionProvider"])
+            _engine = Kokoro.from_session(session, str(paths["voices-v1.0.bin"]))
         return _engine
 
 

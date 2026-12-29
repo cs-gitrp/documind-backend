@@ -1,5 +1,6 @@
 """S6 audio overview (services/audio_overview.py, services/speech.py), without the LLM or the speech model."""
 
+import sys
 import types
 from pathlib import Path
 
@@ -100,3 +101,31 @@ def test_a_model_already_downloaded_is_reused(tmp_path, monkeypatch):
     (tmp_path / "small.bin").write_bytes(b"abc")
     monkeypatch.setattr(speech.urllib.request, "urlretrieve", lambda *a: pytest.fail("downloaded again"))
     assert speech._fetch("small.bin", hashlib.sha256(b"abc").hexdigest(), tmp_path) == tmp_path / "small.bin"
+
+
+def test_the_voice_uses_only_the_cpus_it_is_allowed(tmp_path, monkeypatch):
+    """The live Space shows the host's cores: a thread for each made an overview take over 6 minutes (29 Dec 2026)."""
+    import onnxruntime
+
+    opened = {}
+
+    def session(path, options=None, providers=None):
+        opened["threads"] = options.intra_op_num_threads if options else 0        # 0: one per core of the host
+        return "session"
+
+    kokoro = types.SimpleNamespace(from_session=lambda s, voices: (s, voices))
+    monkeypatch.setitem(sys.modules, "kokoro_onnx", types.SimpleNamespace(Kokoro=kokoro))
+    monkeypatch.setattr(onnxruntime, "InferenceSession", session)
+    monkeypatch.setattr(speech, "_fetch", lambda name, sha, folder: tmp_path / name)
+    monkeypatch.setattr(speech, "_engine", None)
+    monkeypatch.setenv("CPU_THREADS", "2")
+    assert speech.engine()[0] == "session" and opened["threads"] == 2
+
+
+def test_every_model_we_open_is_told_how_many_threads_to_use():
+    """A model opened without options takes one thread per core of the host. Look for the next one before it is live."""
+    import re
+
+    for path in (Path(speech.__file__).parent).rglob("*.py"):
+        for call in re.findall(r"ort\.InferenceSession\(.+", path.read_text(encoding="utf-8")):
+            assert "opts" in call, f"{path.name}: {call}"
