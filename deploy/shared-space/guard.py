@@ -25,7 +25,18 @@ def close_proc() -> bool:
     return ctypes.CDLL(None, use_errno=True).prctl(PR_SET_DUMPABLE, 0, 0, 0, 0) == 0
 
 
+def go_first() -> None:
+    """A program that runs at lower priority is also the first to go if the machine runs out of memory."""
+    if sys.platform.startswith("linux") and os.nice(0) > 0:
+        try:
+            with open("/proc/self/oom_score_adj", "w") as f:
+                f.write("500")
+        except OSError as e:
+            print(f"guard: memory priority not set ({e})", file=sys.stderr, flush=True)
+
+
 if __name__ == "__main__":
+    go_first()                         # before /proc is closed: afterwards this file can't be written either
     if not close_proc():
         print("guard: /proc could not be closed", file=sys.stderr, flush=True)
     sys.argv = sys.argv[1:]

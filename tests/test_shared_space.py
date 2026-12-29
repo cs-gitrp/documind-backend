@@ -2,6 +2,7 @@
 
 import importlib.util
 import os
+import subprocess
 import sys
 import threading
 import time
@@ -76,6 +77,26 @@ def test_a_program_that_fails_is_started_again(monkeypatch, tmp_path, code, limi
     p.join(20)
     assert p.restarts >= 1 and reason in p.last_reason
     assert p.process.poll() is not None and not p.is_alive()
+
+
+@linux
+def test_a_lower_priority_program_starts_while_the_runner_hides_its_keys(tmp_path):
+    """29 Dec 2026: with /proc closed, a step taken between fork and exec failed and Distill never started."""
+    (tmp_path / "hello.py").write_text("import os\nprint('nice', os.nice(0), 'oom', open('/proc/self/oom_score_adj').read().strip())")
+    code = f"""
+import sys, threading, time
+sys.path.insert(0, {str(KIT)!r})
+import guard, run
+assert guard.close_proc()
+p = run.Program("test", {{"command": [sys.executable, {str(KIT / "guard.py")!r}, "hello"], "cwd": {str(tmp_path)!r}, "memory_mb": 500,
+                          "nice": 10}}, stop := threading.Event())
+p.start()
+end = time.time() + 15
+while p.restarts < 1 and time.time() < end: time.sleep(0.1)
+stop.set(); p.join(10); print(p.last_reason)
+"""
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60).stdout
+    assert "[test] nice 10 oom 500" in out and "exit code 0" in out, out
 
 
 @linux

@@ -89,15 +89,9 @@ class Program(threading.Thread):
 
     def launch(self) -> None:
         nice = int(self.spec.get("nice", 0))
-
-        def lower() -> None:                       # in the child, before it becomes the program
-            if nice:
-                os.nice(nice)
-                Path("/proc/self/oom_score_adj").write_text("500")     # and the first to go if the machine runs out
-
         self.process = subprocess.Popen(self.spec["command"], cwd=self.spec["cwd"], env=environment(self.spec, dict(os.environ)),
                                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True,
-                                        preexec_fn=lower if sys.platform.startswith("linux") else None)
+                                        preexec_fn=(lambda: os.nice(nice)) if nice else None)
         self.state, self.since, self.ready_after = "starting", time.time(), None
         threading.Thread(target=self._print, args=(self.process,), daemon=True).start()
 
