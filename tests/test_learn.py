@@ -318,6 +318,37 @@ def test_a_lead_in_line_is_not_a_claim():
         ("Deposit amount: 4,800 euros.", False), ("Manager: The document does not say who the manager is.", True)]
 
 
+def test_saying_that_the_answer_is_not_there_is_not_a_claim():
+    from services.graph_agent import REFUSAL_SENTENCE
+    from services.language import REFUSAL_HI, REFUSAL_HINGLISH
+    from services.verifier import split_claims
+
+    for said in (REFUSAL_SENTENCE, f"**{REFUSAL_SENTENCE}**", REFUSAL_HI, REFUSAL_HINGLISH, "I couldn't find that information in this report."):
+        assert [c["negative"] for c in split_claims(said)] == [True], said
+    # A fact that comes with it is still checked, in its own sentence or in the same one.
+    assert [c["negative"] for c in split_claims(f"{REFUSAL_SENTENCE} The rent is 900 euros a month.")] == [True, False]
+    assert [c["negative"] for c in split_claims("I cannot find this information, but the rent is due monthly.")] == [False]
+
+
+def test_a_statement_without_a_citation_is_not_unsupported_for_that_alone(monkeypatch):
+    from services import structured
+
+    seen = []
+
+    def complete(task, messages, **kwargs):
+        seen.append(messages[-1]["content"])
+        return '{"results": [{"id": 1, "supported": "yes"}, {"id": 2, "supported": "yes"}]}', None
+
+    monkeypatch.setattr(structured, "complete", complete)
+    passages = [{"chunk": PASSAGE}]
+    structured.llm_verify_statements([("Revenue was 48.2 million", [1]), ("Atlas drove growth", [1])], passages)
+    structured.llm_verify_statements([("Revenue was 48.2 million", [1]), ("Atlas drove growth", [])], passages)
+    cited, mixed = seen
+    # With a citation everywhere the wording is the one DocuMind's published checker scores were measured with.
+    assert structured.UNCITED not in cited and "(cites: none)" not in cited
+    assert structured.UNCITED in mixed and "2. Atlas drove growth (cites: none)" in mixed
+
+
 def test_only_a_message_that_asks_two_things_goes_to_the_agent():
     from services.intent import settle
 

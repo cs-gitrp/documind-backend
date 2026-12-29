@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 
 from services import features
+from services.language import REFUSALS
 
 logger = logging.getLogger(__name__)
 features.register("fast_verifier", default=True)
@@ -36,6 +37,9 @@ _CITE = re.compile(r"\[(\d{1,2})\]|【(\d{1,2})(?:†[^】]*)?】")
 # silence, not factual claims (the LLM check calls them "n/a" too). Both parts, in either order.
 _NOT_SAID = re.compile(r"\b(does not|doesn't|do not|don't|is not|isn't|are not|aren't|no (information|mention|details?))\b"
                        r"|\bnot (stated|mentioned|specified|covered|provided|given)\b", re.I)
+# "I cannot find this information in the provided document.": the app's own refusal is no claim either. The whole sentence
+# has to say so: with a comma or a number in it there may be a fact behind the refusal, and that is still checked.
+_REFUSAL = re.compile(r"I (cannot|can't|could not|couldn't) find (this|that|the|any) information\b[^,;:\d]*", re.I)
 _DOC_WORD = re.compile(r"\b(document|passage|text|report|source|context)s?\b", re.I)
 
 
@@ -109,7 +113,9 @@ def split_claims(answer: str) -> list[dict]:
         text = re.sub(r"\s+([.,;:!?])", r"\1", _CITE.sub("", s)).replace("**", "").strip()
         if len(text.split()) < 4 or (not cited and text.endswith(":")):     # "Based on the document:"
             continue
-        out.append({"text": text, "cited": cited, "negative": bool(_NOT_SAID.search(text) and _DOC_WORD.search(text))})
+        refusal = _REFUSAL.fullmatch(text) or text.rstrip("।.").lower() in REFUSALS
+        negative = refusal or (_NOT_SAID.search(text) and _DOC_WORD.search(text))
+        out.append({"text": text, "cited": cited, "negative": bool(negative)})
     return out
 
 
