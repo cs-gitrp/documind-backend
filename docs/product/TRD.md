@@ -284,9 +284,12 @@ Answers that are *made*, the way Claude, ChatGPT and Gemini make them, but every
   - Follow-ups like "make it shorter" make version n+1 from version n (same passages; the page goes back to the
     model without DocuMind's additions; the illustration is kept by reference). Every version stays in the chat.
 - **Images** (`services/illustrate.py`, artifact kind `illustration`, feature `page_images`, **off by default**):
-  FLUX.1-schnell on ZeroGPU first, then Hugging Face's inference service with the Space's token. A page's
-  picture is prompted from its title only (never passages), a chat picture from the user's words; both are
-  screened and wrapped in a fixed neutral style; the output goes through an NSFW classifier; quota `images` 40/day.
+  FLUX.1-schnell on Cloudflare Workers AI first (free plan, 10,000 neurons a day; a call past that fails, never
+  bills), then ZeroGPU, then Hugging Face's inference service. Workers AI takes no size, so its square picture is
+  centre-cropped to 1024x576 here. A page's picture is prompted from its title only (never passages), a chat
+  picture from the user's words; both are screened and wrapped in a fixed neutral style; the output goes through an
+  NSFW classifier (Falconsai/nsfw_image_detection; for Cloudflare as ONNX on the CPU, `services/image_safety.py`,
+  failing closed); quota `images` 40/day.
   Always labelled "AI illustration, not from the document". Dark until measured on the Space (the model loads
   inside the GPU call; no paid test Space).
 - Measured: `evals/visuals` (diagrams: built, size, judged support; pages: facts kept, judged support, lockdown
