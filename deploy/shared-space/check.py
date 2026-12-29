@@ -8,8 +8,10 @@ Two CPUs and 16 GB, as on the free Space, and a stand-in for the AI models, so n
 
 from __future__ import annotations
 
+import base64
 import http.client
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -19,7 +21,7 @@ import uuid
 NAME, PORT = "shared-space-check", 7860
 NORTHWIND = "afd1dc4e-3424-5120-8616-a355c269fa5a"
 KEYS = {"DOCUMIND__FAKE_LLM": "1", "DOCUMIND__LLM_PROVIDERS": "fake", "DOCUMIND__LIMITS_ENABLED": "0", "DOCUMIND__CANARY": "documind-only",
-        "DISTILL_CANARY": "distill-only"}
+        "DISTILL_CANARY": "distill-only", "DISTILL_CODE_KEY": base64.urlsafe_b64encode(os.urandom(32)).decode()}
 failed: list[str] = []
 
 
@@ -98,8 +100,12 @@ def main(image: str) -> None:
     subprocess.run(["docker", "run", "-d", "--name", NAME, "--cpus", "2", "--memory", "16g", "-p", f"{PORT}:7860",
                     *[x for k, v in KEYS.items() for x in ("-e", f"{k}={v}")], image], check=True, capture_output=True)
 
-    up = wait_until(lambda: all(p["state"] == "running" for p in status()["programs"].values()), 240)
-    ok(bool(up), f"all programs up after {time.time() - t0:.0f} s")
+    def settled() -> list[dict] | None:              # all running, or one that keeps falling over: no use waiting for it
+        now = list(status()["programs"].values())
+        return now if all(p["state"] == "running" for p in now) or any(p["restarts"] > 2 for p in now) else None
+
+    up = all(p["state"] == "running" for p in wait_until(settled, 240) or [{"state": "none"}])
+    ok(up, f"all programs up after {time.time() - t0:.0f} s")
     if not up:
         return
     ok(json.loads(ask("GET", "/health").read())["healthy"], "DocuMind answers")
