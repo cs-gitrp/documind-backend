@@ -175,7 +175,8 @@ def restore() -> bool:
         with tempfile.TemporaryDirectory() as tmp:
             snapshot_download(repo(), repo_type="dataset", local_dir=tmp, token=token())
             # Decrypt first: if the key is missing or wrong, nothing local is replaced.
-            sealed = [_unseal(p) for p in Path(tmp).rglob("*") if p.is_file() and ".cache" not in p.parts]
+            # only hub metadata inside the download is skipped: the temp folder itself may sit under a ".cache" folder
+            sealed = [_unseal(p) for p in Path(tmp).rglob("*") if p.is_file() and ".cache" not in p.relative_to(tmp).parts]
             plaintext = sealed.count(False)
             db_path().parent.mkdir(parents=True, exist_ok=True)
             # Close connections a module may have opened when it was imported: replacing the file under one gives

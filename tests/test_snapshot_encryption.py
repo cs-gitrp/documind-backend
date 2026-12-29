@@ -135,3 +135,16 @@ def test_loading_the_app_opens_no_database():
             "assert engine.pool.checkedin() + engine.pool.checkedout() == 0, 'a module touched the database on import'")
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stderr[-800:]
+
+
+def test_restore_works_when_the_temp_folder_sits_under_a_cache_folder(dataset, monkeypatch, tmp_path):
+    """29 Dec 2026: with TEMP under E:/chandan/.cache, every downloaded file was skipped as hub metadata, so the
+    database stayed encrypted and SQLite said "file is not a database"."""
+    import tempfile
+
+    cache = tmp_path / ".cache" / "tmp"
+    cache.mkdir(parents=True)
+    monkeypatch.setattr(tempfile, "tempdir", str(cache))
+    monkeypatch.setenv("DATA_ENCRYPTION_KEY", Fernet.generate_key().decode())
+    assert persistence.sync() > 0
+    assert _restore() is True
