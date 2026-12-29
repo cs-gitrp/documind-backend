@@ -1,0 +1,41 @@
+# Builds the shared Space's image and tries it, before anything is uploaded to the Space (deploy/shared-space).
+name: Shared Space
+on:
+  push:
+    branches: ["backend/feat/shared-space*"]
+  pull_request:
+    paths: ["deploy/shared-space/**", ".github/workflows/shared-space.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shared-space-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  runner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pytest ruff
+      - run: ruff check deploy/shared-space tests/test_shared_space.py
+      - run: python -m pytest -q --noconftest tests/test_shared_space.py
+
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          df -h / | tail -1; nproc; free -m | head -2
+          time docker build --progress=plain -t shared-space deploy/shared-space 2>&1 | tail -60
+          docker image ls shared-space
+      - name: Try it
+        run: python deploy/shared-space/check.py shared-space
