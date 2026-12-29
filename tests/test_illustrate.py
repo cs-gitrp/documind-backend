@@ -14,6 +14,13 @@ init_db()
 URI = "data:image/webp;base64,UklGRg=="
 
 
+@pytest.fixture(autouse=True)
+def _no_cloudflare(monkeypatch):
+    """A real Cloudflare key in a local .env must never make a test draw for real."""
+    monkeypatch.delenv("CLOUDFLARE_ACCOUNT_ID", raising=False)
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
+
+
 def test_prompts_are_screened_and_wrapped_in_a_neutral_style():
     p = illustrate.prompt_for_page("How the claims process works")
     assert p.startswith(illustrate.STYLE) and "claims process" in p and "No text" in p
@@ -95,3 +102,98 @@ def test_chat_image_request_off_says_so_and_on_makes_a_labelled_picture(monkeypa
     assert card["kind"] == "image"
     art = c.get(f"/api/artifacts/{card['artifact_id']}", headers=h).json()
     assert art["status"] == "ready" and art["payload"]["label"] == illustrate.LABEL and art["payload"]["image"].startswith("data:image/webp")
+
+
+# ── Cloudflare Workers AI ──
+
+def _square_jpeg(size=1024, colour=(200, 120, 60)) -> str:
+    import base64
+    import io
+
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (size, size), colour).save(buf, format="JPEG")
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+class _Reply:
+    def __init__(self, status=200, image=None):
+        self.status_code, self._image = status, image
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            import httpx
+
+            raise httpx.HTTPStatusError("limit", request=httpx.Request("POST", "https://x"), response=httpx.Response(self.status_code))
+
+    def json(self):
+        return {"success": True, "result": {"image": self._image}}
+
+
+def test_cloudflare_comes_first_only_with_both_keys(monkeypatch):
+    monkeypatch.setattr(illustrate.gpu, "available", lambda: True)
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acc")
+    assert "cloudflare" not in illustrate.providers()                 # a token is needed too
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "tok")
+    assert illustrate.providers()[0] == "cloudflare"
+
+
+def test_cloudflare_picture_is_cropped_to_16_9_checked_and_sent_only_the_prompt(monkeypatch):
+    import io
+
+    import httpx
+    from PIL import Image
+
+    from services import image_safety
+
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acc")
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "tok")
+    sent = {}
+
+    def post(url, headers, json, timeout):
+        sent.update(url=url, auth=headers["Authorization"], body=json)
+        return _Reply(image=_square_jpeg())
+
+    monkeypatch.setattr(httpx, "post", post)
+    checked = []
+    monkeypatch.setattr(image_safety, "is_safe", lambda image: checked.append(image.size) or True)
+    data = illustrate._flux_cloudflare("A lighthouse", 7)
+    assert sent["url"].endswith("/accounts/acc/ai/run/@cf/black-forest-labs/flux-1-schnell") and sent["auth"] == "Bearer tok"
+    assert sent["body"] == {"prompt": "A lighthouse", "steps": illustrate.STEPS, "seed": 7}
+    assert checked == [(illustrate.WIDTH, illustrate.HEIGHT)]           # the shown picture is the checked one
+    assert Image.open(io.BytesIO(data)).size == (illustrate.WIDTH, illustrate.HEIGHT)
+    monkeypatch.setattr(image_safety, "is_safe", lambda image: False)
+    assert illustrate._flux_cloudflare("A lighthouse", 7) == b""        # flagged: never shown
+
+
+def test_an_image_that_cant_be_checked_is_never_shown(monkeypatch):
+    import httpx
+
+    from services import image_safety
+
+    monkeypatch.setenv("FEATURE_PAGE_IMAGES", "1")
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acc")
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "tok")
+    monkeypatch.setenv("IMAGE_PROVIDERS", "cloudflare")
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: _Reply(image=_square_jpeg()))
+
+    def broken(image):
+        raise RuntimeError("classifier could not load")
+
+    monkeypatch.setattr(image_safety, "is_safe", broken)
+    with pytest.raises(illustrate.ImageUnavailable, match="busy"):
+        illustrate.generate("p")
+
+
+def test_a_used_up_free_day_on_cloudflare_moves_to_the_next_provider(monkeypatch):
+    import httpx
+
+    monkeypatch.setenv("FEATURE_PAGE_IMAGES", "1")
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acc")
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "tok")
+    monkeypatch.setenv("IMAGES_HF_TOKEN", "hf_test")
+    monkeypatch.setenv("IMAGE_PROVIDERS", "cloudflare,hf")
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: _Reply(status=429))
+    monkeypatch.setattr(illustrate, "_flux_hf", lambda prompt, seed: b"RIFF")
+    assert illustrate.generate("p").startswith("data:image/webp;base64,")

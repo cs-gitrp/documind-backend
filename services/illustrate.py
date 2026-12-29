@@ -5,7 +5,11 @@ An image never carries facts. Image models make up details and garble text, so t
 checked parts (diagrams, pages); an image is decoration and is always labelled "AI illustration, not from the
 document".
 
-Where images are made (zero cost), in IMAGE_PROVIDERS order (default "zerogpu,hf"):
+Where images are made (zero cost), in IMAGE_PROVIDERS order (default "cloudflare,zerogpu,hf"):
+  cloudflare  FLUX.1-schnell on Cloudflare Workers AI (CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN, a token limited
+           to Workers AI). Free plan: 10,000 neurons a day; past that the call fails, it never bills. Only the short
+           drawing prompt goes to Cloudflare, never document text. The model takes no size, so its square picture
+           is cropped to 16:9 here.
   zerogpu  FLUX.1-schnell (Apache-2.0, 4 steps) on the Space's own GPU, through services/gpu.py. Prompts never
            leave the server. Needs measuring on the Space: the model loads inside the GPU call.
   hf       the same model on Hugging Face's own inference service, with the Space's token (IMAGES_HF_TOKEN, else
@@ -17,6 +21,7 @@ Safety:
     poisoned passage can't steer it; a chat request is prompted from the user's own words;
   - prompts are screened (injection scanner + a list of unsafe subjects) and wrapped in a fixed, neutral style;
   - the output goes through an image safety classifier (Falconsai/nsfw_image_detection) and is dropped if flagged;
+    for Cloudflare it runs here as ONNX on the CPU (services/image_safety.py), and an image it can't check is never shown;
   - a daily allowance (quota "images", 40; QUOTA_IMAGES overrides) caps use of the free quota.
 
 Off until measured on the Space: FEATURE_PAGE_IMAGES=1 switches it on (dark launch, like the page reader).
@@ -125,9 +130,50 @@ def _flux_hf(prompt: str, seed: int) -> bytes:
     return data
 
 
+CLOUDFLARE_MODEL = os.getenv("CLOUDFLARE_IMAGE_MODEL", "@cf/black-forest-labs/flux-1-schnell")
+
+
+def _cloudflare_keys() -> tuple[str, str] | None:
+    account, token = os.getenv("CLOUDFLARE_ACCOUNT_ID", "").strip(), os.getenv("CLOUDFLARE_API_TOKEN", "").strip()
+    return (account, token) if account and token else None
+
+
+def _to_wide(image):
+    """Centre-crop to WIDTH:HEIGHT (16:9), then size it to WIDTH x HEIGHT."""
+    from PIL import Image
+
+    w, h = image.size
+    target = WIDTH / HEIGHT
+    if w / h > target:
+        cw = round(h * target)
+        image = image.crop(((w - cw) // 2, 0, (w - cw) // 2 + cw, h))
+    else:
+        ch = round(w / target)
+        image = image.crop((0, (h - ch) // 2, w, (h - ch) // 2 + ch))
+    return image.resize((WIDTH, HEIGHT), Image.LANCZOS)
+
+
+def _flux_cloudflare(prompt: str, seed: int) -> bytes:
+    import httpx
+    from PIL import Image
+
+    from services import image_safety
+
+    account, token = _cloudflare_keys()
+    r = httpx.post(f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{CLOUDFLARE_MODEL}",
+                   headers={"Authorization": f"Bearer {token}"}, json={"prompt": prompt, "steps": STEPS, "seed": seed},
+                   timeout=60)
+    r.raise_for_status()                    # 429 or 4xx once the day's free neurons are used up: the next provider
+    image = Image.open(io.BytesIO(base64.b64decode(r.json()["result"]["image"]))).convert("RGB")
+    image = _to_wide(image)
+    if not image_safety.is_safe(image):     # raises if the check can't run: then nothing is shown
+        return b""
+    return _webp(image)
+
+
 def providers() -> list[str]:
-    names = [p.strip() for p in os.getenv("IMAGE_PROVIDERS", "zerogpu,hf").split(",") if p.strip()]
-    ready = {"zerogpu": gpu.available(), "hf": bool(_hf_token())}
+    names = [p.strip() for p in os.getenv("IMAGE_PROVIDERS", "cloudflare,zerogpu,hf").split(",") if p.strip()]
+    ready = {"cloudflare": bool(_cloudflare_keys()), "zerogpu": gpu.available(), "hf": bool(_hf_token())}
     return [p for p in names if ready.get(p)]
 
 
@@ -146,7 +192,8 @@ def generate(prompt: str, seed: int = 7) -> str:
         raise ImageUnavailable("Today's free illustrations are used up; they reset at 00:00 UTC.")
     for name in chain:
         try:
-            data = flux_on_gpu(prompt, seed) if name == "zerogpu" else _flux_hf(prompt, seed)
+            make = {"cloudflare": _flux_cloudflare, "zerogpu": flux_on_gpu, "hf": _flux_hf}[name]
+            data = make(prompt, seed)
         except Exception as e:  # noqa: BLE001 — quota refusals, timeouts, provider errors: try the next one
             logger.warning("illustration via %s failed: %s", name, str(e)[:200])
             continue
