@@ -59,6 +59,12 @@ def inside(*command: str) -> str:
     return subprocess.run(["docker", "exec", NAME, *command], capture_output=True, text=True).stdout
 
 
+def crash(pid: str) -> None:
+    done = subprocess.run(["docker", "exec", NAME, "sh", "-c", f"kill -9 {pid}"], capture_output=True, text=True)
+    if done.returncode:                           # the image has no kill program, only the shell's own
+        raise RuntimeError(f"could not crash process {pid}: {done.stderr}")
+
+
 def main_pid(port: int) -> str:
     return inside("sh", "-c", f"grep -lz -- '^{port}$' /proc/[0-9]*/cmdline | cut -d/ -f3 | sort -n | head -1").strip()
 
@@ -79,10 +85,10 @@ def documents(client: str) -> dict[str, str]:
     return {d["id"]: d["status"] for d in json.loads(ask("GET", "/api/documents/", headers={"X-Client-Id": client}).read())}
 
 
-def one_answer(client: str) -> tuple[float, float, int]:
+def one_answer(client: str, question: str = "What was Northwind's revenue in Q3 2026?") -> tuple[float, float, int]:
     """Seconds to the first text and to the end, and in how many pieces it came."""
     t0, first, pieces = time.time(), None, 0
-    r = ask("POST", "/api/chat/", {"query": "What was Northwind's revenue in Q3 2026?", "document_id": NORTHWIND, "mode": "rag"},
+    r = ask("POST", "/api/chat/", {"query": question, "document_id": NORTHWIND, "mode": "rag"},
             {"X-Client-Id": client})
     if r.status != 200:
         raise RuntimeError(f"chat answered {r.status}")
@@ -123,7 +129,7 @@ def main(image: str) -> None:
     ok(bool(doc and dis and doc != dis), f"both programs found (processes {doc}, {dis})")
     for pid, whose in ((doc, "DocuMind"), (dis, "Distill"), (runner, "the runner")):
         r = subprocess.run(["docker", "exec", NAME, "cat", f"/proc/{pid}/environ"], capture_output=True, text=True)
-        ok(r.returncode != 0 and "CANARY" not in r.stdout, f"another program can't read {whose}'s keys")
+        ok("Permission denied" in r.stderr and "CANARY" not in r.stdout, f"another program can't read {whose}'s keys")
     root = {w: subprocess.run(["docker", "exec", "-u", "0", "--privileged", NAME, "cat", f"/proc/{p}/environ"], capture_output=True,
                               text=True).stdout for w, p in (("documind", doc), ("distill", dis))}
     ok("CANARY=documind-only" in root["documind"] and "distill-only" not in root["documind"], "DocuMind was given its keys and not Distill's")
@@ -131,15 +137,16 @@ def main(image: str) -> None:
 
     # A 50-page scan (pictures of pages, no text) while five people ask.
     made = subprocess.run(["docker", "exec", "-w", "/home/user/documind", NAME, ".venv/bin/python", "-c", SCAN], capture_output=True)
-    ok(made.stdout[:4] == b"%PDF", f"a scanned test file of {len(made.stdout) / 1e6:.1f} MB")
+    pages = made.stdout[max(0, made.stdout.find(b"%PDF")):]          # the PDF library may print a line first
+    ok(pages[:4] == b"%PDF", f"a scanned test file of {len(pages) / 1e6:.1f} MB")
     t_scan = time.time()
-    scan = upload("scan.pdf", made.stdout, "scanner")
+    scan = upload("scan.pdf", pages, "scanner")
     times, errors = [], []
 
     def person(n: int) -> None:
-        for _ in range(6):
+        for topic in TOPICS[n * 6:n * 6 + 6]:           # never the same question twice: a remembered answer costs nothing
             try:
-                times.append(one_answer(f"person-{n}"))
+                times.append(one_answer(f"person-{n}", f"What does the review say about {topic}?"))
             except Exception as e:  # noqa: BLE001
                 errors.append(f"{type(e).__name__}: {e}")
             time.sleep(1)
@@ -159,14 +166,14 @@ def main(image: str) -> None:
         ok(p["restarts"] == 0 and p["peak_mb"] < 0.75 * p["limit_mb"], f"{name}: peak {p['peak_mb']} MB of {p['limit_mb']}, {p['restarts']} restarts")
 
     # One falls over: the other doesn't notice, and a visitor who comes at that moment waits instead of seeing an error.
-    inside("kill", "-9", doc)
+    crash(doc)
     ok(ask("GET", "/v1/health", timeout=5).status == 200, "DocuMind killed: Distill still answers")
     t1 = time.time()
     r = ask("GET", "/health")
     ok(r.status == 200, f"a visitor at that moment waited {time.time() - t1:.0f} s and got an answer ({r.status})")
     ok(bool(wait_until(lambda: status()["programs"]["documind"]["restarts"] == 1, 10)), "the restart is reported")
     ok(NORTHWIND in documents("a") and scan in documents("scanner"), "documents are still there after it")
-    inside("kill", "-9", dis)
+    crash(dis)
     t1 = time.time()
     code = ask("GET", "/v1/health", timeout=10).status
     ok(code in (502, 503) and time.time() - t1 < 3, f"Distill killed: {code} at once ({time.time() - t1:.1f} s), so its callers can go elsewhere")
@@ -177,6 +184,11 @@ def main(image: str) -> None:
     state = json.loads(subprocess.run(["docker", "inspect", NAME, "--format", "{{json .State}}"], capture_output=True, text=True).stdout)
     ok(state["ExitCode"] == 0, f"stops cleanly in {time.time() - t1:.0f} s (exit code {state['ExitCode']})")
 
+
+TOPICS = """revenue|gross margin|operating costs|new customers|customer churn|hiring|the Lisbon office|warehouse automation|late
+deliveries|supplier prices|currency effects|cash at the end of the quarter|debt|the outlook for Q4|product returns|marketing spend|the sales
+team|average order size|software costs|energy use|security incidents|training of staff|the largest customer|delivery times|the board's
+decisions|insurance|open risks|competitors|investments|dividends""".replace("\n", " ").split("|")
 
 SCAN = """
 import sys, fitz
