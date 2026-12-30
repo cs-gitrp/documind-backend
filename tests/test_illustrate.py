@@ -160,7 +160,7 @@ def test_cloudflare_picture_is_cropped_to_16_9_checked_and_sent_only_the_prompt(
     monkeypatch.setattr(image_safety, "is_safe", lambda image: checked.append(image.size) or True)
     data = illustrate._flux_cloudflare("A lighthouse", 7)
     assert sent["url"].endswith("/accounts/acc/ai/run/@cf/black-forest-labs/flux-1-schnell") and sent["auth"] == "Bearer tok"
-    assert sent["body"] == {"prompt": "A lighthouse", "steps": illustrate.STEPS, "seed": 7}
+    assert sent["body"] == {"prompt": "A lighthouse", "steps": illustrate.STEPS}
     assert checked == [(illustrate.WIDTH, illustrate.HEIGHT)]           # the shown picture is the checked one
     assert Image.open(io.BytesIO(data)).size == (illustrate.WIDTH, illustrate.HEIGHT)
     monkeypatch.setattr(image_safety, "is_safe", lambda image: False)
