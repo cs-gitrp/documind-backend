@@ -160,8 +160,9 @@ def _flux_cloudflare(prompt: str, seed: int) -> bytes:
     from services import image_safety
 
     account, token = _cloudflare_keys()
+    # no seed: the model's live schema refuses it ("Additional properties '/seed' not allowed", 30 Dec 2026)
     r = httpx.post(f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{CLOUDFLARE_MODEL}",
-                   headers={"Authorization": f"Bearer {token}"}, json={"prompt": prompt, "steps": STEPS, "seed": seed},
+                   headers={"Authorization": f"Bearer {token}"}, json={"prompt": prompt, "steps": STEPS},
                    timeout=60)
     r.raise_for_status()                    # 429 or 4xx once the day's free neurons are used up: the next provider
     image = Image.open(io.BytesIO(base64.b64decode(r.json()["result"]["image"]))).convert("RGB")
