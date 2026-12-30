@@ -286,12 +286,13 @@ Answers that are *made*, the way Claude, ChatGPT and Gemini make them, but every
 - **Images** (`services/illustrate.py`, artifact kind `illustration`, feature `page_images`, **off by default**):
   FLUX.1-schnell on Cloudflare Workers AI first (free plan, 10,000 neurons a day; a call past that fails, never
   bills), then ZeroGPU, then Hugging Face's inference service. Workers AI takes no size, so its square picture is
-  centre-cropped to 1024x576 here. A page's picture is prompted from its title only (never passages), a chat
-  picture from the user's words; both are screened and wrapped in a fixed neutral style; the output goes through an
+  centre-cropped to 1024x576 here. A page's picture is prompted from its title only (never passages), turned into a
+  lowercase idea so the model doesn't letter it; a chat picture from the user's words; both are screened and wrapped
+  in a fixed neutral style. Before the crop, the OCR reads the square: a picture with made-up words is drawn again
+  (up to 3 tries, then the next provider). The output goes through an
   NSFW classifier (Falconsai/nsfw_image_detection; for Cloudflare as ONNX on the CPU, `services/image_safety.py`,
   failing closed); quota `images` 40/day.
-  Always labelled "AI illustration, not from the document". Dark until measured on the Space (the model loads
-  inside the GPU call; no paid test Space).
+  Always labelled "AI illustration, not from the document". On since 30 Dec 2026 (Cloudflare).
 - Measured: `evals/visuals` (diagrams: built, size, judged support; pages: facts kept, judged support, lockdown
   audit). Numbers in §13.
 

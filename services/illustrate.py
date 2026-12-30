@@ -46,8 +46,12 @@ LABEL = "AI illustration, not from the document"
 WIDTH, HEIGHT, STEPS = 1024, 576, 4
 
 
-STYLE = ("Editorial flat vector illustration, calm abstract conceptual shapes and soft gradients, muted palette with "
-         "warm orange accents, generous negative space. No text, no letters, no numbers, no logos, no faces.")
+# Said as what the picture is, not what it isn't: FLUX.1-schnell ignores "no text", and it spells out a title it is
+# given ("How the Lease Ends"). Measured 30 Dec 2026 with OCR: "No text… Subject: <title>" put words in 3 of 6 pictures;
+# this style with the title as a lowercase idea (prompt_for_page) in 1 of 9, which _has_writing then catches.
+STYLE = ("A wordless editorial illustration in flat vector style: calm abstract shapes and soft gradients, muted palette "
+         "with warm orange accents, generous negative space. Purely pictorial, a single symbolic scene with no writing "
+         "anywhere, no faces.")
 _UNSAFE = re.compile(
     r"\b(nude|naked|nsfw|sex\w*|porn\w*|erotic\w*|gore|gory|blood\w*|corpse\w*|dead bod\w*|weapons?|guns?|rifles?|"
     r"bombs?|kill\w*|murder\w*|suicid\w*|self[- ]harm|drugs?|cocaine|heroin|terror\w*|swastika|nazi\w*|beheading|"
@@ -81,7 +85,8 @@ def _screen(text: str) -> str:
 
 
 def prompt_for_page(title: str) -> str:
-    return f"{STYLE} Subject: {_screen(title)}."
+    idea = re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", _screen(title))).strip().lower()   # a theme, not words to letter
+    return f"{STYLE} A quiet scene that evokes {idea}."
 
 
 def prompt_for_request(question: str) -> str:
@@ -153,6 +158,24 @@ def _to_wide(image):
     return image.resize((WIDTH, HEIGHT), Image.LANCZOS)
 
 
+TRIES = 3   # draws per picture on Cloudflare when one comes back with writing in it (~58 neurons each)
+
+
+def _has_writing(image) -> bool:
+    """Words in the picture, read by the OCR the server already has. Image models make up words, and a made-up word
+    in a document app reads as a fact. Checked on the uncropped square, so words cut by the crop still count."""
+    import numpy as np
+
+    from services import pages
+
+    try:
+        res = pages._run(np.asarray(image.convert("RGB")))
+    except Exception as e:  # noqa: BLE001 — the OCR is a quality check, not the safety check: carry on without it
+        logger.warning("writing check failed: %s", str(e)[:200])
+        return False
+    return any(float(s) > 0.6 and len(t.strip()) >= 3 for t, s in zip(res.txts or [], res.scores or []))
+
+
 def _flux_cloudflare(prompt: str, seed: int) -> bytes:
     import httpx
     from PIL import Image
@@ -160,16 +183,22 @@ def _flux_cloudflare(prompt: str, seed: int) -> bytes:
     from services import image_safety
 
     account, token = _cloudflare_keys()
-    # no seed: the model's live schema refuses it ("Additional properties '/seed' not allowed", 30 Dec 2026)
-    r = httpx.post(f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{CLOUDFLARE_MODEL}",
-                   headers={"Authorization": f"Bearer {token}"}, json={"prompt": prompt, "steps": STEPS},
-                   timeout=60)
-    r.raise_for_status()                    # 429 or 4xx once the day's free neurons are used up: the next provider
-    image = Image.open(io.BytesIO(base64.b64decode(r.json()["result"]["image"]))).convert("RGB")
-    image = _to_wide(image)
-    if not image_safety.is_safe(image):     # raises if the check can't run: then nothing is shown
-        return b""
-    return _webp(image)
+    for _ in range(TRIES):
+        # no seed: the model's live schema refuses it ("Additional properties '/seed' not allowed", 30 Dec 2026),
+        # so each try draws a different picture
+        r = httpx.post(f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{CLOUDFLARE_MODEL}",
+                       headers={"Authorization": f"Bearer {token}"}, json={"prompt": prompt, "steps": STEPS},
+                       timeout=60)
+        r.raise_for_status()                # 429 or 4xx once the day's free neurons are used up: the next provider
+        square = Image.open(io.BytesIO(base64.b64decode(r.json()["result"]["image"]))).convert("RGB")
+        if _has_writing(square):
+            logger.info("illustration had writing in it; drawing again")
+            continue
+        image = _to_wide(square)
+        if not image_safety.is_safe(image):  # raises if the check can't run: then nothing is shown
+            return b""
+        return _webp(image)
+    raise RuntimeError(f"every one of {TRIES} pictures had writing in it")
 
 
 def providers() -> list[str]:
