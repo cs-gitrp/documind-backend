@@ -111,3 +111,31 @@ def test_a_program_that_cannot_start_does_not_end_the_runner(tmp_path):
     stop.set()
     p.join(10)
     assert not p.is_alive()
+
+
+def test_a_switched_off_program_is_not_started_and_its_port_says_where_it_is():
+    import http.client
+
+    assert run.switched_off({"SPACE_OFF": " documind , other"}) == {"documind", "other"} and run.switched_off({}) == set()
+    server = run.stand_in("documind", {**PROGRAMS["documind"], "port": 0})
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        for method in ("GET", "POST"):
+            link = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=5)
+            link.request(method, "/api/chat/", body=b"{}" if method == "POST" else None)
+            reply = link.getresponse()
+            text = reply.read()
+            assert reply.status == 404 and b"not served from this Space" in text and b"cs-hug-documind" in text
+            link.close()
+    finally:
+        server.shutdown()
+    status = run.status_server([], {"documind"})
+    threading.Thread(target=status.serve_forever, daemon=True).start()
+    try:
+        link = http.client.HTTPConnection("127.0.0.1", run.STATUS_PORT, timeout=5)
+        link.request("GET", "/_space/status")
+        body = __import__("json").loads(link.getresponse().read())
+        assert body["programs"] == {"documind": {"state": "off"}} and "landlock" in body
+    finally:
+        status.shutdown()
+        status.server_close()

@@ -64,7 +64,7 @@ def main() -> int:
                 return 0
             try:
                 programs = fetch(f"{base}/_space/status")["programs"]
-                if all(p["state"] == "running" for p in programs.values()):
+                if all(p["state"] in ("running", "off") for p in programs.values()):
                     print(json.dumps(fetch(f"{base}/_space/status"), indent=1))
                     return 0
             except (OSError, ValueError, KeyError):

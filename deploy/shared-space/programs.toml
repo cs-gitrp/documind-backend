@@ -6,6 +6,7 @@
 #   nice       0 goes first; a higher number gives way when the CPUs are busy
 #   memory_mb  resident memory of the program and its children; above it the program is restarted
 #   health     asked on 127.0.0.1:<port>; a program that was healthy and stops answering is restarted
+#   elsewhere  where to find it when the Space variable SPACE_OFF names it, and it isn't started here
 
 [router]
 command = ["/usr/local/bin/caddy", "run", "--config", "/home/user/space/Caddyfile", "--adapter", "caddyfile"]
@@ -21,6 +22,7 @@ health = "/health"
 secrets = "DOCUMIND__"
 memory_mb = 8192
 env = { HF_HOME = "/home/user/models", PUBLIC_HOSTNAME = "cs-hug-distill.hf.space" }
+elsewhere = "https://cs-hug-documind.hf.space (the app: https://documind-ai-ashy-ten.vercel.app)"
 
 [distill]
 command = ["/home/user/distill/backend/.venv/bin/python", "/home/user/space/guard.py", "uvicorn", "--factory",
