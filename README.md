@@ -94,6 +94,10 @@ Benchmarks, the workshop manual, the trained models, settings and search.
     <td width="50%" valign="top"><a href="docs/media/models.png"><img src="docs/media/models.png" alt="The small models DocuMind trained, against what they replaced"></a><br><sub>The small models DocuMind trained, against what they replaced</sub></td>
     <td width="50%" valign="top"><a href="docs/media/history.png"><img src="docs/media/history.png" alt="Every conversation by day"></a><br><sub>Every conversation by day</sub></td>
   </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/media/picture.png"><img src="docs/media/picture.png" alt="Ask for a picture: drawn for you, and labelled as an AI illustration"></a><br><sub>Ask for a picture: drawn for you, and labelled as an AI illustration</sub></td>
+    <td width="50%" valign="top"><a href="docs/media/page-picture.png"><img src="docs/media/page-picture.png" alt="An explainer opens with a picture under its title; every fact below is checked"></a><br><sub>An explainer opens with a picture under its title; every fact below is checked</sub></td>
+  </tr>
 </table>
 
 ## Architecture
@@ -216,6 +220,7 @@ flowchart TD
 | Reranking | FlashRank `ms-marco-MiniLM-L-12-v2` (local, no API key) |
 | LLM Inference | Provider router over OpenAI-compatible APIs: Groq (primary), Gemini and OpenRouter as free fallbacks |
 | Query Rewriting | HyDE + multi-query expansion (optional) |
+| Pictures | FLUX.1-schnell on Cloudflare Workers AI (free plan), ZeroGPU as fallback; an ONNX NSFW classifier and an OCR check for made-up words, both on the CPU |
 | Agent | LangGraph state graph with claim verification |
 | MCP | Official MCP Python SDK: tools, resources, prompts, completions, elicitation; stdio + Streamable HTTP |
 | Injection defense | Detector, sanitiser, fenced prompts, output guard; red-team eval with CIs |
@@ -636,7 +641,8 @@ DATABASE_URL=sqlite:///./data/documind.db
 ```
 
 All options (free fallback providers, per-role models, Langfuse keys, `MCP_ALLOWED_HOSTS`,
-`MCP_ALLOWED_ORIGINS`) are documented in `.env.example`.
+`MCP_ALLOWED_ORIGINS`, and `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` with `FEATURE_PAGE_IMAGES=1` for pictures)
+are documented in `.env.example`.
 
 ### Run locally
 
@@ -738,6 +744,7 @@ also in [`deploy/gcp/`](deploy/gcp/README.md); the backend runs in ~370 MB of RA
 - **Local reranker** — FlashRank runs a cross-encoder on-device with no API key. Reranking after RRF fusion gives a second pass with a model that jointly scores query+passage rather than comparing embeddings independently.
 - **HyDE off by default** — the benchmark showed no gain from HyDE once the reranker scores the user's question, so it's an option rather than an extra LLM call on every query.
 - **Injection defense in layers, measured** — no single layer is trusted: the detector misses paraphrases and the prompt misses some attacks, so the output guard enforces what matters most (no images, no unknown links, no instruction leaks) after generation.
+- **Pictures are decoration, never facts** — image models make up details and garble text, so a picture is always labelled "AI illustration, not from the document", is prompted from a page's title or the user's words only (never passages), and is dropped if the safety classifier can't run. A picture with made-up words is drawn again: the OCR that reads scanned pages reads it first.
 - **MCP retrieval-first** — the MCP server returns citable passages so the client's model writes the answer (no second model, no extra tokens), and exposes verification as a tool so any model can check its own draft.
 - **LLM-as-judge faithfulness** — using a larger judge model (different from the generation model) to evaluate answers provides a signal that's independent of the generator's own tendencies.
 - **Regression gate in CI** — eval metrics are enforced as hard thresholds in the pipeline so retrieval quality can't silently degrade across commits.
