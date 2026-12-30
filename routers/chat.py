@@ -599,7 +599,7 @@ def _artifact_reply(db: Session, doc: Document, page_params: dict | None, image_
                                                    "generated pages work: try “draw a diagram of …” or “make an explainer of …”.")
             row = artifacts.request(db, doc, "illustration", {"prompt": query[:300]}, client_id=owner)
             card = {"kind": "image", "artifact_id": row.id, "title": "AI illustration", "prompt": query[:300]}
-            text = f"Drawing it. The picture is an {illustrate.LABEL.lower()}: it's decoration, not a source of facts."
+            text = "Drawing it. It’s an AI illustration, not from the document: decoration, not a source of facts."
         else:
             label = page_maker.LABEL[page_params["style"]].lower()
             row = artifacts.request(db, doc, "page", page_params, client_id=owner)
