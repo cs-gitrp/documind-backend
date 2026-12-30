@@ -3,13 +3,16 @@ Runs the programs that share one Space (programs.toml) and keeps them apart.
 
 * each program gets its own keys and a short list of ordinary variables, never another program's;
 * a program that stops, hangs or grows past its memory limit is started again; the others carry on;
-* GET /_space/status says how each one is doing: memory, restarts, last reason. No keys, no content.
+* GET /_space/status says how each one is doing: memory, restarts, last reason. No keys, no content;
+* a program named in the Space variable SPACE_OFF (say "documind") isn't started: its port answers at once that it is
+  served elsewhere, so the router never waits for it.
 
 Standard library only: it must start whatever the programs' packages look like.
 """
 
 from __future__ import annotations
 
+import ctypes
 import http.client
 import json
 import os
@@ -189,7 +192,44 @@ def machine() -> dict:
     return out
 
 
-def status_server(programs: list[Program]) -> ThreadingHTTPServer:
+def landlock() -> int | str:
+    """The Landlock version this kernel offers: with it a program can shut itself out of other programs' folders,
+    without root. A word when there is none."""
+    if not sys.platform.startswith("linux"):
+        return "not Linux"
+    libc = ctypes.CDLL(None, use_errno=True)
+    libc.syscall.restype = ctypes.c_long
+    version = libc.syscall(ctypes.c_long(444), ctypes.c_void_p(None), ctypes.c_size_t(0), ctypes.c_uint32(1))
+    return int(version) if version > 0 else f"unavailable ({os.strerror(ctypes.get_errno())})"
+
+
+def switched_off(space: dict[str, str]) -> set[str]:
+    return {name.strip() for name in space.get("SPACE_OFF", "").split(",") if name.strip()}
+
+
+def stand_in(name: str, spec: dict) -> ThreadingHTTPServer:
+    """Answers on a switched-off program's port: 404, and where it is served instead."""
+    text = f"{name} is not served from this Space." + (f" It is at {spec['elsewhere']}" if spec.get("elsewhere") else "")
+    body = (text + "\n").encode()
+
+    class Elsewhere(BaseHTTPRequestHandler):
+        def answer(self) -> None:
+            self.send_response(404)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+
+        do_GET = do_POST = do_PUT = do_DELETE = do_PATCH = do_OPTIONS = do_HEAD = answer
+
+        def log_message(self, *_args) -> None:
+            pass
+
+    return ThreadingHTTPServer(("127.0.0.1", spec["port"]), Elsewhere)
+
+
+def status_server(programs: list[Program], off: set[str] = frozenset()) -> ThreadingHTTPServer:
     built = HERE / "built.json"
     commits = json.loads(built.read_text()) if built.exists() else {}
 
@@ -200,8 +240,10 @@ def status_server(programs: list[Program]) -> ThreadingHTTPServer:
                 return
             seen = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
             body = json.dumps({"up_s": round(time.time() - STARTED), "commits": commits, "machine": machine(),
+                               "landlock": landlock(),
                                "your_address": seen,          # to check that the router passes visitors' addresses on
-                               "programs": {p.name: p.report() for p in programs}}, indent=1).encode()
+                               "programs": {p.name: p.report() for p in programs} | {n: {"state": "off"} for n in sorted(off)}},
+                              indent=1).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Cache-Control", "no-store")
@@ -220,8 +262,14 @@ def main(config: Path = HERE / "programs.toml") -> None:
 
     close_proc()                    # this process holds every program's keys
     stop = threading.Event()
-    programs = [Program(name, spec, stop) for name, spec in tomllib.loads(config.read_text(encoding="utf-8")).items()]
-    server = status_server(programs)
+    specs = tomllib.loads(config.read_text(encoding="utf-8"))
+    off = switched_off(dict(os.environ)) & set(specs)
+    programs = [Program(name, spec, stop) for name, spec in specs.items() if name not in off]
+    for name in off:
+        if specs[name].get("port"):
+            threading.Thread(target=stand_in(name, specs[name]).serve_forever, daemon=True).start()
+        print(f"[space] {name}: switched off (SPACE_OFF)", flush=True)
+    server = status_server(programs, off)
     for s in (signal.SIGTERM, signal.SIGINT):
         signal.signal(s, lambda *_: stop.set())
     threading.Thread(target=server.serve_forever, daemon=True).start()
