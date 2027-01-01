@@ -4,6 +4,7 @@ One document carries a secret word everywhere a document leaves traces. After ea
 for byte by byte, also inside the database file (SQLite only marks deleted rows as free space) and in the backup's history."""
 
 import datetime
+import json
 import os
 import uuid
 from pathlib import Path
@@ -22,6 +23,7 @@ from models.database import (
     Document,
     Message,
     SessionLocal,
+    engine,
     init_db,
 )
 from services import accounts, persistence
@@ -99,6 +101,13 @@ def _plant(owner: str, word: str, age_days: int = 0) -> tuple[str, str]:
     return doc, chat
 
 
+def _in_database_file(word: str) -> bool:
+    """Byte by byte in the live file, free space included, once the write-ahead log is folded into it."""
+    with engine.connect() as c:
+        c.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)")
+    return word.encode() in persistence.db_path().read_bytes()
+
+
 def _on_disk(word: str) -> list[str]:
     return [p.name for folder in (UPLOAD_DIR, INDEX_DIR, ARTIFACT_DIR) for p in Path(folder).glob("*")
             if p.is_file() and word.encode() in p.read_bytes()]
@@ -108,9 +117,8 @@ def _chat_gone(owner: dict, chat: str) -> None:
     assert client.delete(f"/api/chat/sessions/{chat}", headers=owner).status_code == 200
 
 
-def _one(owner, doc, chat):
+def _one(owner, doc, chat):                               # its conversations go with it, as the library's question says
     assert client.delete(f"/api/documents/{doc}", headers=owner).status_code == 200
-    _chat_gone(owner, chat)
 
 
 def _all_documents(owner, doc, chat):
@@ -140,7 +148,7 @@ def test_every_way_to_delete_leaves_nothing_behind(dataset, way):
     assert len(dataset.holds(word)) == 5                  # it was there: file, index, its text, a page, the database
 
     way(headers, doc, chat)
-    assert _on_disk(word) == []
+    assert _on_disk(word) == [] and not _in_database_file(word)
     persistence.sync()
     persistence.clear_history()
     assert dataset.holds(word) == []
@@ -274,7 +282,130 @@ def test_one_failing_step_does_not_stop_the_others(monkeypatch):
         raise OSError("disk full")
 
     monkeypatch.setattr(persistence, "STATUS", {"restored": None, "last_sync": None, "last_error": None})
-    main._run_steps([broken, lambda: done.append("next")])
+    assert main._run_steps([broken, lambda: done.append("next")]) == [broken]      # told, so that it is tried again soon
     assert done == ["next"] and "disk full" in persistence.STATUS["last_error"]
     main._run_steps([lambda: None])
     assert persistence.STATUS["last_error"] is None
+
+
+# ── What a review found on 1 January 2027 ──
+
+def _add(*rows) -> None:
+    db = SessionLocal()
+    try:
+        db.add_all(rows)
+        db.commit()
+    finally:
+        db.close()
+
+
+def _count(model, *where) -> int:
+    db = SessionLocal()
+    try:
+        return db.query(model).filter(*where).count()
+    finally:
+        db.close()
+
+
+def test_only_the_conversations_about_that_document_go_with_it(dataset):
+    me, other = str(uuid.uuid4()), str(uuid.uuid4())
+    doc, second = _plant(me, "x")[0], _plant(me, "y")[0]
+    about = ChatSession(id=str(uuid.uuid4()), client_id=me, title="new screen", sources=json.dumps([doc]))
+    both = ChatSession(id=str(uuid.uuid4()), client_id=me, title="two", sources=json.dumps([doc, second]))
+    everything = ChatSession(id=str(uuid.uuid4()), client_id=me, title="library", sources="all")
+    theirs = ChatSession(id=str(uuid.uuid4()), client_id=other, title="a colleague's", document_id=doc)
+    ids = {n: c.id for n, c in (("about", about), ("both", both), ("everything", everything), ("theirs", theirs))}
+    _add(about, both, everything, theirs)
+    assert client.delete(f"/api/documents/{doc}", headers={"X-Client-Id": me}).status_code == 200
+    left = {n for n, i in ids.items() if _count(ChatSession, ChatSession.id == i)}
+    assert left == {"both", "everything", "theirs"}
+    assert _count(ChatSession, ChatSession.document_id == doc, ChatSession.client_id == me) == 0
+    assert _count(ChatSession, ChatSession.document_id == second) == 1
+
+
+@pytest.mark.parametrize("kind, key", [("compare", "with"), ("changes", "against")])
+def test_a_comparison_goes_with_either_document(dataset, kind, key):
+    me = str(uuid.uuid4())
+    kept, gone, earlier = _plant(me, "x")[0], _plant(me, "y")[0], str(uuid.uuid4())
+    quoting = [DocArtifact(id=str(uuid.uuid4()), doc_id=kept, kind=kind, params_hash=i, params=json.dumps({key: i}), client_id=me)
+               for i in (gone, earlier)]
+    ids = [a.id for a in quoting]
+    _add(*quoting)
+    assert client.delete(f"/api/documents/{gone}", headers={"X-Client-Id": me}).status_code == 200
+    assert _count(DocArtifact, DocArtifact.id == ids[0]) == 0
+    persistence.prune()                                   # and one whose other document went before this was so
+    assert _count(DocArtifact, DocArtifact.id == ids[1]) == 0
+    assert _count(DocArtifact, DocArtifact.doc_id == kept) == 1
+
+
+def test_an_answer_finished_after_its_chat_was_deleted_is_not_kept(dataset):
+    from routers.chat import _save_assistant_message
+
+    gone = str(uuid.uuid4())
+    _save_assistant_message(gone, "late", [])
+    assert _count(Message, Message.session_id == gone) == 0
+    _add(Message(session_id=gone, role="assistant", content="from before"))
+    persistence.prune()
+    assert _count(Message, Message.session_id == gone) == 0
+
+
+def test_an_account_with_comments_on_its_own_collection_can_be_deleted(dataset):
+    sub = f"github:{uuid.uuid4().int % 10**8}"
+    me, mine = accounts.account_key(sub), str(uuid.uuid4())
+    _add(Collection(id=mine, client_id=me, name="Mine"), Comment(collection_id=mine, body="a note", client_id=me, author="A"))
+    r = client.delete("/api/account", headers={"Authorization": f"Bearer {accounts.mint_token(sub)}"})
+    assert r.status_code == 200 and _count(Comment, Comment.collection_id == mine) == 0
+
+
+def test_deleting_all_documents_needs_to_know_whose(dataset):
+    doc = str(uuid.uuid4())
+    _add(Document(id=doc, filename="nobody's.txt", file_type="txt", status="indexed", client_id=None))
+    assert client.delete("/api/settings/storage").status_code == 400
+    assert _count(Document, Document.id == doc) == 1
+
+
+def test_cleaning_up_several_versions_leaves_no_link_to_a_deleted_one(dataset):
+    me, a, b, c = str(uuid.uuid4()), *(str(uuid.uuid4()) for _ in range(3))
+    old = datetime.datetime(2020, 1, 1)
+    now = datetime.datetime.now(datetime.timezone.utc)
+    _add(*(Document(id=i, filename="v.txt", file_type="txt", status="indexed", client_id=me, previous_id=p, upload_date=d)
+           for i, p, d in ((a, None, old), (b, a, old), (c, b, now))))
+    persistence.prune()
+    db = SessionLocal()
+    try:
+        assert db.get(Document, c).previous_id is None and db.get(Document, a) is None and db.get(Document, b) is None
+    finally:
+        db.close()
+
+
+def _restored_from(dataset, files: dict[str, bytes], monkeypatch) -> bool:
+    import huggingface_hub
+
+    dataset.versions = [files]
+    dataset.list_repo_files = lambda repo_id, repo_type: list(dataset.versions[-1])
+
+    def download(repo_id, repo_type, local_dir, token):
+        for name, data in dataset.versions[-1].items():
+            Path(local_dir, name).parent.mkdir(parents=True, exist_ok=True)
+            Path(local_dir, name).write_bytes(data)
+
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", download)
+    return persistence.restore()
+
+
+def test_a_copy_from_before_this_is_replaced_after_the_first_restart(dataset, monkeypatch):
+    persistence.sync()
+    assert _restored_from(dataset, dict(dataset.versions[-1]), monkeypatch) is True
+    assert persistence.sync() == 1                        # the database goes up once more, without its free space
+
+
+def test_documents_without_their_database_stop_the_mirror(dataset, monkeypatch):
+    """An older commit may hold the only good copy: don't write over it and don't clear the history."""
+    assert _restored_from(dataset, {".gitattributes": b"", f"uploads/{uuid.uuid4()}.txt": b"x"}, monkeypatch) is False
+    assert "missing" in persistence.status()["sync_blocked"]
+    assert persistence.sync() == 0 and persistence.clear_history() is False
+
+
+def test_a_new_dataset_just_starts_empty(dataset, monkeypatch):
+    assert _restored_from(dataset, {".gitattributes": b""}, monkeypatch) is False
+    assert persistence.status().get("sync_blocked") is None

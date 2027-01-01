@@ -323,7 +323,6 @@ def delete_account(user_id: str) -> dict:
         DocArtifact,
         Document,
         Feedback,
-        Message,
         ShareLink,
         UsageCounter,
     )
@@ -343,10 +342,7 @@ def delete_account(user_id: str) -> dict:
             db.query(Job).filter(Job.ref == d.id).delete(synchronize_session=False)
         sessions = [s for (s,) in db.query(ChatSession.id).filter(ChatSession.client_id == user_id)]
         if sessions:
-            db.query(Message).filter(Message.session_id.in_(sessions)).delete(synchronize_session=False)
-            db.query(ShareLink).filter(ShareLink.session_id.in_(sessions)).delete(synchronize_session=False)
-            db.query(Feedback).filter(Feedback.session_id.in_(sessions)).delete(synchronize_session=False)
-            db.query(ChatSession).filter(ChatSession.id.in_(sessions)).delete(synchronize_session=False)
+            persistence.delete_chats(db, sessions)
         db.query(ShareLink).filter(ShareLink.client_id == user_id).delete(synchronize_session=False)
         db.query(Feedback).filter(Feedback.client_id == user_id).delete(synchronize_session=False)
         from models.database import Collection, CollectionDocument

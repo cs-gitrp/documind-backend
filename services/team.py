@@ -382,6 +382,7 @@ def forget_client(db: Session, client_id: str) -> None:
     """A deleted account: out of every collection, and its comments' words are erased."""
     for c in db.query(Comment).filter(Comment.client_id == client_id).all():
         _erase(c)
+    db.flush()                      # before a bulk delete of the same comments: a pending edit of a deleted row fails the commit
     for model in (CollectionMember, CollectionInvite):
         db.query(model).filter(model.client_id == client_id).delete(synchronize_session=False)
 

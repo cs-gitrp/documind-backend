@@ -562,8 +562,11 @@ def delete_document(doc_id: str, x_client_id: str | None = Header(None), db: Ses
 
     from services import distill, persistence
 
+    chats = persistence.chats_about(db, doc_id, x_client_id)     # the library's question says they go too
+    persistence.delete_chats(db, chats)
     persistence.delete_document(db, doc)
     distill.forget(db, "source", [doc_id])   # and out of every future training set
+    distill.forget(db, "conversation", chats)
     db.commit()
     persistence.delete_files(doc_id)
     distill.flush_soon()

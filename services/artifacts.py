@@ -19,6 +19,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
 from config import ARTIFACT_DIR
@@ -135,7 +136,11 @@ def to_dict(row: DocArtifact) -> dict:
 
 
 def delete_for_doc(db: Session, doc_id: str) -> int:
-    rows = db.query(DocArtifact).filter(DocArtifact.doc_id == doc_id).all()
+    """Everything made from a document, comparisons stored on another document that quote it included."""
+    from services.access import SECOND_DOCUMENT
+
+    quoting = and_(DocArtifact.kind.in_(SECOND_DOCUMENT), DocArtifact.params.contains(doc_id, autoescape=True))
+    rows = db.query(DocArtifact).filter(or_(DocArtifact.doc_id == doc_id, quoting)).all()
     for r in rows:
         if r.file_path:
             Path(r.file_path).unlink(missing_ok=True)

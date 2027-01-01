@@ -89,8 +89,8 @@ def link(db: Session, doc: Document, previous: Document | None) -> None:
 
 def forget(db: Session, document_id: str) -> None:
     """A deleted document leaves its chain; the versions either side are joined up."""
-    gone = db.query(Document).filter(Document.id == document_id).first()
-    prev = gone.previous_id if gone else None
+    # the column and not the object: in a clean-up of several versions, the object in memory may still name a deleted one
+    prev = db.query(Document.previous_id).filter(Document.id == document_id).scalar()
     db.query(Document).filter(Document.previous_id == document_id).update({"previous_id": prev}, synchronize_session=False)
 
 

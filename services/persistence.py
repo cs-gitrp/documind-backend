@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import datetime
 import hashlib
+import json
 import logging
 import os
 import shutil
@@ -175,6 +176,9 @@ def restore() -> bool:
     try:
         files = _api().list_repo_files(repo(), repo_type="dataset")
         if DB_IN_REPO not in files:
+            if any(f.split("/")[0] in _DIRS for f in files):
+                # Documents without their database: something went wrong, and an older commit may hold the good copy.
+                raise RuntimeError(f"{DB_IN_REPO} is missing while documents are there")
             logger.info("persistence: %s is empty, starting fresh", repo())
             STATUS["restored"] = f"empty dataset at {_now()}"
             return False
@@ -199,10 +203,8 @@ def restore() -> bool:
                     shutil.copyfile(p, Path(folder) / p.name)
         with _lock:
             _synced.clear()
+            # Not the database: the first sync sends it again, so a copy made before deleted text was left out is replaced.
             _synced.update(_local_files())
-            with tempfile.TemporaryDirectory() as tmp:
-                digest = _db_snapshot(Path(tmp) / "db")
-            _synced[DB_IN_REPO] = ("sha", digest)
         if _fernet() is not None and plaintext:
             # Snapshots made before encryption: upload everything again (encrypted); clear_history() drops the old commits.
             with _lock:
@@ -276,6 +278,7 @@ def prune(now: datetime.datetime | None = None) -> dict:
         SessionLocal,
         ShareLink,
     )
+    from services.access import SECOND_DOCUMENT
     from services.answer_cache import CachedAnswer
     from services.artifacts import delete_for_doc
     from services.demo import DEMO_CLIENT
@@ -297,6 +300,10 @@ def prune(now: datetime.datetime | None = None) -> dict:
         db.query(CachedAnswer).filter(CachedAnswer.doc_id.not_in(known)).delete(synchronize_session=False)
         for (doc_id,) in db.query(DocArtifact.doc_id).filter(DocArtifact.doc_id.not_in(known)).distinct().all():
             delete_for_doc(db, doc_id)
+        for row in db.query(DocArtifact).filter(DocArtifact.kind.in_(SECOND_DOCUMENT)).all():
+            other = json.loads(row.params or "{}").get(SECOND_DOCUMENT[row.kind])
+            if other and db.query(Document.id).filter(Document.id == other).first() is None:
+                db.delete(row)                       # a comparison quoting a document that is gone
         _sweep_files({doc_id for (doc_id,) in db.query(Document.id)})
         # 2.1 collections: names and lists only, kept as long as they're used, like chats
         for c in db.query(Collection).filter(Collection.client_id != DEMO_CLIENT, Collection.updated_at < cutoff).all():
@@ -312,6 +319,9 @@ def prune(now: datetime.datetime | None = None) -> dict:
             # Ratings stay for quality stats; the user's own words go with the chat.
             db.query(Feedback).filter(Feedback.session_id == s.id).update({Feedback.comment: None})
             db.delete(s)
+        db.flush()
+        # answers that were finished after their conversation had been deleted
+        db.query(Message).filter(Message.session_id.not_in(select(ChatSession.id))).delete(synchronize_session=False)
         # a visitor's answer settings expire with the rest of their data
         settings = db.query(ClientSettings).filter(ClientSettings.updated_at < cutoff).delete()
         db.commit()
@@ -333,6 +343,24 @@ def delete_document(db, doc) -> None:
     collections.forget_document(db, doc.id)          # out of every collection, with the comments on it
     versions.forget(db, doc.id)                      # and its version chain (the versions either side are joined)
     db.delete(doc)
+
+
+def chats_about(db, doc_id: str, owner: str | None) -> list[str]:
+    """This person's conversations about one document only. Those across several documents stay."""
+    from models.database import ChatSession
+
+    rows = db.query(ChatSession.id, ChatSession.document_id, ChatSession.sources).filter(ChatSession.client_id == owner)
+    return [i for i, one, several in rows
+            if one == doc_id or (several or "").startswith("[") and json.loads(several) == [doc_id]]
+
+
+def delete_chats(db, session_ids: list[str]) -> None:
+    """Conversations with their messages, votes and share links. The caller commits."""
+    from models.database import ChatSession, Feedback, Message, ShareLink
+
+    for model in (ShareLink, Feedback, Message):
+        db.query(model).filter(model.session_id.in_(session_ids)).delete(synchronize_session=False)
+    db.query(ChatSession).filter(ChatSession.id.in_(session_ids)).delete(synchronize_session=False)
 
 
 def _sweep_files(known: set[str]) -> None:

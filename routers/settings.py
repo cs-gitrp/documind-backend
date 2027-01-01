@@ -1,6 +1,6 @@
 import os
 
-from fastapi import APIRouter, Depends, Header
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -60,6 +60,8 @@ def update_settings(body: SettingsUpdate, x_client_id: str | None = Header(None)
 def clear_storage(x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
     from services import distill, persistence
 
+    if not x_client_id:                                    # without it the filter below means "documents without an owner"
+        raise HTTPException(400, "Say whose documents to delete.")
     docs = db.query(Document).filter(Document.client_id == x_client_id).all()
     doc_ids = [d.id for d in docs]
     for doc in docs:
