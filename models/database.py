@@ -42,6 +42,7 @@ if DATABASE_URL.startswith("sqlite"):
         cur = dbapi_conn.cursor()
         cur.execute("PRAGMA journal_mode=WAL")
         cur.execute("PRAGMA synchronous=NORMAL")
+        cur.execute("PRAGMA secure_delete=ON")      # overwrite deleted text; otherwise it stays readable in the file
         cur.close()
 
 # expire_on_commit=False: after a commit, objects keep their values. With the default, reading doc.filename

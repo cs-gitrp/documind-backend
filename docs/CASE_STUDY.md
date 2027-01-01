@@ -86,8 +86,8 @@ flags 12 of 24 test attacks with **zero false positives** on 274 clean chunks.
 - The platform's build checked out Git LFS *pointer files* instead of the sample PDFs; the app detects pointers
   and fetches the real files.
 - The free disk is wiped on restart, so data is mirrored to a private dataset: restored at startup, committed
-  every minute only when something changed, and pruned after 7 days (with history squashed, so deleted files
-  are really gone). Verified end to end: upload → restart → the document answered correctly.
+  every minute only when something changed, and pruned after 7 days. Its history is cleared within about 15 minutes
+  of a change, so deleted files and chats are really gone. Verified end to end: upload → restart → the document answered correctly.
 
 ## What isn't proven yet
 

@@ -97,12 +97,12 @@ def share_a_collection(db: Session, a: Document, b: Document) -> bool:
 
 
 # Some generated views quote a second document but are stored on the first: its text needs its own permission.
-_SECOND_DOCUMENT = {"compare": "with", "changes": "against"}
+SECOND_DOCUMENT = {"compare": "with", "changes": "against"}
 
 
 def can_read_artifact(db: Session, kind: str, params: dict | None, client_id: str | None) -> bool:
     """Beyond the artifact's own document: may the caller read the other document it quotes?"""
-    key = _SECOND_DOCUMENT.get(kind)
+    key = SECOND_DOCUMENT.get(kind)
     if key is None:
         return True
     other = (params or {}).get(key)

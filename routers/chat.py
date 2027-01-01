@@ -28,7 +28,6 @@ from models.database import (
     Feedback,
     Message,
     SessionLocal,
-    ShareLink,
     get_db,
     utc_iso,
 )
@@ -996,6 +995,9 @@ def _save_assistant_message(session_id: str, content: str, sources: list, mode: 
     message_id = str(uuid.uuid4())
     db = SessionLocal()
     try:
+        session = db.query(ChatSession).filter(ChatSession.id == session_id).first()
+        if session is None:                              # deleted while this was being written: nothing may stay of it
+            return message_id
         db.add(Message(
             id=message_id,
             session_id=session_id,
@@ -1009,10 +1011,8 @@ def _save_assistant_message(session_id: str, content: str, sources: list, mode: 
             coverage=coverage_json,
             web=web_json,
         ))
-        session = db.query(ChatSession).filter(ChatSession.id == session_id).first()
-        if session:
-            session.message_count += 2
-            session.updated_at = datetime.now(timezone.utc)
+        session.message_count += 2
+        session.updated_at = datetime.now(timezone.utc)
         db.commit()
     finally:
         db.close()
@@ -1109,12 +1109,9 @@ def delete_session(
     db: Session = Depends(get_db),
 ):
     _get_owned_session(db, session_id, x_client_id)
-    db.query(ShareLink).filter(ShareLink.session_id == session_id).delete()   # revoke any share link
-    db.query(Feedback).filter(Feedback.session_id == session_id).delete()
-    db.query(Message).filter(Message.session_id == session_id).delete()
-    db.query(ChatSession).filter(ChatSession.id == session_id).delete()
-    from services import distill
+    from services import distill, persistence
 
+    persistence.delete_chats(db, [session_id])           # any share link stops working with it
     distill.forget(db, "conversation", [session_id])     # and out of every future training set
     db.commit()
     distill.flush_soon()

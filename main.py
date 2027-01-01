@@ -81,8 +81,8 @@ def _warm_models() -> None:
 
 
 def _startup_jobs() -> None:
-    """Warm the models (first question isn't slow), add demo documents, drop expired data."""
-    from services import demo, persistence
+    """Warm the models (first question isn't slow) and add demo documents."""
+    from services import demo
     from services.embeddings import get_model
     from services.retrieval import get_reranker
 
@@ -90,30 +90,45 @@ def _startup_jobs() -> None:
         get_model().encode(["warm up"])
         get_reranker()
         logger.info("models warm; demo documents built: %d", demo.seed())
-        if sum(persistence.prune().values()):
-            persistence.sync()
-            persistence.squash_history()
     except Exception as e:  # noqa: BLE001 — background work must never take the API down
         logger.warning("startup jobs: %s", e)
+
+
+def _run_steps(steps) -> list:
+    """One failing step must not stop the others, or the maintenance loop: copies and clean-ups would end until a restart.
+    Returns the steps that failed."""
+    from services import persistence
+
+    failed = []
+    for step in steps:
+        try:
+            step()
+        except Exception as e:  # noqa: BLE001
+            failed.append(step)
+            logger.warning("maintenance: %s failed: %s", getattr(step, "__name__", step), e)
+            persistence.STATUS["last_error"] = f"maintenance: {type(e).__name__}: {str(e)[:200]}"
+    if not failed and (persistence.STATUS.get("last_error") or "").startswith("maintenance:"):
+        persistence.STATUS["last_error"] = None             # over: /health and the monitor go green again
+    return failed
 
 
 async def _maintenance(stop: asyncio.Event) -> None:
     from services import distill, persistence
 
     await anyio.to_thread.run_sync(_startup_jobs)
-    last_prune = time.monotonic()
+    last_prune = None                                           # expired data goes in the first round
     while not stop.is_set():
         try:
             await asyncio.wait_for(stop.wait(), timeout=SYNC_SECONDS)
         except asyncio.TimeoutError:
             pass
-        if time.monotonic() - last_prune > PRUNE_SECONDS:
+        steps = [distill.flush,                                 # deletions Distill has not confirmed yet
+                 persistence.sync, persistence.clear_history]
+        if last_prune is None or time.monotonic() - last_prune > PRUNE_SECONDS:
+            steps.insert(0, persistence.prune)
+        failed = await anyio.to_thread.run_sync(_run_steps, steps)
+        if persistence.prune in steps and persistence.prune not in failed:      # a failed one is tried again next round
             last_prune = time.monotonic()
-            if sum((await anyio.to_thread.run_sync(persistence.prune)).values()):
-                await anyio.to_thread.run_sync(persistence.sync)
-                await anyio.to_thread.run_sync(persistence.squash_history)
-        await anyio.to_thread.run_sync(distill.flush)           # deletions Distill has not confirmed yet
-        await anyio.to_thread.run_sync(persistence.sync)
 
 
 @asynccontextmanager

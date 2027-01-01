@@ -62,7 +62,8 @@ def dataset(monkeypatch, tmp_path):
 
     monkeypatch.setattr(huggingface_hub, "snapshot_download", fake.download)
     monkeypatch.setattr(persistence, "STATUS", {"restored": None, "last_sync": None, "last_error": None})
-    monkeypatch.setattr(persistence, "_squash_after_sync", False)
+    monkeypatch.setattr(persistence, "_old_versions", True)
+    monkeypatch.setattr(persistence, "_last_cleared", None)
     persistence._synced.clear()
     init_db()
     (Path(UPLOAD_DIR) / "secret-note.txt").write_bytes(SECRET)
@@ -114,7 +115,7 @@ def test_a_plaintext_dataset_restores_then_is_rewritten_encrypted_and_squashed(d
     assert _restore() is True                    # old snapshots stay readable
     assert persistence.sync() > 0                           # everything goes up again, encrypted
     assert all(v.startswith(b"DMENC1\n") for v in dataset.files.values())
-    assert dataset.squashed == 1                            # and the plaintext commits are gone from history
+    assert persistence.clear_history() is True and dataset.squashed == 1    # the plaintext commits leave the history
 
 
 def test_keys_rotate_new_first_old_still_reads(dataset, monkeypatch):
