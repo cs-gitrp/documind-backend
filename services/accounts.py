@@ -327,8 +327,7 @@ def delete_account(user_id: str) -> dict:
         ShareLink,
         UsageCounter,
     )
-    from services import answer_cache, distill, persistence
-    from services.artifacts import delete_for_doc
+    from services import distill, persistence
     from services.pairing import PairCode
     from services.queue import Job
 
@@ -339,9 +338,9 @@ def delete_account(user_id: str) -> dict:
         docs = db.query(Document).filter(Document.client_id == user_id).all()
         doc_ids = [d.id for d in docs]
         for d in docs:
-            delete_for_doc(db, d.id)
+            # before team.forget_client below: it rewrites this person's comments, and those on their documents go entirely
+            persistence.delete_document(db, d)
             db.query(Job).filter(Job.ref == d.id).delete(synchronize_session=False)
-            db.delete(d)
         sessions = [s for (s,) in db.query(ChatSession.id).filter(ChatSession.client_id == user_id)]
         if sessions:
             db.query(Message).filter(Message.session_id.in_(sessions)).delete(synchronize_session=False)
@@ -354,16 +353,12 @@ def delete_account(user_id: str) -> dict:
         from services import team
 
         team.forget_client(db, user_id)            # 2.3: out of other people's collections, comments' words erased
-        for d in doc_ids:
-            team.forget_document(db, d)
         mine = [c for (c,) in db.query(Collection.id).filter(Collection.client_id == user_id)]
         for c in mine:
             team.forget_collection(db, c)
         if mine:
             db.query(CollectionDocument).filter(CollectionDocument.collection_id.in_(mine)).delete(synchronize_session=False)
             db.query(Collection).filter(Collection.id.in_(mine)).delete(synchronize_session=False)
-        if doc_ids:
-            db.query(CollectionDocument).filter(CollectionDocument.document_id.in_(doc_ids)).delete(synchronize_session=False)
         from models.database import Pin
 
         db.query(Pin).filter(Pin.client_id == user_id).delete(synchronize_session=False)     # 2.1 notebook
@@ -392,11 +387,8 @@ def delete_account(user_id: str) -> dict:
         raise
     finally:
         db.close()
-    # Files and cached answers go once the rows are gone. Not inside the transaction: the cache has its own
-    # connection, and SQLite would make it wait for this one's write lock.
-    for doc_id in doc_ids:
+    for doc_id in doc_ids:                         # files go once the rows are gone
         persistence.delete_files(doc_id)
-        answer_cache.forget(doc_id)
     _seen.pop(user_id, None)
     distill.flush_soon()
     return {"documents": len(doc_ids), "sessions": len(sessions), "links": links}

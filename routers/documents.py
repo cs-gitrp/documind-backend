@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from config import INDEX_DIR, UPLOAD_DIR
+from config import UPLOAD_DIR
 from models.database import Document, get_db, utc_iso
 from services import (  # some modules register their feature flags at startup
     features,
@@ -338,12 +338,27 @@ def _start_brief(db, doc) -> None:
         logger.info("brief not started for %s: %s", doc.id, e)
 
 
+def _forget_if_deleted(doc_id: str) -> None:
+    """Deleted while a job was still reading it: the job has just written its text back to the disk."""
+    from models.database import SessionLocal
+    from services import persistence
+
+    db = SessionLocal()
+    try:
+        gone = db.get(Document, doc_id) is None
+    finally:
+        db.close()
+    if gone:
+        persistence.delete_files(doc_id)
+
+
 @queue.handler("ingest")
 def _ingest_job(job) -> None:
     import json as _json
 
     p = _json.loads(job.payload or "{}")
     process_document(job.ref, p["path"], p["ext"])
+    _forget_if_deleted(job.ref)
 
 
 @queue.handler("vision")
@@ -368,6 +383,7 @@ def _vision_job(job) -> None:
             db.commit()
     finally:
         db.close()
+    _forget_if_deleted(job.ref)
 
 
 def process_document(doc_id: str, file_path: str, file_type: str):
@@ -411,6 +427,8 @@ def process_document(doc_id: str, file_path: str, file_type: str):
             result["chunk_count"] = add_chunks(doc_id, [{"text": image_docs.passage(description), "page": 1, "kind": "figure"}])
 
         doc = db.query(Document).filter(Document.id == doc_id).first()
+        if doc is None:                                # deleted meanwhile
+            return
         doc.status = "indexed"
         doc.page_count = result["page_count"]
         doc.chunk_count = result["chunk_count"]
@@ -542,36 +560,12 @@ def delete_document(doc_id: str, x_client_id: str | None = Header(None), db: Ses
     if not doc:
         raise HTTPException(404, "Document not found")
 
-    # Delete uploaded file
-    for ext in ["pdf", "docx", "txt"]:
-        path = os.path.join(UPLOAD_DIR, f"{doc_id}.{ext}")
-        if os.path.exists(path):
-            os.remove(path)
+    from services import distill, persistence
 
-    # Delete FAISS index
-    for suffix in [".index", "_meta.json"]:
-        path = os.path.join(INDEX_DIR, f"{doc_id}{suffix}")
-        if os.path.exists(path):
-            os.remove(path)
-
-    from services import index_cache
-    from services.answer_cache import forget
-    from services.artifacts import delete_for_doc
-
-    delete_for_doc(db, doc_id)
-    forget(doc_id)                     # C3: cached answers about a deleted document go with it
-    index_cache.forget(doc_id)
-    from services.collections import forget_document
-
-    forget_document(db, doc_id)        # 2.1: it leaves every collection
-    from services.versions import forget as leave_versions
-
-    leave_versions(db, doc_id)         # 2.1: and its version chain (the versions either side are joined)
-    from services import distill
-
+    persistence.delete_document(db, doc)
     distill.forget(db, "source", [doc_id])   # and out of every future training set
-    db.delete(doc)
     db.commit()
+    persistence.delete_files(doc_id)
     distill.flush_soon()
     return {"success": True}
 

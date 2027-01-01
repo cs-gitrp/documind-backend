@@ -14,6 +14,7 @@ import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from models.database import DocArtifact, SessionLocal
 
@@ -49,7 +50,8 @@ def _push(artifact_id: str, event: dict) -> None:
         del lst[:-MAX_EVENTS]
 
 
-def _set(artifact_id: str, **fields) -> None:
+def _set(artifact_id: str, **fields) -> bool:
+    """False when the artifact is gone (its document was deleted)."""
     db = SessionLocal()
     try:
         row = db.query(DocArtifact).filter(DocArtifact.id == artifact_id).first()
@@ -57,6 +59,7 @@ def _set(artifact_id: str, **fields) -> None:
             for k, v in fields.items():
                 setattr(row, k, v)
             db.commit()
+        return row is not None
     finally:
         db.close()
 
@@ -72,8 +75,10 @@ def run(artifact_id: str, build: Builder) -> None:
     t0 = time.perf_counter()
     try:
         out = build(report)
-        _set(artifact_id, status="ready", payload=json.dumps(out.payload, ensure_ascii=False),
-             models=json.dumps(out.models), file_path=out.file_path, error=None)
+        kept = _set(artifact_id, status="ready", payload=json.dumps(out.payload, ensure_ascii=False),
+                    models=json.dumps(out.models), file_path=out.file_path, error=None)
+        if not kept and out.file_path:                 # deleted while it was being made
+            Path(out.file_path).unlink(missing_ok=True)
         _push(artifact_id, {"type": "status", "status": "ready", "ms": round((time.perf_counter() - t0) * 1000)})
     except Exception as e:  # noqa: BLE001 — a failed job must be recorded, never crash the worker
         logger.exception("artifact job %s failed", artifact_id)

@@ -90,11 +90,25 @@ def _startup_jobs() -> None:
         get_model().encode(["warm up"])
         get_reranker()
         logger.info("models warm; demo documents built: %d", demo.seed())
-        if sum(persistence.prune().values()):
-            persistence.sync()
-            persistence.squash_history()
+        persistence.prune()
     except Exception as e:  # noqa: BLE001 — background work must never take the API down
         logger.warning("startup jobs: %s", e)
+
+
+def _run_steps(steps) -> None:
+    """One failing step must not stop the others, or the maintenance loop: copies and clean-ups would end until a restart."""
+    from services import persistence
+
+    failed = False
+    for step in steps:
+        try:
+            step()
+        except Exception as e:  # noqa: BLE001
+            failed = True
+            logger.warning("maintenance: %s failed: %s", getattr(step, "__name__", step), e)
+            persistence.STATUS["last_error"] = f"maintenance: {type(e).__name__}: {str(e)[:200]}"
+    if not failed and (persistence.STATUS.get("last_error") or "").startswith("maintenance:"):
+        persistence.STATUS["last_error"] = None             # over: /health and the monitor go green again
 
 
 async def _maintenance(stop: asyncio.Event) -> None:
@@ -107,13 +121,12 @@ async def _maintenance(stop: asyncio.Event) -> None:
             await asyncio.wait_for(stop.wait(), timeout=SYNC_SECONDS)
         except asyncio.TimeoutError:
             pass
+        steps = [distill.flush,                                 # deletions Distill has not confirmed yet
+                 persistence.sync, persistence.clear_history]
         if time.monotonic() - last_prune > PRUNE_SECONDS:
             last_prune = time.monotonic()
-            if sum((await anyio.to_thread.run_sync(persistence.prune)).values()):
-                await anyio.to_thread.run_sync(persistence.sync)
-                await anyio.to_thread.run_sync(persistence.squash_history)
-        await anyio.to_thread.run_sync(distill.flush)           # deletions Distill has not confirmed yet
-        await anyio.to_thread.run_sync(persistence.sync)
+            steps.insert(0, persistence.prune)
+        await anyio.to_thread.run_sync(_run_steps, steps)
 
 
 @asynccontextmanager

@@ -4,7 +4,6 @@ from fastapi import APIRouter, Depends, Header
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from config import INDEX_DIR, UPLOAD_DIR  # Assumed UPLOAD_DIR is exported here
 from models.database import Document, get_db
 from services import rag_settings
 
@@ -59,28 +58,16 @@ def update_settings(body: SettingsUpdate, x_client_id: str | None = Header(None)
 
 @router.delete("/storage")
 def clear_storage(x_client_id: str | None = Header(None), db: Session = Depends(get_db)):
-    from services import distill, index_cache
+    from services import distill, persistence
 
     docs = db.query(Document).filter(Document.client_id == x_client_id).all()
+    doc_ids = [d.id for d in docs]
     for doc in docs:
-        doc_id = doc.id
-        # Delete uploaded files
-        for ext in ["pdf", "docx", "txt"]:
-            path = os.path.join(UPLOAD_DIR, f"{doc_id}.{ext}")
-            if os.path.exists(path):
-                os.remove(path)
-                
-        # Delete FAISS index
-        for suffix in [".index", "_meta.json"]:
-            path = os.path.join(INDEX_DIR, f"{doc_id}{suffix}")
-            if os.path.exists(path):
-                os.remove(path)
-        index_cache.forget(doc_id)
-
-        db.delete(doc)
-        
-    distill.forget(db, "source", [d.id for d in docs])     # and out of every future training set
+        persistence.delete_document(db, doc)
+    distill.forget(db, "source", doc_ids)                  # and out of every future training set
     distill.forget_person(db, x_client_id)
     db.commit()
+    for doc_id in doc_ids:
+        persistence.delete_files(doc_id)
     distill.flush_soon()
     return {"success": True, "message": "All documents and indexes deleted."}

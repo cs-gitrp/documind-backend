@@ -7,9 +7,9 @@ HF_DATA_TOKEN set, the app:
 * restore():  at startup, downloads the database, uploads and indexes from the dataset
 * sync():     about once a minute, commits only what changed (a consistent SQLite
               snapshot plus new/removed files); nothing is sent when nothing changed
-* prune():    deletes visitors' documents and chats older than RETENTION_DAYS (7), then
-              squashes the dataset's git history so deleted files are really gone
-              (a deleted file otherwise stays reachable in history)
+* clear_history(): squashes the dataset's git history after changes, so deleted files and
+              chats are really gone (they otherwise stay reachable in old commits)
+* prune():    deletes visitors' documents and chats older than RETENTION_DAYS (7)
 
 The shared demo documents are never pruned. Without the env vars every function is a
 no-op, so local development and tests are unaffected.
@@ -25,6 +25,8 @@ import shutil
 import sqlite3
 import tempfile
 import threading
+import time
+import uuid
 from pathlib import Path
 
 from config import ARTIFACT_DIR, DATABASE_URL, INDEX_DIR, UPLOAD_DIR
@@ -37,8 +39,12 @@ _DIRS = {"uploads": UPLOAD_DIR, "indexes": INDEX_DIR, "artifacts": ARTIFACT_DIR}
 _lock = threading.Lock()
 _synced: dict[str, tuple] = {}       # path in repo -> (size, mtime_ns) or ("sha", digest) at the last sync
 # Reported by /health so the mirror can be checked without reading logs (no secrets in here).
-STATUS: dict = {"restored": None, "last_sync": None, "last_error": None}
-_squash_after_sync = False           # plaintext copies were replaced by encrypted ones: drop them from history
+STATUS: dict = {"restored": None, "last_sync": None, "history_cleared": None, "last_error": None}
+# Every commit leaves the files and the database before it in the history. 15 minutes keeps a busy day well under the
+# Hub's commit limit (128 an hour, and a sync a minute uses up to 60).
+HISTORY_SECONDS = int(os.getenv("HISTORY_SECONDS", "900"))
+_old_versions = True                 # until proven otherwise: an earlier process may have stopped before it cleared them
+_last_cleared: float | None = None
 
 # ── Encryption at rest (DATA_ENCRYPTION_KEY) ──
 # What leaves the Space (database, uploads, indexes) is encrypted with Fernet (AES-128-CBC + HMAC-SHA256)
@@ -145,17 +151,17 @@ def _local_files() -> dict[str, tuple]:
 
 
 def _db_snapshot(dst: Path) -> str | None:
-    """Consistent copy of the live SQLite database (backup API, safe while it's in use)."""
+    """Consistent copy of the live SQLite database, safe while it's in use. VACUUM INTO and not the backup API: a deleted
+    row stays readable in the file's free pages, and the backup API copies those too."""
     src = db_path()
     if not src.exists():
         return None
     # Note: `with sqlite3.connect()` only commits; it doesn't close. Close explicitly, or every
-    # snapshot leaks two open handles.
-    s, d = sqlite3.connect(src), sqlite3.connect(dst)
+    # snapshot leaks an open handle.
+    s = sqlite3.connect(src)
     try:
-        s.backup(d)
+        s.execute("VACUUM INTO ?", (str(dst),))
     finally:
-        d.close()
         s.close()
     return hashlib.sha256(dst.read_bytes()).hexdigest()
 
@@ -198,11 +204,9 @@ def restore() -> bool:
                 digest = _db_snapshot(Path(tmp) / "db")
             _synced[DB_IN_REPO] = ("sha", digest)
         if _fernet() is not None and plaintext:
-            # Snapshots made before encryption: upload everything again (encrypted), then squash the old commits.
-            global _squash_after_sync
+            # Snapshots made before encryption: upload everything again (encrypted); clear_history() drops the old commits.
             with _lock:
                 _synced.clear()
-            _squash_after_sync = True
         logger.info("persistence: restored %d files from %s", len(files), repo())
         STATUS["restored"] = f"{len(files)} files at {_now()}"
         return True
@@ -216,7 +220,7 @@ def restore() -> bool:
 
 def sync() -> int:
     """Commit what changed since the last sync. Returns the number of file operations."""
-    global _squash_after_sync
+    global _old_versions
     if not enabled() or STATUS.get("sync_blocked"):
         return 0
     from huggingface_hub import CommitOperationAdd, CommitOperationDelete
@@ -249,9 +253,7 @@ def sync() -> int:
         if digest:
             _synced[DB_IN_REPO] = ("sha", digest)
         STATUS["last_sync"] = f"{len(ops)} change(s) at {_now()}"
-    if _squash_after_sync:
-        _squash_after_sync = False
-        squash_history()                                  # the plaintext copies were only in older commits
+        _old_versions = True
     return len(ops)
 
 
@@ -262,6 +264,8 @@ def keeps_for() -> int | None:
 
 def prune(now: datetime.datetime | None = None) -> dict:
     """Delete visitors' documents and chats older than RETENTION_DAYS (demo documents are kept)."""
+    from sqlalchemy import select
+
     from models.database import (
         ChatSession,
         ClientSettings,
@@ -272,6 +276,8 @@ def prune(now: datetime.datetime | None = None) -> dict:
         SessionLocal,
         ShareLink,
     )
+    from services.answer_cache import CachedAnswer
+    from services.artifacts import delete_for_doc
     from services.demo import DEMO_CLIENT
 
     now = now or datetime.datetime.now(datetime.timezone.utc)
@@ -280,13 +286,18 @@ def prune(now: datetime.datetime | None = None) -> dict:
     try:
         old_docs = db.query(Document).filter(Document.client_id != DEMO_CLIENT, Document.upload_date < cutoff).all()
         from models.database import Collection
-        from services.collections import delete_collection, forget_document
+        from services.collections import delete_collection
 
+        old_ids = [d.id for d in old_docs]
         for d in old_docs:
-            delete_files(d.id)
-            db.query(DocArtifact).filter(DocArtifact.doc_id == d.id).delete()
-            forget_document(db, d.id)              # out of every collection, with the comments on it
-            db.delete(d)
+            delete_document(db, d)
+        db.flush()
+        # Left by documents that were already gone: until January 2027 not every way to delete one reached these.
+        known = select(Document.id)
+        db.query(CachedAnswer).filter(CachedAnswer.doc_id.not_in(known)).delete(synchronize_session=False)
+        for (doc_id,) in db.query(DocArtifact.doc_id).filter(DocArtifact.doc_id.not_in(known)).distinct().all():
+            delete_for_doc(db, doc_id)
+        _sweep_files({doc_id for (doc_id,) in db.query(Document.id)})
         # 2.1 collections: names and lists only, kept as long as they're used, like chats
         for c in db.query(Collection).filter(Collection.client_id != DEMO_CLIENT, Collection.updated_at < cutoff).all():
             delete_collection(db, c)               # with its members, invite links and comments (2.3)
@@ -306,10 +317,42 @@ def prune(now: datetime.datetime | None = None) -> dict:
         db.commit()
     finally:
         db.close()
+    for doc_id in old_ids:
+        delete_files(doc_id)
     return {"documents": len(old_docs), "sessions": len(old_sessions), "settings": settings}
 
 
+def delete_document(db, doc) -> None:
+    """Everything the database keeps about one document. Every way to delete one goes through here (a single delete, all
+    of them, the account, the 7-day clean-up); the caller commits and then calls delete_files()."""
+    from services import artifacts, collections, versions
+    from services.answer_cache import CachedAnswer
+
+    artifacts.delete_for_doc(db, doc.id)
+    db.query(CachedAnswer).filter(CachedAnswer.doc_id == doc.id).delete(synchronize_session=False)
+    collections.forget_document(db, doc.id)          # out of every collection, with the comments on it
+    versions.forget(db, doc.id)                      # and its version chain (the versions either side are joined)
+    db.delete(doc)
+
+
+def _sweep_files(known: set[str]) -> None:
+    """Files whose document is gone: a stop between deleting the row and the files, or a job that finished too late.
+    Only where the mirror runs: there these folders hold nothing else, while on a developer's machine another database may
+    own them. An upload is on the disk a moment before its row, so the last hour is left alone."""
+    if not enabled() or STATUS.get("sync_blocked"):
+        return
+    for folder in _DIRS.values():
+        for p in Path(folder).glob("*-*") if Path(folder).exists() else []:
+            try:
+                doc_id = str(uuid.UUID(p.name[:36]))
+            except ValueError:
+                continue                                 # not named after a document
+            if doc_id not in known and time.time() - p.stat().st_mtime > 3600:
+                p.unlink(missing_ok=True)
+
+
 def delete_files(doc_id: str) -> None:
+    """Its upload, index and generated files, and the index held in memory."""
     for ext in ("pdf", "docx", "txt"):
         Path(UPLOAD_DIR, f"{doc_id}.{ext}").unlink(missing_ok=True)
     for suffix in (".index", "_meta.json"):
@@ -322,14 +365,27 @@ def delete_files(doc_id: str) -> None:
         p.unlink(missing_ok=True)
 
 
-def squash_history() -> None:
-    """Collapse the dataset's history to one commit so pruned files aren't kept in old commits."""
-    if not enabled():
-        return
+def clear_history() -> bool:
+    """Collapse the dataset's history to one commit, so what somebody deleted isn't kept in the old ones. Does nothing when
+    nothing was committed since the last time, and runs at most every HISTORY_SECONDS."""
+    global _old_versions, _last_cleared
+    # After a failed restore the history may hold the only good copy.
+    if not _old_versions or not enabled() or STATUS.get("sync_blocked"):
+        return False
+    if _last_cleared is not None and time.monotonic() - _last_cleared < HISTORY_SECONDS:
+        return False
+    _last_cleared = time.monotonic()                 # also when it fails: the next try is in a while, not in a minute
     try:
         _api().super_squash_history(repo(), repo_type="dataset", commit_message="retention: squash history")
     except Exception as e:  # noqa: BLE001
         logger.warning("persistence: squash failed (%s)", e)
+        STATUS["last_error"] = f"history: {type(e).__name__}: {str(e)[:200]}"
+        return False
+    _old_versions = False
+    STATUS["history_cleared"] = _now()
+    if (STATUS.get("last_error") or "").startswith("history:"):
+        STATUS["last_error"] = None
+    return True
 
 
 def recover_interrupted() -> int:
